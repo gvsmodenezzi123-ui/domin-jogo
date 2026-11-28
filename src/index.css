@@ -29440,3 +29440,139 @@ html[data-topview] .emote-pick {
 .nv-vol .nvs.q-vol.map-atmo-bicho .nvs-black > .q-volbg::after {background: radial-gradient(ellipse 520px 300px at 448px 470px, rgba(255, 50, 25, 0.3), transparent 75%);}
 .tiao-land.q-vol.map-atmo-neon .land-stage-img::after {background: radial-gradient(ellipse 480px 420px at 1088px 288px, rgba(150, 75, 255, 0.28), transparent 75%);}
 .tiao-land.q-vol.map-atmo-bicho .land-stage-img::after {background: radial-gradient(ellipse 560px 400px at 548px 608px, rgba(255, 50, 25, 0.28), transparent 75%);}
+
+/* ==========================================================================
+   Versão 2.50: a tela inicial em volume (o salão em art/stages/title.js e a mesa, por cima do
+   rival, em art/stages/titleFront.js). A lâmpada, a fumaça, o neon, a TV e a chuva seguem do jogo.
+   ========================================================================== */
+.title-land .tl-front-vol {background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated;}
+.title-land.is-novo.q-vol .land-stage-img,
+.title-land.is-novo.q-vol .tl-front {filter: none;}
+/* o menu da tela inicial: as tábuas pregadas, a placa de marfim da principal e a de sangue */
+.nv-vol .nv-plank {background: none; box-shadow: none; isolation: isolate;}
+.nv-vol .nv-plank::before {content: ''; left: 0; right: 0; top: 0; bottom: 0; width: auto; height: auto; z-index: -1; background: none; box-shadow: none; pointer-events: none; border-style: solid; border-width: 12px; border-image: var(--nv-plankn) 12 fill / 12px repeat; image-rendering: pixelated;}
+.nv-vol .nv-plank::after {content: none;}
+.nv-vol .nv-plank.is-main {box-shadow: 0 0 18px rgba(255, 190, 80, 0.4);}
+.nv-vol .nv-plank.is-main::before {content: ''; border-width: 14px; border-image: var(--nv-cream) 14 fill / 14px repeat;}
+.nv-vol .nv-plank.is-blood::before {border-image: var(--nv-blood) 12 fill / 12px repeat;}
+
+/* ==========================================================================
+   Versão 2.50: os menus em volume (art/menuVolume.js: --mv-*). Só no visual novo; o clássico fica
+   com as texturas pintadas. As tábuas dos botões têm as medidas e as fatias das pintadas, então o
+   CSS de sempre (.btn-pixel) vale: basta trocar a textura (no <body>, por cima das do :root).
+   ========================================================================== */
+:root[data-ui='novo'].mv-vol body {
+  --px-plank-pinho: var(--mv-plank-pinho);
+  --px-plank-play: var(--mv-plank-play);
+  --px-plank-blood: var(--mv-plank-blood);
+  --px-plank-brass: var(--mv-plank-brass);
+  --px-plank-off: var(--mv-plank-off);
+}
+/* as tábuas, o vão e o ouro em 9 fatias também na Coleção e nas configurações (como no mapa e nas
+   lojas); a bolsa e os corações não aparecem nelas */
+.nv-vol.mv-vol .nvs .nvs-collection .q-wood,
+.nv-vol.mv-vol .nvs .nvs-settings .q-wood,
+.nv-vol.mv-vol .nvs .nvs-collection .q-inset,
+.nv-vol.mv-vol .nvs .nvs-settings .q-inset,
+.nv-vol.mv-vol .nvs .nvs-collection .q-gold,
+.nv-vol.mv-vol .nvs .nvs-settings .q-gold {background: none; box-shadow: none; isolation: isolate;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-inset,
+.nv-vol.mv-vol .nvs .nvs-settings .q-inset {position: relative;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-wood::before,
+.nv-vol.mv-vol .nvs .nvs-settings .q-wood::before,
+.nv-vol.mv-vol .nvs .nvs-collection .q-inset::before,
+.nv-vol.mv-vol .nvs .nvs-settings .q-inset::before,
+.nv-vol.mv-vol .nvs .nvs-collection .q-gold::before,
+.nv-vol.mv-vol .nvs .nvs-settings .q-gold::before {content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-style: solid; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-wood::before,
+.nv-vol.mv-vol .nvs .nvs-settings .q-wood::before {border-width: 10px; border-image: var(--nv-wood) 10 fill / 10px repeat;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-wood.q-dark::before,
+.nv-vol.mv-vol .nvs .nvs-settings .q-wood.q-dark::before {border-image-source: var(--nv-dark);}
+.nv-vol.mv-vol .nvs .nvs-collection .q-inset::before,
+.nv-vol.mv-vol .nvs .nvs-settings .q-inset::before {border-width: 8px; border-image: var(--nv-inset) 8 fill / 8px repeat;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-gold::before,
+.nv-vol.mv-vol .nvs .nvs-settings .q-gold::before {border-width: 12px; border-image: var(--nv-gold) 12 fill / 12px repeat;}
+/* a tecla de dominó em peças (DominoKey): o corpo em 9 fatias, o sulco, o pino e os pontos */
+.tl-key-vol {inset: 0; pointer-events: none; image-rendering: pixelated;}
+.tl-key-vol > i {position: absolute; display: block; image-rendering: pixelated;}
+.tl-key-vol .tl-key-body {inset: 0; border-style: solid; border-width: 8px 8px 12px; border-image-slice: 8 8 12 fill; border-image-width: 8px 8px 12px; border-image-repeat: stretch;}
+.tl-key-vol .tl-key-groove {top: 6px; width: 3px;}
+.tl-key-vol .tl-key-pin {width: 8px; height: 8px; background-size: 100% 100%;}
+.tl-key-vol .tl-key-pip {background-size: 100% 100%;}
+/* o quadro de giz das janelas (a pausa, as opções, os desafios, o placar da mesa vencida) */
+:root[data-ui='novo'].mv-vol .mml-board,
+:root[data-ui='novo'].mv-vol .pl-board,
+:root[data-ui='novo'].mv-vol .chalkboard.round-card,
+:root[data-ui='novo'].mv-vol .chalkboard.unlock-board {
+  background: none;
+  border: 12px solid transparent;
+  border-image: var(--mv-lousa) 24 fill / 24px round;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+  image-rendering: pixelated;
+}
+:root[data-ui='novo'].mv-vol .mml-board::before {content: none;}
+
+/* a Coleção: o livro de couro com as folhas, a fita, as abas, os nichos e a moldura do item */
+.nv-vol.mv-vol .nvs .nvs-collection .q-bookc {background: none; box-shadow: 0 12px 18px rgba(0, 0, 0, 0.6); isolation: isolate;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-bookc::before {content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-style: solid; border-width: 20px; border-image: var(--mv-book) 20 fill / 20px round; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-page {background: none; box-shadow: none; isolation: isolate;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-page::before {content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-style: solid; border-width: 16px; border-image: var(--mv-page-l) 16 fill / 16px round; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-page.q-r::before {border-image-source: var(--mv-page-r);}
+.nv-vol.mv-vol .nvs .nvs-collection .q-ribbonm {background: var(--mv-ribbonv) 0 0 / 10px 16px repeat-y; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-tab {position: relative; background: none; box-shadow: none; isolation: isolate; text-shadow: 0 1px 0 #1c0d05;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-tab::before {content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-style: solid; border-width: 10px; border-image: var(--mv-tab) 10 fill / 10px round; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-tab.q-on {text-shadow: none;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-tab.q-on::before {border-image-source: var(--mv-tab-on);}
+.nv-vol.mv-vol .nvs .nvs-collection .q-slot {background: none; box-shadow: none; isolation: isolate;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-slot::before {content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-style: solid; border-width: 8px; border-image: var(--nv-inset) 8 fill / 8px round; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-slot::after {content: ''; position: absolute; inset: 5px; pointer-events: none; box-shadow: inset 0 0 0 2px var(--rc); opacity: 0.85;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-slot.q-empty::after {content: none;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-slot.q-sel {box-shadow: 0 0 0 2px #ffc23a, 0 0 12px 4px rgba(255, 170, 40, 0.7);}
+.nv-vol.mv-vol .nvs .nvs-collection .q-det .q-big {position: relative; box-shadow: none;}
+.nv-vol.mv-vol .nvs .nvs-collection .q-det .q-big::after {content: ''; position: absolute; inset: -4px; pointer-events: none; border-style: solid; border-width: 8px; border-image: var(--mv-goldframe) 8 / 8px round; image-rendering: pixelated;}
+
+/* as configurações: as cantoneiras de latão, o trilho fundo, a alça e as chaves */
+.nv-vol.mv-vol .nvs .q-brass {width: 18px; height: 18px; border: 0; box-shadow: none; background: var(--mv-corner-tl) 0 0 / 100% 100% no-repeat; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .q-brass.q-tl {left: 2px; top: 2px;}
+.nv-vol.mv-vol .nvs .q-brass.q-tr {right: 2px; top: 2px; background-image: var(--mv-corner-tr);}
+.nv-vol.mv-vol .nvs .q-brass.q-bl {left: 2px; bottom: 2px; background-image: var(--mv-corner-bl);}
+.nv-vol.mv-vol .nvs .q-brass.q-br {right: 2px; bottom: 2px; background-image: var(--mv-corner-br);}
+.nv-vol.mv-vol .nvs .nvs-settings .q-track,
+.nv-vol.mv-vol .nvs .nvs-settings .q-sw {background-color: transparent; box-shadow: none; isolation: isolate;}
+.nv-vol.mv-vol .nvs .nvs-settings .q-track::before,
+.nv-vol.mv-vol .nvs .nvs-settings .q-sw::before {content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-style: solid; border-width: 5px; border-image: var(--mv-groove) 5 fill / 5px round; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .nvs-settings .q-track b {top: -6px; width: 14px; height: 22px; margin-left: -7px; background: var(--mv-knob) 0 0 / 100% 100% no-repeat; box-shadow: none; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .nvs-settings .q-sw::after {top: -3px; left: 72px; width: 24px; height: 26px; background: var(--mv-sw-on) 0 0 / 100% 100% no-repeat; box-shadow: none; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .nvs-settings .q-sw.q-off::after {left: 0; background-image: var(--mv-sw-off);}
+.nv-vol.mv-vol .nvs .nvs-settings .q-rowico {position: relative; background: none; box-shadow: none; isolation: isolate;}
+.nv-vol.mv-vol .nvs .nvs-settings .q-rowico::before {content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-style: solid; border-width: 12px; border-image: var(--nv-gold) 12 fill / 12px round; image-rendering: pixelated;}
+.nv-vol.mv-vol .nvs .nvs-settings .q-danger .q-blood {position: relative; background: none; box-shadow: none; isolation: isolate;}
+.nv-vol.mv-vol .nvs .nvs-settings .q-danger .q-blood::before {content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-style: solid; border-width: 12px; border-image: var(--nv-blood) 12 fill / 12px repeat; image-rendering: pixelated;}
+
+/* as telas deitadas em volume (art/stages/counter|alley|street|end.js): a luz de cada variante por
+   cima da mesma imagem (a madrugada das Peças Pretas, o inferno das Prateadas, o clima de cada
+   região no beco, o dia raiando para quem ganhou a run) */
+.land-stage-img::after {content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 400ms ease-out;}
+.counter-land.q-vol.mode-hard .land-stage-img {filter: brightness(0.82) saturate(0.6);}
+.counter-land.q-vol.mode-hard .land-stage-img::after {opacity: 1; background: radial-gradient(ellipse 40% 55% at 33% 12%, rgba(150, 190, 255, 0.22), transparent 70%), rgba(30, 60, 140, 0.32); mix-blend-mode: color;}
+.counter-land.q-vol.mode-inferno .land-stage-img {filter: brightness(0.9) saturate(1.25) contrast(1.05);}
+.counter-land.q-vol.mode-inferno .land-stage-img::after {opacity: 1; background: linear-gradient(0deg, rgba(255, 70, 20, 0.55), rgba(255, 60, 20, 0.12) 55%, transparent 80%); mix-blend-mode: screen;}
+.ev-land.q-vol.map-atmo-neon .land-stage-img::after {opacity: 1; background: radial-gradient(ellipse 50% 70% at 100% 20%, rgba(150, 70, 255, 0.4), transparent 70%), rgba(40, 20, 80, 0.25); mix-blend-mode: screen;}
+.ev-land.q-vol.map-atmo-bicho .land-stage-img {filter: saturate(1.15);}
+.ev-land.q-vol.map-atmo-bicho .land-stage-img::after {opacity: 1; background: linear-gradient(0deg, rgba(255, 40, 20, 0.4), transparent 60%); mix-blend-mode: screen;}
+.run-end-land.q-vol.is-won .land-stage-img {filter: sepia(0.25) saturate(1.2) brightness(1.08);}
+.run-end-land.q-vol.is-won .land-stage-img::after {opacity: 1; background: radial-gradient(ellipse 60% 80% at 105% 35%, rgba(255, 170, 90, 0.45), transparent 70%); mix-blend-mode: screen;}
+.run-end-land .rel-front-vol {background-size: 100% 100%; background-repeat: no-repeat;}
+
+/* o lambe-lambe do imprevisto: o papel rasgado colado no tijolo */
+:root[data-ui='novo'].mv-vol .ev-card {background: none; box-shadow: none; isolation: isolate;}
+:root[data-ui='novo'].mv-vol .ev-card::before {content: ''; position: absolute; inset: -4px; z-index: -1; pointer-events: none; border-style: solid; border-width: 20px; border-image: var(--mv-poster) 20 fill / 20px round; image-rendering: pixelated;}
+/* o bar fechou: as tábuas de sempre, em volume (a de tentar de novo é a de mel) */
+:root[data-ui='novo'].mv-vol .death-btn.is-retry,
+:root[data-ui='novo'].mv-vol .death-btn.is-back {position: relative; border: 0; background: none; box-shadow: none; isolation: isolate; padding: 12px 18px 14px; color: #fff1d2; text-shadow: 0 2px 0 #1a0a03, 1px 2px 0 #1a0a03, -1px 1px 0 #1a0a03; filter: drop-shadow(0 4px 0 #120803);}
+:root[data-ui='novo'].mv-vol .death-btn.is-retry::before,
+:root[data-ui='novo'].mv-vol .death-btn.is-back::before {content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-style: solid; border-width: 12px; border-image: var(--mv-plank-play) 8 fill / 12px round; image-rendering: pixelated;}
+:root[data-ui='novo'].mv-vol .death-btn.is-back::before {border-image-source: var(--mv-plank-pinho);}
+/* as maletas em volume (art/caseVolumePx.js): a mesma moldura de 128 × 128 das pintadas */
+.maleta-px-vol {background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated;}
+.case-sprite-vol {display: block; background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated;}

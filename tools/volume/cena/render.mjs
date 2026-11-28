@@ -29,8 +29,10 @@ export function renderScene(cfg, ss = 1) {
     let t = cfg.shadowStart ?? 2.5;
     for (let i = 0; i < 40 && t < dist - 2; i += 1) {
       const h = shade(x + lx * t, y + ly * t, z + lz * t);
-      if (h < 0.03) return 0;
-      res = Math.min(res, (7 * h) / t);
+      // (a caixa de um grupo, material 0, só serve para andar: não faz penumbra)
+      const real = acc.MAT !== 0;
+      if (h < 0.03 && real) return 0;
+      if (real) res = Math.min(res, (7 * h) / t);
       t += clamp(h, 0.4, 9);
     }
     return clamp(res, 0, 1);

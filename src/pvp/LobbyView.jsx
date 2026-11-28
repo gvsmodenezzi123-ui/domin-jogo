@@ -12,6 +12,8 @@ import { copyText, roomLink } from './share.js';
 import DominoKey from '../components/DominoKey.jsx';
 import LandStage from '../components/LandStage.jsx';
 import { useLandscape } from '../components/useLandscape.js';
+import { useNovo } from '../components/useVisual.js';
+import { useNovoBack } from '../components/novo/useNovoBack.js';
 import { STREET_PAD, paintStreetBack } from '../components/art/landStreet.js';
 
 const ERRORS = {
@@ -154,6 +156,9 @@ export default function LobbyView({
   // versão 2.13: a sala secreta (do Dono da Noite) só aparece para quem já sentou com ele
   const [collection] = useState(loadCollection);
   const landscape = useLandscape();
+  // versão 2.50: no visual novo, a calçada em volume
+  const novo = useNovo();
+  const back = useNovoBack(landscape && novo ? 'street' : null);
   const busy = Boolean(snap);
   const hosting = snap?.role === 'host';
   const error = snap?.error ? (ERRORS[snap.error] ?? ERRORS.network) : null;
@@ -197,8 +202,8 @@ export default function LobbyView({
       </label>
     );
     return (
-      <main className="pvp-lobby-land" role="main" aria-label="Mesa online">
-        <LandStage paint={() => paintStreetBack()} cacheKey="land-calcada" pad={STREET_PAD} bleed="#07080c" label="Mesa online" role="presentation">
+      <main className={`pvp-lobby-land ${back ? 'q-vol' : ''}`} role="main" aria-label="Mesa online">
+        <LandStage paint={() => paintStreetBack()} image={back} cacheKey="land-calcada" pad={STREET_PAD} bleed="#07080c" label="Mesa online" role="presentation">
           <span className="bl-rain" aria-hidden="true" />
           {snap && (
             <span className="ol-net">

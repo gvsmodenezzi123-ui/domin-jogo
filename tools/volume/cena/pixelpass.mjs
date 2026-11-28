@@ -23,6 +23,8 @@ export function pixelPass(R, cfg) {
   const EMISSIVE = cfg.emissive ?? new Set();
   const FLATS = cfg.flats ?? new Set();
   const NOEDGE = cfg.noEdge ?? new Set();
+  // (smooth: o pontilhado cobre a faixa inteira entre dois tons: a luz vira um degradê, sem anéis)
+  const SMOOTH = cfg.smooth ?? new Set();
   const tintK = cfg.tintK ?? 0.3;
   const RAMP = {};
   for (const [m, [c, kind]] of Object.entries(cfg.colors)) RAMP[m] = ramp(c, kind ?? 'cloth');
@@ -87,7 +89,11 @@ export function pixelPass(R, cfg) {
       const I = sum / ws;
       let t = 0;
       while (t < steps.length && I >= steps[t]) t += 1;
-      if (DITHER.has(mat[p]) && t < steps.length) {
+      if (SMOOTH.has(mat[p]) && t < steps.length) {
+        const lo = t ? steps[t - 1] : 0;
+        const f = (I - lo) / (steps[t] - lo);
+        if (f > bayer(x, y)) t += 1;
+      } else if (DITHER.has(mat[p]) && t < steps.length) {
         const lo = t ? steps[t - 1] : 0;
         const f = (I - lo) / (steps[t] - lo);
         if (f > 0.5 + (bayer(x, y) - 0.5) * 0.9 && f > 0.55) t += 1;

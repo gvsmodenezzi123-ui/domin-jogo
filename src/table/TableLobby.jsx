@@ -7,6 +7,8 @@ import { TentoCap } from '../components/TentoCap.jsx';
 import { useFitScale } from '../components/useFitScale.js';
 import LandStage from '../components/LandStage.jsx';
 import { useLandscape } from '../components/useLandscape.js';
+import { useNovo } from '../components/useVisual.js';
+import { useNovoBack } from '../components/novo/useNovoBack.js';
 import { ROOM_PAD, paintBackRoom } from '../components/art/landRoom.js';
 import { SEAT_COLORS, plateName } from './seats.js';
 
@@ -64,6 +66,9 @@ export default function TableLobby({
 }) {
   const [fitOuter, fitInner, fitStyle] = useFitScale();
   const landscape = useLandscape();
+  // versão 2.50: no visual novo, o salão dos fundos em volume
+  const novo = useNovo();
+  const back = useNovoBack(landscape && novo ? 'room' : null);
   const count = slots.length;
   const at = Math.max(0, slots.findIndex((s, i) => (s ? s.id === you : `s${i}` === you)));
   const order = [...slots.slice(at), ...slots.slice(0, at)].map((s, k) => ({ seat: s, index: (at + k) % count }));
@@ -212,8 +217,8 @@ export default function TableLobby({
   // folha das regras na mesinha à direita)
   if (landscape) {
     return (
-      <div className="table-lobby-land" role="main" aria-labelledby="lobby-title">
-        <LandStage paint={() => paintBackRoom()} cacheKey="land-salao-fundos" pad={ROOM_PAD} bleed="#0a0705" label={title} role="presentation">
+      <div className={`table-lobby-land ${back ? 'q-vol' : ''}`} role="main" aria-labelledby="lobby-title">
+        <LandStage paint={() => paintBackRoom()} image={back} cacheKey="land-salao-fundos" pad={ROOM_PAD} bleed="#0a0705" label={title} role="presentation">
           <div className="tll-head">
             {head}
             {copyBtn}

@@ -69,3 +69,15 @@ sangue, a correntinha, a caixa de ferramentas e a moeda) saem do `kit.mjs`.
     node tools/volume/cena/runstage.mjs ./novo/shopback.mjs /tmp/shop.png 3
     python3 tools/volume/cena/tomodule.py /tmp/shop.png src/components/art/stages/shop.js still
     python3 tools/volume/cena/tomodule.py /tmp/shop-front.png src/components/art/stages/shopFront.js day
+
+## 2.50: os menus (`cena/novo`)
+
+- `menukit.mjs` → `src/components/art/menuVolumePx.js`: as tábuas dos botões (nas medidas das
+  pintadas), a lousa, o livro, as folhas, as abas, o lambe-lambe, as miudezas das configurações e a
+  tecla de dominó em peças.
+- `casekit.mjs` → `src/components/art/caseVolumePx.js`: as cinco maletas (128 × 128, a dobradiça em
+  y = 50), as correntes, o cadeado e as fichas.
+- `counterback`, `alleyback`, `streetback`, `endback` (com `FRONT`), `roomback`: os palcos deitados
+  (1096 × 626), com `node runstage.mjs novo/<cena>.mjs <png> 3` e `tomodule.py <png> <js> still`.
+- `render.mjs`: a caixa de um grupo (material 0) não faz mais penumbra; `pixelpass.mjs`: `smooth`
+  pontilha a faixa toda de tom (sem anéis de luz).

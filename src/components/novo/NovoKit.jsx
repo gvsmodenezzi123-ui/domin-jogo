@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import PixelCanvas from '../PixelCanvas.jsx';
 import { TITLE_H, TITLE_PAD, TITLE_W, paintTitleBack } from '../art/landTitle.js';
+import { useNovoBack } from './useNovoBack.js';
 
 /** O palco das telas do visual novo: 896 × 414, que cresce ou encolhe para caber, no meio. */
 export const NV_W = 896;
@@ -50,8 +51,19 @@ export function PaintBack({ paint, cacheKey, pad, size = 896, x = 0, y = 0, filt
   );
 }
 
-/** O salão do boteco (a pintura da tela inicial) como fundo. */
+/** O salão do boteco (a pintura da tela inicial) como fundo; versão 2.50: o salão em volume, quando chega. */
 export function SaloonBack({ size = 1040, x = -470, y = -66, filter = 'brightness(1.05) saturate(1.35) sepia(0.15)' }) {
+  const image = useNovoBack('title');
+  if (image) {
+    const k = size / (TITLE_W * 2);
+    const w = (TITLE_W + TITLE_PAD.x * 2) * 2 * k;
+    const h = (TITLE_H + TITLE_PAD.y * 2) * 2 * k;
+    return (
+      <div className="q-bg q-bg-vol" style={{ overflow: 'hidden' }} aria-hidden="true">
+        <div style={{ position: 'absolute', left: x - TITLE_PAD.x * 2 * k, top: y - TITLE_PAD.y * 2 * k, width: w, height: h, backgroundImage: `url(${image})`, backgroundSize: '100% 100%', imageRendering: 'pixelated' }} />
+      </div>
+    );
+  }
   return <PaintBack paint={() => paintTitleBack()} cacheKey="land-salao-fundo" pad={TITLE_PAD} size={size} x={x} y={y} filter={filter} />;
 }
 

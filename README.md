@@ -172,6 +172,24 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 2.50.0: os menus em volume
+
+- A tela inicial em volume: o salão do boteco com a prateleira acesa, o neon, a TV e a janela de
+  chuva, e a mesa de feltro do rival por cima dele; o menu em tábuas de volume.
+- A Coleção é um livro de couro com pesponto e quinas de latão, folhas pautadas que descem para a
+  lombada, a fita de marcar, abas de couro (a escolhida, de papel), nichos e a moldura de ouro do
+  item; a carreira (as estatísticas) nas mesmas folhas. As configurações ganharam as cantoneiras, o
+  trilho, a alça de latão e as chaves em volume.
+- Os quadros de giz (pausa, opções, desafios, placar da mesa, pedras novas) com moldura de madeira
+  em meia-esquadria e cantoneiras de latão; as tábuas dos botões e as teclas de dominó em volume
+  (`art/menuVolume.js`, gerado por `tools/volume/cena/novo/menukit.mjs`).
+- Os cenários das telas deitadas em volume: o Balcão de Maletas (a luz da dificuldade por cima),
+  o beco dos imprevistos com o lambe-lambe rasgado, a calçada da mesa online, o saguão da roda e a
+  sala do fim da run (com o balcãozinho por cima do rival).
+- As cinco maletas em volume (`casekit.mjs`): fechadas, abertas (o forro, o que vem dentro e a tampa
+  de pé), as correntes, o cadeado e as fichas de dificuldade. Chegam à parte; enquanto não chegam,
+  fica o desenho de antes. O visual clássico não mudou.
+
 ### 2.49.0: as lojas em volume
 
 - A Loja do Valtinho refeita em volume (`tools/volume/cena/novo`): a parede verde com as

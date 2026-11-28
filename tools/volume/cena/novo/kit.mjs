@@ -222,6 +222,25 @@ sprite('showcase', 140, 136, (x, y, z) => {
   },
 });
 
+// ------------------------------------------------------------------ o menu da tela inicial
+// a tábua pregada (9 fatias, canto de 12: os quatro pregos de latão nos cantos) e a placa de marfim
+// da principal, com a moldura dupla de ouro (canto de 14)
+sprite('plankn', 48, 36, (x, y, z) => {
+  reset();
+  add(sdRoundBox(x, y, z, 24, 16.5, 0, 23.5, 16, 3, 2.6), M.WOOD);
+  for (const nx of [7, 41]) for (const ny of [7, 26]) add(sdSphere(x, y, z, nx, ny, 3.2, 1.6), M.BRASS);
+  return acc.D;
+}, { decals: (c) => grainTile(c, [M.WOOD]), shadow: [0, 3, 0.85] });
+sprite('cream', 48, 48, (x, y, z) => {
+  reset();
+  const outer = sdRoundBox(x, y, z, 24, 22, 0, 23.5, 21.5, 3, 3);
+  add(outer, M.GOLD);
+  add(sdRoundBox(x, y, z, 24, 22, 0.8, 19.5, 17.5, 2.6, 1.6), M.IVORY);
+  // o filete de ouro por dentro
+  add(Math.max(Math.abs(Math.max(Math.abs(x - 24) - 16.5, Math.abs(y - 22) - 14.5)) - 0.6, Math.abs(z - 3.6) - 0.5), M.GOLD);
+  return acc.D;
+}, { shadow: [0, 4, 0.85], dither: [], noEdge: [M.IVORY, M.GOLD] });
+
 // ------------------------------------------------------------------ o Mercado Negro
 // a madeira roxa do beco, o vão quase preto, a tábua com as cantoneiras de ferro vermelho e o botão de sangue
 sprite('wood-bm', 48, 48, boardScene(48, 48, M.WOOD_BM), { decals: (c) => grainTile(c, [M.WOOD_BM]), shadow: [0, 3, 0.85] });

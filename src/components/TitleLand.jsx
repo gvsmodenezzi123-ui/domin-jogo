@@ -7,6 +7,7 @@ import DominoKey from './DominoKey.jsx';
 import RivalBust from './RivalBust.jsx';
 import { BookIcon, GearIcon, LedgerIcon } from './art/SceneArt.jsx';
 import { TITLE_GEO, TITLE_H, TITLE_PAD, TITLE_W, paintTitleBack, paintTitleFront } from './art/landTitle.js';
+import { useNovoBack } from './novo/useNovoBack.js';
 
 const PUFFS = [0, 0.8, 1.6];
 
@@ -142,9 +143,13 @@ function DominoMenu({ save, summary, onNewGame, onContinue, onChallenges, hasCha
 export default function TitleLand({ save, summary, rival, onNewGame, onContinue, onChallenges, hasChallenges, onOnline, onTap, onOpen, onSecretTap, devUnlocked, showInstallHint, version, visual }) {
   const [ex, ey] = TITLE_GEO.ember;
   const novo = visual !== 'classico';
+  // versão 2.50: no visual novo, o salão em volume (a sala atrás do rival e a mesa na frente dele)
+  const back = useNovoBack(novo ? 'title' : null);
+  const front = useNovoBack(novo ? 'titleFront' : null);
+  const vol = Boolean(back && front);
   return (
-    <main className={`title-screen title-land${novo ? ' is-novo' : ''}`}>
-      <LandStage paint={() => paintTitleBack()} cacheKey="land-salao-fundo" pad={TITLE_PAD} bleed="#060508" label="Buxaria">
+    <main className={`title-screen title-land${novo ? ' is-novo' : ''}${vol ? ' q-vol' : ''}`}>
+      <LandStage paint={() => paintTitleBack()} image={vol ? back : null} cacheKey="land-salao-fundo" pad={TITLE_PAD} bleed="#060508" label="Buxaria">
         <span aria-hidden="true" className="tl-rain" />
         <span aria-hidden="true" className="tl-tv" />
         <span aria-hidden="true" className="tl-neon" />
@@ -159,15 +164,19 @@ export default function TitleLand({ save, summary, rival, onNewGame, onContinue,
         </div>
 
         {/* a mesa, por cima do busto */}
-        <PixelCanvas
-          cacheKey="land-salao-mesa"
-          paint={() => paintTitleFront()}
-          w={TITLE_W + TITLE_PAD.x * 2}
-          h={TITLE_H + TITLE_PAD.y * 2}
-          scale={2}
-          className="tl-front"
-          style={{ left: -TITLE_PAD.x * 2, top: -TITLE_PAD.y * 2 }}
-        />
+        {vol ? (
+          <div className="tl-front tl-front-vol" aria-hidden="true" style={{ left: -TITLE_PAD.x * 2, top: -TITLE_PAD.y * 2, width: (TITLE_W + TITLE_PAD.x * 2) * 2, height: (TITLE_H + TITLE_PAD.y * 2) * 2, backgroundImage: `url(${front})` }} />
+        ) : (
+          <PixelCanvas
+            cacheKey="land-salao-mesa"
+            paint={() => paintTitleFront()}
+            w={TITLE_W + TITLE_PAD.x * 2}
+            h={TITLE_H + TITLE_PAD.y * 2}
+            scale={2}
+            className="tl-front"
+            style={{ left: -TITLE_PAD.x * 2, top: -TITLE_PAD.y * 2 }}
+          />
+        )}
         <span aria-hidden="true" className="tl-smoke" style={{ left: ex * 2, top: ey * 2 }}>
           {PUFFS.map((delay) => (
             <span key={delay} className="smoke-puff tl-puff" style={{ animationDelay: `${delay}s` }} />

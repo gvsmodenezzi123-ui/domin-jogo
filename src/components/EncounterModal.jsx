@@ -12,6 +12,8 @@ import { useFitScale } from './useFitScale.js';
 import DominoKey from './DominoKey.jsx';
 import LandStage from './LandStage.jsx';
 import { useLandscape } from './useLandscape.js';
+import { useNovo } from './useVisual.js';
+import { useNovoBack } from './novo/useNovoBack.js';
 import { ALLEY_PAD, paintAlleyBack } from './art/landAlley.js';
 
 /** A arte do dilema: a própria bucha de Rubi, a moeda do jogo ou o pixel art do evento. */
@@ -38,6 +40,9 @@ function EncounterArtFor({ encounter }) {
 export default function EncounterModal({ state, onChoose, onLeave }) {
   const [fitOuter, fitInner, fitStyle] = useFitScale();
   const landscape = useLandscape();
+  // versão 2.50: no visual novo, o beco em volume (as regiões mudam a luz por cima, no CSS)
+  const novo = useNovo();
+  const back = useNovoBack(landscape && novo ? 'alley' : null);
   const enc = state.encounter;
   const data = encounterOf(enc?.id);
   if (!enc || !data) return null;
@@ -46,8 +51,8 @@ export default function EncounterModal({ state, onChoose, onLeave }) {
 
   if (landscape) {
     return (
-      <div className={`ev-land map-atmo-${region.atmosphere}`} role="dialog" aria-modal="true" aria-labelledby="encounter-title">
-        <LandStage paint={() => paintAlleyBack(13, region.atmosphere, 'event')} cacheKey={`land-imprevisto-${region.atmosphere}`} pad={ALLEY_PAD} bleed="#07060a" label="Imprevisto da noite" role="presentation">
+      <div className={`ev-land map-atmo-${region.atmosphere} ${back ? 'q-vol' : ''}`} role="dialog" aria-modal="true" aria-labelledby="encounter-title">
+        <LandStage paint={() => paintAlleyBack(13, region.atmosphere, 'event')} image={back} cacheKey={`land-imprevisto-${region.atmosphere}`} pad={ALLEY_PAD} bleed="#07060a" label="Imprevisto da noite" role="presentation">
           <span className="bl-rain ev-rain" aria-hidden="true" />
           {/* o imprevisto, embaixo do poste */}
           <div className="ev-art" aria-hidden="true">

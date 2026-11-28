@@ -6,6 +6,11 @@ import RivalBust from './RivalBust.jsx';
 import RunEndBoard from './RunEndBoard.jsx';
 import RunSummaryBoard from './RunSummaryBoard.jsx';
 import { END_H, END_PAD, END_W, paintEndBack, paintEndFront } from './art/landEnd.js';
+import { useNovo } from './useVisual.js';
+import { useNovoBack } from './novo/useNovoBack.js';
+
+/** Versão 2.50: onde a faixa da frente em volume começa (o tampo do balcãozinho, em unidades). */
+const FRONT_TOP = 246;
 
 /**
  * Versão 2.11: o fim da run deitado, desenhado para o palco 16:9 (nada esticado, nada de
@@ -15,13 +20,19 @@ import { END_H, END_PAD, END_W, paintEndBack, paintEndFront } from './art/landEn
  * do Boteco no quadro de letras (RunEndBoard), com as melhorias para comprar ali mesmo.
  */
 export default function RunEndLand({ state, rival, won, kicker, title, howItEnded, challengeLine, prizeShown, onRetry, onMenu }) {
+  // versão 2.50: no visual novo, a sala em volume (a de quem ganhou esquenta por cima, no CSS)
+  const novo = useNovo();
+  const back = useNovoBack(novo ? 'end' : null);
+  const front = useNovoBack(novo ? 'endFront' : null);
+  const vol = Boolean(back && front);
   return (
     <LandStage
       paint={() => paintEndBack(won)}
+      image={vol ? back : null}
       cacheKey={`land-fim-${won ? 'ganhou' : 'perdeu'}`}
       pad={END_PAD}
       bleed="#060508"
-      className={`run-end-land ${won ? 'is-won' : 'is-lost'} animate-overlay-in`}
+      className={`run-end-land ${won ? 'is-won' : 'is-lost'} ${vol ? 'q-vol' : ''} animate-overlay-in`}
       label={won ? 'Run vencida' : 'Fim da run'}
       role="dialog"
     >
@@ -31,15 +42,19 @@ export default function RunEndLand({ state, rival, won, kicker, title, howItEnde
         </div>
         {won && <span className="rel-stamp">K.O.</span>}
       </div>
-      <PixelCanvas
-        cacheKey={`land-fim-balcao-${won ? 'ganhou' : 'perdeu'}`}
-        paint={() => paintEndFront(won)}
-        w={END_W + END_PAD.x * 2}
-        h={END_H + END_PAD.y * 2}
-        scale={2}
-        className="rel-front"
-        style={{ left: -END_PAD.x * 2, top: -END_PAD.y * 2 }}
-      />
+      {vol ? (
+        <div className="rel-front rel-front-vol" style={{ left: -END_PAD.x * 2, top: FRONT_TOP, width: END_W * 2 + END_PAD.x * 4, bottom: -END_PAD.y * 2, backgroundImage: `url(${front})` }} aria-hidden="true" />
+      ) : (
+        <PixelCanvas
+          cacheKey={`land-fim-balcao-${won ? 'ganhou' : 'perdeu'}`}
+          paint={() => paintEndFront(won)}
+          w={END_W + END_PAD.x * 2}
+          h={END_H + END_PAD.y * 2}
+          scale={2}
+          className="rel-front"
+          style={{ left: -END_PAD.x * 2, top: -END_PAD.y * 2 }}
+        />
+      )}
 
       <header className="rel-head">
         <p className="rel-kicker">{kicker}</p>

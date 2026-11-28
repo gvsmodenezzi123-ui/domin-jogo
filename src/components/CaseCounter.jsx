@@ -19,6 +19,8 @@ import PixelCanvas from './PixelCanvas.jsx';
 import LandStage from './LandStage.jsx';
 import DominoKey from './DominoKey.jsx';
 import { useLandscape } from './useLandscape.js';
+import { useNovo } from './useVisual.js';
+import { useNovoBack } from './novo/useNovoBack.js';
 import { COUNTER_PAD, paintCounterBack } from './art/landCounter.js';
 
 const FILL = { width: '100%', height: '100%' };
@@ -59,6 +61,9 @@ const SPARKS = [
  */
 function CaseSlot({ id, unlocked, fresh, open, closing, disabled, waiting = false, focused = true, shakeKey, onPick }) {
   const stage = useUnlockSequence(fresh, unlocked ? 'open' : 'locked');
+  // versão 2.50: no visual novo, a corrente e o cadeado em volume (as peças das maletas)
+  const novo = useNovo();
+  const vol = useNovoBack(novo ? 'cases' : null);
   const maleta = MALETAS[id];
   const free = stage === 'open'; // sem corrente: dá para abrir
   const shown = free && open;
@@ -100,17 +105,25 @@ function CaseSlot({ id, unlocked, fresh, open, closing, disabled, waiting = fals
         {!free && (
           <>
             <span aria-hidden="true" className={`case-chains ${stage === 'unlocking' ? 'is-falling' : ''}`}>
-              <PixelCanvas cacheKey="maleta-correntes" paint={paintCaseChains} w={CASE_PX} h={CASE_PX} className="case-sprite" style={FILL} />
+              {vol ? (
+                <span className="case-sprite case-sprite-vol" style={{ ...FILL, backgroundImage: `url(${vol.chains.url})` }} />
+              ) : (
+                <PixelCanvas cacheKey="maleta-correntes" paint={paintCaseChains} w={CASE_PX} h={CASE_PX} className="case-sprite" style={FILL} />
+              )}
             </span>
             <span aria-hidden="true" className={`case-lock ${stage === 'unlocking' ? 'is-open' : ''}`}>
-              <PixelCanvas
-                cacheKey={`maleta-cadeado-${stage === 'unlocking'}`}
-                paint={() => paintCaseLock(stage === 'unlocking')}
-                w={CASE_PX}
-                h={CASE_PX}
-                className="case-sprite"
-                style={FILL}
-              />
+              {vol ? (
+                <span className="case-sprite case-sprite-vol" style={{ ...FILL, backgroundImage: `url(${vol[stage === 'unlocking' ? 'lock-open' : 'lock'].url})` }} />
+              ) : (
+                <PixelCanvas
+                  cacheKey={`maleta-cadeado-${stage === 'unlocking'}`}
+                  paint={() => paintCaseLock(stage === 'unlocking')}
+                  w={CASE_PX}
+                  h={CASE_PX}
+                  className="case-sprite"
+                  style={FILL}
+                />
+              )}
             </span>
           </>
         )}
@@ -168,6 +181,8 @@ function DifficultyPick({ mode, unlocked, onChange }) {
 const TOKEN_LABEL = { normal: 'BRANCAS', hard: 'PRETAS', inferno: 'PRATAS' };
 
 function LidTokens({ mode, unlocked, onChange }) {
+  const novo = useNovo();
+  const vol = useNovoBack(novo ? 'cases' : null);
   return (
     <div className="lid-tokens" role="radiogroup" aria-label="Dificuldade">
       {['normal', 'hard', 'inferno'].map((id) => {
@@ -187,13 +202,17 @@ function LidTokens({ mode, unlocked, onChange }) {
               onChange(id);
             }}
           >
-            <PixelCanvas
-              cacheKey={`ficha-${id}-${on}-${locked}`}
-              paint={() => paintDifficultyToken(id, { on, locked })}
-              w={TOKEN_SIZE.w}
-              h={TOKEN_SIZE.h}
-              style={FILL}
-            />
+            {vol ? (
+              <span className="case-sprite-vol" style={{ ...FILL, backgroundImage: `url(${vol[`token-${id}${locked ? '-locked' : on ? '-on' : ''}`].url})` }} />
+            ) : (
+              <PixelCanvas
+                cacheKey={`ficha-${id}-${on}-${locked}`}
+                paint={() => paintDifficultyToken(id, { on, locked })}
+                w={TOKEN_SIZE.w}
+                h={TOKEN_SIZE.h}
+                style={FILL}
+              />
+            )}
             <span className="lid-token-name" aria-hidden="true">
               {TOKEN_LABEL[id]}
             </span>
@@ -394,6 +413,9 @@ export default function CaseCounter({ unlocked, seen, blackUnlocked, silverUnloc
   const maleta = selected ? MALETAS[selected] : null;
   const focused = MALETAS[focusId];
   const landscape = useLandscape();
+  // versão 2.50: no visual novo, o balcão em volume (a dificuldade muda a luz por cima, no CSS)
+  const novo = useNovo();
+  const back = useNovoBack(landscape && novo ? 'counter' : null);
 
   const seedField = (
     <label className="seed-field">
@@ -423,14 +445,14 @@ export default function CaseCounter({ unlocked, seen, blackUnlocked, silverUnloc
     const locked = !unlocked.includes(focusId);
     return (
       <div
-        className={`case-scene counter-scene counter-land mode-${mode} ${maleta ? 'is-picked' : ''}`}
+        className={`case-scene counter-scene counter-land mode-${mode} ${maleta ? 'is-picked' : ''} ${back ? 'q-vol' : ''}`}
         onKeyDown={(e) => {
           if (e.target?.tagName === 'INPUT') return;
           if (e.key === 'ArrowRight') focusTo(focus + 1);
           if (e.key === 'ArrowLeft') focusTo(focus - 1);
         }}
       >
-        <LandStage paint={() => paintCounterBack(23, mode)} cacheKey={`land-balcao-${mode}`} pad={COUNTER_PAD} bleed="#060504" label="Balcão de maletas" role="dialog">
+        <LandStage paint={() => paintCounterBack(23, mode)} image={back} cacheKey={`land-balcao-${mode}`} pad={COUNTER_PAD} bleed="#060504" label="Balcão de maletas" role="dialog">
           {/* o fogo subindo do chão nas Peças Prateadas */}
           {mode === 'inferno' && (
             <span aria-hidden="true" className="cl-embers">
