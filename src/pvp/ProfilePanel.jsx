@@ -23,6 +23,7 @@ const faceName = (id) => String(RIVALS[id]?.name ?? id).toUpperCase();
 export default function ProfilePanel({ onClose, onTap }) {
   const p = useOnlineProfile();
   const [tab, setTab] = useState('nivel');
+  const ownedFrames = SHOP_FRAMES.filter((f) => p.ownedItems.includes(`moldura:${f.level}`));
   const face = npcFace(p.selectedNpcId);
   const need = getXpForNextLevel(p.level);
   const pct = need === 0 ? 100 : Math.round((p.xp / need) * 100);
@@ -91,45 +92,44 @@ export default function ProfilePanel({ onClose, onTap }) {
                     type="button"
                     role="radio"
                     aria-checked={on}
-                    aria-label={open ? f.name : `${f.name}: abre no nível ${f.level}`}
+                    aria-label={open ? f.name : `Moldura secreta: abre no nível ${f.level}`}
                     disabled={!open}
                     className={`op-frame ${on ? 'is-on' : ''} ${open ? '' : 'is-locked'}`}
                     onClick={() => equip(f.level)}
                   >
-                    <OnlineAvatar face={face} frame={f.level} size={52} badge={false} />
+                    {/* versão 2.52: a que ainda não abriu é só a silhueta (sem spoiler) */}
+                    {open ? (
+                      <OnlineAvatar face={face} frame={f.level} size={52} badge={false} />
+                    ) : (
+                      <span className="op-secret" aria-hidden="true">
+                        ?
+                      </span>
+                    )}
                     <span className="op-frame-name font-pixel">{open ? f.name : `NV ${f.level}`}</span>
                   </button>
                 );
               })}
             </div>
           )}
-          {tab === 'vendinha' && (
-            <div className="op-grid is-one-row" role="radiogroup" aria-label="Moldura da vendinha">
-              {SHOP_FRAMES.map((f) => {
-                const open = p.ownedItems.includes(`moldura:${f.level}`);
-                const on = p.equippedFrameLevel === f.level;
-                return (
-                  <button
-                    key={f.level}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-label={open ? f.name : `${f.name}: na vendinha, ${f.price} moedas`}
-                    disabled={!open}
-                    className={`op-frame ${on ? 'is-on' : ''} ${open ? '' : 'is-locked'}`}
-                    onClick={() => equip(f.level)}
-                  >
-                    <OnlineAvatar face={face} frame={f.level} size={52} badge={false} />
-                    <span className="op-frame-name font-pixel">{open ? f.name : `VENDINHA · ${f.price}`}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          {tab === 'vendinha' &&
+            (ownedFrames.length ? (
+              <div className="op-grid is-one-row" role="radiogroup" aria-label="Moldura da vendinha">
+                {ownedFrames.map((f) => {
+                  const on = p.equippedFrameLevel === f.level;
+                  return (
+                    <button key={f.level} type="button" role="radio" aria-checked={on} aria-label={f.name} className={`op-frame ${on ? 'is-on' : ''}`} onClick={() => equip(f.level)}>
+                      <OnlineAvatar face={face} frame={f.level} size={52} badge={false} />
+                      <span className="op-frame-name font-pixel">{f.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="op-empty">Nenhuma moldura comprada ainda. A vendinha fica na porta do bar.</p>
+            ))}
           {tab === 'pedras' && (
             <div className="op-grid is-tiles" role="radiogroup" aria-label="Pedras">
-              {[{ id: null, name: 'Padrão (das opções)' }, ...TILE_SKINS].map((t) => {
-                const open = t.id === null || p.ownedItems.includes(`pedra:${t.id}`);
+              {[{ id: null, name: 'Padrão (das opções)' }, ...TILE_SKINS.filter((t) => p.ownedItems.includes(`pedra:${t.id}`))].map((t) => {
                 const on = (p.equippedTileSkin ?? null) === t.id;
                 return (
                   <button
@@ -137,9 +137,8 @@ export default function ProfilePanel({ onClose, onTap }) {
                     type="button"
                     role="radio"
                     aria-checked={on}
-                    aria-label={open ? t.name : `${t.name}: na vendinha, ${t.price} moedas`}
-                    disabled={!open}
-                    className={`op-frame op-tile ${on ? 'is-on' : ''} ${open ? '' : 'is-locked'}`}
+                    aria-label={t.name}
+                    className={`op-frame op-tile ${on ? 'is-on' : ''}`}
                     onClick={() => {
                       onTap?.();
                       updateOnlineProfile({ equippedTileSkin: t.id });
@@ -151,7 +150,7 @@ export default function ProfilePanel({ onClose, onTap }) {
                         <DominoTile values={[2, 2]} orientation="vertical" unit={18} depth={3} still />
                       </span>
                     </TileSkinContext.Provider>
-                    <span className="op-frame-name font-pixel">{open ? t.name : `VENDINHA · ${t.price}`}</span>
+                    <span className="op-frame-name font-pixel">{t.name}</span>
                   </button>
                 );
               })}
@@ -159,7 +158,7 @@ export default function ProfilePanel({ onClose, onTap }) {
           )}
           <div className="op-foot">
             {tab === 'pedras' ? (
-              <span className="op-hint">As pedras valem nas mesas online.</span>
+              <span className="op-hint">As pedras valem nas mesas online. Outras, na vendinha.</span>
             ) : (
               <button type="button" className={`op-none font-pixel ${p.equippedFrameLevel === 0 ? 'is-on' : ''}`} aria-pressed={p.equippedFrameLevel === 0} onClick={() => equip(0)}>
                 SEM MOLDURA

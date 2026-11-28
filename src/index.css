@@ -30969,3 +30969,33 @@ html[data-topview] .emote-pick {
     min-height: 170px;
   }
 }
+
+/* versão 2.52: o que ainda não é seu fica escondido no perfil (a silhueta da moldura) */
+.op-secret {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: rgba(232, 236, 223, 0.35);
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 0 0 4px rgba(0, 0, 0, 0.55),
+    0 0 0 5px rgba(232, 236, 223, 0.12);
+}
+.op-empty {
+  padding: 24px 8px;
+  font-family: var(--font-term);
+  font-size: 16px;
+  color: rgba(232, 236, 223, 0.6);
+  text-align: center;
+}
+.op-frames .op-empty {
+  min-height: 186px;
+}
+@media (max-height: 400px) {
+  .op-frames .op-empty {
+    min-height: 170px;
+  }
+}

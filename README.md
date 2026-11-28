@@ -172,6 +172,12 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 2.52.1: sem spoiler no perfil
+
+- No PERFIL, as molduras de nível que ainda não abriram aparecem só como silhueta (o "?" e o
+  nível que falta); a aba DA VENDINHA e a aba PEDRAS mostram só o que você comprou (a vitrine
+  inteira fica na vendinha).
+
 ### 2.52.0: a vendinha do online
 
 - Na calçada da mesa online, a porta do Bar do Tio Zé (com a placa VENDINHA pendurada) abre a
