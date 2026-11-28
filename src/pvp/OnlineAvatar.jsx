@@ -1,6 +1,6 @@
 import RivalAvatar from '../components/RivalAvatar.jsx';
 import { frameOf, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
-import { useOnlineProfile } from './onlineProfile.js';
+import { frameClass, useOnlineProfile } from './onlineProfile.js';
 
 /**
  * Versão 2.51: o retrato de um jogador online dentro da moldura que ele equipou (Lv 5 a 50) e,
@@ -20,12 +20,6 @@ export function OnlineAvatar({ face, name = '', frame = 0, level = null, size = 
       )}
     </span>
   );
-}
-
-/** As classes da moldura ("online-frame frame-lv25"), para pôr num retrato que já existe. */
-export function frameClass(frame) {
-  const f = frameOf(frame);
-  return f ? `online-frame frame-lv${f.level}` : '';
 }
 
 /**

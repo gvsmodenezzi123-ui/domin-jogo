@@ -1,7 +1,8 @@
 import { ONLINE_TILE_NAMES } from '../engine/progress.js';
 import { useState } from 'react';
 import RivalAvatar from '../components/RivalAvatar.jsx';
-import { FrameFx, LevelBadge, frameClass } from '../pvp/OnlineAvatar.jsx';
+import { FrameFx, LevelBadge } from '../pvp/OnlineAvatar.jsx';
+import { frameClass } from '../pvp/onlineProfile.js';
 import { mapOf, stepMap } from '../data/tableMaps.js';
 import { loadCollection } from '../engine/progress.js';
 import { TentoCap } from '../components/TentoCap.jsx';

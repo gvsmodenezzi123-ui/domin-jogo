@@ -4,7 +4,7 @@
  * Cada partida rende uma vez só (`claimMatchReward` guarda a chave da partida).
  */
 import { useSyncExternalStore } from 'react';
-import { applyMatchReward, calculateMatchReward, loadOnlineProfile, profilePayload, saveOnlineProfile } from '../engine/onlineProgression.js';
+import { applyMatchReward, calculateMatchReward, frameOf, loadOnlineProfile, profilePayload, saveOnlineProfile } from '../engine/onlineProgression.js';
 import { readJson, writeJson } from '../engine/storage.js';
 import { TABLE_FACES } from '../table/seats.js';
 
@@ -67,4 +67,10 @@ export function claimMatchReward(key, { won, mode, playerCount, betAmount, winne
   writeJson(CLAIMED_KEY, { ...Object.fromEntries(keys.map((k) => [k, claimed[k]])), [key]: summary });
   for (const fn of listeners) fn();
   return summary;
+}
+
+/** As classes da moldura ("online-frame frame-lv25"), para pôr num retrato que já existe. */
+export function frameClass(frame) {
+  const f = frameOf(frame);
+  return f ? `online-frame frame-lv${f.level}` : '';
 }

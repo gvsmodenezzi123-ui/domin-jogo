@@ -8,7 +8,8 @@ import { FAR_X, RODA_SIDES, SEAT_RAIL, landCorners, seatBust, seatUnit, sideFigu
 import CoinCount from '../components/CoinCount.jsx';
 import { HeartsBar, PixelHeart } from '../components/PixelHeart.jsx';
 import RivalAvatar from '../components/RivalAvatar.jsx';
-import { FrameFx, LevelBadge, frameClass } from '../pvp/OnlineAvatar.jsx';
+import { FrameFx, LevelBadge } from '../pvp/OnlineAvatar.jsx';
+import { frameClass } from '../pvp/onlineProfile.js';
 import { TentoCap, TentosBar } from '../components/TentoCap.jsx';
 import { ordinal, plateName } from './seats.js';
 import { SeatGesture } from './EmoteBar.jsx';

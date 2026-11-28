@@ -4,8 +4,8 @@ import RivalAvatar from '../components/RivalAvatar.jsx';
 import { TentoCap } from '../components/TentoCap.jsx';
 import { useState } from 'react';
 import { colorOf, ordinal, plateName, seatsFrom } from './seats.js';
-import { claimMatchReward } from '../pvp/onlineProfile.js';
-import { FrameFx, LocalXpBar, RewardSummary, frameClass } from '../pvp/OnlineAvatar.jsx';
+import { claimMatchReward, frameClass } from '../pvp/onlineProfile.js';
+import { FrameFx, LocalXpBar, RewardSummary } from '../pvp/OnlineAvatar.jsx';
 
 /**
  * Versão 2.51: o que a roda online rende a você (uma vez por partida). Só conta gente: os bots não
