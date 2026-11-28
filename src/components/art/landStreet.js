@@ -1,8 +1,8 @@
 /**
  * Versão 2.11: a mesa online deitada, pintada do zero (500 × 225 px e a sobra). A calçada em
- * frente ao boteco, de noite e com chuva: o muro ocre à esquerda, o poste,
- * o orelhão (é por ele que se chama quem está longe), a fachada do bar com a porta de enrolar
- * meio aberta e a luz de dentro vazando, a calçada de pedra portuguesa em ondas, o meio-fio e o
+ * frente ao boteco, de noite e com chuva: o muro ocre à esquerda (versão 2.51: livre para os
+ * cartazes dos modos), o poste na esquina, a fachada do bar com a porta de enrolar meio aberta e
+ * a luz de dentro vazando, a calçada de pedra portuguesa em ondas, o meio-fio e o
  * asfalto molhado. O cavalete de giz na frente da porta é onde ficam o criar, o código e o
  * entrar (em HTML, na ardósia).
  */
@@ -23,7 +23,8 @@ const Y1 = H + PY;
 const BLACK = [0, 0, 0];
 
 /** A ardósia do cavalete (px da pintura): o HTML escreve aqui dentro. */
-export const STREET_GEO = Object.freeze({ board: { x0: 304, y0: 30, x1: 490, y1: 184 }, walk: 156, curb: 200 });
+// versão 2.51: o cavalete encolheu para a direita (o muro fica para os cartazes dos modos)
+export const STREET_GEO = Object.freeze({ board: { x0: 361, y0: 32, x1: 492, y1: 180 }, walk: 156, curb: 200, door: { x0: 280, x1: 350, open: 88 } });
 
 const FRAME = { hi: hex('#a8743e'), mid: hex('#764822'), lo: hex('#4a2a12'), deep: hex('#221207') };
 
@@ -46,40 +47,9 @@ function ochreWall(b, r, x0, y0, x1, y1) {
   b.rect(x0, y1 - 8, x1 - x0, 1, hex('#8a7050'));
 }
 
-/** O orelhão: o poste, a concha laranja de fibra e o telefone cinza com o fone no gancho. */
-function orelhao(b, G, cx, walk) {
-  const top = 66;
-  b.rect(cx - 2, top + 30, 4, walk - top - 30, hex('#5a5e62'));
-  b.rect(cx - 2, top + 30, 1, walk - top - 30, hex('#9aa0a4'));
-  b.rect(cx - 6, walk - 3, 12, 3, hex('#3a3e40'));
-  // a concha (meia casca de ovo, vista de frente e um pouco de lado)
-  for (let y = 0; y < 40; y += 1) {
-    const half = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 22) / 24) ** 2)) * 22);
-    for (let x = -half; x <= half; x += 1) {
-      const t = (x + half) / (2 * half + 1);
-      let c = mixRgb(hex('#ffa040'), hex('#c85a14'), t * 0.9 + (y / 40) * 0.2);
-      if (x === -half || x === half || y === 0) c = hex('#6a2a08');
-      b.put(cx + x, top + y, c);
-    }
-  }
-  // o oco da concha, escuro, e a luzinha lá dentro
-  b.ellipse(cx, top + 26, 15, 13, hex('#2a1408'));
-  G.rect(cx - 6, top + 14, 12, 1, hex('#fff4dc'));
-  // o telefone
-  b.rect(cx - 6, top + 18, 12, 18, hex('#8a9094'));
-  b.rect(cx - 6, top + 18, 12, 1, hex('#c8d0d4'));
-  b.rect(cx - 4, top + 22, 8, 6, hex('#3a3e40'));
-  for (let k = 0; k < 3; k += 1) for (let j = 0; j < 3; j += 1) b.put(cx - 3 + j * 3, top + 23 + k * 2, hex('#c8d0d4'));
-  b.rect(cx - 8, top + 19, 3, 13, hex('#2a2c2e'));
-  b.rect(cx - 8, top + 19, 1, 13, hex('#5a5e62'));
-  b.line(cx - 7, top + 32, cx - 3, top + 40, hex('#1a1a1a'));
-  b.line(cx - 3, top + 40, cx + 1, top + 36, hex('#1a1a1a'));
-  // o brilho de fibra molhada
-  b.line(cx - 14, top + 10, cx - 6, top + 4, hex('#ffd8a0'), 0.8);
-}
 
 /** A fachada do bar: azulejo azul embaixo, a placa em cima e a porta de enrolar meio aberta. */
-function barFront(b, r, G, x0, x1, walk) {
+function barFront(b, r, G, x0, x1, walk, door) {
   // a parede de cima (reboco azul) e o azulejo de baixo
   for (let y = 0; y < walk; y += 1) for (let x = x0; x < x1; x += 1) b.put(x, y, mixRgb(hex('#3a5a7a'), hex('#2a4058'), (r() - 0.5) * 0.2 + 0.5));
   for (let y = 100; y < walk; y += 6) {
@@ -101,9 +71,9 @@ function barFront(b, r, G, x0, x1, walk) {
     G.rect(lx - 3, 4, 6, 1, hex('#fff2cc'));
   }
   // a porta de enrolar: as lâminas de aço em cima, a fresta aberta embaixo com a luz de dentro
-  const dx0 = x0 + 40;
-  const dx1 = x1 - 20;
-  const open = 108;
+  const dx0 = door.x0;
+  const dx1 = door.x1;
+  const open = door.open;
   b.rect(dx0 - 4, 32, dx1 - dx0 + 8, walk - 32, hex('#2a2c2e'));
   for (let y = 34; y < open; y += 1) {
     const c = (y - 34) % 4 === 0 ? hex('#4a4e52') : (y - 34) % 4 === 1 ? hex('#8a9094') : hex('#6a7074');
@@ -116,17 +86,28 @@ function barFront(b, r, G, x0, x1, walk) {
       G.put(x, y, mixRgb(hex('#ffd58a'), hex('#c87a2a'), t * 0.8 + (bayer(x, y) - 0.5) * 0.15));
     }
   }
-  // gente lá dentro, contra a luz: duas silhuetas na mesa e as pernas das banquetas
-  for (const [px, pw] of [
-    [dx0 + 22, 12],
-    [dx0 + 70, 14],
-  ]) {
-    b.rect(px, open + 6, pw, walk - open - 6, hex('#3a2010'));
-    b.ellipse(px + pw / 2, open + 4, 4, 5, hex('#3a2010'));
+  // a prateleira do fundo com as garrafas, contra a luz
+  b.rect(dx0, open + 14, dx1 - dx0, 1, hex('#3a2010'));
+  for (let i = 0; i < 8; i += 1) {
+    const bx = dx0 + 4 + i * 8 + (i % 3);
+    const bh = 4 + ((i * 7) % 3);
+    b.rect(bx, open + 14 - bh, 3, bh, hex('#3a2010'));
+    b.rect(bx + 1, open + 14 - bh - 2, 1, 2, hex('#3a2010'));
   }
-  b.rect(dx0 + 40, open + 26, 24, 3, hex('#3a2010'));
-  b.rect(dx0 + 44, open + 29, 2, walk - open - 29, hex('#3a2010'));
-  b.rect(dx0 + 58, open + 29, 2, walk - open - 29, hex('#3a2010'));
+  // gente lá dentro: duas silhuetas na mesa e as pernas da mesinha
+  for (const [px, pw] of [
+    [dx0 + 9, 12],
+    [dx0 + 50, 13],
+  ]) {
+    b.rect(px, open + 26, pw, walk - open - 26, hex('#3a2010'));
+    b.rect(px + 1, open + 24, pw - 2, 2, hex('#3a2010'));
+    b.ellipse(px + pw / 2, open + 20, 4, 4, hex('#3a2010'));
+  }
+  b.rect(dx0 + 23, open + 36, 24, 2, hex('#3a2010'));
+  b.rect(dx0 + 27, open + 38, 1, walk - open - 38, hex('#3a2010'));
+  b.rect(dx0 + 42, open + 38, 1, walk - open - 38, hex('#3a2010'));
+  b.rect(dx0 + 35, open + 2, 1, 8, hex('#3a2010'));
+  G.rect(dx0 + 34, open + 10, 3, 2, hex('#fff4dc'));
 }
 
 /** A calçada de pedra portuguesa em ondas pretas e brancas, o meio-fio e o asfalto molhado. */
@@ -152,8 +133,8 @@ function sidewalk(b, r, G, walk, curb) {
   for (let y = curb + 6; y < Y1; y += 1) for (let x = X0; x < X1; x += 1) b.put(x, y, mixRgb(hex('#2e2c32'), hex('#3e3c44'), r() * 0.6));
   // as poças refletindo o poste e a porta
   for (const [cx, cy, rx, color] of [
-    [176, curb + 22, 40, '#ffc870'],
-    [396, curb + 30, 60, '#ffb850'],
+    [166, curb + 22, 40, '#ffc870'],
+    [315, curb + 30, 50, '#ffb850'],
   ]) {
     for (let y = cy - 5; y <= cy + 5; y += 1) {
       for (let x = cx - rx; x <= cx + rx; x += 1) {
@@ -190,36 +171,31 @@ export function paintStreetBack(seed = 17) {
   const b = shifted(raw, PX, PY);
   const r = rngOf(seed);
   const G = glowLayer(raw, PX, PY);
-  const { board, walk, curb } = STREET_GEO;
+  const { board, walk, curb, door } = STREET_GEO;
   // o céu de chuva e o alto dos prédios
   for (let y = -PY; y < 0; y += 1) for (let x = X0; x < X1; x += 1) G.put(x, y, mixRgb(hex('#141c2c'), hex('#0a0e18'), (y + PY) / PY + (bayer(x, y) - 0.5) * 0.2));
   // o muro ocre com a janela gradeada e os lambe-lambes
-  ochreWall(b, r, X0, 0, 300, walk);
-  // um lambe-lambe velho perto do poste
-  b.rect(205, 100, 25, 22, hex('#d8c8a0'));
-  pixelText(b, 'SAMBA', 207, 104, hex('#9a1a10'));
-  pixelText(b, 'SEXTA', 207, 112, hex('#2a1a08'));
-  b.rect(224, 116, 6, 6, hex('#7a5a2a'));
-  // o poste e o orelhão
-  b.rect(196, 18, 4, walk - 18, hex('#2a2c2e'));
-  b.rect(196, 18, 1, walk - 18, hex('#5a5e62'));
-  b.line(198, 18, 216, 10, hex('#2a2c2e'));
-  b.line(198, 19, 216, 11, hex('#2a2c2e'));
-  b.rect(212, 8, 18, 4, hex('#3a3c3e'));
-  G.rect(214, 12, 14, 2, hex('#ffd27a'));
-  orelhao(b, G, 254, walk);
+  // versão 2.51: o muro livre para os cartazes dos modos e o poste na esquina do bar, com a luz
+  // virada para eles
+  ochreWall(b, r, X0, 0, 264, walk);
+  b.rect(244, 20, 4, walk - 20, hex('#2a2c2e'));
+  b.rect(244, 20, 1, walk - 20, hex('#5a5e62'));
+  b.line(246, 22, 232, 13, hex('#2a2c2e'));
+  b.line(232, 13, 194, 10, hex('#2a2c2e'));
+  b.line(232, 14, 194, 11, hex('#2a2c2e'));
+  b.rect(177, 9, 18, 4, hex('#3a3c3e'));
+  G.rect(179, 13, 14, 2, hex('#ffd27a'));
   // a fachada do bar à direita
-  barFront(b, r, G, 300, X1, walk);
+  barFront(b, r, G, 264, X1, walk, door);
   sidewalk(b, r, G, walk, curb);
   chalkStand(G.solid(), r, board, walk);
   const lights = [
-    { x: 221, y: 14, r: 230, c: [1, 0.74, 0.42], k: 1.25, cone: 0.8, out: 0.25 },
-    { x: 410, y: 140, r: 200, c: [1, 0.72, 0.4], k: 0.9 },
-    { x: 254, y: 82, r: 70, c: [1, 0.95, 0.85], k: 0.5 },
-    { x: 397, y: 2, r: 110, c: [1, 0.9, 0.7], k: 0.7, cone: 1.1, out: 0.2 },
+    { x: 186, y: 14, r: 240, c: [1, 0.74, 0.42], k: 1.25, cone: 0.8, out: 0.25 },
+    { x: 315, y: 130, r: 150, c: [1, 0.72, 0.4], k: 0.9 },
+    { x: 400, y: 2, r: 110, c: [1, 0.9, 0.7], k: 0.7, cone: 1.1, out: 0.2 },
   ];
   relight(raw, lights, { ambient: [0.13, 0.15, 0.24], mask: G.mask, ox: PX, oy: PY });
-  halo(raw, 221 + PX, 13 + PY, 40, [255, 210, 130], 0.55, 1.5);
+  halo(raw, 186 + PX, 13 + PY, 40, [255, 210, 130], 0.55, 1.5);
   vignetteBox(raw, PX, PY, W, H, 0.55, 0.45);
   return { w: raw.w, h: raw.h, data: raw.data };
 }

@@ -20836,289 +20836,507 @@
   cursor: default;
 }
 
-/* --- a mesa online: a calçada em frente ao bar, o orelhão e o cavalete (art/landStreet.js) */
+/* --- a mesa online deitada (versão 2.51, refeita): a calçada do Bar do Tio Zé (art/landStreet.js
+ * e o fundo em volume). No muro, os dois cartazes dos modos; embaixo, a carteirinha; no
+ * cavalete (ardósia 734..972 × 76..348), as ações do modo escolhido. */
 .pvp-lobby-land .land-stage-wrap {
   z-index: 55;
 }
 
-.ol-net {
+.oh-head {
   position: absolute;
-  right: 20px;
-  top: 14px;
+  left: 24px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
-
-.ol-title {
-  position: absolute;
-  left: 30px;
-  top: 26px;
-  width: 350px;
+/* as teclas de dominó daqui são menores que as dos menus: o texto acompanha */
+.oh .tl-key-label,
+.oh-rules-card .tl-key-label {
+  font-size: 11px;
+}
+.oh .tl-key.is-ivory .tl-key-label,
+.oh-rules-card .tl-key.is-ivory .tl-key-label {
+  font-size: 12px;
+}
+.oh .tl-key-note {
+  font-size: 13px;
+}
+.oh .tl-key-text {
+  right: 10px;
+}
+.oh-title {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
   font-family: var(--font-pixel);
-  font-size: 22px;
+  font-size: 15px;
   line-height: 1;
   color: #ffe9b8;
   text-shadow:
     0 0 2px #fff,
-    0 0 10px rgba(255, 170, 60, 0.75),
+    0 0 10px rgba(255, 170, 60, 0.7),
     0 3px 0 #2a1204;
 }
-
-.ol-title span {
+.oh-title span {
   font-family: var(--font-term);
-  font-size: 18px;
-  line-height: 1.05;
+  font-size: 15px;
+  line-height: 1;
   color: #e6dcc4;
   text-shadow: 0 2px 0 #000;
 }
 
-.ol-modes {
+/* os cartazes de lambe-lambe no muro */
+.oh-modes {
   position: absolute;
-  left: 30px;
-  top: 148px;
+  left: 24px;
+  top: 66px;
   display: flex;
-  gap: 8px;
+  gap: 18px;
 }
-
-.tl-key.ol-mode .tl-key-label {
-  font-size: 11px;
-}
-
-.ol-name {
-  position: absolute;
-  left: 30px;
-  top: 212px;
-  width: 348px;
+.oh-poster {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  width: 220px;
+  height: 236px;
+  padding: 6px 2px 0;
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: 16px;
+  border-image: var(--mv-poster) 20 fill / 16px round;
+  background: none;
+  image-rendering: pixelated;
+  color: #241608;
+  cursor: pointer;
+  transform: rotate(-1.4deg);
+  filter: brightness(0.7) saturate(0.75);
+  transition:
+    transform 0.16s steps(3),
+    filter 0.16s steps(3);
 }
-
-.ol-label {
+.oh-poster.is-roda {
+  transform: rotate(1.2deg);
+}
+.oh-poster:not(.is-on):hover,
+.oh-poster:not(.is-on):focus-visible {
+  filter: brightness(0.8) saturate(0.85);
+}
+.oh-poster.is-on {
+  transform: translateY(-3px) rotate(0deg);
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.38)) brightness(1.04);
+}
+.oh-poster:disabled {
+  cursor: default;
+}
+.oh-pin {
+  position: absolute;
+  top: -12px;
+  width: 16px;
+  height: 16px;
+  background: var(--mv-pin) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.oh-pin.is-l {
+  left: -4px;
+}
+.oh-pin.is-r {
+  right: -4px;
+}
+.oh-poster-kicker {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 0.08em;
+}
+.oh-poster-title {
+  margin-top: 4px;
+  font-family: var(--font-pixel);
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #b0281c;
+  text-shadow: 2px 2px 0 #241608;
+}
+.oh-poster-art {
+  display: block;
+  width: 184px;
+  height: 112px;
+  margin: 4px 0 2px;
+  image-rendering: pixelated;
+}
+.oh-poster-text {
+  font-family: var(--font-term);
+  font-size: 15px;
+  line-height: 0.95;
+  text-align: center;
+}
+.oh-poster-tags {
+  margin-top: auto;
+  padding-bottom: 5px;
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  letter-spacing: 0.06em;
+  color: #b0281c;
+}
+.oh-stamp {
+  position: absolute;
+  right: -8px;
+  top: 118px;
+  padding: 3px 5px 2px;
   font-family: var(--font-pixel);
   font-size: 8px;
-  letter-spacing: 0.06em;
-  color: #ffd98a;
-  text-shadow: 0 2px 0 #000;
+  color: #b0281c;
+  border: 2px solid #b0281c;
+  background: rgba(239, 224, 184, 0.75);
+  transform: rotate(-12deg);
+  animation: oh-stamp 0.22s steps(3) both;
+}
+@keyframes oh-stamp {
+  from {
+    transform: rotate(-12deg) scale(1.8);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-12deg) scale(1);
+    opacity: 1;
+  }
 }
 
-.ol-name-input {
-  padding: 8px 12px;
+/* a carteirinha, numa tábua na calçada */
+.oh-me {
+  position: absolute;
+  left: 24px;
+  top: 322px;
+  width: 458px;
+  height: 76px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+  border-style: solid;
+  border-width: 10px;
+  border-image: var(--mv-plank-pinho) 8 fill / 10px round;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5));
+}
+.oh-me-face {
+  flex: none;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.oh-me-name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+.oh-me-label {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  color: #ffe9a8;
+  text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+}
+.oh-me-input {
+  width: 100%;
+  padding: 3px 8px;
   font-family: var(--font-term);
-  font-size: 24px;
+  font-size: 20px;
   color: #2a1a08;
   background: linear-gradient(180deg, #f4ead2, #ddcaa0);
   border: 2px solid #2a1a08;
   border-radius: 0;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.12);
   outline: none;
 }
-
-.ol-name-input::placeholder {
+.oh-me-input::placeholder {
   color: rgba(42, 26, 8, 0.45);
 }
-
-.ol-name-input:focus {
+.oh-me-input:focus {
   border-color: #b8261c;
 }
-
-.ol-name-input:disabled {
+.oh-me-input:disabled {
   opacity: 0.7;
 }
-
-.ol-warn {
-  position: absolute;
-  left: 30px;
-  top: 292px;
-  width: 348px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-family: var(--font-term);
-  font-size: 16px;
-  line-height: 1.05;
-  color: #e6dcc4;
-  text-shadow: 0 2px 0 #000;
+.oh-me-btn {
+  flex: none;
 }
 
-.ol-warn a {
-  color: #8fd6ff;
-  text-decoration: underline;
-}
-
-.ol-error {
+/* o cavalete: tudo em giz na ardósia */
+.oh-board {
   position: absolute;
-  left: 30px;
-  top: 300px;
-  width: 348px;
-  padding: 6px 10px;
-  font-family: var(--font-term);
-  font-size: 18px;
-  line-height: 1.05;
-  color: #ffd2c8;
-  background: rgba(90, 10, 6, 0.75);
-  border: 2px solid #1a0402;
-}
-
-.ol-back {
-  position: absolute;
-  left: 30px;
-  top: 388px;
-}
-
-/* a ardósia do cavalete (616..972 × 68..360) */
-.ol-board {
-  position: absolute;
-  left: 628px;
-  top: 74px;
-  width: 332px;
-  height: 280px;
+  left: 736px;
+  top: 78px;
+  width: 234px;
+  height: 268px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
+  color: #e8ecdf;
 }
-
-.ol-board-head {
+.oh-net {
+  position: absolute;
+  left: 742px;
+  top: 82px;
+  z-index: 2;
+}
+.oh-board-head {
   font-family: var(--font-pixel);
   font-size: 11px;
   color: #ffe9a8;
   text-shadow: 0 0 6px rgba(255, 233, 168, 0.25);
 }
-
-.ol-or {
-  font-family: var(--font-term);
-  font-size: 18px;
-  line-height: 1;
-  color: rgba(232, 236, 223, 0.7);
+.oh-label {
+  margin-top: 2px;
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  letter-spacing: 0.08em;
+  color: rgba(232, 236, 223, 0.65);
 }
-
-.ol-code {
+.oh-bets {
   display: flex;
-  align-items: baseline;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   gap: 4px;
-  width: 330px;
-  padding: 2px 0 4px;
-  border-bottom: 2px dashed rgba(232, 236, 223, 0.55);
-  font-family: var(--font-term);
-  font-size: 30px;
-  line-height: 1;
 }
-
-.ol-code-prefix {
+.oh-bets-row {
+  display: flex;
+  gap: 4px;
+}
+.oh-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 43px;
+  padding: 3px 0 2px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.oh-chip-art {
+  width: 24px;
+  height: 24px;
+  background: var(--chip) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  transition: transform 0.12s steps(3);
+}
+.oh-chip.is-amistosa { --chip: var(--chip-amistosa); }
+.oh-chip.is-baixa { --chip: var(--chip-baixa); }
+.oh-chip.is-media { --chip: var(--chip-media); }
+.oh-chip.is-alta { --chip: var(--chip-alta); }
+.oh-chip.is-pesada { --chip: var(--chip-pesada); }
+.oh-chip b {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  font-weight: normal;
+  color: rgba(232, 236, 223, 0.8);
+}
+.oh-chip.is-on {
+  outline: 2px dashed rgba(255, 233, 168, 0.85);
+  outline-offset: -1px;
+}
+.oh-chip.is-on .oh-chip-art {
+  transform: translateY(-2px);
+}
+.oh-chip.is-on b {
+  color: #ffe9a8;
+}
+.oh-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.3;
+}
+.oh-bets-note {
+  font-family: var(--font-pixel);
+  font-size: 6px;
   color: #9fe08a;
 }
-
-.ol-code-input {
-  width: 120px;
+.oh-main {
+  margin-top: 4px;
+}
+.oh-or {
+  font-family: var(--font-term);
+  font-size: 15px;
+  line-height: 1;
+  color: rgba(232, 236, 223, 0.65);
+}
+.oh-join {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.oh-code {
+  display: flex;
+  align-items: baseline;
+  padding-bottom: 2px;
+  border-bottom: 2px dashed rgba(232, 236, 223, 0.55);
+  font-family: var(--font-term);
+  font-size: 24px;
+  line-height: 1;
+}
+.oh-code-prefix {
+  color: #9fe08a;
+}
+.oh-code-input {
+  width: 66px;
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   color: #f4ecd2;
   outline: none;
 }
-
-.ol-code-input::placeholder {
+.oh-code-input::placeholder {
   color: rgba(244, 236, 210, 0.35);
 }
-
-.ol-text-btn {
+.tl-key.oh-sit .tl-key-label {
+  font-size: 9px;
+}
+.oh-link {
+  margin-top: 2px;
   padding: 4px;
   border: 0;
   background: none;
   font-family: var(--font-pixel);
-  font-size: 8px;
+  font-size: 7px;
   color: #ffd98a;
   text-shadow: 0 2px 0 #000;
+  cursor: pointer;
 }
-
-.ol-hint {
+.oh-need {
+  margin-top: 2px;
   font-family: var(--font-term);
-  font-size: 17px;
-  line-height: 1.05;
+  font-size: 15px;
+  color: #ffb8a4;
+}
+.oh-tip {
+  margin-top: 2px;
+  font-family: var(--font-term);
+  font-size: 15px;
+  color: rgba(232, 236, 223, 0.6);
+}
+.oh-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
   text-align: center;
-  color: rgba(232, 236, 223, 0.8);
 }
-
-.ol-setup {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 330px;
-}
-
-.ol-setup-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ol-setup-row .ol-label {
-  color: rgba(232, 236, 223, 0.75);
-}
-
-.ol-seg {
-  display: flex;
-  gap: 4px;
-}
-
-.ol-seg-btn {
-  flex: 1;
-  padding: 5px 0;
+.oh-room-id {
   font-family: var(--font-pixel);
-  font-size: 9px;
-  color: #e8ecdf;
-  background: none;
-  border: 2px solid rgba(232, 236, 223, 0.25);
-  border-radius: 0;
-}
-
-.ol-seg-btn.is-on {
-  color: #1a120a;
-  background: #ffe9a8;
-  border-color: #ffe9a8;
-}
-
-.ol-setup-go {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 4px;
-}
-
-.ol-host {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 330px;
-}
-
-.ol-room-id {
-  font-family: var(--font-pixel);
-  font-size: 26px;
+  font-size: 22px;
   line-height: 1.1;
   letter-spacing: 0.06em;
   color: #9fe08a;
   text-shadow: 0 0 10px rgba(159, 224, 138, 0.35);
 }
-
-.ol-status {
+.oh-status {
   font-family: var(--font-term);
-  font-size: 19px;
+  font-size: 17px;
   color: #e8ecdf;
 }
-
-.ol-rules {
+.oh-rules,
+.oh-hint {
+  font-family: var(--font-term);
+  font-size: 14px;
+  line-height: 1;
+  color: rgba(232, 236, 223, 0.72);
+}
+.oh-error {
+  padding: 5px 8px;
+  font-family: var(--font-term);
+  font-size: 15px;
+  line-height: 1;
+  color: #ffd2c8;
+  background: rgba(90, 10, 6, 0.6);
+  border: 1px dashed rgba(255, 180, 160, 0.6);
+}
+.oh-site {
   font-family: var(--font-term);
   font-size: 16px;
-  line-height: 1.05;
+  color: #8fd6ff;
+  text-decoration: underline;
+}
+
+/* as regras do duelo, numa lousa por cima da calçada */
+.oh-rules-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(580px, 96vw);
+  max-height: 94vh;
+  padding: 14px 18px;
+}
+.oh-rules-card h2 {
+  font-size: 11px;
   text-align: center;
-  color: rgba(232, 236, 223, 0.7);
+}
+.oh-rules-rows {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 8px 12px;
+}
+.oh-rules-row {
+  display: contents;
+}
+.oh-rules-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: rgba(232, 236, 223, 0.75);
+}
+.oh-rules-tip {
+  font-family: var(--font-term);
+  font-size: 15px;
+  color: rgba(232, 236, 223, 0.6);
+  text-align: center;
+}
+.oh-rules-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ol-seg {
+  display: flex;
+  gap: 4px;
+}
+.ol-seg-btn {
+  flex: 1;
+  padding: 5px 0;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #e8ecdf;
+  background: none;
+  border: 2px solid rgba(232, 236, 223, 0.25);
+  border-radius: 0;
+}
+.ol-seg-btn.is-on {
+  color: #1a120a;
+  background: #ffe9a8;
+  border-color: #ffe9a8;
+}
+@media (max-height: 400px) {
+  .oh-rules-card {
+    gap: 7px;
+    padding: 10px 14px;
+  }
+  .oh-rules-rows {
+    gap: 6px 10px;
+  }
 }
 
 /* --- o saguão da roda: o salão dos fundos visto de cima (art/landRoom.js) ---------------- */
@@ -29503,7 +29721,9 @@ html[data-topview] .emote-pick {
 :root[data-ui='novo'].mv-vol .mml-board,
 :root[data-ui='novo'].mv-vol .pl-board,
 :root[data-ui='novo'].mv-vol .chalkboard.round-card,
-:root[data-ui='novo'].mv-vol .chalkboard.unlock-board {
+:root[data-ui='novo'].mv-vol .chalkboard.unlock-board,
+:root[data-ui='novo'].mv-vol .chalkboard.online-profile,
+:root[data-ui='novo'].mv-vol .chalkboard.oh-rules-card {
   background: none;
   border: 12px solid transparent;
   border-image: var(--mv-lousa) 24 fill / 24px round;
@@ -30120,17 +30340,6 @@ html[data-topview] .emote-pick {
 }
 .online-bet:disabled .online-bet-chip {
   opacity: 0.5;
-}
-.ol-bets {
-  position: absolute;
-  left: 30px;
-  top: 290px;
-  width: 348px;
-}
-.ol-profile {
-  position: absolute;
-  left: 200px;
-  top: 388px;
 }
 .pvp-bets {
   margin-top: 8px;

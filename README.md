@@ -192,6 +192,12 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 - A roda passa a ser o Clássico: 7 pedras para cada um com 2, 3 e 4 (com 4, sem dorme: sem
   jogada, passa a vez) e 5 com 5.
 - Protocolo do duelo 4 e da roda 5 (o perfil no HELLO e a aposta na configuração).
+- A tela da mesa online deitada foi refeita: na calçada do Bar do Tio Zé (o fundo em volume e o
+  pintado foram refeitos, com a porta do bar aberta e o povo jogando lá dentro), os dois modos são
+  cartazes de lambe-lambe no muro, com gravuras próprias em duas tintas (o escolhido fica na luz
+  do poste, com o carimbo); embaixo, a carteirinha (o retrato com a moldura, o apelido e o
+  PERFIL); no cavalete, o que se faz no modo escolhido (a aposta em fichas, abrir a mesa, o
+  código para sentar e o treino). As regras do duelo abrem numa lousa por cima.
 
 ### 2.50.0: os menus em volume
 

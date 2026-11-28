@@ -513,6 +513,146 @@ def badge():
     return t
 
 
+# ------------------------------------------------------------------------------------------
+# versão 2.51: as gravuras dos cartazes dos modos (impressão de lambe-lambe em duas tintas,
+# preta e vermelha, com retícula; o papel é o do cartaz, então o fundo fica transparente)
+INK = hx('241608')
+RED = hx('b0281c')
+PAPER = hx('efe0b8')
+IW, IH = 92, 56
+
+
+def halftone(x, y, k):
+    """a retícula da tinta: k = 0 (nada) a 1 (chapado)."""
+    m = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+    return (m[y % 4][x % 4] + 0.5) / 16 < k
+
+
+def tile_rot(t, cx, cy, ang, a, b, w=18, h=34):
+    """uma pedra de dominó girada (a borda e o risco do meio em tinta preta, as pintas 2×2)."""
+    import math
+    ca, sa = math.cos(ang), math.sin(ang)
+    R = int(max(w, h))
+    grid = {0: [], 1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (1, -1), (-1, 1), (1, 1)], 5: [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)], 6: [(-1, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (1, 1)]}
+    step = w / 3.4
+    for y in range(cy - R, cy + R + 1):
+        for x in range(cx - R, cx + R + 1):
+            dx, dy = x - cx + 0.5, y - cy + 0.5
+            u = dx * ca + dy * sa
+            v = -dx * sa + dy * ca
+            if abs(u) > w / 2 or abs(v) > h / 2:
+                continue
+            # o canto arredondado
+            if abs(u) > w / 2 - 2 and abs(v) > h / 2 - 2 and (abs(u) - (w / 2 - 2)) ** 2 + (abs(v) - (h / 2 - 2)) ** 2 > 4:
+                continue
+            edge = abs(u) > w / 2 - 1.6 or abs(v) > h / 2 - 1.6
+            c = INK if edge or abs(v) < 0.8 else PAPER
+            if not edge and abs(v) >= 0.8:
+                half = -1 if v < 0 else 1
+                val = a if half < 0 else b
+                for (px, py) in grid[val]:
+                    pu, pv = px * step, half * h / 4 + py * step * 0.85
+                    if abs(u - pu) < 1.4 and abs(v - pv) < 1.4:
+                        c = INK
+            t.set(x, y, c)
+
+
+def tile_up(t, x0, y0, a, b, w=20, h=38):
+    """uma pedra de dominó em pé, desenhada pixel a pixel (pintas 2×2 numa grade de 3)."""
+    grid = {0: [], 1: [(1, 1)], 2: [(0, 0), (2, 2)], 3: [(0, 0), (1, 1), (2, 2)], 4: [(0, 0), (2, 0), (0, 2), (2, 2)], 5: [(0, 0), (2, 0), (1, 1), (0, 2), (2, 2)], 6: [(0, 0), (2, 0), (0, 1), (2, 1), (0, 2), (2, 2)]}
+    for y in range(h):
+        for x in range(w):
+            corner = (x in (0, w - 1)) and (y in (0, h - 1))
+            if corner:
+                continue
+            edge = x in (0, 1, w - 2, w - 1) and not (1 < y < h - 2) or x in (0, w - 1) or y in (0, h - 1)
+            c = INK if edge else PAPER
+            t.set(x0 + x, y0 + y, c)
+    # a sombra embaixo (a espessura da pedra) e o risco do meio
+    for x in range(1, w - 1):
+        t.set(x0 + x, y0 + h - 2, INK)
+        t.set(x0 + x, y0 + h // 2, INK)
+    for half, val in ((0, a), (1, b)):
+        oy = y0 + 3 + half * (h // 2)
+        for (gx, gy) in grid[val]:
+            px = x0 + 4 + gx * 5
+            py = oy + gy * 5
+            for dy in range(2):
+                for dx in range(2):
+                    t.set(px + dx, py + dy, INK)
+    # o brilho na quina de cima
+    t.set(x0 + 2, y0 + 2, PAPER)
+
+
+def art_duelo():
+    import math
+    t = Tex(IW, IH)
+    cx, cy = IW // 2, IH // 2 + 4
+    # a explosão vermelha onde as pedras se encontram (raios em retícula)
+    bx, by = cx, cy - 15
+    for y in range(IH):
+        for x in range(IW):
+            dx, dy = x - bx, (y - by) * 1.2
+            r = math.hypot(dx, dy)
+            ang = math.atan2(dy, dx)
+            ray = (math.cos(ang * 7) + 1) / 2
+            if 4 < r < 22 and ray > 0.5 and halftone(x, y, 1.1 - r / 22):
+                t.set(x, y, RED)
+            if r <= 5:
+                t.set(x, y, RED)
+    # as duas pedras, inclinadas uma contra a outra (o 6|6 e o 5|6, a batida)
+    # (em pé, sem girar: pixel limpo) uma de frente para a outra, o 6|6 contra o 5|6
+    tile_up(t, cx - 25, cy - 16, 6, 6)
+    tile_up(t, cx + 5, cy - 16, 5, 6)
+    # os risquinhos do estalo
+    for (x0, y0, x1, y1) in ((bx - 12, by - 9, bx - 8, by - 6), (bx + 12, by - 9, bx + 8, by - 6), (bx, by - 14, bx, by - 9)):
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        for k in range(n + 1):
+            t.set(round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n), INK)
+    return t
+
+
+def art_roda():
+    import math
+    t = Tex(IW, IH)
+    cx, cy = IW // 2, IH // 2 + 2
+    rx, ry = 26, 15
+    # as 5 cadeiras em volta (pretas, vistas de cima, com o encosto)
+    for i in range(5):
+        a = -math.pi / 2 + i * 2 * math.pi / 5 + math.pi / 5
+        px, py = round(cx + math.cos(a) * (rx + 7)), round(cy + math.sin(a) * (ry + 7))
+        # a banqueta redonda (o assento vermelho com o aro preto)
+        for y in range(-5, 6):
+            for x in range(-5, 6):
+                d = x * x + y * y
+                if d <= 24:
+                    t.set(px + x, py + y, INK if d > 12 else (RED if halftone(px + x, py + y, 0.8) else PAPER))
+    # o tampo da mesa (vermelho com retícula) e a borda preta
+    for y in range(IH):
+        for x in range(IW):
+            d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            if d <= 1:
+                if d > 0.82:
+                    t.set(x, y, INK)
+                elif halftone(x, y, 0.75 - d * 0.35):
+                    t.set(x, y, RED)
+                else:
+                    t.set(x, y, PAPER)
+    # a fileira de pedras no meio da mesa
+    for k, (dx, dy, horiz) in enumerate(((-12, 0, True), (0, 0, True), (12, 0, True), (0, -7, False))):
+        w, h = (10, 5) if horiz else (5, 10)
+        x0, y0 = cx + dx - w // 2, cy + dy - h // 2
+        if not horiz:
+            continue
+        for y in range(h):
+            for x in range(w):
+                edge = x in (0, w - 1) or y in (0, h - 1)
+                t.set(x0 + x, y0 + y, INK if edge or x == w // 2 else PAPER)
+        t.set(x0 + 2, y0 + 2, INK)
+        t.set(x0 + 7, y0 + 2, INK)
+    return t
+
+
 def url(tex):
     buf = io.BytesIO()
     tex.im.save(buf, 'PNG', optimize=True)
@@ -531,7 +671,8 @@ def main():
     lines += [f"  {lv}: '{url(t)}'," for lv, t in frames]
     lines += ['};', '/** As fichas da aposta (16×16). */', 'export const CHIP_PX = {']
     lines += [f"  {k}: '{url(t)}'," for k, t in chips]
-    lines += ['};', f"export const COIN_PX = '{url(c)}';", f"/** A plaquinha do nível (12×12, fatia 4). */\nexport const BADGE_PX = '{url(b)}';", '']
+    lines += ['};', '/** As gravuras dos cartazes dos modos (92×56, papel transparente). */', f"export const MODE_ART_PX = {{ duelo: '{url(art_duelo())}', roda: '{url(art_roda())}' }};"]
+    lines += [f"export const COIN_PX = '{url(c)}';", f"/** A plaquinha do nível (12×12, fatia 4). */\nexport const BADGE_PX = '{url(b)}';", '']
     with open(OUT, 'w') as f:
         f.write('\n'.join(lines))
     print('ok', OUT, os.path.getsize(OUT))
@@ -545,6 +686,13 @@ def main():
             sheet.alpha_composite(tx.im.resize((16 * sc, 16 * sc), Image.NEAREST), (i * 18 * sc, y0))
         sheet.alpha_composite(c.im.resize((9 * sc, 9 * sc), Image.NEAREST), (5 * 18 * sc, y0))
         sheet.alpha_composite(b.im.resize((12 * sc, 12 * sc), Image.NEAREST), (5 * 18 * sc + 11 * sc, y0))
+        for i, a in enumerate((art_duelo(), art_roda())):
+            bg = Image.new('RGBA', (IW * sc, IH * sc), PAPER)
+            bg.alpha_composite(a.im.resize((IW * sc, IH * sc), Image.NEAREST))
+            sheet2 = sheet
+            sheet = Image.new('RGBA', (max(sheet2.width, (IW + 4) * 2 * sc), sheet2.height + (IH + 4) * sc * (1 if i == 0 else 0)), hx('3a3020'))
+            sheet.alpha_composite(sheet2, (0, 0))
+            sheet.alpha_composite(bg, (i * (IW + 4) * sc, sheet2.height - (IH + 4) * sc * (0 if i == 0 else 1) if i else sheet2.height))
         sheet.save(sys.argv[1])
 
 

@@ -81,3 +81,12 @@ sangue, a correntinha, a caixa de ferramentas e a moeda) saem do `kit.mjs`.
   (1096 × 626), com `node runstage.mjs novo/<cena>.mjs <png> 3` e `tomodule.py <png> <js> still`.
 - `render.mjs`: a caixa de um grupo (material 0) não faz mais penumbra; `pixelpass.mjs`: `smooth`
   pontilha a faixa toda de tom (sem anéis de luz).
+
+## 2.51: o online
+
+- `streetback.mjs` refeito para a tela nova da mesa online: o muro livre para os cartazes dos
+  modos, o poste na esquina do bar com a luz virada para eles, a porta do bar aberta (a prateleira,
+  os dois jogando e a lâmpada) e o cavalete menor à direita.
+- As peças do perfil online (as 10 molduras, as fichas, a moeda, a plaquinha do nível e as gravuras
+  dos cartazes) são pintadas pixel a pixel em `tools/online/onlinekit.py` →
+  `src/components/art/onlinePx.js`.
