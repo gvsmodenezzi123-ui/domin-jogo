@@ -15,6 +15,48 @@ import { useLandscape } from '../components/useLandscape.js';
 import { useNovo } from '../components/useVisual.js';
 import { useNovoBack } from '../components/novo/useNovoBack.js';
 import { STREET_PAD, paintStreetBack } from '../components/art/landStreet.js';
+import { BET_TABLES, canAffordBet, sanitizeBet } from '../engine/onlineProgression.js';
+import { readJson, writeJson } from '../engine/storage.js';
+import { LocalXpBar } from './OnlineAvatar.jsx';
+import { useOnlineProfile } from './onlineProfile.js';
+import ProfilePanel from './ProfilePanel.jsx';
+
+const BET_KEY = 'buxaria:online:aposta';
+const loadBet = () => sanitizeBet(readJson(BET_KEY, 0));
+
+/** Versão 2.51: a aposta da mesa (Amistosa a Pesada); as que passam do saldo ficam travadas. */
+function BetRow({ bet, coins, onBet, className = '' }) {
+  return (
+    <div className={`online-bets ${className}`} role="group" aria-label="Aposta da mesa">
+      <span className="online-bets-head font-pixel">
+        A APOSTA DA MESA
+        <i className="online-coin" aria-hidden="true" />
+        {coins}
+      </span>
+      <div className="online-bets-row" role="radiogroup" aria-label="Aposta">
+        {BET_TABLES.map((t) => {
+          const ok = canAffordBet(coins, t.amount);
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={bet === t.amount}
+              aria-label={`${t.name}: ${t.amount === 0 ? 'sem aposta, a vitória vale 10 moedas' : `${t.amount} moedas`}, experiência ×${t.xp}${ok ? '' : ' (saldo insuficiente)'}`}
+              disabled={!ok}
+              className={`online-bet font-pixel is-${t.id} ${bet === t.amount ? 'is-on' : ''}`}
+              onClick={() => onBet(t.amount)}
+            >
+              <i className="online-bet-chip" aria-hidden="true" />
+              <b>{t.amount === 0 ? 'AMISTOSA' : `$${t.amount}`}</b>
+              <small>XP ×{t.xp.toFixed(1)}</small>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 const ERRORS = {
   notFound: 'Mesa não encontrada. Confira o ID (ou peça um novo).',
@@ -25,6 +67,7 @@ const ERRORS = {
   network: 'Sem conexão com o servidor das mesas. Confira a internet.',
   'server-error': 'O servidor das mesas não respondeu. Tente de novo.',
   'socket-error': 'O servidor das mesas não respondeu. Tente de novo.',
+  bet: 'Seu saldo não cobre a aposta dessa mesa. Jogue uma amistosa para ganhar moedas.',
   'browser-incompatible': 'Esta página não deixa fazer conexão direta entre aparelhos (WebRTC). Abra o Buxaria pelo site ou pelo app.',
 };
 
@@ -159,6 +202,34 @@ export default function LobbyView({
   // versão 2.50: no visual novo, a calçada em volume
   const novo = useNovo();
   const back = useNovoBack(landscape && novo ? 'street' : null);
+  // versão 2.51: o perfil online (a carteira, o nível) e a aposta da mesa
+  const profile = useOnlineProfile();
+  const [betPick, setBetPick] = useState(loadBet);
+  const bet = canAffordBet(profile.coins, betPick) ? betPick : 0;
+  const pickBet = (amount) => {
+    onTap?.();
+    setBetPick(amount);
+    writeJson(BET_KEY, amount);
+  };
+  const [showProfile, setShowProfile] = useState(false);
+  const openProfile = () => {
+    onTap?.();
+    setShowProfile(true);
+  };
+  const profileLayer = (
+    <>
+      {!showProfile && <LocalXpBar />}
+      {showProfile && (
+        <ProfilePanel
+          onTap={onTap}
+          onClose={() => {
+            onTap?.();
+            setShowProfile(false);
+          }}
+        />
+      )}
+    </>
+  );
   const busy = Boolean(snap);
   const hosting = snap?.role === 'host';
   const error = snap?.error ? (ERRORS[snap.error] ?? ERRORS.network) : null;
@@ -272,11 +343,13 @@ export default function LobbyView({
               {error}
             </p>
           )}
+          {!busy && direct && <BetRow bet={bet} coins={profile.coins} onBet={pickBet} className="ol-bets" />}
           {setup && !busy ? null : busy ? (
             <DominoKey label={error ? 'TENTAR DE NOVO' : 'CANCELAR'} pips={0} w={190} h={46} className="ol-back" onClick={onCancel} />
           ) : (
             <DominoKey label="VOLTAR" pips={1} w={156} h={46} className="ol-back" onClick={onBack} />
           )}
+          {!busy && <DominoKey label="PERFIL" pips={profile.level % 7} tone="ivory" w={156} h={46} className="ol-profile" onClick={openProfile} />}
 
           {/* o cavalete na frente do bar: abrir, o código e entrar */}
           <section className="ol-board" aria-label="Mesas da noite">
@@ -297,7 +370,7 @@ export default function LobbyView({
                       disabled={!nameOk}
                       onClick={() => {
                         onTap?.();
-                        onCreateTable();
+                        onCreateTable(bet);
                       }}
                     />
                     <p className="ol-or">ou entre numa roda</p>
@@ -371,7 +444,7 @@ export default function LobbyView({
                     onClick={() => {
                       saveRoom(room);
                       setSetup(false);
-                      onCreate(room);
+                      onCreate({ ...room, bet });
                     }}
                   />
                 </div>
@@ -438,6 +511,7 @@ export default function LobbyView({
             )}
           </section>
         </LandStage>
+        {profileLayer}
       </main>
     );
   }
@@ -495,6 +569,7 @@ export default function LobbyView({
             spellCheck={false}
           />
         </label>
+        {!busy && direct && <BetRow bet={bet} coins={profile.coins} onBet={pickBet} className="pvp-bets" />}
 
         {!busy && !direct && !roda && (
           <div className="pvp-room-card" role="alert">
@@ -517,7 +592,7 @@ export default function LobbyView({
                   disabled={!nameOk}
                   onClick={() => {
                     onTap?.();
-                    onCreateTable();
+                    onCreateTable(bet);
                   }}
                 >
                   ABRIR UMA RODA
@@ -694,8 +769,14 @@ export default function LobbyView({
               VOLTAR AO MENU
             </button>
           )}
+          {!busy && (
+            <button type="button" className="text-action pvp-back" onClick={openProfile}>
+              PERFIL · NV {profile.level}
+            </button>
+          )}
         </div>
       </div>
+      {profileLayer}
     </main>
   );
 }

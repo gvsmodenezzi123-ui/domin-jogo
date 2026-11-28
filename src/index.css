@@ -29576,3 +29576,715 @@ html[data-topview] .emote-pick {
 /* as maletas em volume (art/caseVolumePx.js): a mesma moldura de 128 × 128 das pintadas */
 .maleta-px-vol {background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated;}
 .case-sprite-vol {display: block; background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated;}
+
+/* ============================================================================================
+ * Versão 2.51: o perfil online. As peças são pixel art pintada pixel a pixel
+ * (tools/online/onlinekit.py → art/onlinePx.js, instaladas como variáveis em art/onlineArt.js):
+ * as 10 molduras (border-image, fatia 7), as fichas da aposta, a moeda e a plaquinha do nível.
+ * Os efeitos das molduras animadas mexem só transform e opacity (a GPU faz, 60 FPS no iPhone).
+ * ========================================================================================== */
+.online-coin {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+  vertical-align: -1px;
+  background: var(--ol-coin) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* o selo do nível dos outros: em cima, à esquerda da foto, por cima da moldura */
+.avatar-level-badge-tl {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 1px 4px 0;
+  font-size: 7px;
+  line-height: 1;
+  color: #ffe9a8;
+  text-shadow: 0 1px 0 #000;
+  border-style: solid;
+  border-width: 4px;
+  border-image: var(--ol-badge) 4 fill / 4px stretch;
+  image-rendering: pixelated;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.avatar-level-badge-tl {
+  padding: 0 1px;
+}
+/* no saguão, a ordem da cadeira desce para o canto de baixo quando há selo */
+.avatar-level-badge-tl ~ .lobby-order {
+  top: auto;
+  bottom: -6px;
+}
+/* na mesa em volume, o selo fica do lado da plaquinha do nome */
+.chair-plate .seat-plate .avatar-level-badge-tl {
+  top: 50%;
+  left: auto;
+  right: 100%;
+  margin-right: 4px;
+  transform: translateY(-50%);
+}
+
+/* o retrato online (perfil, duelo) */
+.online-avatar-frame {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: #1a0f06;
+}
+.online-avatar-pic {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* a moldura: a textura 30×30 no border-image, 1 pixel dela = --of-px de CSS */
+.online-frame,
+.online-avatar-frame {
+  --of-px: 1px;
+}
+.online-frame-ring,
+.online-frame-fx {
+  position: absolute;
+  inset: calc(-5 * var(--of-px));
+  pointer-events: none;
+}
+.online-frame-ring {
+  z-index: 2;
+  border-style: solid;
+  border-width: calc(7 * var(--of-px));
+  border-image: var(--of-ring) 7 / calc(7 * var(--of-px)) round;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.5));
+}
+.ring-lv5 { --of-ring: var(--of-5); }
+.ring-lv10 { --of-ring: var(--of-10); }
+.ring-lv15 { --of-ring: var(--of-15); }
+.ring-lv20 { --of-ring: var(--of-20); }
+.ring-lv25 { --of-ring: var(--of-25); }
+.ring-lv30 { --of-ring: var(--of-30); }
+.ring-lv35 { --of-ring: var(--of-35); }
+.ring-lv40 { --of-ring: var(--of-40); }
+.ring-lv45 { --of-ring: var(--of-45); }
+.ring-lv50 { --of-ring: var(--of-50); }
+
+.online-frame-fx {
+  z-index: 3;
+  overflow: hidden;
+}
+.online-frame-fx i,
+.online-frame-fx::after {
+  position: absolute;
+  display: block;
+  will-change: transform, opacity;
+}
+
+/* Lv 10 · Latão Polido: o brilho que corre no metal */
+.fx-lv10 i {
+  top: -20%;
+  left: 0;
+  width: 26%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 248, 210, 0.7) 45% 55%, transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  animation: of-sweep 3s steps(18) infinite;
+}
+/* Lv 15 · Copo Suado: as gotas escorrendo pelo vidro */
+.fx-lv15 i {
+  left: 20%;
+  top: 0;
+  width: 2px;
+  height: 4px;
+  background: #f0feff;
+  box-shadow:
+    calc(22 * var(--of-px)) calc(9 * var(--of-px)) 0 #e0f8ff,
+    calc(9 * var(--of-px)) calc(-12 * var(--of-px)) 0 #f0feff,
+    calc(30 * var(--of-px)) calc(-5 * var(--of-px)) 0 #d0f2fa;
+  animation: of-drip 2.4s steps(14) infinite;
+}
+/* Lv 20 · Ficha Clandestina: as luzes do letreiro do cassino piscando em volta */
+.fx-lv20 i,
+.fx-lv20::after {
+  content: '';
+  inset: 0;
+  border: calc(2 * var(--of-px)) dotted #ffe9a8;
+  opacity: 0;
+}
+.fx-lv20 i {
+  animation: of-marquee 0.9s steps(1) infinite;
+}
+.fx-lv20::after {
+  inset: calc(1 * var(--of-px));
+  border-color: #fff3d0;
+  animation: of-marquee 0.9s steps(1) infinite 0.45s;
+}
+/* Lv 25 · Fumaça de Bar: a fumaça subindo da moldura */
+.fx-lv25 {
+  overflow: visible;
+}
+.fx-lv25 i {
+  left: 8%;
+  bottom: 0;
+  width: 84%;
+  height: 46%;
+  background:
+    radial-gradient(ellipse at 30% 60%, rgba(214, 210, 200, 0.5), transparent 58%),
+    radial-gradient(ellipse at 72% 38%, rgba(196, 192, 184, 0.42), transparent 60%);
+  animation: of-smoke 3.6s steps(20) infinite;
+}
+/* Lv 30 · Chumbo & Correntes: o reflexo frio descendo pelos elos */
+.fx-lv30 i {
+  left: -10%;
+  top: 0;
+  width: 120%;
+  height: 22%;
+  background: linear-gradient(180deg, transparent, rgba(220, 230, 240, 0.45) 50%, transparent);
+  transform: translateY(-120%);
+  animation: of-drop 2.8s steps(16) infinite;
+}
+/* Lv 35 · Ouro de Bicheiro: as estrelinhas piscando nos cantos */
+.fx-lv35 {
+  overflow: visible;
+}
+.fx-lv35 i,
+.fx-lv35::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: #fff6c8;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: of-twinkle 1.8s steps(9) infinite;
+}
+.fx-lv35 i {
+  top: -2px;
+  right: -2px;
+}
+.fx-lv35::after {
+  bottom: -2px;
+  left: -2px;
+  animation-delay: 0.9s;
+}
+/* Lv 40 · Neon da Madrugada: o brilho do gás tremendo */
+.fx-lv40 {
+  overflow: visible;
+}
+.fx-lv40 i {
+  inset: calc(1 * var(--of-px));
+  box-shadow:
+    0 0 6px 1px rgba(255, 79, 168, 0.75),
+    inset 0 0 6px 1px rgba(92, 220, 255, 0.55);
+  animation: of-flicker 3.2s steps(1) infinite;
+}
+/* Lv 45 · Obsidiana Vulcânica: a lava respirando nas rachaduras */
+.fx-lv45 {
+  overflow: visible;
+}
+.fx-lv45 i {
+  inset: calc(2 * var(--of-px));
+  box-shadow:
+    0 0 7px 1px rgba(255, 122, 36, 0.7),
+    inset 0 0 5px 1px rgba(255, 122, 36, 0.55);
+  animation: of-pulse 2.2s steps(11) infinite alternate;
+}
+/* Lv 50 · Coroa da Buxaria: a coroa de ouro em cima e o brilho real */
+.fx-lv50 {
+  overflow: visible;
+}
+.fx-lv50 i {
+  left: 50%;
+  top: calc(-6 * var(--of-px));
+  width: calc(16 * var(--of-px));
+  height: calc(9 * var(--of-px));
+  margin-left: calc(-8 * var(--of-px));
+  background:
+    linear-gradient(90deg, transparent 44%, #ff4060 44% 56%, transparent 56%) 0 60% / 100% 25% no-repeat,
+    linear-gradient(180deg, #fff0b8, #f0b64a 55%, #a8701c);
+  clip-path: polygon(0 100%, 0 25%, 22% 62%, 50% 0, 78% 62%, 100% 25%, 100% 100%);
+  filter: drop-shadow(0 1px 0 #2a1802);
+  animation: of-crown 1.6s steps(8) infinite alternate;
+}
+.fx-lv50::after {
+  content: '';
+  right: -2px;
+  bottom: -2px;
+  width: 7px;
+  height: 7px;
+  background: #ffd0d8;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: of-twinkle 2s steps(10) infinite 0.6s;
+}
+
+@keyframes of-sweep {
+  0%,
+  40% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(480%) skewX(-20deg);
+  }
+}
+@keyframes of-drip {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(64px);
+    opacity: 0;
+  }
+}
+@keyframes of-marquee {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes of-smoke {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-56px) scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes of-drop {
+  0%,
+  30% {
+    transform: translateY(-120%);
+  }
+  100% {
+    transform: translateY(560%);
+  }
+}
+@keyframes of-twinkle {
+  0%,
+  55% {
+    transform: scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  78% {
+    transform: scale(1.15) rotate(45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.2) rotate(90deg);
+    opacity: 0;
+  }
+}
+@keyframes of-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0.3;
+  }
+  8% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes of-pulse {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes of-crown {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .online-frame-fx i,
+  .online-frame-fx::after {
+    animation: none;
+    opacity: 0;
+  }
+  .fx-lv50 i {
+    opacity: 1;
+  }
+}
+
+/* a barra de XP de quem joga: fixa embaixo, à direita (fora da partida), numa plaquinha de tábua */
+.local-player-xp-bar-br {
+  position: fixed;
+  bottom: 14px;
+  right: 16px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  z-index: 60;
+  width: 170px;
+  padding: 3px 4px 2px;
+  color: #ffe9a8;
+  border-style: solid;
+  border-width: 6px;
+  border-image: var(--ol-badge) 4 fill / 6px stretch;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+.local-xp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 8px;
+  text-shadow: 0 1px 0 #000;
+}
+.local-xp-lv {
+  color: #ffe08a;
+}
+.local-xp-coins {
+  display: inline-flex;
+  align-items: center;
+  color: #f4ead2;
+}
+.local-xp-track {
+  position: relative;
+  height: 8px;
+  margin: 4px 0 3px;
+  overflow: hidden;
+  background: #120804;
+  box-shadow: inset 0 0 0 1px #000, 0 0 0 1px #6b4a22;
+}
+.local-xp-fill {
+  height: 100%;
+  background:
+    linear-gradient(180deg, rgba(255, 246, 200, 0.55) 0 2px, transparent 2px 6px, rgba(0, 0, 0, 0.28) 6px),
+    repeating-linear-gradient(90deg, #f0b64a 0 3px, #d89a2c 3px 4px);
+  transition: width 0.6s steps(12);
+}
+.local-xp-num {
+  font-size: 6px;
+  color: #c9b48a;
+  text-align: right;
+}
+
+/* o que a partida rendeu (no fim do duelo e no pódio da roda) */
+.online-reward {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 4px 8px 3px;
+  font-size: 8px;
+  color: #ffe9a8;
+  text-shadow: 0 1px 0 #000;
+  border-style: solid;
+  border-width: 5px;
+  border-image: var(--ol-badge) 4 fill / 5px stretch;
+  image-rendering: pixelated;
+}
+.online-reward-xp {
+  color: #9af08a;
+}
+.online-reward-coins {
+  display: inline-flex;
+  align-items: center;
+}
+.online-reward-coins.is-loss {
+  color: #ff8a74;
+}
+.online-reward-up {
+  color: #ffe08a;
+  animation: of-pulse 0.5s steps(3) 6 alternate;
+}
+.online-reward-frame {
+  flex-basis: 100%;
+  text-align: center;
+  color: #f4ead2;
+}
+
+/* a aposta no hub: as fichas de cassino em cima da tábua */
+.online-bets {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.online-bets-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  color: #ffe9a8;
+  text-shadow: 0 2px 0 #000;
+}
+.online-bets-head .online-coin {
+  margin-left: 6px;
+}
+.online-bets-row {
+  display: flex;
+  gap: 5px;
+}
+.online-bet {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 1px 2px;
+  color: #2a1a08;
+  border-style: solid;
+  border-width: 6px;
+  border-image: var(--mv-plank-pinho, none) 8 fill / 6px round;
+  background: none;
+  image-rendering: pixelated;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.55));
+}
+:root:not(.mv-vol) .online-bet {
+  border: 0;
+  padding: 7px 2px 6px;
+  background: linear-gradient(180deg, #f4ead2, #ddcaa0);
+  box-shadow: 0 0 0 2px #2a1a08;
+}
+.online-bet-chip {
+  width: 24px;
+  height: 24px;
+  margin-top: -2px;
+  background: var(--chip) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  transition: transform 0.12s steps(3);
+}
+.online-bet.is-amistosa { --chip: var(--chip-amistosa); }
+.online-bet.is-baixa { --chip: var(--chip-baixa); }
+.online-bet.is-media { --chip: var(--chip-media); }
+.online-bet.is-alta { --chip: var(--chip-alta); }
+.online-bet.is-pesada { --chip: var(--chip-pesada); }
+.online-bet b {
+  font-size: 8px;
+  font-weight: normal;
+  color: #ffe9a8;
+  text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+}
+.online-bet small {
+  font-size: 6px;
+  color: #ffd890;
+  text-shadow: 0 1px 0 #000;
+}
+:root:not(.mv-vol) .online-bet b,
+:root:not(.mv-vol) .online-bet small {
+  color: #2a1a08;
+  text-shadow: none;
+}
+.online-bet.is-on {
+  border-image-source: var(--mv-plank-blood, none);
+  transform: translateY(2px);
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55));
+}
+.online-bet.is-on .online-bet-chip {
+  transform: translateY(-3px);
+}
+:root:not(.mv-vol) .online-bet.is-on {
+  background: linear-gradient(180deg, #b8261c, #7a140e);
+}
+:root:not(.mv-vol) .online-bet.is-on b,
+:root:not(.mv-vol) .online-bet.is-on small {
+  color: #ffe9a8;
+}
+.online-bet:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.85) brightness(0.6);
+}
+.online-bet:disabled .online-bet-chip {
+  opacity: 0.5;
+}
+.ol-bets {
+  position: absolute;
+  left: 30px;
+  top: 290px;
+  width: 348px;
+}
+.ol-profile {
+  position: absolute;
+  left: 200px;
+  top: 388px;
+}
+.pvp-bets {
+  margin-top: 8px;
+}
+
+/* a aposta no saguão da roda */
+.lobby-bet {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 7px;
+  color: #2a1a08;
+}
+.lobby-bet-chip {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: var(--chip) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* a lousa do perfil */
+.online-profile {
+  display: flex;
+  gap: 18px;
+  width: min(660px, 96vw);
+  max-height: 94vh;
+  padding: 14px 18px;
+}
+.op-me {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 196px;
+  flex: none;
+}
+.op-me h2 {
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+.op-me > .online-avatar-frame {
+  --of-px: 2px;
+  margin: 4px 0 6px;
+}
+.op-face {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 7px;
+  color: #f4ead2;
+  margin-top: 4px;
+}
+.op-face span {
+  min-width: 118px;
+  text-align: center;
+}
+.op-lv {
+  font-size: 10px;
+  color: #ffe08a;
+}
+.op-me .local-xp-track {
+  width: 100%;
+}
+.op-xp {
+  font-size: 7px;
+  color: #c9b48a;
+}
+.op-coins {
+  display: flex;
+  align-items: center;
+  font-size: 8px;
+  color: #f4ead2;
+}
+.op-frames {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.op-head {
+  font-size: 7px;
+  margin-bottom: 10px;
+}
+.op-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px 6px;
+}
+.op-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 2px 4px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: 0 0 0 1px rgba(244, 234, 210, 0.15);
+  cursor: pointer;
+}
+.op-frame.is-on {
+  background: rgba(240, 182, 74, 0.16);
+  box-shadow: 0 0 0 2px #f0b64a;
+}
+.op-frame.is-locked {
+  cursor: not-allowed;
+}
+.op-frame.is-locked .online-avatar-pic {
+  filter: grayscale(1) brightness(0.4);
+}
+.op-frame.is-locked .online-frame-fx {
+  display: none;
+}
+.op-frame.is-locked .online-frame-ring {
+  filter: grayscale(0.7) brightness(0.55);
+}
+.op-frame-name {
+  font-size: 5px;
+  line-height: 1.35;
+  color: #f4ead2;
+  text-align: center;
+  min-height: 14px;
+}
+.op-frame.is-locked .op-frame-name {
+  color: #a89a80;
+}
+.op-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.op-none {
+  padding: 6px 10px;
+  font-size: 7px;
+  color: #f4ead2;
+  box-shadow: 0 0 0 1px rgba(244, 234, 210, 0.4);
+}
+.op-none.is-on {
+  color: #ffe08a;
+  box-shadow: 0 0 0 2px #f0b64a;
+}
+.op-close {
+  min-width: 120px;
+}
+@media (max-height: 400px) {
+  .online-profile {
+    padding: 10px 14px;
+  }
+  .op-grid {
+    gap: 6px 4px;
+  }
+  .op-me > .online-avatar-frame {
+    --of-px: 1px;
+  }
+}

@@ -49,7 +49,8 @@ export function plateName(name) {
  * por tentos, a nota conta a regra ("Duplas: quem senta de frente joga junto.").
  */
 export function tableNote(seats, config = {}) {
-  const base = `Mão de ${seats === 5 ? 5 : seats === 4 ? 6 : 7} pedras · dorme de ${seats === 5 ? 3 : seats === 4 ? 4 : seats === 3 ? 7 : 14}.`;
+  // versão 2.51: o Clássico (7 pedras com 2, 3 ou 4; 5 com 5); com 4, o dorme fica vazio
+  const base = seats === 4 ? 'Mão de 7 pedras · sem dorme: sem jogada, passa a vez.' : `Mão de ${seats === 5 ? 5 : 7} pedras · dorme de ${seats === 5 ? 3 : seats === 3 ? 7 : 14}.`;
   const duo = seats === 4 && config.teams ? ' Duplas: quem senta de frente joga junto; bateu, os dois vencem.' : '';
   const count = config.scoring === 'tentos' ? ` Cada vitória vale 1 tento; vence quem fizer ${config.hearts ?? 5}.` : '';
   return duo || count ? `${base}${duo}${count}` : `${base} A vez gira no sentido anti-horário.`;

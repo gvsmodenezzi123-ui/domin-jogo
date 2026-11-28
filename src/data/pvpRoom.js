@@ -6,6 +6,7 @@
  * rede (quem tem a versão de antes manda a configuração sem ela: vira o boteco).
  */
 import { DEFAULT_MAP, MAP_IDS, mapOf } from './tableMaps.js';
+import { BET_AMOUNTS, betTableOf, sanitizeBet } from '../engine/onlineProgression.js';
 
 /** As escolhas de cada item, na ordem dos botões. */
 export const ROOM_OPTIONS = Object.freeze({
@@ -18,7 +19,7 @@ export const ROOM_OPTIONS = Object.freeze({
 /** As salas do duelo (fora de ROOM_OPTIONS: a configuração antiga, sem sala, continua valendo). */
 export const ROOM_MAPS = MAP_IDS;
 
-export const DEFAULT_ROOM = Object.freeze({ coins: 100, hearts: 5, rarity: 'todas', turn: 30, map: DEFAULT_MAP });
+export const DEFAULT_ROOM = Object.freeze({ coins: 100, hearts: 5, rarity: 'todas', turn: 30, map: DEFAULT_MAP, bet: 0 });
 
 /** Rótulo curto de cada raridade escolhida (nos botões e no resumo). */
 export const RARITY_LABEL = Object.freeze({ todas: 'TODAS', comuns: 'SÓ COMUNS', raros: 'RAROS+', lendarios: 'LENDÁRIOS+' });
@@ -37,15 +38,17 @@ export const ROOM_RARITY_CHANCES = Object.freeze({
 /** A configuração que chegou (da tela ou da rede), só com valores que existem. */
 export function sanitizeRoom(room) {
   const pick = (key) => (ROOM_OPTIONS[key].includes(room?.[key]) ? room[key] : DEFAULT_ROOM[key]);
-  return { coins: pick('coins'), hearts: pick('hearts'), rarity: pick('rarity'), turn: pick('turn'), map: ROOM_MAPS.includes(room?.map) ? room.map : DEFAULT_MAP };
+  // versão 2.51: a aposta da mesa (as moedas do perfil online; 0 = amistosa)
+  return { coins: pick('coins'), hearts: pick('hearts'), rarity: pick('rarity'), turn: pick('turn'), map: ROOM_MAPS.includes(room?.map) ? room.map : DEFAULT_MAP, bet: sanitizeBet(room?.bet) };
 }
 
 /** A configuração veio inteira e válida? (a mensagem da rede; a sala pode faltar) */
 export const isRoom = (room) =>
-  Boolean(room) && typeof room === 'object' && Object.keys(ROOM_OPTIONS).every((key) => ROOM_OPTIONS[key].includes(room[key])) && (room.map == null || ROOM_MAPS.includes(room.map));
+  Boolean(room) && typeof room === 'object' && Object.keys(ROOM_OPTIONS).every((key) => ROOM_OPTIONS[key].includes(room[key])) && (room.map == null || ROOM_MAPS.includes(room.map)) && (room.bet == null || BET_AMOUNTS.includes(room.bet));
 
 /** "$100 · 5♥ · TALISMÃS: TODAS · 30 S POR JOGADA" */
 export function describeRoom(room) {
   const r = sanitizeRoom(room);
-  return `$${r.coins} · ${r.hearts}♥ · TALISMÃS: ${RARITY_LABEL[r.rarity]} · ${r.turn} S POR JOGADA · ${mapOf(r.map).label}`;
+  const bet = r.bet ? `${betTableOf(r.bet).name} (${r.bet} MOEDAS)` : 'AMISTOSA';
+  return `$${r.coins} · ${r.hearts}♥ · TALISMÃS: ${RARITY_LABEL[r.rarity]} · ${r.turn} S POR JOGADA · ${mapOf(r.map).label} · ${bet}`;
 }

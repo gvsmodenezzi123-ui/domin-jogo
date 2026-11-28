@@ -14,6 +14,7 @@
 import { MAX_SEATS, botAction, createTable, tableReducer, viewFor } from './tableEngine.js';
 import { TABLE_PROTOCOL, TMSG, makeTableMessage, sanitizeTableConfig, validateTableMessage } from './tableProtocol.js';
 import { TABLE_FACES } from './seats.js';
+import { botProfile, sanitizePeerProfile } from '../engine/onlineProgression.js';
 import { EMOTE_MS, botReactions, emoteReady, pushEmote } from './emotes.js';
 
 /** Quanto uma cadeira caída tem para voltar antes do W.O. (o mesmo do duelo). */
@@ -57,6 +58,13 @@ export const HOST_WAIT_MS = 150000;
  * `onTakeover` (convidado): chamado com a cópia quando é a hora de este convidado virar o
  * anfitrião (tableRoaming.js troca a sessão).
  */
+/** Versão 2.51: o nível e a moldura que vão na cadeira (do perfil online que chegou). */
+const peerLevel = (profile) => {
+  if (!profile) return { level: null, frame: 0 };
+  const p = sanitizePeerProfile(profile);
+  return { level: p.level, frame: p.frame };
+};
+
 export function createTableSession({ role, code, me, transport, clock = realClock, config = null, random = Math.random, resume = null, onTakeover = null }) {
   const listeners = new Set();
   const timers = {};
@@ -131,10 +139,10 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
       resume.seats.slice(0, cfg.seats).forEach((s, i) => {
         if (!s) return;
         const local = s.id === mine;
-        seats[i] = { id: s.id, playerId: s.playerId ?? null, name: s.name, face: s.face, bot: Boolean(s.bot), ready: local || Boolean(s.bot) || Boolean(s.ready), host: local, connId: null, lost: !local && !s.bot, lostAt: !local && !s.bot ? clock.now() : null, ping: null };
+        seats[i] = { id: s.id, playerId: s.playerId ?? null, name: s.name, face: s.face, level: s.level ?? null, frame: s.frame ?? 0, bot: Boolean(s.bot), ready: local || Boolean(s.bot) || Boolean(s.ready), host: local, connId: null, lost: !local && !s.bot, lostAt: !local && !s.bot ? clock.now() : null, ping: null };
       });
     } else {
-      seats[0] = { id: 's0', playerId: me.id, name: cleanName(me.name), face: me.face ?? TABLE_FACES[0], bot: false, ready: true, host: true, connId: null, lost: false, lostAt: null, ping: null };
+      seats[0] = { id: 's0', playerId: me.id, name: cleanName(me.name), face: me.face ?? TABLE_FACES[0], ...peerLevel(me.profile), bot: false, ready: true, host: true, connId: null, lost: false, lostAt: null, ping: null };
     }
     const connSeat = new Map();
     let engine = resume?.engine ?? null;
@@ -197,7 +205,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
     }
     const usedFaces = () => new Set(seats.filter(Boolean).map((s) => s.face));
     const freeFace = (wanted) => (wanted && !usedFaces().has(wanted) ? wanted : (TABLE_FACES.find((f) => !usedFaces().has(f)) ?? TABLE_FACES[0]));
-    const publicSeat = (s) => s && { id: s.id, name: s.name, face: s.face, bot: s.bot, ready: s.ready, host: Boolean(s.host), lost: s.lost };
+    const publicSeat = (s) => s && { id: s.id, name: s.name, face: s.face, level: s.level ?? null, frame: s.frame ?? 0, bot: s.bot, ready: s.ready, host: Boolean(s.host), lost: s.lost };
     const humans = () => seats.filter((s) => s && !s.bot && !s.host);
 
     const linksNow = () => {
@@ -219,7 +227,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
     let lastHeir = null;
     const backupOf = (extra = {}) => ({
       cfg: { ...cfg },
-      seats: seats.map((s) => s && { id: s.id, playerId: s.playerId, name: s.name, face: s.face, bot: s.bot, ready: s.ready }),
+      seats: seats.map((s) => s && { id: s.id, playerId: s.playerId, name: s.name, face: s.face, level: s.level, frame: s.frame, bot: s.bot, ready: s.ready }),
       engine,
       ready: [...nextReady],
       hostSeat: mine,
@@ -388,13 +396,18 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
         send(connId, TMSG.FULL, { reason: 'started' });
         return;
       }
+      // versão 2.51: a mesa apostada só aceita quem tem o saldo da aposta
+      if (cfg.bet > 0 && !((p.profile?.coins ?? 0) >= cfg.bet)) {
+        send(connId, TMSG.FULL, { reason: 'bet' });
+        return;
+      }
       const at = seats.findIndex((s) => !s);
       if (at < 0) {
         send(connId, TMSG.FULL, { reason: 'full' });
         return;
       }
       const id = freeId();
-      seats[at] = { id, playerId: p.id, name: cleanName(p.name), face: freeFace(p.face), bot: false, ready: false, host: false, connId, lost: false, lostAt: null, ping: null };
+      seats[at] = { id, playerId: p.id, name: cleanName(p.name), face: freeFace(p.face), ...peerLevel(p.profile), bot: false, ready: false, host: false, connId, lost: false, lostAt: null, ping: null };
       connSeat.set(connId, id);
       publishLobby();
     }
@@ -523,7 +536,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
         if (at < 0) return;
         const names = new Set(seats.filter(Boolean).map((s) => s.name));
         const bot = TABLE_BOTS.find((b) => !names.has(b.name)) ?? TABLE_BOTS[0];
-        seats[at] = { id: freeId(), playerId: null, name: bot.name, face: freeFace(bot.face), bot: true, ready: true, host: false, connId: null, lost: false, lostAt: null, ping: null };
+        seats[at] = { id: freeId(), playerId: null, name: bot.name, face: freeFace(bot.face), ...botProfile(bot.name), bot: true, ready: true, host: false, connId: null, lost: false, lostAt: null, ping: null };
         publishLobby();
       },
       removeBot(id) {
@@ -544,7 +557,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
         const seed = Math.floor(random() * 2 ** 31) >>> 0;
         const table = createTable({
           seed,
-          seats: seated.map((s) => ({ id: s.id, name: s.name, face: s.face, bot: s.bot })),
+          seats: seated.map((s) => ({ id: s.id, name: s.name, face: s.face, level: s.level ?? null, frame: s.frame ?? 0, bot: s.bot })),
           hearts: cfg.hearts,
           coins: 100,
           rules: { batida: cfg.batida, teams: cfg.teams, scoring: cfg.scoring },
@@ -610,7 +623,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
       return true;
     }
 
-    const hello = () => send(hostConn, TMSG.HELLO, { id: me.id, name: cleanName(me.name), face: me.face ?? null, version: TABLE_PROTOCOL });
+    const hello = () => send(hostConn, TMSG.HELLO, { id: me.id, name: cleanName(me.name), face: me.face ?? null, version: TABLE_PROTOCOL, ...(me.profile ? { profile: { level: me.profile.level, frame: me.profile.frame, coins: me.profile.coins } } : {}) });
 
     function retry() {
       if (destroyed || leaving || hostConn != null) return;
@@ -636,6 +649,12 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
       const p = msg.payload;
       switch (msg.type) {
         case TMSG.LOBBY:
+          // versão 2.51: a aposta da mesa passou do seu saldo (o anfitrião também confere)
+          if (!p.started && (p.config?.bet ?? 0) > 0 && me.profile && !(me.profile.coins >= p.config.bet)) {
+            leaving = true;
+            set({ stage: 'error', error: 'bet' });
+            break;
+          }
           if (p.started) set({ lobby: p, you: p.you });
           else set({ lobby: p, you: p.you, stage: 'lobby', view: null, clock: null, ready: [] });
           break;
@@ -660,7 +679,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
           break;
         case TMSG.FULL:
           leaving = true;
-          set({ stage: 'error', error: p.reason === 'version' ? 'version' : p.reason === 'started' ? 'started' : 'full' });
+          set({ stage: 'error', error: p.reason === 'version' ? 'version' : p.reason === 'started' ? 'started' : p.reason === 'bet' ? 'bet' : 'full' });
           break;
         case TMSG.END:
           leaving = true;

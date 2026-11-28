@@ -1,6 +1,7 @@
 import { ONLINE_TILE_NAMES } from '../engine/progress.js';
 import { useState } from 'react';
 import RivalAvatar from '../components/RivalAvatar.jsx';
+import { FrameFx, LevelBadge, frameClass } from '../pvp/OnlineAvatar.jsx';
 import { mapOf, stepMap } from '../data/tableMaps.js';
 import { loadCollection } from '../engine/progress.js';
 import { TentoCap } from '../components/TentoCap.jsx';
@@ -163,8 +164,11 @@ export default function TableLobby({
           );
           return (
             <div key={spot} className={`lobby-seat at-${spot} ${mine ? 'is-me' : ''} ${seat.lost ? 'is-lost' : ''}`} style={{ '--seat': color }}>
-              <span className="lobby-photo avatar-frame">
+              <span className={`lobby-photo avatar-frame ${frameClass(seat.frame)}`}>
                 <RivalAvatar rival={{ art: seat.face ?? 'tioZe', name: seat.name }} size={44} smoke={false} />
+                <FrameFx frame={seat.frame} />
+                {/* versão 2.51: o nível dos outros no canto de cima à esquerda da foto */}
+                {!mine && <LevelBadge level={seat.level} />}
                 <span className="lobby-order font-pixel" aria-label={`joga em ${seatIndex(seat.id) + 1}º`}>
                   {index + 1}
                 </span>

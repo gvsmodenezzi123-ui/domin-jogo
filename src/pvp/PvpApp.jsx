@@ -24,6 +24,7 @@ import PvpDuel from './PvpDuel.jsx';
 import { DisconnectOverlay, PvpEnd, PvpMaletaWait, PvpMenu, PvpToast, PvpWaiting } from './PvpScreens.jsx';
 import { cleanName, generateRoomCode, parseRoomInput } from './protocol.js';
 import { createSession } from './session.js';
+import { myNetProfile } from './onlineProfile.js';
 import { createPeerTransport } from './transport.js';
 import TableOnline from '../table/TableOnline.jsx';
 import TablePreview from '../table/TablePreview.jsx';
@@ -102,7 +103,7 @@ function musicOf(view, rodaTrack) {
 function makeTable(me, role, code, restore = null, room = null) {
   const clean = cleanName(me.name) || 'Jogador';
   const transport = createPeerTransport({ role, code, keepId: Boolean(restore) });
-  const session = createSession({ role, code, me: { id: me.id, name: clean }, transport, restore: restore?.session ?? null, online: () => navigator.onLine !== false, room });
+  const session = createSession({ role, code, me: { id: me.id, name: clean, profile: myNetProfile() }, transport, restore: restore?.session ?? null, online: () => navigator.onLine !== false, room });
   return createController({ session, restore });
 }
 
@@ -200,10 +201,11 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
     }
     begin('guest', code);
   };
-  const createTable = () => {
+  // versão 2.51: a roda leva a aposta escolhida no hub
+  const createTable = (bet = 0) => {
     tap();
     setJoinError(null);
-    setRoda({ role: 'host', code: generateRoomCode(deviceRandom), key: Date.now() });
+    setRoda({ role: 'host', code: generateRoomCode(deviceRandom), key: Date.now(), bet });
   };
   const joinTable = (typed) => {
     tap();
@@ -295,7 +297,7 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
         {roda.practice ? (
           <TablePreview key={roda.key} onExit={back} muted={muted} onToggleMute={onToggleMute} onTrack={setRodaTrack} />
         ) : (
-          <TableOnline key={roda.key} role={roda.role} code={roda.code} me={{ id: me.id, name: cleanName(me.name) || 'Jogador' }} onExit={back} muted={muted} onToggleMute={onToggleMute} onTrack={setRodaTrack} tiles={settings?.onlineTiles ?? 'bone'} onTiles={(next) => onSettings?.({ ...settings, onlineTiles: next })} />
+          <TableOnline key={roda.key} role={roda.role} code={roda.code} bet={roda.bet ?? 0} me={{ id: me.id, name: cleanName(me.name) || 'Jogador' }} onExit={back} muted={muted} onToggleMute={onToggleMute} onTrack={setRodaTrack} tiles={settings?.onlineTiles ?? 'bone'} onTiles={(next) => onSettings?.({ ...settings, onlineTiles: next })} />
         )}
         {veil}
       </div>
@@ -337,7 +339,8 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
     );
   }
 
-  const opp = { name: net.opp?.name ?? 'Oponente', maleta: net.oppHandshake?.suitcase ?? net.oppStatus?.maleta ?? 'classica' };
+  // versão 2.51: o retrato, a moldura e o nível do outro (o perfil online que veio no HELLO)
+  const opp = { name: net.opp?.name ?? 'Oponente', maleta: net.oppHandshake?.suitcase ?? net.oppStatus?.maleta ?? 'classica', face: net.opp?.face ?? null, frame: net.opp?.profile?.frame ?? 0, level: net.opp?.profile?.level ?? null };
 
   // --- duelo (e a última rodada, antes do fim da noite) ---------------------------------
   const lastRound = net.stage === 'over' && net.over?.reason === 'hearts' && net.duel?.result?.matchOver && endSeen !== net.code;
@@ -383,6 +386,8 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
           opp={opp}
           run={shownRun.phase === 'title' ? { ...shownRun, maleta: net.myHandshake?.suitcase ?? 'classica' } : shownRun}
           rounds={net.duel?.view?.round ?? 0}
+          rewardKey={net.over?.winnerId ? `duelo:${net.code}:${net.seed ?? 'sem-semente'}` : null}
+          bet={net.room?.bet ?? 0}
           onLobby={() => {
             tap();
             clearSavedTable();

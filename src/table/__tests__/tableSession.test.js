@@ -130,7 +130,7 @@ describe('mesa online de 2 a 4: a partida', () => {
       const snap = p.s.getSnapshot();
       expect(snap.stage).toBe('table');
       expect(Object.keys(snap.view.hands)).toEqual([snap.you]);
-      expect(snap.view.handCounts.s0).toBe(6);
+      expect(snap.view.handCounts.s0).toBe(7);
       expect(snap.view).not.toHaveProperty('boneyard');
       expect(snap.clock.totalMs).toBe(30000);
     }

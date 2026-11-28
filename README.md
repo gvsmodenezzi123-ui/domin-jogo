@@ -172,6 +172,27 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 2.51.0: o perfil online
+
+- O perfil do modo online (no aparelho): carteira de moedas própria (começa com 100), nível de 1
+  a 50 (XP para o próximo: `floor(100 · nível^1,32)`), o rosto (um personagem do jogo, até chegar
+  o criador de personagem) e a moldura equipada.
+- Dez molduras, uma a cada 5 níveis: Madeira de Boteco Entalhada (parada) e, animadas só com
+  transform e opacity, Latão Polido, Copo Suado, Ficha Clandestina, Fumaça de Bar, Chumbo &
+  Correntes, Ouro de Bicheiro, Neon da Madrugada, Obsidiana Vulcânica e Coroa da Buxaria.
+- No hub, a aposta da mesa: Amistosa (vitória +10, XP ×1,0), $10 (×1,3), $25 (×1,6), $50 (×2,2) e
+  $100 (×3,0); as que passam do saldo ficam travadas, e quem não tem o saldo não senta. O botão
+  PERFIL abre a lousa com o retrato, o nível, a experiência, o seletor de rosto e as molduras.
+- A recompensa: derrota dá 15 de XP e tira a aposta; vitória dá 60 (duelo) ou 45 + 10 por jogador
+  (roda), vezes o multiplicador da mesa, e o pote (a aposta de cada outro jogador; nas duplas,
+  dividido). Cada partida paga uma vez só; sair da roda apostada no meio é perder a aposta. Os
+  bots não apostam nem pagam, e o treino com bots não rende.
+- O nível dos outros no canto de cima da foto (saguão, mesa e pódio) e a moldura de cada um; a
+  sua barra de XP fica no canto de baixo à direita fora da partida.
+- A roda passa a ser o Clássico: 7 pedras para cada um com 2, 3 e 4 (com 4, sem dorme: sem
+  jogada, passa a vez) e 5 com 5.
+- Protocolo do duelo 4 e da roda 5 (o perfil no HELLO e a aposta na configuração).
+
 ### 2.50.0: os menus em volume
 
 - A tela inicial em volume: o salão do boteco com a prateleira acesa, o neon, a TV e a janela de

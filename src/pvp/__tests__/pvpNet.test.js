@@ -161,10 +161,33 @@ describe('Patch PvP: queda de conexão, W.O. e volta para a mesa', () => {
         if (g.duel?.clock?.totalMs) clockTotal = g.duel.clock.totalMs;
       },
     });
-    expect(m.guest.getSnapshot().room).toEqual({ ...room, map: 'boteco' });
+    expect(m.guest.getSnapshot().room).toEqual({ ...room, map: 'boteco', bet: 0 });
     expect(guestStart).toEqual({ coins: 300, max: 3, rarity: 'lendarios' });
     expect(clockTotal).toBe(15000);
     expect(m.host.getSnapshot().over?.reason).toBe('hearts');
   });
 });
 
+
+describe('versão 2.51: o duelo apostado', () => {
+  it('o convidado sem saldo não senta na mesa de $50 (e com saldo, senta e vê o perfil do outro)', async () => {
+    const { createLoopbackNetwork } = await import('../transport.js');
+    const { fakeClock } = await import('./kit.js');
+    const play = (coins) => {
+      const clock = fakeClock();
+      const net = createLoopbackNetwork({ clock, delay: 25 });
+      const host = createSession({ role: 'host', code: 'TESTE', me: { id: 'a', name: 'Ana', profile: { level: 20, frame: 15, coins: 500 } }, transport: net.transport('host'), clock, room: { coins: 100, hearts: 5, rarity: 'todas', turn: 30, map: 'boteco', bet: 50 } });
+      const guest = createSession({ role: 'guest', code: 'TESTE', me: { id: 'b', name: 'Bento', profile: { level: 3, frame: 0, coins } }, transport: net.transport('guest'), clock });
+      host.start();
+      guest.start();
+      clock.advance(2000);
+      return { host: host.getSnapshot(), guest: guest.getSnapshot() };
+    };
+    const poor = play(20);
+    expect(poor.guest.error).toBe('bet');
+    const rich = play(80);
+    expect(rich.guest.error ?? null).toBe(null);
+    expect(rich.guest.room.bet).toBe(50);
+    expect(rich.guest.opp?.profile).toMatchObject({ level: 20, frame: 15 });
+  });
+});

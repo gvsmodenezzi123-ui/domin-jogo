@@ -43,11 +43,11 @@ describe('mesa de N cadeiras: montagem', () => {
     expect(createTable({ seed: 1, seats: seatsOf(4) }).seats).toHaveLength(4);
   });
 
-  it('mão de 7 com 2 e 3 jogadores; de 6 com 4 (ou 7, se a mesa pedir)', () => {
+  it('versão 2.51 (Clássico): mão de 7 com 2, 3 e 4 jogadores (ou 6 com 4, se a mesa pedir)', () => {
     expect(handSizeFor(2)).toBe(7);
     expect(handSizeFor(3)).toBe(7);
-    expect(handSizeFor(4)).toBe(6);
-    expect(handSizeFor(4, { hand4: 7 })).toBe(7);
+    expect(handSizeFor(4)).toBe(7);
+    expect(handSizeFor(4, { hand4: 6 })).toBe(6);
     expect(handSizeFor(5)).toBe(5);
     expect(handSizeFor(5, { hand4: 7 })).toBe(5);
   });
@@ -63,7 +63,7 @@ describe('mesa de N cadeiras: montagem', () => {
     for (const [n, hand, dorme] of [
       [2, 7, 14],
       [3, 7, 7],
-      [4, 6, 4],
+      [4, 7, 0],
       // versão 2.33: com 5, todos com o mesmo tanto (5) e as 3 que sobram no dorme
       [5, 5, 3],
     ]) {
@@ -223,8 +223,8 @@ describe('mesa de N cadeiras: espelho e bots', () => {
     const s = run(createTable({ seed: 21, seats: seatsOf(4) }), { type: 'START_ROUND' });
     const v = viewFor(s, 's2');
     expect(Object.keys(v.hands)).toEqual(['s2']);
-    expect(v.handCounts).toEqual({ s0: 6, s1: 6, s2: 6, s3: 6 });
-    expect(v.boneyardCount).toBe(4);
+    expect(v.handCounts).toEqual({ s0: 7, s1: 7, s2: 7, s3: 7 });
+    expect(v.boneyardCount).toBe(0);
     expect(v).not.toHaveProperty('boneyard');
     expect(v).not.toHaveProperty('seed');
     // a pedra de abertura é pública (quem tem a maior bucha abre com ela); o resto, não

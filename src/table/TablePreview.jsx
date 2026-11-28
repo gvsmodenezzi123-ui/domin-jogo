@@ -6,15 +6,19 @@ import TableScreen from './TableScreen.jsx';
 import { TABLE_FACES, tableNote } from './seats.js';
 import { useLocalTable } from './useLocalTable.js';
 import { EMOTE_MS, botReactions, emoteReady, pushEmote } from './emotes.js';
+import { botProfile } from '../engine/onlineProgression.js';
+import { getOnlineProfile, npcFace } from '../pvp/onlineProfile.js';
 
-/** Quem senta nas cadeiras de bot da mesa local. */
-const BOTS = Object.freeze([
-  { id: 's1', name: 'Neide', face: 'neide', bot: true, ready: true },
-  { id: 's2', name: 'Baiano', face: 'baiano', bot: true, ready: true },
-  { id: 's3', name: 'Sofia', face: 'sofia', bot: true, ready: true },
-  // versão 2.33: o quinto da roda de 5
-  { id: 's4', name: 'Zeca', face: 'zeca', bot: true, ready: true },
-]);
+/** Quem senta nas cadeiras de bot da mesa local (versão 2.51: com nível e moldura, sem prêmio). */
+const BOTS = Object.freeze(
+  [
+    { id: 's1', name: 'Neide', face: 'neide', bot: true, ready: true },
+    { id: 's2', name: 'Baiano', face: 'baiano', bot: true, ready: true },
+    { id: 's3', name: 'Sofia', face: 'sofia', bot: true, ready: true },
+    // versão 2.33: o quinto da roda de 5
+    { id: 's4', name: 'Zeca', face: 'zeca', bot: true, ready: true },
+  ].map((b) => ({ ...b, ...botProfile(b.name) })),
+);
 
 function LocalTable({ seats, seed, hearts, rule, teams = false, scoring = 'coracoes', map = null, onLeave, muted, onToggleMute }) {
   const rules = useMemo(() => ({ batida: rule, teams, scoring }), [rule, teams, scoring]);
@@ -81,7 +85,7 @@ export default function TablePreview({ onExit = null, muted: mutedProp, onToggle
   // versão 2.13: a trilha da sala escolhida (o modo online toca)
   const track = mapOf(config.map).music;
   useEffect(() => onTrack?.(track), [onTrack, track]);
-  const [myFace, setMyFace] = useState(TABLE_FACES[0]);
+  const [myFace, setMyFace] = useState(() => npcFace(getOnlineProfile().selectedNpcId));
   // versão 2.13: no treino, você escolhe a cadeira (os bots trocam de lugar com você)
   const [myPlace, setMyPlace] = useState(0);
   const [game, setGame] = useState(null);
@@ -90,7 +94,9 @@ export default function TablePreview({ onExit = null, muted: mutedProp, onToggle
 
   /** As cadeiras na ordem da mesa, com você na posição escolhida. */
   const arrange = (n) => {
-    const out = [...BOTS.slice(0, n - 1)];
+    // versão 2.51: o bot com o mesmo rosto que o seu troca por um rosto livre
+    const free = TABLE_FACES.filter((f) => f !== myFace && !BOTS.some((b) => b.face === f));
+    const out = BOTS.slice(0, n - 1).map((b) => (b.face === myFace ? { ...b, face: free[0] ?? b.face } : b));
     out.splice(Math.min(myPlace, n - 1), 0, { id: 's0', name: 'Você', face: myFace, ready: true });
     return out;
   };

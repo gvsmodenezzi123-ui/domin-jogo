@@ -8,6 +8,8 @@ import { describeRoom } from '../data/pvpRoom.js';
 import NetBadge from './NetBadge.jsx';
 import OpponentStrip from './OpponentStrip.jsx';
 import { formatRoomId } from './protocol.js';
+import { claimMatchReward } from './onlineProfile.js';
+import { LocalXpBar, RewardSummary } from './OnlineAvatar.jsx';
 import { useSecondsLeft } from './useNow.js';
 
 /**
@@ -36,7 +38,7 @@ export function PvpWaiting({ run, opp, oppStatus, link, ping, press, onMenu }) {
           <span className="font-pixel text-[7px] text-bone-400">VOCÊ</span>
           <HeartsBar current={run.hearts.player} max={run.maxHearts.player} pixel={2} label="Seus corações" />
         </div>
-        <OpponentStrip name={opp.name} maleta={opp.maleta} status={oppStatus} press={press} />
+        <OpponentStrip name={opp.name} maleta={opp.maleta} status={oppStatus} press={press} face={opp.face} frame={opp.frame} level={opp.level} />
         <button type="button" className="text-action pvp-back mt-auto" onClick={onMenu}>
           MENU DA MESA
         </button>
@@ -167,8 +169,10 @@ const REASON = {
 };
 
 /** Patch PvP: o fim da noite online — o sobrevivente é O Dono da Noite. */
-export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu }) {
+export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu, rewardKey = null, bet = 0 }) {
   const mine = over.winnerId === me.id;
+  // versão 2.51: a partida rende XP e as moedas da aposta (uma vez só por partida)
+  const [reward] = useState(() => (rewardKey ? claimMatchReward(rewardKey, { won: mine, mode: '1v1', playerCount: 2, betAmount: bet }) : null));
   const oppName = opp?.name ?? 'O oponente';
   const why = (REASON[over.reason] ?? REASON.hearts)(mine, oppName);
   return (
@@ -182,9 +186,13 @@ export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu }) {
         </div>
         <h1 className="pvp-end-title">{mine ? 'VOCÊ É O DONO DA NOITE' : `${oppName.toUpperCase()} É O DONO DA NOITE`}</h1>
         <p className="pvp-end-why">{why}</p>
-        <div className="mt-3 flex items-center gap-2">
-          <span className="font-pixel text-[7px] text-bone-400">SEUS CORAÇÕES</span>
-          <HeartsBar current={Math.max(0, run.hearts.player)} max={run.maxHearts.player} pixel={2} />
+        {/* versão 2.51: o que a noite rendeu fica na mesma linha dos corações (cabe deitado) */}
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <span className="flex items-center gap-2">
+            <span className="font-pixel text-[7px] text-bone-400">SEUS CORAÇÕES</span>
+            <HeartsBar current={Math.max(0, run.hearts.player)} max={run.maxHearts.player} pixel={2} />
+          </span>
+          <RewardSummary summary={reward} />
         </div>
         <div className="mt-auto grid w-full gap-2 pb-2">
           <button type="button" data-tone="play" className="btn-pixel" onClick={onLobby}>
@@ -195,6 +203,7 @@ export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu }) {
           </button>
         </div>
       </div>
+      <LocalXpBar />
     </main>
   );
 }

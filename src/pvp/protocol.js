@@ -30,10 +30,12 @@
  * 2 = versão 1.3 (rota Loja → Mercado Negro → Duelo e a configuração da mesa).
  * 3 = versão 1.4 (talismãs e pedras de grife novos, o Grampo de Cabelo): uma mesa 1.3 e uma
  * 1.4 não sentam juntas (uma não conhece as peças da outra).
+ * 4 = versão 2.51: o HELLO traz o perfil online ({ level, npc, frame, coins }) e a sala, a
+ * aposta (`bet`); quem não tem o saldo da aposta não senta (ROOM_FULL { reason: 'bet' }).
  */
 import { isRoom } from '../data/pvpRoom.js';
 
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 export const MSG = Object.freeze({
   HELLO: 'HELLO',
@@ -131,8 +133,11 @@ const isClock = (c) => c == null || (isObj(c) && (c.actor == null || c.actor ===
 const isState = (s) => isObj(s) && isStr(s.phase, 20) && isObj(s.hands) && isObj(s.board) && Array.isArray(s.boneyard);
 const isProfile = (p) => isObj(p) && isInt(p.hearts) && isInt(p.maxHearts) && isInt(p.coins) && isStrList(p.relics, 8) && isDeck(p.deck ?? {}) && optStr(p.maleta, 20);
 
+/** O perfil online que vem no HELLO (versão 2.51): números pequenos e o id do retrato. */
+const isNetProfile = (x) => Boolean(x) && typeof x === 'object' && isInt(x.level) && isInt(x.frame) && isInt(x.coins) && (x.face == null || isStr(x.face, 24));
+
 const CHECKS = {
-  HELLO: (p) => isStr(p.id, 64) && isStr(p.name, 40) && isInt(p.version) && (p.room == null || isRoom(p.room)),
+  HELLO: (p) => isStr(p.id, 64) && isStr(p.name, 40) && isInt(p.version) && (p.room == null || isRoom(p.room)) && (p.profile == null || isNetProfile(p.profile)),
   HANDSHAKE: (p) => isStr(p.name, 40) && isStr(p.suitcase, 20) && isDeck(p.initialDeck ?? {}),
   RUN_START: (p) => isInt(p.seed) && optStr(p.seedCode, 24) && isRoom(p.room),
   STATUS: (p) => isStr(p.where, 20) && optStr(p.node, 40) && isInt(p.hearts) && isInt(p.maxHearts) && isInt(p.coins) && isStrList(p.relics, 8),

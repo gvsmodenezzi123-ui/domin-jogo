@@ -50,8 +50,11 @@ export const MAX_SEATS = 5;
 export const DEFAULT_TABLE_RULES = Object.freeze({
   /** 'todos': a batida fere cada um dos outros vivos · 'pesada': só quem tem a mão mais pesada. */
   batida: 'todos',
-  /** pedras na mão com 4 jogadores: 6 (dorme de 4) ou 7 (sem dorme). */
-  hand4: 6,
+  /**
+   * pedras na mão com 4 jogadores: 6 (dorme de 4) ou 7 (sem dorme). Versão 2.51: o Clássico é o
+   * padrão (7 para cada um com 4; sem jogada e sem dorme, passa a vez de graça).
+   */
+  hand4: 7,
   /** Versão 2.7: duplas (só vale com 4 cadeiras): a 1ª e a 3ª contra a 2ª e a 4ª. */
   teams: false,
   /** Versão 2.7: 'coracoes' (perde quem zera) · 'tentos' (vence quem chegar primeiro à meta). */
@@ -150,6 +153,9 @@ export function createTable({ seed, seats, hearts = 5, coins = 100, rules = {} }
       id: s.id,
       name: s.name ?? s.id,
       face: s.face ?? null,
+      // versão 2.51: o nível e a moldura do perfil online (só enfeite: a mesa não muda por isso)
+      level: Number.isInteger(s.level) ? s.level : null,
+      frame: Number.isInteger(s.frame) ? s.frame : 0,
       bot: Boolean(s.bot),
       hearts: tentos ? 0 : hearts,
       tentos: 0,

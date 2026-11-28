@@ -1,0 +1,551 @@
+# python3 tools/online/onlinekit.py [prévia.png]
+# Versão 2.51: as peças do perfil online em pixel art pintada pixel a pixel (sem imagem baixada):
+#   - as 10 molduras (Lv 5 a 50), cada uma uma textura 30×30 para o border-image (fatia 7: os
+#     cantos com o enfeite da moldura e as beiradas que repetem a cada 8 px);
+#   - as 5 fichas da aposta (16×16), a moeda (9×9) e a plaquinha do nível (9-slice 12×12, fatia 4).
+# Escreve src/components/art/onlinePx.js (data URLs). Com um caminho, salva também a prévia
+# ampliada de tudo para conferir.
+import base64, io, os, sys
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, 'src', 'components', 'art', 'onlinePx.js')
+
+S = 30  # lado da textura da moldura
+B = 7  # a borda (fatia)
+P = 8  # o período das beiradas
+
+
+def hx(c, a=255):
+    c = c.lstrip('#')
+    return (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), a)
+
+
+def mix(a, b, t):
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(4))
+
+
+class Tex:
+    def __init__(self, w, h):
+        self.im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        self.px = self.im.load()
+        self.w, self.h = w, h
+
+    def set(self, x, y, c):
+        if 0 <= x < self.w and 0 <= y < self.h and c is not None:
+            if len(c) == 4 and c[3] < 255 and self.px[x, y][3] > 0:
+                base = self.px[x, y]
+                a = c[3] / 255
+                self.px[x, y] = tuple(int(round(base[i] * (1 - a) + c[i] * a)) for i in range(3)) + (max(base[3], c[3]),)
+            else:
+                self.px[x, y] = c
+
+    def get(self, x, y):
+        return self.px[x, y]
+
+
+# ------------------------------------------------------------------------------------------
+# a geometria da moldura: para cada pixel da borda, o lado, a profundidade (0 = fora) e a
+# posição ao longo da beirada (o padrão repete a cada P no meio; os cantos são enfeite próprio)
+def border_cells():
+    for y in range(S):
+        for x in range(S):
+            d = min(x, y, S - 1 - x, S - 1 - y)
+            if d >= B:
+                continue
+            corner = (x < B or x >= S - B) and (y < B or y >= S - B)
+            if d == y:
+                side, t = 'top', x
+            elif d == S - 1 - y:
+                side, t = 'bottom', x
+            elif d == x:
+                side, t = 'left', y
+            else:
+                side, t = 'right', y
+            yield x, y, d, side, (t - B) % P, corner
+
+
+LIT = {'top': 1.0, 'left': 0.75, 'right': -0.55, 'bottom': -0.9}
+
+
+def bevel(tex, pal, outline, inner=None, ramp=(1, 2, 3, 4, 5)):
+    """pal: escuro → claro (5 tons). A luz vem de cima à esquerda; a beirada de dentro desce."""
+    inner = inner or outline
+    for x, y, d, side, t, corner in border_cells():
+        if d == 0:
+            c = outline
+        elif d == B - 1:
+            c = inner
+        else:
+            lit = LIT[side]
+            # 1: quina de fora (pega a luz), 2–4: o corpo, 5: quina de dentro (sombra ao contrário)
+            if d == 1:
+                k = 4 if lit > 0 else 1
+            elif d == B - 2:
+                k = 1 if lit > 0 else 3
+            else:
+                k = 3 if lit > 0.5 else 2 if lit > 0 else 1 + (d == 3)
+            c = pal[min(4, max(0, k))]
+        tex.set(x, y, c)
+
+
+def on_edges(tex, fn):
+    """fn(x, y, d, side, t) → cor ou None, só nas beiradas (fora dos cantos)."""
+    for x, y, d, side, t, corner in border_cells():
+        if not corner:
+            c = fn(x, y, d, side, t)
+            if c is not None:
+                tex.set(x, y, c)
+
+
+def corners(tex, art):
+    """art: linhas 7×7 do canto de cima à esquerda; espelha para os outros três."""
+    m = {}
+    for row in art:
+        pass
+    for cy, row in enumerate(art['rows']):
+        for cx, ch in enumerate(row):
+            c = art['key'].get(ch)
+            if c is None:
+                continue
+            for (x, y) in ((cx, cy), (S - 1 - cx, cy), (cx, S - 1 - cy), (S - 1 - cx, S - 1 - cy)):
+                tex.set(x, y, c)
+
+
+def along(side, d):
+    """a coordenada ao longo da beirada → (dx, dy) para andar nela."""
+    return (1, 0) if side in ('top', 'bottom') else (0, 1)
+
+
+# ------------------------------------------------------------------------------------------
+def madeira():
+    t = Tex(S, S)
+    pal = [hx('3a1f0c'), hx('5a3216'), hx('7a4a22'), hx('9a6232'), hx('c08a4c')]
+    bevel(t, pal, hx('1a0b03'), hx('241206'))
+    # o veio da madeira: riscos escuros e claros ao longo da tábua, e o entalhe em V a cada 8
+    def grain(x, y, d, side, t_):
+        if d in (2, 3, 4):
+            if (t_ + d * 3) % 8 == 0:
+                return hx('4a2810')
+            if (t_ + d * 5) % 8 == 3 and d == 3:
+                return hx('a87040')
+            if t_ == 4 and d == 3:
+                return hx('2e1808')  # o entalhe
+            if t_ in (3, 5) and d == 2:
+                return hx('5a3216')
+        return None
+
+    on_edges(t, grain)
+    corners(t, {'rows': [
+        '.......',
+        '.ooooo.',
+        '.oLLMo.',
+        '.oLndo.',
+        '.oMddo.',
+        '.ooooo.',
+        '.......',
+    ], 'key': {'o': hx('1a0b03'), 'L': hx('d8a060'), 'M': hx('a06a35'), 'n': hx('f0d8a0'), 'd': hx('6b3f1d')}})
+    # o prego no meio do bloco do canto
+    for (x, y) in ((3, 3), (S - 4, 3), (3, S - 4), (S - 4, S - 4)):
+        t.set(x, y, hx('8a8e96'))
+    return t
+
+
+def latao():
+    t = Tex(S, S)
+    pal = [hx('5a3e10'), hx('8a6420'), hx('c9a040'), hx('e8c870'), hx('fff0b8')]
+    bevel(t, pal, hx('2a1a04'), hx('3a2608'))
+    # o filete gravado no meio e o reflexo em diagonal
+    def engrave(x, y, d, side, t_):
+        if d == 3 and t_ % 4 == 0:
+            return hx('a07a28')
+        if d == 2 and (t_ == 6):
+            return hx('fff8d8')
+        return None
+
+    on_edges(t, engrave)
+    corners(t, {'rows': [
+        '.......',
+        '.oooo..',
+        '.orRo..',
+        '.oRro..',
+        '.oooo..',
+        '.......',
+        '.......',
+    ], 'key': {'o': hx('3a2608'), 'r': hx('fff0b8'), 'R': hx('b08a30')}})
+    for (x, y) in ((2, 2), (S - 3, 2), (2, S - 3), (S - 3, S - 3)):
+        t.set(x, y, hx('ffffff'))
+    return t
+
+
+def copo():
+    t = Tex(S, S)
+    a = 210
+    pal = [hx('3c7486', a), hx('5c9aac', a), hx('8ccadb', a), hx('b8e6f2', a), hx('eafcff', 240)]
+    bevel(t, pal, hx('183842'), hx('24505c'))
+    # as gotas de suor no vidro: um pingo claro com a sombra embaixo, salteados
+    def drops(x, y, d, side, t_):
+        if d == 3 and t_ == 2:
+            return hx('ffffff')
+        if d == 4 and t_ == 2:
+            return hx('3c7486')
+        if d == 2 and t_ == 6:
+            return hx('eafcff')
+        if d == 4 and t_ == 5:
+            return hx('ffffff', 220)
+        return None
+
+    on_edges(t, drops)
+    corners(t, {'rows': [
+        '.......',
+        '.hh....',
+        '.h.....',
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+    ], 'key': {'h': hx('ffffff')}})
+    return t
+
+
+def ficha():
+    t = Tex(S, S)
+    pal = [hx('5a0c08'), hx('8a1410'), hx('b8261c'), hx('d8402c'), hx('f07050')]
+    bevel(t, pal, hx('2a0402'), hx('3a0806'))
+    # as listras brancas da ficha de cassino (2 px brancos a cada 8) e o pontilhado de dentro
+    def stripes(x, y, d, side, t_):
+        if 1 <= d <= 5 and t_ in (2, 3):
+            return hx('f4ead2') if d < 5 else hx('c8bca0')
+        if d == 3 and t_ in (6,):
+            return hx('f4ead2')
+        return None
+
+    on_edges(t, stripes)
+    corners(t, {'rows': [
+        '.......',
+        '.wwwww.',
+        '.wkkkw.',
+        '.wkrkw.',
+        '.wkkkw.',
+        '.wwwww.',
+        '.......',
+    ], 'key': {'w': hx('f4ead2'), 'k': hx('1a1410'), 'r': hx('d8402c')}})
+    return t
+
+
+def fumaca():
+    t = Tex(S, S)
+    pal = [hx('24221f'), hx('3c3934'), hx('5a5650'), hx('7c7870'), hx('a8a49a')]
+    bevel(t, pal, hx('0e0d0c'), hx('181614'))
+    # as volutas de fumaça: curvas claras que vão e voltam
+    wave = [2, 2, 3, 4, 4, 4, 3, 2]
+
+    def curls(x, y, d, side, t_):
+        if d == wave[t_]:
+            return hx('c8c4ba', 230)
+        if d == wave[(t_ + 4) % 8] and d in (2, 3):
+            return hx('8a867e')
+        return None
+
+    on_edges(t, curls)
+    corners(t, {'rows': [
+        '.......',
+        '.ss....',
+        '.s.s...',
+        '..ss...',
+        '.......',
+        '.......',
+        '.......',
+    ], 'key': {'s': hx('d8d4ca')}})
+    return t
+
+
+def chumbo():
+    t = Tex(S, S)
+    pal = [hx('1e2024'), hx('34373c'), hx('4c5058'), hx('6c7078'), hx('9aa0a8')]
+    bevel(t, pal, hx('08090a'), hx('121316'))
+    # a corrente: um elo deitado e um em pé, alternados ao longo da beirada
+    def chain(x, y, d, side, t_):
+        if t_ < 5:
+            # o elo deitado: um anel 5×3 (d 2..4)
+            if d in (2, 4) and 0 < t_ < 4:
+                return hx('b8bec6') if d == 2 else hx('5a5e66')
+            if d == 3 and t_ in (0, 4):
+                return hx('8a9098')
+            if d == 3 and 0 < t_ < 4:
+                return hx('121316')
+        else:
+            if d == 3 and t_ in (5, 6, 7):
+                return hx('c8ced6') if t_ == 6 else hx('7a8088')
+        return None
+
+    on_edges(t, chain)
+    corners(t, {'rows': [
+        '.......',
+        '.ooooo.',
+        '.oLLMo.',
+        '.oLkMo.',
+        '.oMMDo.',
+        '.ooooo.',
+        '.......',
+    ], 'key': {'o': hx('08090a'), 'L': hx('a8aeb6'), 'M': hx('6c7078'), 'D': hx('3c4046'), 'k': hx('121316')}})
+    return t
+
+
+def bicheiro():
+    t = Tex(S, S)
+    pal = [hx('6a4208'), hx('a8701c'), hx('e0a038'), hx('f8d070'), hx('fff4c0')]
+    bevel(t, pal, hx('2a1802'), hx('3a2404'))
+    # o ouro trabalhado: losangos gravados ao longo
+    def filigree(x, y, d, side, t_):
+        diamond = {0: (3,), 1: (2, 4), 2: (3,), 4: (3,), 5: (2, 4), 6: (3,)}
+        if d in diamond.get(t_, ()):
+            return hx('a8701c')
+        if t_ == 1 and d == 3:
+            return hx('fff4c0')
+        return None
+
+    on_edges(t, filigree)
+    corners(t, {'rows': [
+        '.......',
+        '..ooo..',
+        '.oGgGo.',
+        '.ogGgo.',
+        '.oGgGo.',
+        '..ooo..',
+        '.......',
+    ], 'key': {'o': hx('2a1802'), 'G': hx('1e8a4a'), 'g': hx('7af0a0')}})
+    return t
+
+
+def neon():
+    t = Tex(S, S)
+    # o tubo escuro com o gás aceso no meio (rosa) e a borda de dentro azul
+    pal = [hx('140410'), hx('22081c'), hx('2e0c26'), hx('3a1030'), hx('4a1840')]
+    bevel(t, pal, hx('050104'), hx('0a0208'))
+
+    def tube(x, y, d, side, t_):
+        if d == 3:
+            return hx('ffd0ea')
+        if d in (2, 4):
+            return hx('ff4fa8')
+        if d == 5:
+            return hx('5cdcff', 200)
+        return None
+
+    # o tubo dá a volta inteira (as quinas dobram, como o neon de verdade)
+    for x, y, d, side, t_, corner in border_cells():
+        c = tube(x, y, d, side, t_)
+        if c is not None:
+            t.set(x, y, c)
+    # os suportes do tubo (os grampinhos escuros) nas quinas
+    corners(t, {'rows': [
+        '.......',
+        '.gg....',
+        '.g.....',
+        '.......',
+        '.......',
+        '.......',
+        '.......',
+    ], 'key': {'g': hx('8a8e96')}})
+    return t
+
+
+def obsidiana():
+    t = Tex(S, S)
+    pal = [hx('050307'), hx('0e0a12'), hx('1a1420'), hx('2c2434'), hx('4a3e58')]
+    bevel(t, pal, hx('000000'), hx('2a0a02'))
+    # as rachaduras de lava: um raio que corta a pedra e brilha
+    crack = [2, 3, 3, 4, 4, 3, 2, 2]
+
+    def lava(x, y, d, side, t_):
+        if d == crack[t_] and t_ not in (6, 7):
+            return hx('ff7a24') if t_ % 3 else hx('ffd060')
+        if d == 1 and t_ == 2:
+            return hx('8a7aa0')  # o brilho do vidro vulcânico
+        return None
+
+    on_edges(t, lava)
+    corners(t, {'rows': [
+        '.......',
+        '.kkkk..',
+        '.kOyk..',
+        '.kyOk..',
+        '.kkkk..',
+        '.......',
+        '.......',
+    ], 'key': {'k': hx('000000'), 'O': hx('ff7a24'), 'y': hx('ffd060')}})
+    return t
+
+
+def coroa():
+    t = Tex(S, S)
+    # o veludo roxo entre dois filetes de ouro
+    for x, y, d, side, tt, corner in border_cells():
+        lit = LIT[side]
+        if d == 0:
+            c = hx('2a1802')
+        elif d == 1:
+            c = hx('fff0b8') if lit > 0 else hx('e0a038')
+        elif d == B - 2:
+            c = hx('e0a038') if lit > 0 else hx('fff0b8')
+        elif d == B - 1:
+            c = hx('1a0828')
+        else:
+            c = [hx('4a1c80'), hx('6a2cb0'), hx('8a48d8')][(d - 2) if lit > 0 else max(0, 2 - (d - 2) - 1)]
+        t.set(x, y, c)
+
+    def jewels(x, y, d, side, t_):
+        if d == 3 and t_ == 4:
+            return hx('ff4060')
+        if d in (2, 4) and t_ == 4:
+            return hx('f0b64a')
+        if d == 3 and t_ in (3, 5):
+            return hx('f0b64a')
+        return None
+
+    on_edges(t, jewels)
+    corners(t, {'rows': [
+        'ooooooo',
+        'oGGGGGo',
+        'oGrrGGo',
+        'oGrRGGo',
+        'oGGGGGo',
+        'oGGGGo.',
+        'ooooo..',
+    ], 'key': {'o': hx('2a1802'), 'G': hx('f0b64a'), 'r': hx('ff4060'), 'R': hx('ffd0d8')}})
+    return t
+
+
+FRAMES = [(5, madeira), (10, latao), (15, copo), (20, ficha), (25, fumaca), (30, chumbo), (35, bicheiro), (40, neon), (45, obsidiana), (50, coroa)]
+
+
+# ------------------------------------------------------------------------------------------
+# as fichas da aposta (16×16): a ficha de cassino vista de cima, com as listras na borda
+CHIP_ROWS = [
+    '.....oooooo.....',
+    '...ooBBwwBBoo...',
+    '..oBBBwwwwBBBo..',
+    '.oBBBBBBBBBBBBo.',
+    '.oBBbbbbbbbbBBo.',
+    'owBBbFFFFFFbBBwo',
+    'owwBbFIIIIFbBwwo',
+    'oBBBbFIccIFbBBBo',
+    'oBBBbFIccIFbBBBo',
+    'owwBbFIIIIFbBwwo',
+    'owBBbFFFFFFbBBwo',
+    '.oBBbbbbbbbbBBo.',
+    '.oBBBBBBBBBBBBo.',
+    '..oBBBwwwwBBBo..',
+    '...ooBBwwBBoo...',
+    '.....oooooo.....',
+]
+CHIPS = {
+    'amistosa': ('9a9488', 'f4ead2', 'cfc6b0'),
+    'baixa': ('2c5aa8', 'f4ead2', '5a8ad8'),
+    'media': ('1e7a3c', 'f4ead2', '48b068'),
+    'alta': ('22201e', 'f0b64a', '4a4640'),
+    'pesada': ('6a2cb0', 'f0b64a', '9a5ae0'),
+}
+
+
+def chip(base, stripe, rim):
+    t = Tex(16, 16)
+    key = {'o': hx('120a04'), 'B': hx(base), 'w': hx(stripe), 'b': hx(rim), 'F': hx(base), 'I': hx(rim), 'c': hx(stripe)}
+    for y, row in enumerate(CHIP_ROWS):
+        for x, ch in enumerate(row):
+            if ch in key:
+                t.set(x, y, key[ch])
+    # a luz de cima à esquerda e a sombra embaixo (a espessura da ficha)
+    for x in range(4, 12):
+        if t.get(x, 1)[3]:
+            t.set(x, 1, mix(t.get(x, 1), hx('ffffff'), 0.35))
+    for x in range(3, 13):
+        if t.get(x, 14)[3]:
+            t.set(x, 14, mix(t.get(x, 14), hx('000000'), 0.35))
+    return t
+
+
+COIN_ROWS = [
+    '..ooooo..',
+    '.oYYYYGo.',
+    'oYWYYYGDo',
+    'oYYGGYGDo',
+    'oYYGYYGDo',
+    'oYYGGYGDo',
+    'oGYYYYGDo',
+    '.oDDDDDo.',
+    '..ooooo..',
+]
+
+
+def coin():
+    t = Tex(9, 9)
+    key = {'o': hx('2a1608'), 'Y': hx('f0b64a'), 'W': hx('fff3b8'), 'G': hx('c88a24'), 'D': hx('8a5a14')}
+    for y, row in enumerate(COIN_ROWS):
+        for x, ch in enumerate(row):
+            if ch in key:
+                t.set(x, y, key[ch])
+    return t
+
+
+# a plaquinha do nível: madeira escura com o filete de latão (9-slice 12×12, fatia 4)
+def badge():
+    t = Tex(12, 12)
+    for y in range(12):
+        for x in range(12):
+            d = min(x, y, 11 - x, 11 - y)
+            if d == 0:
+                c = hx('1a0b03')
+            elif d == 1:
+                c = hx('ffe08a') if (y <= x and y < 11 - x) or x == 1 and y < 11 else hx('a8701c')
+                if y == 1 or x == 1:
+                    c = hx('ffe08a')
+                if y == 10 or x == 10:
+                    c = hx('a8701c')
+            elif d == 2:
+                c = hx('2a1608')
+            else:
+                c = hx('4a2c12') if y < 6 else hx('3a200c')
+            t.set(x, y, c)
+    for (x, y) in ((0, 0), (11, 0), (0, 11), (11, 11)):
+        t.set(x, y, (0, 0, 0, 0))
+    return t
+
+
+def url(tex):
+    buf = io.BytesIO()
+    tex.im.save(buf, 'PNG', optimize=True)
+    return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
+def main():
+    frames = [(lv, fn()) for lv, fn in FRAMES]
+    chips = [(k, chip(*v)) for k, v in CHIPS.items()]
+    c, b = coin(), badge()
+    lines = [
+        '// gerado por tools/online/onlinekit.py: as peças do perfil online (PNG em data URL)',
+        '/** As molduras (textura 30×30, fatia 7 do border-image), por nível. */',
+        'export const FRAME_PX = {',
+    ]
+    lines += [f"  {lv}: '{url(t)}'," for lv, t in frames]
+    lines += ['};', '/** As fichas da aposta (16×16). */', 'export const CHIP_PX = {']
+    lines += [f"  {k}: '{url(t)}'," for k, t in chips]
+    lines += ['};', f"export const COIN_PX = '{url(c)}';", f"/** A plaquinha do nível (12×12, fatia 4). */\nexport const BADGE_PX = '{url(b)}';", '']
+    with open(OUT, 'w') as f:
+        f.write('\n'.join(lines))
+    print('ok', OUT, os.path.getsize(OUT))
+    if len(sys.argv) > 1:
+        sc = 8
+        sheet = Image.new('RGBA', ((S + 4) * 5 * sc, ((S + 4) * 2 + 20) * sc), hx('3a3020'))
+        for i, (lv, tx) in enumerate(frames):
+            sheet.alpha_composite(tx.im.resize((S * sc, S * sc), Image.NEAREST), ((i % 5) * (S + 4) * sc, (i // 5) * (S + 4) * sc))
+        y0 = (S + 4) * 2 * sc
+        for i, (k, tx) in enumerate(chips):
+            sheet.alpha_composite(tx.im.resize((16 * sc, 16 * sc), Image.NEAREST), (i * 18 * sc, y0))
+        sheet.alpha_composite(c.im.resize((9 * sc, 9 * sc), Image.NEAREST), (5 * 18 * sc, y0))
+        sheet.alpha_composite(b.im.resize((12 * sc, 12 * sc), Image.NEAREST), (5 * 18 * sc + 11 * sc, y0))
+        sheet.save(sys.argv[1])
+
+
+main()

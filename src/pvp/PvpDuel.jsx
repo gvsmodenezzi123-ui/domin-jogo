@@ -6,6 +6,7 @@ import PlayerRack from '../components/PlayerRack.jsx';
 import RivalBench from '../components/RivalBench.jsx';
 import TableBoard from '../components/TableBoard.jsx';
 import { mapTable } from '../data/tableMaps.js';
+import { OnlineAvatar } from './OnlineAvatar.jsx';
 import MaletaSprite from '../components/MaletaPixel.jsx';
 import { kickLamp } from '../components/lampKick.js';
 import { coinRain, goldPop } from '../components/juice.js';
@@ -92,7 +93,11 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
   // versão 2.13: a sala que quem abriu a mesa escolheu (o cenário, a luz, o feltro e a trilha)
   const sala = useMemo(() => mapTable(map, PVP_FELT), [map]);
   const oppRival = useMemo(() => ({ id: 'tioZe', name: opp.name, art: null, felt: sala.felt, decor: sala.decor, light: sala.lighting }), [opp.name, sala]);
-  const avatar = useMemo(() => <MaletaSprite id={opp.maleta ?? 'classica'} className="block h-12 w-12" />, [opp.maleta]);
+  // versão 2.51: o retrato do outro na moldura dele, com o nível na ponta (sem perfil: a maleta)
+  const avatar = useMemo(
+    () => (opp.face ? <OnlineAvatar face={opp.face} name={opp.name} frame={opp.frame} level={opp.level} size={48} /> : <MaletaSprite id={opp.maleta ?? 'classica'} className="block h-12 w-12" />),
+    [opp.face, opp.name, opp.frame, opp.level, opp.maleta],
+  );
 
   useEffect(
     () => () => {

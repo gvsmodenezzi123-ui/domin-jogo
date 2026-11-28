@@ -4,7 +4,7 @@
  * A rede é uma estrela: cada convidado fala só com o anfitrião, que roda o motor
  * (tableEngine.js) e manda a cada cadeira o espelho dela (viewFor), nunca o estado inteiro.
  *
- *   T_HELLO   (convidado) { id, name, face, version }        quem chegou
+ *   T_HELLO   (convidado) { id, name, face, version, profile } quem chegou (2.51: o perfil online)
  *   T_LOBBY   (anfitrião) { config, seats, you, started, swaps }  o saguão (cadeiras, rostos,
  *                                                            PRONTO e os pedidos de troca)
  *   T_SEAT    (convidado) { face?, ready?, place?, answer? } troca de rosto / PRONTO / mudar de
@@ -23,6 +23,7 @@
 import { DEFAULT_MAP, MAP_IDS } from '../data/tableMaps.js';
 import { ROOM_ALPHABET, ROOM_LENGTH } from '../pvp/protocol.js';
 import { isEmote } from './emotes.js';
+import { BET_AMOUNTS } from '../engine/onlineProgression.js';
 
 /**
  * Sobe quando o formato muda: mesas de versões diferentes não sentam juntas.
@@ -30,8 +31,10 @@ import { isEmote } from './emotes.js';
  * 3 (versão 2.13): trocar de lugar no saguão (`place`, `answer`, `swaps`): a cadeira é de quem
  * senta (o id não muda), a posição na mesa é que muda.
  * 4 (versão 2.33): a roda de 5 (a 5ª cadeira) e os emotes (T_EMOTE).
+ * 5 (versão 2.51): o perfil online no HELLO ({ level, frame, coins }), o nível e a moldura de cada
+ * cadeira, a aposta da mesa (`config.bet`) e o FULL 'bet' para quem não tem o saldo.
  */
-export const TABLE_PROTOCOL = 4;
+export const TABLE_PROTOCOL = 5;
 
 export const TMSG = Object.freeze({
   HELLO: 'T_HELLO',
@@ -95,13 +98,15 @@ export const TABLE_OPTIONS = Object.freeze({
   scoring: Object.freeze(['coracoes', 'tentos']),
   /** versão 2.13: a sala da mesa (data/tableMaps.js), com a trilha dela */
   map: MAP_IDS,
+  /** versão 2.51: a aposta de cada um (0 = amistosa) */
+  bet: BET_AMOUNTS,
 });
-export const DEFAULT_TABLE_CONFIG = Object.freeze({ seats: 4, batida: 'todos', hearts: 5, turn: 30, teams: false, scoring: 'coracoes', map: DEFAULT_MAP });
+export const DEFAULT_TABLE_CONFIG = Object.freeze({ seats: 4, batida: 'todos', hearts: 5, turn: 30, teams: false, scoring: 'coracoes', map: DEFAULT_MAP, bet: 0 });
 
 export function sanitizeTableConfig(config) {
   const pick = (key) => (TABLE_OPTIONS[key].includes(config?.[key]) ? config[key] : DEFAULT_TABLE_CONFIG[key]);
   const seats = pick('seats');
-  return { seats, batida: pick('batida'), hearts: pick('hearts'), turn: pick('turn'), teams: seats === 4 && pick('teams'), scoring: pick('scoring'), map: pick('map') };
+  return { seats, batida: pick('batida'), hearts: pick('hearts'), turn: pick('turn'), teams: seats === 4 && pick('teams'), scoring: pick('scoring'), map: pick('map'), bet: pick('bet') };
 }
 
 export const makeTableMessage = (type, payload = {}) => ({ type, v: TABLE_PROTOCOL, payload });
@@ -117,7 +122,7 @@ const isAction = (a) =>
 
 /** O que chega dos convidados é conferido com rigor (o anfitrião é quem manda na mesa). */
 const CHECKS = {
-  T_HELLO: (p) => isStr(p.id, 64) && isStr(p.name, 40) && optStr(p.face, 24) && Number.isInteger(p.version),
+  T_HELLO: (p) => isStr(p.id, 64) && isStr(p.name, 40) && optStr(p.face, 24) && Number.isInteger(p.version) && (p.profile == null || (isObj(p.profile) && Number.isInteger(p.profile.level) && Number.isInteger(p.profile.frame) && Number.isInteger(p.profile.coins))),
   T_LOBBY: (p) => isObj(p.config) && Array.isArray(p.seats) && optStr(p.you, 4),
   T_SEAT: (p) => optStr(p.face, 24) && (p.ready == null || typeof p.ready === 'boolean') && isPlace(p.place) && isAnswer(p.answer),
   T_STATE: (p) => isObj(p.view) && Array.isArray(p.view.seats) && isObj(p.view.board),

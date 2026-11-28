@@ -96,7 +96,7 @@ function MyGesture({ emote }) {
   return <SeatGesture emote={live} className="is-mine" />;
 }
 
-export default function TableScreen({ view, me: seatMe, map = null, clock = null, onIntent, onNextRound, onRematch, onLeave, muted, onToggleMute, onMenu, tag = null, links = null, ready = null, canRematch = true, emotes = null, onEmote = null }) {
+export default function TableScreen({ view, me: seatMe, map = null, clock = null, onIntent, onNextRound, onRematch, onLeave, muted, onToggleMute, onMenu, tag = null, links = null, ready = null, canRematch = true, emotes = null, onEmote = null, reward = null }) {
   // versão 2.15: fora da roda, você assiste: a tela inteira passa a ser a de quem você escolheu
   // (a mão dele na sua bancada, a roda girada a partir dele); as ações ficam travadas
   const watchList = view.watch ?? NONE;
@@ -578,7 +578,7 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
       {landscape && <MyGesture emote={emotes?.[me] ?? null} />}
       {/* versão 2.44.2: no online, sem cacos: a tela escurece e volta no modo espectador (ou no resultado) */}
       {breakKey && fadedKey !== breakKey && <DeathFade key={breakKey} onPeak={() => setBrokeKey(breakKey)} onDone={() => setFadedKey(breakKey)} />}
-      {showResult && <TableResult view={view} me={seatMe} ready={ready} canRematch={canRematch} onNextRound={onNextRound} onRematch={onRematch} onLeave={onLeave} />}
+      {showResult && <TableResult view={view} me={seatMe} ready={ready} canRematch={canRematch} onNextRound={onNextRound} onRematch={onRematch} onLeave={onLeave} reward={reward} />}
     </div>
   );
 }

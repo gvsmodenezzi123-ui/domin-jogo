@@ -2,7 +2,31 @@ import DominoTile from '../components/DominoTile.jsx';
 import { HeartsBar } from '../components/PixelHeart.jsx';
 import RivalAvatar from '../components/RivalAvatar.jsx';
 import { TentoCap } from '../components/TentoCap.jsx';
+import { useState } from 'react';
 import { colorOf, ordinal, plateName, seatsFrom } from './seats.js';
+import { claimMatchReward } from '../pvp/onlineProfile.js';
+import { FrameFx, LocalXpBar, RewardSummary, frameClass } from '../pvp/OnlineAvatar.jsx';
+
+/**
+ * Versão 2.51: o que a roda online rende a você (uma vez por partida). Só conta gente: os bots não
+ * apostam nem pagam, e com uma pessoa só na mesa não há prêmio.
+ */
+function useTableReward(view, me, reward, winners) {
+  const [summary] = useState(() => {
+    if (!reward) return null;
+    const humans = view.seats.filter((s) => !s.bot);
+    if (humans.length < 2 || !humans.some((s) => s.id === me)) return null;
+    const humanWinners = humans.filter((s) => winners.includes(s.id)).length;
+    return claimMatchReward(`roda:${reward.key}:${view.round}:${view.seq}:${winners.join('+')}`, {
+      won: winners.includes(me),
+      mode: 'classic',
+      playerCount: humans.length,
+      betAmount: reward.bet ?? 0,
+      winners: Math.max(1, humanWinners),
+    });
+  });
+  return summary;
+}
 
 const KIND_TITLE = { normal: 'BATIDA!', bucha: 'BATIDA DE BUCHA!', duasPontas: 'NAS DUAS PONTAS!', cruzada: 'CRUZADA!' };
 const TRANCA_REASON = {
@@ -64,11 +88,12 @@ function TeamSteps({ view, me, tentos }) {
   );
 }
 
-function Podium({ view, me, names, onRematch, onLeave, canRematch }) {
+function Podium({ view, me, names, onRematch, onLeave, canRematch, reward = null }) {
   const ranked = view.seats.slice().sort((a, b) => (a.place ?? 9) - (b.place ?? 9));
   // versão 2.7: nas duplas, a partida tem dois vencedores
   const winners = view.winners?.length ? view.winners : view.winner ? [view.winner] : [];
   const won = winners.includes(me);
+  const summary = useTableReward(view, me, reward, winners);
   const teams = Boolean(view.rules?.teams);
   const tentos = view.rules?.scoring === 'tentos';
   const step = { 1: 'is-1st', 2: 'is-2nd', 3: 'is-3rd', 4: 'is-4th' };
@@ -97,8 +122,9 @@ function Podium({ view, me, names, onRematch, onLeave, canRematch }) {
           <div className="table-podium-row">
             {top.map((s) => (
               <div key={s.id} className={`table-step ${step[s.place] ?? ''} ${s.id === me ? 'is-me' : ''}`} style={{ '--seat': colorOf(view, s.id) }}>
-                <span className="table-step-photo avatar-frame">
+                <span className={`table-step-photo avatar-frame ${frameClass(s.frame)}`}>
                   <RivalAvatar rival={{ art: s.face ?? 'tioZe', name: s.name }} mood={s.place === 1 ? 'smug' : 'idle'} size={s.place === 1 ? 56 : 44} smoke={false} />
+                  <FrameFx frame={s.frame} />
                 </span>
                 <span className="table-step-name font-pixel">{s.id === me ? 'VOCÊ' : plateName(s.name)}</span>
                 {tentos && <TentosTag value={s.tentos ?? 0} />}
@@ -114,6 +140,7 @@ function Podium({ view, me, names, onRematch, onLeave, canRematch }) {
               {tentos ? ` · ${r.tentos ?? 0} TENTOS` : ''}
             </p>
           ))}
+        <RewardSummary summary={summary} className="mt-3" />
         <div className="mt-4 flex gap-2">
           {onLeave && (
             <button type="button" className="btn-pixel flex-1" onClick={onLeave}>
@@ -129,6 +156,7 @@ function Podium({ view, me, names, onRematch, onLeave, canRematch }) {
           )}
         </div>
       </div>
+      {summary && <LocalXpBar />}
     </div>
   );
 }
@@ -137,9 +165,9 @@ function Podium({ view, me, names, onRematch, onLeave, canRematch }) {
  * Versão 2.4: o fim de cada rodada da mesa de 2 a 4 (quem bateu ou como trancou, o que sobrou
  * na mão de cada um, o dano e os corações) e, no fim da partida, o pódio do 1º ao 4º.
  */
-export default function TableResult({ view, me, ready = null, canRematch = true, onNextRound, onRematch, onLeave }) {
+export default function TableResult({ view, me, ready = null, canRematch = true, onNextRound, onRematch, onLeave, reward = null }) {
   const names = Object.fromEntries(view.seats.map((s) => [s.id, s.id === me ? 'Você' : s.name]));
-  if (view.phase === 'matchOver') return <Podium view={view} me={me} names={names} onRematch={onRematch} onLeave={onLeave} canRematch={canRematch} />;
+  if (view.phase === 'matchOver') return <Podium view={view} me={me} names={names} onRematch={onRematch} onLeave={onLeave} canRematch={canRematch} reward={reward} />;
   const r = view.result;
   if (!r) return null;
   const mine = r.kind === 'batida' ? r.by === me : r.spared.includes(me) && Object.keys(r.damage).length > 0;

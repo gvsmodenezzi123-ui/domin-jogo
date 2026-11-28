@@ -12,18 +12,16 @@ import { mapOf } from '../data/tableMaps.js';
 import { TABLE_FACES, tableNote } from './seats.js';
 import { formatTableId, tablePeerId } from './tableProtocol.js';
 import { createRoamingTable } from './tableRoaming.js';
+import { claimMatchReward, getOnlineProfile, myNetProfile, npcFace, updateOnlineProfile } from '../pvp/onlineProfile.js';
+import { LocalXpBar } from '../pvp/OnlineAvatar.jsx';
+import { betTableOf } from '../engine/onlineProgression.js';
 
 const FACE_KEY = 'buxaria:mesa:face';
 
-function loadFace() {
-  try {
-    const f = window.localStorage.getItem(FACE_KEY);
-    return TABLE_FACES.includes(f) ? f : TABLE_FACES[0];
-  } catch {
-    return TABLE_FACES[0];
-  }
-}
+/** Versão 2.51: o rosto vem do perfil online (o NPC escolhido no hub). */
+const loadFace = () => npcFace(getOnlineProfile().selectedNpcId);
 function saveFace(face) {
+  updateOnlineProfile({ selectedNpcId: face });
   try {
     window.localStorage.setItem(FACE_KEY, face);
   } catch {
@@ -38,12 +36,24 @@ const ERRORS = {
   version: 'Vocês estão em versões diferentes do Buxaria. Atualizem o jogo.',
   taken: 'Esse código já está em uso. Abra outra roda.',
   library: 'Não deu para carregar a conexão (PeerJS). Confira a internet.',
+  bet: 'Seu saldo não cobre a aposta dessa roda. Jogue uma amistosa para ganhar moedas.',
   'browser-incompatible': 'Esta página não deixa fazer conexão direta entre aparelhos (WebRTC). Abra o Buxaria pelo site ou pelo app.',
 };
 const ENDED = {
   'host-left': 'O anfitrião saiu e não ficou mais ninguém: a roda acabou.',
   lost: 'A conexão com a roda caiu e não voltou.',
 };
+
+/** Versão 2.51: a aposta da roda (o que cada um põe e o pote de quem bater). */
+function BetLine({ bet, players }) {
+  const t = betTableOf(bet);
+  return (
+    <p className="lobby-bet font-pixel" data-bet={bet} style={{ '--chip': `var(--chip-${t.id})` }}>
+      <i className="lobby-bet-chip" aria-hidden="true" />
+      {bet === 0 ? `${t.name} · VALE 10 MOEDAS` : `${t.name} · ${bet} CADA · POTE ${bet * Math.max(2, players)}`}
+    </p>
+  );
+}
 
 /** Tela de espera, erro ou fim (a lâmpada do boteco e um cartão no meio). */
 function TableCard({ kicker, title, text, code, button, onButton, busy = false }) {
@@ -114,14 +124,16 @@ function TableMenu({ playing, host, muted, onToggleMute, onResume, onQuit }) {
  * estrela (tableSession.js) pelo mesmo PeerJS do duelo e mostra o saguão, a mesa, o resultado
  * e o pódio. `role` 'host' abre a roda com `code`; 'guest' entra nela.
  */
-export default function TableOnline({ role, code, me, config = null, onExit, muted, onToggleMute, onTrack = null, tiles = 'bone', onTiles = null }) {
+export default function TableOnline({ role, code, me, bet = 0, config = null, onExit, muted, onToggleMute, onTrack = null, tiles = 'bone', onTiles = null }) {
   const [face, setFace] = useState(loadFace);
   // a sessão vale para esta roda (o PvpApp troca a key a cada roda nova)
   const [session] = useState(() =>
     // versão 2.42: a roda continua sem o dono (tableRoaming.js troca o papel quando precisa)
-    createRoamingTable({ role, code, me: { id: me.id, name: me.name, face: loadFace() }, config, makeTransport: (r, opts) => createPeerTransport({ role: r, code, hostPeerId: tablePeerId(code), ...opts }) }),
+    createRoamingTable({ role, code, me: { id: me.id, name: me.name, face: loadFace(), profile: myNetProfile() }, config: role === 'host' ? { ...(config ?? {}), bet } : config, makeTransport: (r, opts) => createPeerTransport({ role: r, code, hostPeerId: tablePeerId(code), ...opts }) }),
   );
   const [menu, setMenu] = useState(false);
+  // versão 2.51: a chave desta roda para pagar cada partida uma vez só
+  const [stamp] = useState(() => `${code}:${Date.now().toString(36)}`);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -140,6 +152,12 @@ export default function TableOnline({ role, code, me, config = null, onExit, mut
   };
   const leave = () => {
     tap();
+    // versão 2.51: largar a roda apostada no meio da partida é perder a aposta
+    const v = snap?.view;
+    const bet = snap?.lobby?.config?.bet ?? 0;
+    if (v && v.phase !== 'matchOver' && bet > 0 && v.seats.filter((x) => !x.bot).length >= 2) {
+      claimMatchReward(`roda:${stamp}:saiu`, { won: false, mode: 'classic', playerCount: v.seats.filter((x) => !x.bot).length, betAmount: bet });
+    }
     session?.leave();
     onExit();
   };
@@ -214,7 +232,12 @@ export default function TableOnline({ role, code, me, config = null, onExit, mut
           onMove={(place) => (tap(), session.moveTo(place))}
           swaps={snap.lobby.swaps ?? []}
           onAnswer={(from, yes) => (tap(), session.answerSwap(from, yes))}
-          options={<TableRules config={cfg} minSeats={highest} onChange={host ? (next) => (tap(), session.setConfig(next)) : null} />}
+          options={
+            <>
+              <TableRules config={cfg} minSeats={highest} onChange={host ? (next) => (tap(), session.setConfig(next)) : null} />
+              <BetLine bet={cfg.bet ?? 0} players={seated.filter((s) => !s.bot).length} />
+            </>
+          }
           note={
             host
               ? seated.length < 2
@@ -246,6 +269,7 @@ export default function TableOnline({ role, code, me, config = null, onExit, mut
           }
         />
         {badge}
+        <LocalXpBar />
         {lost}
         <PvpToast notice={snap.notice} />
       </>
@@ -264,6 +288,7 @@ export default function TableOnline({ role, code, me, config = null, onExit, mut
           links={snap.links}
           ready={snap.ready}
           canRematch={host}
+          reward={{ key: stamp, bet: snap.lobby?.config?.bet ?? 0 }}
           onIntent={(action) => session.intent(action)}
           emotes={snap.emotes}
           onEmote={(id) => session.emote(id)}

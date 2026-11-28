@@ -15,6 +15,7 @@ import { installPixelSkins } from './components/art/uiPixels.js';
 import { installHudVolume } from './components/art/hudVolume.js';
 import { installNovoVolume } from './components/art/novoVolume.js';
 import { installMenuVolume } from './components/art/menuVolume.js';
+import { installOnlineArt } from './components/art/onlineArt.js';
 import { loadNovoBack } from './components/art/novoBacks.js';
 import { preloadCast } from './components/art/castHD.js';
 
@@ -25,6 +26,7 @@ installPixelSkins();
 installHudVolume();
 installNovoVolume();
 installMenuVolume();
+installOnlineArt();
 registerServiceWorker();
 // versão 2.46: os personagens em volume chegam em segundo plano (enquanto isso, o desenho antigo)
 preloadCast();

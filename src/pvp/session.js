@@ -16,6 +16,7 @@ import { proc } from '../engine/effects.js';
 import { gameReducer } from '../engine/gameReducer.js';
 import { generateRandomSeed, seedNumberOf } from '../engine/seedEngine.js';
 import { DEFAULT_ROOM, isRoom, sanitizeRoom } from '../data/pvpRoom.js';
+import { sanitizePeerProfile } from '../engine/onlineProgression.js';
 import { NO_MOVES_MS, REPLAY_MS, actorOf, applyIntent, autoIntent, buildDuel, duelDeck, roundOutcome } from './duelHost.js';
 import { mirrorState, redactFor } from './mirror.js';
 import { MSG, PROTOCOL_VERSION, makeMessage, validateMessage } from './protocol.js';
@@ -52,6 +53,8 @@ const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * `role` 'host' (criou a mesa) ou 'guest' (entrou). `me` = { id, name }. `transport` segue a
  * interface de transport.js. `restore`: um `snapshot()` antigo (a página recarregou).
  * `room`: a configuração da mesa (só quem cria escolhe; quem entra recebe no HELLO).
+ * Versão 2.51: `me.profile` = { level, npc, frame, coins, face } (o perfil online): vai no HELLO, o
+ * outro lado vê o retrato, a moldura e o nível; quem não tem o saldo da aposta não senta.
  */
 export function createSession({ role, code, me, transport, clock = realClock, restore = null, online = () => true, room = null }) {
   const listeners = new Set();
@@ -61,7 +64,7 @@ export function createSession({ role, code, me, transport, clock = realClock, re
   let s = {
     role,
     code,
-    me: { id: me.id, name: me.name },
+    me: { id: me.id, name: me.name, profile: me.profile ?? null },
     opp: null,
     stage: 'lobby',
     link: 'idle',
@@ -324,7 +327,7 @@ export function createSession({ role, code, me, transport, clock = realClock, re
 
   function sendHello() {
     // quem criou a mesa já manda a configuração dela (o outro vê antes de escolher a maleta)
-    const hello = { id: s.me.id, name: s.me.name, version: PROTOCOL_VERSION, rejoin: s.stage !== 'lobby', code };
+    const hello = { id: s.me.id, name: s.me.name, version: PROTOCOL_VERSION, rejoin: s.stage !== 'lobby', code, ...(s.me.profile ? { profile: s.me.profile } : {}) };
     send(MSG.HELLO, role === 'host' ? { ...hello, room: s.room } : hello);
   }
 
@@ -379,9 +382,17 @@ export function createSession({ role, code, me, transport, clock = realClock, re
         transport.drop(connId);
         return;
       }
+      // versão 2.51: a mesa apostada só aceita quem tem o saldo (quem volta já sentou antes)
+      const bet = s.room?.bet ?? 0;
+      if (!s.opp && bet > 0 && !((p.profile?.coins ?? 0) >= bet)) {
+        transport.send(connId, makeMessage(MSG.ROOM_FULL, { reason: 'bet' }));
+        // fecha depois de a recusa chegar (fechar na hora pode engolir a mensagem)
+        clock.setTimeout(() => transport.drop(connId), 400);
+        return;
+      }
       if (activeConn != null && activeConn !== connId) transport.drop(activeConn);
       const rejoin = Boolean(s.opp);
-      set({ opp: { id: p.id, name: p.name } });
+      set({ opp: { id: p.id, name: p.name, profile: p.profile ? sanitizePeerProfile(p.profile) : null, face: p.profile?.face ?? null } });
       linkUp(connId);
       sendHello();
       if (s.stage === 'lobby') set({ stage: 'maletas' });
@@ -395,8 +406,15 @@ export function createSession({ role, code, me, transport, clock = realClock, re
       }
       return;
     }
-    // convidado: o anfitrião respondeu (com a configuração da mesa)
-    set({ opp: { id: p.id, name: p.name }, ...(isRoom(p.room) ? { room: p.room } : {}) });
+    // convidado: o anfitrião respondeu (com a configuração da mesa); versão 2.51: sem o saldo da
+    // aposta, não senta (o anfitrião também confere)
+    const bet = isRoom(p.room) ? (p.room.bet ?? 0) : 0;
+    if (s.stage === 'lobby' && bet > 0 && !((s.me.profile?.coins ?? 0) >= bet)) {
+      set({ error: 'bet', link: 'closed' });
+      transport.drop?.(connId);
+      return;
+    }
+    set({ opp: { id: p.id, name: p.name, profile: p.profile ? sanitizePeerProfile(p.profile) : null, face: p.profile?.face ?? null }, ...(isRoom(p.room) ? { room: p.room } : {}) });
     if (s.stage === 'lobby') set({ stage: 'maletas' });
     if (s.myHandshake) send(MSG.HANDSHAKE, s.myHandshake);
     if (s.myStatus) send(MSG.STATUS, s.myStatus);
@@ -408,6 +426,11 @@ export function createSession({ role, code, me, transport, clock = realClock, re
     if (msg.type === MSG.HELLO) {
       if (role === 'guest') linkUp(connId);
       onHello(connId, p);
+      return;
+    }
+    // versão 2.51: a recusa do anfitrião (mesa cheia, versão, aposta) chega antes do HELLO
+    if (msg.type === MSG.ROOM_FULL && role === 'guest' && activeConn == null) {
+      set({ error: p.reason === 'version' ? 'version' : p.reason === 'bet' ? 'bet' : 'full', link: 'closed' });
       return;
     }
     if (connId !== activeConn) return;
@@ -422,7 +445,7 @@ export function createSession({ role, code, me, transport, clock = realClock, re
         break;
       }
       case MSG.ROOM_FULL:
-        set({ error: p.reason === 'version' ? 'version' : 'full', link: 'closed' });
+        set({ error: p.reason === 'version' ? 'version' : p.reason === 'bet' ? 'bet' : 'full', link: 'closed' });
         break;
       case MSG.HANDSHAKE:
         set({ oppHandshake: { name: p.name, suitcase: p.suitcase, initialDeck: p.initialDeck ?? {} } });
