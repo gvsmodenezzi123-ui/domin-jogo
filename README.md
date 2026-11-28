@@ -172,6 +172,14 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 3.3.0: a foto do perfil
+
+- No PERFIL, IMPORTAR FOTO (depois TROCAR FOTO / TIRAR): a foto é recortada no quadrado do meio,
+  reduzida para 64×64 e mostrada em pixel no retrato (canto da tela, perfil, molduras, loja e
+  desafios). Fica só no aparelho (pvp/profilePhoto.js), nunca vai pela rede.
+- Com foto, na mesa online você entra como um personagem sorteado (um por abertura do jogo); sem
+  foto, segue o personagem escolhido.
+
 ### 3.2.0: as mesas de 500 e de 1000
 
 - Duas mesas novas na aposta online: MESA OURO ($500, XP ×4,0) e MESA BICHEIRO ($1000, XP ×5,0),
