@@ -184,6 +184,8 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
   Bicheiro (1000, animada). Os outros na mesa veem a moldura comprada.
 - Comprar pede confirmação (o segundo toque); o que já é seu fica em USAR / TIRAR. Quem não tem
   o saldo vê quanto falta.
+- No PERFIL, três abas: MOLDURAS (as de nível), DA VENDINHA (as compradas; as que faltam
+  mostram o preço) e PEDRAS (a padrão das opções ou uma comprada), para trocar sem ir à loja.
 
 ### 2.51.1: a proporção certa em qualquer celular
 

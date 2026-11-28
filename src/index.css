@@ -30923,3 +30923,49 @@ html[data-topview] .emote-pick {
     min-height: 0;
   }
 }
+
+/* versão 2.52: as abas do perfil (molduras de nível, as da vendinha e as pedras) */
+.op-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.op-tab {
+  padding: 5px 8px;
+  font-size: 6px;
+  color: rgba(232, 236, 223, 0.7);
+  border: 2px solid rgba(232, 236, 223, 0.25);
+  background: none;
+}
+.op-tab.is-on {
+  color: #1a120a;
+  background: #ffe9a8;
+  border-color: #ffe9a8;
+}
+.op-grid.is-tiles {
+  grid-template-columns: repeat(3, 1fr);
+}
+.op-tile-show {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 52px;
+}
+.op-tile.is-locked .op-tile-show {
+  filter: grayscale(0.6) brightness(0.55);
+}
+.op-hint {
+  font-family: var(--font-term);
+  font-size: 14px;
+  color: rgba(232, 236, 223, 0.6);
+}
+/* (as três abas com a mesma altura: a lousa não pula ao trocar) */
+.op-frames .op-grid {
+  min-height: 186px;
+  align-content: start;
+}
+@media (max-height: 400px) {
+  .op-frames .op-grid {
+    min-height: 170px;
+  }
+}
