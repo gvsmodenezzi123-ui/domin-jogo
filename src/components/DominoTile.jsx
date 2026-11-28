@@ -1,6 +1,6 @@
 import { memo, useContext } from 'react';
 import { getEnhancement } from '../data/enhancedTiles.js';
-import { TileSkinContext } from './tileSkin.js';
+import { SHOP_SKINS, TileSkinContext } from './tileSkin.js';
 import { pixelClip, tileGrid, tileSprite } from './art/tilePixels.js';
 import { HALO_M, TILE_FX, fxStrip } from './art/tileFx.js';
 
@@ -99,7 +99,9 @@ function DominoTile({
   const silver = !enh && skin === 'silver';
   // todas saem inteiras da pintura (marfim, ébano das Peças Pretas, prata das Prateadas e as
   // aprimoradas); nas aprimoradas, as camadas animadas do CSS (.tile-enh-<id>) ficam por cima
-  const mat = enh ? enh.id : onyx ? 'onyx' : silver ? 'silver' : 'bone';
+  // versão 2.52: as pedras da vendinha do online também vêm pela skin
+  const shopSkin = !enh && SHOP_SKINS.has(skin) ? skin : null;
+  const mat = enh ? enh.id : onyx ? 'onyx' : silver ? 'silver' : (shopSkin ?? 'bone');
   const sprite = tileSprite({ mat, w: artW, h: artH, horizontal, depth, values });
   const enhClass = enh ? `tile-enh tile-enh-${enh.id} ${dimmed ? 'tile-enh-still' : ''} ${still ? 'tile-enh-rest' : ''}` : 'tile-px';
   // versão 2.15.2: os brilhos em pixel (o de dentro e o halo de fora), na mesma grade da pedra.
@@ -119,7 +121,7 @@ function DominoTile({
       disabled={onClick ? disabled : undefined}
       aria-label={label ?? `Pedra ${values[0]} e ${values[1]}${enh ? ` (${enh.name})` : ''}`}
       aria-pressed={onClick ? selected : undefined}
-      className={`domino-face relative shrink-0 select-none ${dimmed ? 'tile-dimmed' : ''} ${crosswise ? 'tile-crosswise' : ''} ${onyx ? 'tile-onyx' : ''} ${silver ? 'tile-silver' : ''} ${className}`}
+      className={`domino-face relative shrink-0 select-none ${dimmed ? 'tile-dimmed' : ''} ${crosswise ? 'tile-crosswise' : ''} ${onyx ? 'tile-onyx' : ''} ${silver ? 'tile-silver' : ''} ${shopSkin ? `tile-skin-${shopSkin}` : ''} ${className}`}
       style={shared}
     >
       {halo && (

@@ -20,7 +20,7 @@ export const START_COINS = 100;
 export const FRIENDLY_PRIZE = 10;
 
 /** O estado inicial (o do pedido, ao pé da letra). */
-export const DEFAULT_ONLINE_PROFILE = Object.freeze({ coins: START_COINS, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: Object.freeze([]) });
+export const DEFAULT_ONLINE_PROFILE = Object.freeze({ coins: START_COINS, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: Object.freeze([]), ownedItems: Object.freeze([]), equippedTileSkin: null });
 
 /** XP para sair de `level` para o próximo (0 no nível máximo). */
 export function getXpForNextLevel(level) {
@@ -42,8 +42,43 @@ export const FRAMES = Object.freeze([
 ]);
 export const FRAME_LEVELS = Object.freeze(FRAMES.map((f) => f.level));
 
-/** A moldura de um nível (0 = sem moldura). */
-export const frameOf = (level) => FRAMES.find((f) => f.level === level) ?? null;
+/**
+ * Versão 2.52: as molduras da vendinha (compradas com as moedas das mesas apostadas). O número
+ * (101 a 105) faz o papel do nível nas de nível: é o que vai na rede e no perfil.
+ */
+export const SHOP_FRAMES = Object.freeze([
+  { level: 101, id: 'tampinhas', name: 'Tampinhas de Boteco', dynamic: false, price: 500 },
+  { level: 102, id: 'azulejo', name: 'Azulejo Português', dynamic: true, price: 650 },
+  { level: 103, id: 'saojoao', name: 'Bandeirinhas de São João', dynamic: true, price: 750 },
+  { level: 104, id: 'carnaval', name: 'Confete de Carnaval', dynamic: true, price: 900 },
+  { level: 105, id: 'diamante', name: 'Diamante do Bicheiro', dynamic: true, price: 1000 },
+]);
+const SHOP_FRAME_IDS = Object.freeze(SHOP_FRAMES.map((f) => f.level));
+const ALL_FRAMES = Object.freeze([...FRAMES, ...SHOP_FRAMES]);
+
+/** A moldura de um nível (ou da vendinha, 101 a 105); 0 = sem moldura. */
+export const frameOf = (level) => ALL_FRAMES.find((f) => f.level === level) ?? null;
+
+/**
+ * Versão 2.52: as pedras da vendinha (só a aparência: as pedras que você vê nas mesas online,
+ * no duelo e na roda). `id` é o material da pintura em art/tilePixels.js.
+ */
+export const TILE_SKINS = Object.freeze([
+  { id: 'cobre', name: 'Cobre Batido', price: 500, note: 'Cobre martelado, pintas de piche' },
+  { id: 'mogno', name: 'Mogno de Sinuca', price: 600, note: 'Madeira de taco, pintas de marfim' },
+  { id: 'jade', name: 'Jade do Oriente', price: 750, note: 'Pedra verde, pintas de ouro' },
+  { id: 'madreperola', name: 'Madrepérola', price: 850, note: 'Concha furta-cor, pintas de nanquim' },
+  { id: 'neon', name: 'Neon da Lapa', price: 1000, note: 'Breu de madrugada, pintas acesas' },
+]);
+export const TILE_SKIN_IDS = Object.freeze(TILE_SKINS.map((t) => t.id));
+
+/** Tudo o que a vendinha vende (pedras e molduras), com o preço em moedas. */
+export const SHOP_ITEMS = Object.freeze([
+  ...TILE_SKINS.map((t) => Object.freeze({ id: `pedra:${t.id}`, kind: 'pedra', skin: t.id, name: t.name, note: t.note, price: t.price })),
+  ...SHOP_FRAMES.map((f) => Object.freeze({ id: `moldura:${f.level}`, kind: 'moldura', frame: f.level, name: f.name, dynamic: f.dynamic, price: f.price })),
+]);
+const SHOP_IDS = new Set(SHOP_ITEMS.map((i) => i.id));
+export const shopItemOf = (id) => SHOP_ITEMS.find((i) => i.id === id) ?? null;
 
 /** As molduras que um nível já liberou. */
 export const framesForLevel = (level) => FRAME_LEVELS.filter((l) => l <= level);
@@ -77,9 +112,13 @@ export function sanitizeOnlineProfile(raw) {
   const xp = level >= MAX_LEVEL ? 0 : clampInt(p.xp, 0, Math.max(0, need - 1), 0);
   // as molduras: as que o nível libera (as gravadas nunca passam disso)
   const unlockedFrames = framesForLevel(level);
-  const equipped = unlockedFrames.includes(p.equippedFrameLevel) ? p.equippedFrameLevel : 0;
+  // versão 2.52: o que foi comprado na vendinha (só ids que existem, sem repetir)
+  const ownedItems = Array.isArray(p.ownedItems) ? [...new Set(p.ownedItems.filter((id) => SHOP_IDS.has(id)))] : [];
+  const ownsFrame = (f) => unlockedFrames.includes(f) || (SHOP_FRAME_IDS.includes(f) && ownedItems.includes(`moldura:${f}`));
+  const equipped = ownsFrame(p.equippedFrameLevel) ? p.equippedFrameLevel : 0;
+  const skin = TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`) ? p.equippedTileSkin : null;
   const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
-  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames };
+  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin };
 }
 
 export function loadOnlineProfile() {
@@ -131,6 +170,22 @@ export function applyMatchReward(profile, reward) {
   return { profile: after, levelsGained: after.level - before.level, newFrames, xp: Math.max(0, Math.floor(reward?.xp ?? 0)), coinsDelta: after.coins - before.coins, before };
 }
 
+/**
+ * Versão 2.52: compra um item da vendinha. Devolve `{ ok, profile, reason }`: 'owned' (já é
+ * seu), 'coins' (o saldo não cobre) ou 'unknown' (não existe). Comprou, já fica equipado.
+ */
+export function buyShopItem(profile, id) {
+  const p = sanitizeOnlineProfile(profile);
+  const item = shopItemOf(id);
+  if (!item) return { ok: false, profile: p, reason: 'unknown' };
+  if (p.ownedItems.includes(id)) return { ok: false, profile: p, reason: 'owned' };
+  if (p.coins < item.price) return { ok: false, profile: p, reason: 'coins' };
+  const next = { ...p, coins: p.coins - item.price, ownedItems: [...p.ownedItems, id] };
+  if (item.kind === 'pedra') next.equippedTileSkin = item.skin;
+  else next.equippedFrameLevel = item.frame;
+  return { ok: true, profile: sanitizeOnlineProfile(next), reason: null };
+}
+
 /** O que vai na rede sobre cada jogador (o retrato, o nível, a moldura e o saldo para a aposta). */
 export function profilePayload(profile) {
   const p = sanitizeOnlineProfile(profile);
@@ -140,7 +195,8 @@ export function profilePayload(profile) {
 /** O que chegou da rede sobre um jogador (nível e moldura que façam sentido juntos). */
 export function sanitizePeerProfile(raw) {
   const level = clampInt(raw?.level, 1, MAX_LEVEL, 1);
-  const frame = FRAME_LEVELS.includes(raw?.frame) && raw.frame <= level ? raw.frame : 0;
+  // (as da vendinha valem em qualquer nível: foram compradas)
+  const frame = (FRAME_LEVELS.includes(raw?.frame) && raw.frame <= level) || SHOP_FRAME_IDS.includes(raw?.frame) ? raw.frame : 0;
   const coins = clampInt(raw?.coins, 0, 1e9, 0);
   return { level, frame, coins };
 }

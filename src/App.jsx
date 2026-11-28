@@ -42,6 +42,7 @@ import { useStableHandler, useStableValue } from './components/useStable.js';
 import { useTripleTap } from './components/useTripleTap.js';
 import { useLandscape } from './components/useLandscape.js';
 import { TileSkinContext } from './components/tileSkin.js';
+import OnlineSkin from './pvp/OnlineSkin.jsx';
 import { BOSS_INTRO_IDS, REGIONS, bossMusicOf } from './data/campaign.js';
 import { getEnhancement } from './data/enhancedTiles.js';
 import { getRelic } from './data/relics.js';
@@ -1423,7 +1424,7 @@ export default function App() {
   if (online) {
     return (
       <>
-        <TileSkinContext.Provider value={settings.onlineTiles ?? 'bone'}>
+        <OnlineSkin fallback={settings.onlineTiles ?? 'bone'}>
         <Suspense fallback={<div className="fixed inset-0 bg-[#0b0907]" />}>
         <PvpApp
           settings={settings}
@@ -1438,7 +1439,7 @@ export default function App() {
           }}
         />
         </Suspense>
-        </TileSkinContext.Provider>
+        </OnlineSkin>
         {veil}
       </>
     );

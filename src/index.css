@@ -20882,7 +20882,8 @@
   font-size: 11px;
 }
 .oh .tl-key.is-ivory .tl-key-label,
-.oh-rules-card .tl-key.is-ivory .tl-key-label {
+.oh-rules-card .tl-key.is-ivory .tl-key-label,
+.online-shop .tl-key.is-ivory .tl-key-label {
   font-size: 12px;
 }
 .oh .tl-key-note {
@@ -29754,6 +29755,7 @@ html[data-topview] .emote-pick {
 :root[data-ui='novo'].mv-vol .chalkboard.round-card,
 :root[data-ui='novo'].mv-vol .chalkboard.unlock-board,
 :root[data-ui='novo'].mv-vol .chalkboard.online-profile,
+:root[data-ui='novo'].mv-vol .chalkboard.online-shop,
 :root[data-ui='novo'].mv-vol .chalkboard.oh-rules-card {
   background: none;
   border: 12px solid transparent;
@@ -29927,6 +29929,12 @@ html[data-topview] .emote-pick {
 .ring-lv40 { --of-ring: var(--of-40); }
 .ring-lv45 { --of-ring: var(--of-45); }
 .ring-lv50 { --of-ring: var(--of-50); }
+/* versão 2.52: as molduras da vendinha */
+.ring-lv101 { --of-ring: var(--of-101); }
+.ring-lv102 { --of-ring: var(--of-102); }
+.ring-lv103 { --of-ring: var(--of-103); }
+.ring-lv104 { --of-ring: var(--of-104); }
+.ring-lv105 { --of-ring: var(--of-105); }
 
 .online-frame-fx {
   z-index: 3;
@@ -30072,6 +30080,100 @@ html[data-topview] .emote-pick {
   background: #ffd0d8;
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   animation: of-twinkle 2s steps(10) infinite 0.6s;
+}
+
+/* Azulejo Português: o reflexo do esmalte correndo */
+.fx-lv102 i {
+  top: -20%;
+  left: 0;
+  width: 24%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75) 50%, transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  animation: of-sweep 2.6s steps(16) infinite;
+}
+/* Bandeirinhas de São João: a luz da fogueira subindo e descendo */
+.fx-lv103 {
+  overflow: visible;
+}
+.fx-lv103 i {
+  inset: calc(1 * var(--of-px));
+  box-shadow:
+    0 0 8px 2px rgba(255, 150, 40, 0.6),
+    inset 0 -6px 8px -2px rgba(255, 120, 30, 0.55);
+  animation: of-fire 1.3s steps(6) infinite alternate;
+}
+.fx-lv103::after {
+  content: '';
+  left: 50%;
+  bottom: -3px;
+  width: 6px;
+  height: 8px;
+  margin-left: -3px;
+  background: linear-gradient(180deg, #ffe060, #ff7a1a 60%, #c8261c);
+  clip-path: polygon(50% 0, 100% 70%, 80% 100%, 20% 100%, 0 70%);
+  animation: of-flame 0.5s steps(3) infinite alternate;
+}
+/* Confete de Carnaval: os confetes caindo por cima */
+.fx-lv104 i {
+  top: 0;
+  left: 10%;
+  width: 3px;
+  height: 3px;
+  background: #ff4060;
+  box-shadow:
+    calc(10 * var(--of-px)) calc(-14 * var(--of-px)) 0 #f0c020,
+    calc(22 * var(--of-px)) calc(-6 * var(--of-px)) 0 #40d0ff,
+    calc(34 * var(--of-px)) calc(-20 * var(--of-px)) 0 #60e070,
+    calc(46 * var(--of-px)) calc(-10 * var(--of-px)) 0 #ff8a2a,
+    calc(5 * var(--of-px)) calc(-30 * var(--of-px)) 0 #ffffff,
+    calc(28 * var(--of-px)) calc(-34 * var(--of-px)) 0 #ff4060,
+    calc(52 * var(--of-px)) calc(-28 * var(--of-px)) 0 #f0c020;
+  animation: of-confetti 2.2s steps(14) infinite;
+}
+/* Diamante do Bicheiro: o brilho cortando as facetas e a estrela piscando */
+.fx-lv105 i {
+  top: -20%;
+  left: 0;
+  width: 22%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(220, 240, 255, 0.85) 50%, transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  animation: of-sweep 2.2s steps(14) infinite;
+}
+.fx-lv105::after {
+  content: '';
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: of-twinkle 1.2s steps(8) infinite;
+}
+@keyframes of-fire {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes of-flame {
+  from {
+    transform: scaleY(0.8);
+  }
+  to {
+    transform: scaleY(1.15);
+  }
+}
+@keyframes of-confetti {
+  from {
+    transform: translateY(-10%);
+  }
+  to {
+    transform: translateY(calc(70 * var(--of-px)));
+  }
 }
 
 @keyframes of-sweep {
@@ -30531,5 +30633,293 @@ html[data-topview] .emote-pick {
   }
   .op-me > .online-avatar-frame {
     --of-px: 1px;
+  }
+}
+
+/* ============================================================================================
+ * Versão 2.52: a vendinha do online. Na calçada, a porta do bar com a placa pendurada; por cima,
+ * a lousa com as pedras e as molduras à venda (o preço em moedas das mesas apostadas).
+ * ========================================================================================== */
+.oh-door {
+  position: absolute;
+  left: 562px;
+  top: 74px;
+  width: 136px;
+  height: 236px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.oh-door:disabled {
+  cursor: default;
+}
+.oh-door::after {
+  /* a luz da porta acende mais quando o dedo passa */
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 104px;
+  bottom: 0;
+  background: radial-gradient(ellipse at 50% 70%, rgba(255, 200, 110, 0.35), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.15s steps(3);
+  pointer-events: none;
+}
+.oh-door:hover::after,
+.oh-door:focus-visible::after,
+.oh-door:active::after {
+  opacity: 1;
+}
+.oh-door-sign {
+  position: absolute;
+  left: 50%;
+  top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  transform: translateX(-50%) rotate(-2deg);
+  transform-origin: 50% -16px;
+  border-style: solid;
+  border-width: 8px;
+  border-image: var(--mv-plank-pinho) 8 fill / 8px round;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5));
+  animation: oh-sign-sway 3.2s steps(8) infinite alternate;
+}
+.oh-door-sign::before,
+.oh-door-sign::after {
+  /* as correntinhas da placa */
+  content: '';
+  position: absolute;
+  top: -26px;
+  width: 2px;
+  height: 20px;
+  background: repeating-linear-gradient(180deg, #c8c0a8 0 3px, #5a5448 3px 4px);
+}
+.oh-door-sign::before {
+  left: 10px;
+}
+.oh-door-sign::after {
+  right: 10px;
+}
+.oh-door-sign b {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: normal;
+  color: #ffe9a8;
+  text-shadow: 0 2px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+}
+.oh-door-sign small {
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  color: #ffd890;
+  text-shadow: 0 1px 0 #000;
+}
+@keyframes oh-sign-sway {
+  from {
+    transform: translateX(-50%) rotate(-2deg);
+  }
+  to {
+    transform: translateX(-50%) rotate(2deg);
+  }
+}
+.reduce-motion .oh-door-sign {
+  animation: none;
+}
+
+/* a lousa da vendinha */
+.online-shop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(720px, 96vw);
+  max-height: 94vh;
+  padding: 12px 16px;
+}
+.osh-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.osh-head h2 {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.osh-tabs {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.osh-tab {
+  padding: 6px 10px;
+  font-size: 7px;
+  color: rgba(232, 236, 223, 0.7);
+  border: 2px solid rgba(232, 236, 223, 0.25);
+  background: none;
+}
+.osh-tab.is-on {
+  color: #1a120a;
+  background: #ffe9a8;
+  border-color: #ffe9a8;
+}
+.osh-wallet {
+  display: flex;
+  align-items: center;
+  padding: 5px 9px;
+  font-size: 9px;
+  color: #ffe9a8;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 1px rgba(255, 233, 168, 0.35);
+}
+.osh-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.osh-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 4px 6px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: 0 0 0 1px rgba(244, 234, 210, 0.14);
+}
+.osh-card.is-in-use {
+  background: rgba(240, 182, 74, 0.14);
+  box-shadow: 0 0 0 2px #f0b64a;
+}
+.osh-card.is-new {
+  animation: osh-new 0.5s steps(4) both;
+}
+@keyframes osh-new {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.osh-show {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 84px;
+}
+.osh-tiles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.osh-show > .online-avatar-frame {
+  --of-px: 1px;
+}
+.osh-in-use {
+  position: absolute;
+  right: 0;
+  top: -2px;
+  padding: 2px 4px;
+  font-size: 5px;
+  color: #1a120a;
+  background: #f0b64a;
+  transform: rotate(6deg);
+}
+.osh-name {
+  min-height: 18px;
+  font-size: 7px;
+  line-height: 1.4;
+  color: #ffe9a8;
+  text-align: center;
+}
+.osh-note {
+  min-height: 26px;
+  font-family: var(--font-term);
+  font-size: 13px;
+  line-height: 0.95;
+  color: rgba(232, 236, 223, 0.65);
+  text-align: center;
+}
+.osh-btn {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 3px;
+  width: 100%;
+  min-height: 30px;
+  margin-top: auto;
+  padding: 5px 4px;
+  font-size: 8px;
+  color: #2a1a08;
+  border-style: solid;
+  border-width: 6px;
+  border-image: var(--mv-plank-pinho) 8 fill / 6px round;
+  background: none;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.osh-btn b,
+.osh-btn {
+  text-shadow: none;
+}
+.osh-btn.is-buy {
+  color: #ffe9a8;
+  text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+}
+.osh-btn.is-confirm {
+  color: #ffe9a8;
+  border-image-source: var(--mv-plank-blood);
+  text-shadow: 0 1px 0 #000;
+  animation: of-pulse 0.4s steps(2) infinite alternate;
+}
+.osh-btn.is-use {
+  color: #9fe08a;
+  border-image: none;
+  border: 2px dashed rgba(159, 224, 138, 0.7);
+}
+.osh-btn.is-off {
+  color: rgba(232, 236, 223, 0.7);
+  border-image: none;
+  border: 2px solid rgba(232, 236, 223, 0.3);
+}
+.osh-btn.is-short {
+  color: rgba(232, 236, 223, 0.55);
+  border-image: none;
+  border: 2px solid rgba(232, 236, 223, 0.18);
+  cursor: not-allowed;
+}
+.osh-btn small {
+  flex-basis: 100%;
+  font-size: 5px;
+  text-align: center;
+  color: #ffb8a4;
+}
+.osh-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.osh-tip {
+  flex: 1;
+  font-family: var(--font-term);
+  font-size: 14px;
+  line-height: 1;
+  color: rgba(232, 236, 223, 0.6);
+}
+@media (max-height: 400px) {
+  .online-shop {
+    gap: 7px;
+    padding: 9px 12px;
+  }
+  .osh-show {
+    height: 72px;
+  }
+  .osh-note {
+    min-height: 0;
   }
 }

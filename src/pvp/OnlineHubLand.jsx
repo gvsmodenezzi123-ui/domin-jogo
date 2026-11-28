@@ -136,6 +136,7 @@ export default function OnlineHubLand({
   onName,
   profile,
   onProfile,
+  onShop,
   bet,
   onBet,
   direct,
@@ -274,6 +275,14 @@ export default function OnlineHubLand({
             <ModePoster key={m.id} mode={m} on={mode === m.id} disabled={busy} onPick={tap(() => onMode(m.id))} />
           ))}
         </div>
+
+        {/* versão 2.52: a vendinha é a porta do bar (a placa pendurada e a porta acesa) */}
+        <button type="button" className="oh-door" aria-label="Entrar na vendinha: pedras e molduras" disabled={busy} onClick={onShop}>
+          <span className="oh-door-sign">
+            <b>VENDINHA</b>
+            <small>PEDRAS · MOLDURAS</small>
+          </span>
+        </button>
 
         <section className="oh-me" aria-label="Sua carteirinha">
           <button type="button" className="oh-me-face" aria-label="Abrir o seu perfil" onClick={onProfile}>

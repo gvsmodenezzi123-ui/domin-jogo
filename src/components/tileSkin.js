@@ -7,3 +7,6 @@ import { createContext } from 'react';
  * as pedras de grife (Ouro, Rubi, Cristal, Chumbo, Fantasma) nunca mudam.
  */
 export const TileSkinContext = createContext('bone');
+
+/** Versão 2.52: as pedras da vendinha do online (os materiais de art/tilePixels.js). */
+export const SHOP_SKINS = new Set(['cobre', 'mogno', 'jade', 'madreperola', 'neon']);

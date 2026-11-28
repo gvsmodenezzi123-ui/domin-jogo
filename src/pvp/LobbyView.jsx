@@ -17,6 +17,7 @@ import { readJson, writeJson } from '../engine/storage.js';
 import { LocalXpBar } from './OnlineAvatar.jsx';
 import { useOnlineProfile } from './onlineProfile.js';
 import ProfilePanel from './ProfilePanel.jsx';
+import ShopPanel from './ShopPanel.jsx';
 import OnlineHubLand, { DuelRules } from './OnlineHubLand.jsx';
 
 const BET_KEY = 'buxaria:online:aposta';
@@ -212,9 +213,23 @@ export default function LobbyView({
     onTap?.();
     setShowProfile(true);
   };
+  const [showShop, setShowShop] = useState(false);
+  const openShop = () => {
+    onTap?.();
+    setShowShop(true);
+  };
   const profileLayer = (
     <>
-      {!showProfile && <LocalXpBar />}
+      {!showProfile && !showShop && <LocalXpBar />}
+      {showShop && (
+        <ShopPanel
+          onTap={onTap}
+          onClose={() => {
+            onTap?.();
+            setShowShop(false);
+          }}
+        />
+      )}
       {showProfile && (
         <ProfilePanel
           onTap={onTap}
@@ -254,6 +269,7 @@ export default function LobbyView({
           onName={onName}
           profile={profile}
           onProfile={openProfile}
+          onShop={openShop}
           bet={bet}
           onBet={pickBet}
           direct={direct}
@@ -556,6 +572,11 @@ export default function LobbyView({
           {!busy && (
             <button type="button" className="text-action pvp-back" onClick={openProfile}>
               PERFIL · NV {profile.level}
+            </button>
+          )}
+          {!busy && (
+            <button type="button" className="text-action pvp-back" onClick={openShop}>
+              VENDINHA · PEDRAS E MOLDURAS
             </button>
           )}
         </div>

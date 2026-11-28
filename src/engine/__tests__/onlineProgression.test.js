@@ -17,7 +17,7 @@ import {
 
 describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () => {
   it('começa com 100 moedas, nível 1 e sem moldura', () => {
-    expect(DEFAULT_ONLINE_PROFILE).toEqual({ coins: 100, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: [] });
+    expect(DEFAULT_ONLINE_PROFILE).toEqual({ coins: 100, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: [], ownedItems: [], equippedTileSkin: null });
     expect(loadOnlineProfile()).toEqual(sanitizeOnlineProfile(DEFAULT_ONLINE_PROFILE));
   });
 
@@ -87,5 +87,37 @@ describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () =
     saveOnlineProfile(DEFAULT_ONLINE_PROFILE);
     expect(botProfile('Neide')).toEqual(botProfile('Neide'));
     expect(botProfile('Neide').level).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('Versão 2.52: a vendinha do online', () => {
+  it('vende 5 pedras e 5 molduras, de 500 a 1000 moedas', async () => {
+    const { SHOP_ITEMS } = await import('../onlineProgression.js');
+    expect(SHOP_ITEMS.filter((i) => i.kind === 'pedra')).toHaveLength(5);
+    expect(SHOP_ITEMS.filter((i) => i.kind === 'moldura')).toHaveLength(5);
+    for (const i of SHOP_ITEMS) {
+      expect(i.price).toBeGreaterThanOrEqual(500);
+      expect(i.price).toBeLessThanOrEqual(1000);
+    }
+  });
+
+  it('compra com o saldo, equipa na hora e não vende duas vezes', async () => {
+    const { buyShopItem, sanitizeOnlineProfile } = await import('../onlineProgression.js');
+    const rich = sanitizeOnlineProfile({ coins: 1200 });
+    const a = buyShopItem(rich, 'pedra:jade');
+    expect(a.ok).toBe(true);
+    expect(a.profile.coins).toBe(450);
+    expect(a.profile.equippedTileSkin).toBe('jade');
+    expect(buyShopItem(a.profile, 'pedra:jade').reason).toBe('owned');
+    expect(buyShopItem(a.profile, 'moldura:105').reason).toBe('coins');
+    const b = buyShopItem(sanitizeOnlineProfile({ coins: 500 }), 'moldura:101');
+    expect(b.profile).toMatchObject({ coins: 0, equippedFrameLevel: 101 });
+  });
+
+  it('não deixa equipar o que não comprou (nem pela rede, fora as molduras compradas)', async () => {
+    const { sanitizeOnlineProfile, sanitizePeerProfile } = await import('../onlineProgression.js');
+    expect(sanitizeOnlineProfile({ equippedTileSkin: 'neon', equippedFrameLevel: 104 })).toMatchObject({ equippedTileSkin: null, equippedFrameLevel: 0 });
+    expect(sanitizePeerProfile({ level: 2, frame: 104 }).frame).toBe(104);
+    expect(sanitizePeerProfile({ level: 2, frame: 30 }).frame).toBe(0);
   });
 });

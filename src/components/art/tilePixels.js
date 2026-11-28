@@ -61,6 +61,12 @@ export const PX_MATERIALS = Object.freeze({
   fantasma: { line: '#1e0a3c', face: ['rgba(238,226,255,0.78)', 'rgba(204,176,252,0.66)', 'rgba(172,134,240,0.6)', 'rgba(136,88,222,0.6)', 'rgba(96,46,176,0.66)'], hi: 'rgba(248,242,255,0.85)', lo: 'rgba(60,20,120,0.7)', side: ['#5c33a4', '#2a0f5a'], pip: '#f6eeff', divider: 'rgba(240,228,255,0.85)' },
   ambar: { line: '#2a1004', face: ['#ffd696', '#f6ab4a', '#e68e2a', '#cc7218', '#a6560c'], hi: '#ffe8c0', lo: '#7a3406', side: ['#a84e0e', '#4a1a04'], pip: '#4a2206', divider: '#6e2c06' },
   obsidiana: { line: '#000000', face: ['#4c3e5c', '#2e2438', '#251d2e', '#1c1624', '#130e18'], hi: '#6a5a7c', lo: '#08060b', side: ['#2a2034', '#08060b'], pip: '#ff8a32', divider: '#ff8a32' },
+  // versão 2.52: as pedras da vendinha do online (só a aparência)
+  cobre: { line: '#2a1004', face: ['#f6b884', '#dc8a4e', '#c8723a', '#ac5c2c', '#8c4822'], hi: '#ffdcb8', lo: '#6a3414', side: ['#a85a2a', '#4a2008'], pip: '#1e0e06', pipLip: '#6a3414', divider: '#4a2008' },
+  mogno: { line: '#1a0804', face: ['#b0602e', '#924822', '#7e3c1c', '#6a3016', '#58260f'], hi: '#d08452', lo: '#3a1606', side: ['#6a2e12', '#2a0e04'], pip: '#f6e8c6', pipLip: '#c8b48a', divider: '#2a0e04' },
+  jade: { line: '#06281a', face: ['#a6ecbe', '#62ca8e', '#44b276', '#2e9660', '#1e784a'], hi: '#dcffe8', lo: '#0e5434', side: ['#2a8a58', '#0a3a22'], pip: '#f2c84a', pipLip: '#8a6414', divider: '#0e4a2e' },
+  madreperola: { line: '#2a2034', face: ['#fff6fb', '#f4e4f4', '#e4e6fa', '#dcf2ee', '#ead8ec'], hi: '#ffffff', lo: '#a89cb8', side: ['#d8c8dc', '#7a6a8a'], pip: '#1a1838', pipLip: '#6a6488', divider: '#4a4060' },
+  neon: { line: '#000000', face: ['#2e1c4a', '#22143a', '#1a0f30', '#150b28', '#10081e'], hi: '#5e3e90', lo: '#08040e', side: ['#24143a', '#08040e'], pip: '#ff4fa8', pipLip: '#5cdcff', divider: '#5cdcff' },
   back: { line: '#0b0705', face: ['#56432f', '#4a3a29', '#3f3123', '#35291e', '#2b2119'], hi: '#6b5440', lo: '#1f1711', side: ['#3a2c1e', '#120b06'], sigil: '#9a6e3a', sigilIn: '#5a1410' },
 });
 

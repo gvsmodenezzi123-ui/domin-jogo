@@ -417,6 +417,169 @@ def coroa():
     return t
 
 
+
+# ------------------------------------------------------------------------------------------
+# versão 2.52: as molduras da vendinha (101 a 105)
+def tampinhas():
+    t = Tex(S, S)
+    pal = [hx('2a1608'), hx('3e2210'), hx('543018'), hx('6a3e20'), hx('8a5630')]
+    bevel(t, pal, hx('120802'), hx('1a0c04'))
+    caps = [('c8261c', 'ff6a50'), ('e0a020', 'fff0a0'), ('1e7a3c', '6ad08a'), ('2c5aa8', '80b0f0')]
+
+    # as tampinhas pregadas na tábua, uma a cada 8 (a borda serrilhada, o miolo e o brilho)
+    def caps_at(x, y, d, side, t_):
+        cx = 4 if t_ >= 0 else 0
+        dx = t_ - 3.5
+        dy = d - 3
+        r2 = dx * dx + dy * dy
+        k = ((x // P) + (y // P) + (0 if side in ('top', 'bottom') else 1)) % 4
+        base, light = caps[k]
+        if r2 <= 7.5:
+            if r2 > 5:
+                return hx('d8d0c0') if (t_ + d) % 2 == 0 else hx(base)
+            if dx < 0 and dy < 0:
+                return hx(light)
+            return hx(base)
+        return None
+
+    on_edges(t, caps_at)
+    corners(t, {'rows': [
+        '.......',
+        '.ssss..',
+        '.sYYs..',
+        '.sYys..',
+        '.ssss..',
+        '.......',
+        '.......',
+    ], 'key': {'s': hx('d8d0c0'), 'Y': hx('e0a020'), 'y': hx('fff0a0')}})
+    return t
+
+
+def azulejo():
+    t = Tex(S, S)
+    pal = [hx('9aa8c0'), hx('c8d4e8'), hx('eef2fa'), hx('f8faff'), hx('ffffff')]
+    bevel(t, pal, hx('102a5c'), hx('1a3a7a'))
+    blue, dark = hx('2a5ab8'), hx('16367a')
+
+    # o desenho do azulejo: uma florzinha azul a cada 8 e o losango entre elas
+    def flower(x, y, d, side, t_):
+        if 1 <= d <= 5:
+            if (t_ == 3 or t_ == 4) and d in (2, 4):
+                return blue
+            if t_ in (2, 5) and d == 3:
+                return blue
+            if t_ in (3, 4) and d == 3:
+                return dark
+            if t_ in (0, 7) and d == 3:
+                return blue
+        return None
+
+    on_edges(t, flower)
+    corners(t, {'rows': [
+        '.......',
+        '.bbbbb.',
+        '.bwbwb.',
+        '.bbdbb.',
+        '.bwbwb.',
+        '.bbbbb.',
+        '.......',
+    ], 'key': {'b': blue, 'w': hx('ffffff'), 'd': dark}})
+    return t
+
+
+def saojoao():
+    t = Tex(S, S)
+    pal = [hx('7a5a20'), hx('a8823a'), hx('c8a050'), hx('dcb868'), hx('f0d488')]
+    bevel(t, pal, hx('3a2808'), hx('4a3410'))
+    flags = ['d8261c', 'f0c020', '2c6ad8', '2a9a4a']
+
+    # o barbante e as bandeirinhas penduradas nele (o triângulo apontando para dentro)
+    def bunting(x, y, d, side, t_):
+        if d == 1:
+            return hx('f4ecd8')
+        k = ((x // P) + (y // P) + (0 if side in ('top', 'bottom') else 2)) % 4
+        if 2 <= d <= 5:
+            half = (5 - d) * 0.75 + 0.5
+            if abs(t_ - 3.5) <= half:
+                c = hx(flags[k])
+                return mix(c, hx('ffffff'), 0.35) if d == 2 and t_ < 4 else c
+        return None
+
+    on_edges(t, bunting)
+    corners(t, {'rows': [
+        '.......',
+        '.rrrr..',
+        '.ryyr..',
+        '.ryyr..',
+        '.rrrr..',
+        '.......',
+        '.......',
+    ], 'key': {'r': hx('d8261c'), 'y': hx('f0c020')}})
+    return t
+
+
+def carnaval():
+    t = Tex(S, S)
+    pal = [hx('2a0a4a'), hx('3e1468'), hx('521e86'), hx('6a2ca4'), hx('8a44c8')]
+    bevel(t, pal, hx('140428'), hx('1e0838'))
+    conf = ['ff4060', 'f0c020', '40d0ff', '60e070', 'ff8a2a', 'ffffff']
+
+    # a serpentina dourada em zigue-zague e os confetes salpicados
+    zig = [2, 3, 4, 5, 5, 4, 3, 2]
+
+    def party(x, y, d, side, t_):
+        if d == zig[t_]:
+            return hx('ffd84a')
+        h = (x * 7 + y * 13) % 11
+        if 1 <= d <= 5 and h == 0:
+            return hx(conf[(x + y) % len(conf)])
+        return None
+
+    on_edges(t, party)
+    corners(t, {'rows': [
+        '.......',
+        '.p.y...',
+        '..g..b.',
+        '.y.p...',
+        '...b.g.',
+        '.g.....',
+        '.......',
+    ], 'key': {'p': hx('ff4060'), 'y': hx('f0c020'), 'g': hx('60e070'), 'b': hx('40d0ff')}})
+    return t
+
+
+def diamante():
+    t = Tex(S, S)
+    pal = [hx('6a7a90'), hx('a8b8cc'), hx('d4e0ec'), hx('eef6ff'), hx('ffffff')]
+    bevel(t, pal, hx('1a2434'), hx('2a3648'))
+
+    # as facetas: losangos claros e escuros alternados, com um ponto de luz azul
+    def facets(x, y, d, side, t_):
+        if 1 <= d <= 5:
+            k = abs(t_ - 3.5) + abs(d - 3)
+            if k < 1.6:
+                return hx('ffffff')
+            if k < 2.6:
+                return hx('9ad8ff')
+            if k > 4.2:
+                return hx('8a9ab0')
+        return None
+
+    on_edges(t, facets)
+    corners(t, {'rows': [
+        '...w...',
+        '..wWb..',
+        '.wWWWb.',
+        'wWWBWWb',
+        '.bWWWb.',
+        '..bWb..',
+        '...b...',
+    ], 'key': {'w': hx('ffffff'), 'W': hx('d8f0ff'), 'B': hx('6ac0ff'), 'b': hx('6a8aa8')}})
+    return t
+
+
+SHOP_FRAMES = [(101, tampinhas), (102, azulejo), (103, saojoao), (104, carnaval), (105, diamante)]
+
 FRAMES = [(5, madeira), (10, latao), (15, copo), (20, ficha), (25, fumaca), (30, chumbo), (35, bicheiro), (40, neon), (45, obsidiana), (50, coroa)]
 
 
@@ -660,7 +823,7 @@ def url(tex):
 
 
 def main():
-    frames = [(lv, fn()) for lv, fn in FRAMES]
+    frames = [(lv, fn()) for lv, fn in FRAMES + SHOP_FRAMES]
     chips = [(k, chip(*v)) for k, v in CHIPS.items()]
     c, b = coin(), badge()
     lines = [

@@ -31,6 +31,12 @@ export const TILE_MATERIALS = Object.freeze({
     extra: '0 0 7px rgba(255, 150, 40, 0.3)',
   },
   obsidiana: { side: ['#2a2034', '#08060b'], line: '#000000', hi: 'rgba(235, 225, 255, 0.6)', lo: 'rgba(0, 0, 0, 0.85)' },
+  // versão 2.52: as pedras da vendinha do online
+  cobre: { side: ['#a85a2a', '#4a2008'], line: '#2a1004', hi: 'rgba(255, 220, 184, 0.9)', lo: 'rgba(106, 52, 20, 0.5)' },
+  mogno: { side: ['#6a2e12', '#2a0e04'], line: '#1a0804', hi: 'rgba(208, 132, 82, 0.8)', lo: 'rgba(58, 22, 6, 0.6)' },
+  jade: { side: ['#2a8a58', '#0a3a22'], line: '#06281a', hi: 'rgba(220, 255, 232, 0.9)', lo: 'rgba(14, 84, 52, 0.55)' },
+  madreperola: { side: ['#d8c8dc', '#7a6a8a'], line: '#2a2034', hi: 'rgba(255, 255, 255, 0.95)', lo: 'rgba(120, 100, 140, 0.45)' },
+  neon: { side: ['#24143a', '#08040e'], line: '#000000', hi: 'rgba(160, 120, 255, 0.35)', lo: 'rgba(0, 0, 0, 0.7)', extra: '0 0 6px rgba(255, 79, 168, 0.35)' },
   // o verso (pedra virada): madeira escura envernizada
   back: { side: ['#3a2c1e', '#120b06'], line: '#0b0705', hi: 'rgba(255, 220, 170, 0.16)', lo: 'rgba(0, 0, 0, 0.6)' },
 });

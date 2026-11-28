@@ -172,6 +172,19 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 2.52.0: a vendinha do online
+
+- Na calçada da mesa online, a porta do Bar do Tio Zé (com a placa VENDINHA pendurada) abre a
+  loja do online, fora da campanha: tudo se compra com as moedas das mesas apostadas.
+- 5 pedras (só a aparência, nas mesas online: duelo e roda, por cima da escolha das opções):
+  Cobre Batido (500), Mogno de Sinuca (600), Jade do Oriente (750), Madrepérola (850) e Neon da
+  Lapa (1000).
+- 5 molduras, em pixel art própria: Tampinhas de Boteco (500), Azulejo Português (650, animada),
+  Bandeirinhas de São João (750, animada), Confete de Carnaval (900, animada) e Diamante do
+  Bicheiro (1000, animada). Os outros na mesa veem a moldura comprada.
+- Comprar pede confirmação (o segundo toque); o que já é seu fica em USAR / TIRAR. Quem não tem
+  o saldo vê quanto falta.
+
 ### 2.51.1: a proporção certa em qualquer celular
 
 - A partida, a roda e o duelo foram montados para a tela deitada do iPhone (~2,16 : 1). Em
