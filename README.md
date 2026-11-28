@@ -172,6 +172,18 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 2.51.1: a proporção certa em qualquer celular
+
+- A partida, a roda e o duelo foram montados para a tela deitada do iPhone (~2,16 : 1). Em
+  Android 16:9, tablet (4:3, 16:10) ou dobrável comprido, a sala, as cadeiras e o HUD
+  desencontravam (gente sentada em cima da mesa, a sala cortada e ampliada demais no tablet).
+  Agora a mesa fica sempre numa faixa entre 2 : 1 e 2,6 : 1, no meio da tela, com tarjas
+  escuras em volta quando sobra espaço; as cenas de palco (menu, mapa, lojas, online) e os
+  modais continuam usando a tela inteira, e o menu e os emotes da mesa acompanham a faixa.
+- No APK, o tamanho de fonte do sistema (Acessibilidade) não estica mais o texto do jogo para
+  fora das caixas.
+- Na tela da mesa online, o TREINAR COM BOTS aparece mesmo sem apelido.
+
 ### 2.51.0: o perfil online
 
 - O perfil do modo online (no aparelho): carteira de moedas própria (começa com 100), nível de 1

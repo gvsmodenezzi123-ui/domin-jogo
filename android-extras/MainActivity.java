@@ -13,12 +13,15 @@ import com.getcapacitor.BridgeActivity;
  * - Tela cheia: esconde as barras do sistema (arrastar da borda mostra por um instante).
  * - Voltar manda o jogo para o fundo em vez de fechar: a partida continua de onde parou.
  * - O som da abertura toca sozinho, sem esperar o primeiro toque na tela.
+ * - Versão 2.51: o tamanho da fonte do sistema (Acessibilidade → Tamanho da fonte) não estica o
+ *   texto do jogo: as telas são desenhadas em medidas fixas e o texto ampliado saía das caixas.
  */
 public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+    getBridge().getWebView().getSettings().setTextZoom(100);
     hideSystemBars();
     getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
       @Override

@@ -197,6 +197,31 @@
     contain: layout;
   }
 
+  /*
+   * Versão 2.51.1: a mesa na proporção certa em qualquer celular. A partida (e a roda) foi
+   * montada para a tela deitada do iPhone (~2,16 : 1); num Android 16:9, num tablet 4:3 ou num
+   * dobrável bem comprido, as medidas fixas do HUD e as proporcionais da sala desencontravam
+   * (gente sentada em cima da mesa, a sala cortada, o HUD pequeno ou grande demais). Deitado, o
+   * #root guarda uma faixa entre 2 : 1 e 2,6 : 1 (as tarjas em volta ficam escuras); as telas
+   * fixas (o palco das cenas, os modais, os efeitos) continuam medindo a janela inteira, porque o
+   * bloco das coisas fixas é a caixa com o preenchimento. --band-x / --band-y: o tamanho das
+   * tarjas, para o que é fixo e faz parte da mesa (o menu, os emotes) ficar dentro da faixa.
+   */
+  :root {
+    --band-x: 0px;
+    --band-y: 0px;
+  }
+  @media (min-aspect-ratio: 5/4) {
+    :root {
+      --band-y: max(0px, calc((var(--app-h, 100dvh) - 100vw / 2) / 2));
+      --band-x: max(0px, calc((100vw - var(--app-h, 100dvh) * 2.6) / 2));
+    }
+    #root {
+      box-sizing: border-box;
+      padding: var(--band-y) var(--band-x);
+    }
+  }
+
   html {
     background: #050403;
     -webkit-text-size-adjust: 100%;
@@ -9628,8 +9653,8 @@
 }
 /* na mesa, entre o retrato do outro e a mão dele */
 .net-duel {
-  top: calc(max(env(safe-area-inset-top), 4px) + 86px);
-  left: 8px;
+  top: calc(var(--band-y) + calc(max(env(safe-area-inset-top), 4px) + 86px));
+  left: calc(var(--band-x) + 8px);
 }
 .net-dot {
   width: 6px;
@@ -17782,8 +17807,8 @@
 
 /* duelo on-line: o selo da conexão na bancada da esquerda; a faixa do modo sai (o relógio diz a vez) */
 .app-shell.is-landscape .net-duel {
-  top: calc(39% + 10px);
-  left: max(env(safe-area-inset-left), 10px);
+  top: calc(var(--band-y) + calc((100% - 2 * var(--band-y)) * 0.39 + 10px));
+  left: calc(var(--band-x) + max(env(safe-area-inset-left), 10px));
 }
 
 .app-shell.is-landscape .pvp-final-tag {
@@ -25399,8 +25424,8 @@
 /* Versão 2.23: o MENU no canto de cima à direita; a caixa da esquerda fica mais curta */
 .nv-menu-key.nv-menu-top {
   position: fixed;
-  top: max(env(safe-area-inset-top), 8px);
-  right: max(env(safe-area-inset-right), 10px);
+  top: calc(var(--band-y) + max(env(safe-area-inset-top), 8px));
+  right: calc(var(--band-x) + max(env(safe-area-inset-right), 10px));
   z-index: 30;
   width: 30px;
   height: 30px;
@@ -27201,8 +27226,8 @@ html[data-topview] .player-zone.is-landscape {
 .emote-btn {
   position: fixed;
   z-index: 41;
-  top: calc(max(env(safe-area-inset-top), 8px) + 42px);
-  right: max(env(safe-area-inset-right), 10px);
+  top: calc(var(--band-y) + calc(max(env(safe-area-inset-top), 8px) + 42px));
+  right: calc(var(--band-x) + max(env(safe-area-inset-right), 10px));
   display: grid;
   place-items: center;
   width: 30px;
@@ -27221,8 +27246,8 @@ html[data-topview] .player-zone.is-landscape {
   transition: opacity 200ms ease;
 }
 html[data-ui='novo'] .emote-btn {
-  top: max(env(safe-area-inset-top), 8px);
-  right: calc(max(env(safe-area-inset-right), 10px) + 76px);
+  top: calc(var(--band-y) + max(env(safe-area-inset-top), 8px));
+  right: calc(var(--band-x) + calc(max(env(safe-area-inset-right), 10px) + 76px));
 }
 .emote-btn:active {
   translate: 0 2px;
@@ -27244,8 +27269,8 @@ html[data-ui='novo'] .emote-btn {
 .emote-pick {
   position: fixed;
   z-index: 43;
-  top: calc(max(env(safe-area-inset-top), 8px) + 38px);
-  right: calc(max(env(safe-area-inset-right), 10px) + 30px);
+  top: calc(var(--band-y) + calc(max(env(safe-area-inset-top), 8px) + 38px));
+  right: calc(var(--band-x) + calc(max(env(safe-area-inset-right), 10px) + 30px));
   display: flex;
   gap: 2px;
   padding: 4px;
@@ -27258,8 +27283,8 @@ html[data-ui='novo'] .emote-btn {
   animation: emote-pick-in 140ms ease-out both;
 }
 html:not([data-ui='novo']) .emote-pick {
-  top: calc(max(env(safe-area-inset-top), 8px) + 76px);
-  right: max(env(safe-area-inset-right), 10px);
+  top: calc(var(--band-y) + calc(max(env(safe-area-inset-top), 8px) + 76px));
+  right: calc(var(--band-x) + max(env(safe-area-inset-right), 10px));
 }
 .emote-key {
   display: grid;
@@ -27302,8 +27327,8 @@ html:not([data-ui='novo']) .emote-pick {
 .seat-emote.is-mine {
   position: fixed;
   z-index: 25;
-  left: calc(max(env(safe-area-inset-left), 12px) + 70px);
-  bottom: calc(max(env(safe-area-inset-bottom), 10px) + 62px);
+  left: calc(var(--band-x) + calc(max(env(safe-area-inset-left), 12px) + 70px));
+  bottom: calc(var(--band-y) + calc(max(env(safe-area-inset-bottom), 10px) + 62px));
   top: auto;
 }
 html[data-topview] .seat-emote.is-mine,

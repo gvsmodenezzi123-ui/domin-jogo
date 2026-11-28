@@ -227,7 +227,7 @@ export default function OnlineHubLand({
           disabled={!nameOk}
           onClick={tap(roda ? () => onCreateTable(bet) : onCreateDuel)}
         />
-        <p className="oh-or">ou entre com o código</p>
+        {nameOk ? <p className="oh-or">ou entre com o código</p> : <p className="oh-need">Escreva o seu apelido na carteirinha.</p>}
         <div className="oh-join">
           {roda ? (
             <CodeInput prefix={TABLE_PREFIX} value={typedTable} onChange={onTypedTable} ok={joinTableOk} go={() => onJoinTable(typedTable)} label="Digite o código da roda" />
@@ -236,9 +236,7 @@ export default function OnlineHubLand({
           )}
           <DominoKey label="SENTAR" pips={3} w={100} h={36} className="oh-sit" disabled={roda ? !joinTableOk : !joinOk} onClick={() => (roda ? onJoinTable(typedTable) : onJoin(typed))} />
         </div>
-        {!nameOk ? (
-          <p className="oh-need">Escreva o seu apelido na carteirinha.</p>
-        ) : roda ? (
+        {roda ? (
           <button type="button" className="oh-link" onClick={tap(onPractice)}>
             TREINAR COM BOTS (SEM INTERNET)
           </button>
