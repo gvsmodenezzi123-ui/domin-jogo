@@ -25,7 +25,7 @@ export const S = {
   GLASS_B: 68, GLASS_C: 69, LABEL_R: 70, LABEL_Y: 71, CAP: 72, CLOCK_RIM: 73, CLOCK_FACE: 74, HAND: 75,
   PLANK: 76, NEON_BACK: 77, TV: 78, TV_SCREEN: 79, BRACKET: 80, WIN_FRAME: 81, WIN_GLASS: 82, FELT: 83,
   RAIL: 84, TILE: 85, PIP: 86, BEER: 87, FOAM: 88, MUG: 89, BOTTLE: 90, BOTTLE_LABEL: 91, COIN: 92,
-  ASHTRAY: 93, CIG: 94, EMBER: 95, CRATE: 96, BEAM: 97, CRATE_D: 98,
+  ASHTRAY: 93, CIG: 94, EMBER: 95, CRATE: 96, BEAM: 97, CRATE_D: 98, TILE_BACK: 99,
 };
 
 const TABLE = { y: 150, z0: 300, z1: 640, x0: 510, x1: 930 };
@@ -132,7 +132,7 @@ function table(X, Y, z) {
 }
 
 /** Uma pedra de dominó deitada no feltro (a face para cima), centrada em (x, z), girada de `a`. */
-function tileFlat(X, Y, z, x, zz, a, hl = 9, hw = 4.6) {
+function tileFlat(X, Y, z, x, zz, a, hl = FLAT.hl, hw = FLAT.hw) {
   const c = Math.cos(a);
   const s = Math.sin(a);
   const lx = (X - x) * c + (z - zz) * s;
@@ -140,22 +140,70 @@ function tileFlat(X, Y, z, x, zz, a, hl = 9, hw = 4.6) {
   return sdRoundBox(lx, Y, lz, 0, TABLE.y - 2.4, 0, hl, 2.4, hw, 1.2);
 }
 
+/**
+ * Versão 2.51.1: a serpente do jogo, com pedras de verdade (cada ponta encaixa na vizinha; as
+ * buchas atravessadas): 2|5 · 5|1 · 1|4 · 4|6 · [6|6] · 6|3 · 3|0 · 0|2 · [2|2]. `a` é o giro da
+ * pedra (0: comprida no eixo x) e `v`, os dois lados (o primeiro do lado de -x local).
+ */
+const CHAIN = [
+  { x: 610, z: 362, a: 0, v: [2, 5] },
+  { x: 634, z: 362, a: 0, v: [5, 1] },
+  { x: 658, z: 362, a: 0, v: [1, 4] },
+  { x: 682, z: 362, a: 0, v: [4, 6] },
+  { x: 700, z: 362, a: Math.PI / 2, v: [6, 6] },
+  { x: 718, z: 362, a: 0, v: [6, 3] },
+  { x: 742, z: 362, a: 0, v: [3, 0] },
+  { x: 766, z: 362, a: 0, v: [0, 2] },
+  { x: 784, z: 362, a: Math.PI / 2, v: [2, 2] },
+];
+// a pedra deitada: meia-comprimento e meia-largura (maiores que as de pé, para as pintas caberem)
+const FLAT = { hl: 11, hw: 5.6 };
+const PIPS = {
+  0: [],
+  1: [[0, 0]],
+  2: [[-1, -1], [1, 1]],
+  3: [[-1, -1], [0, 0], [1, 1]],
+  4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
+  5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+  6: [[-1, -1], [0, -1], [1, -1], [-1, 1], [0, 1], [1, 1]],
+};
+
+/** O ponto (x, z do mundo) do plano horizontal y = `yw` visto no pixel (x, y) da imagem, ou null. */
+function onPlane(px, py, yw) {
+  const dx = px + 0.5 - CAM[0];
+  const dy = py + 0.5 - CAM[1];
+  if (dy <= 0) return null;
+  const t = (yw + PAD.y - CAM[1]) / dy;
+  return [CAM[0] + dx * t - PAD.x, CAM[2] - CAM[2] * t];
+}
+
+/** O risco do meio da face de cima de uma pedra da serpente nesse ponto do tampo da pedra. */
+function chainLine(wx, wz) {
+  for (const t of CHAIN) {
+    const c = Math.cos(t.a);
+    const s = Math.sin(t.a);
+    const lx = (wx - t.x) * c + (wz - t.z) * s;
+    const lz = -(wx - t.x) * s + (wz - t.z) * c;
+    if (Math.abs(lx) <= FLAT.hl - 1 && Math.abs(lz) <= FLAT.hw - 1) return Math.abs(lx) < 0.5;
+  }
+  return false;
+}
+
+/** O pixel da imagem onde cai o ponto (wx, yw, wz) do mundo (o inverso de onPlane). */
+function toImage(wx, yw, wz) {
+  const t = (CAM[2] - wz) / CAM[2];
+  return [Math.round(CAM[0] + (wx + PAD.x - CAM[0]) / t - 0.5), Math.round(CAM[1] + (yw + PAD.y - CAM[1]) / t - 0.5)];
+}
+
 function tableTop(X, Y, z) {
   // as pedras de pé do rival, na beirada de lá (as costas viradas para você)
-  for (let i = 0; i < 7; i += 1) add(sdRoundBox(X, Y, z, 676 + i * 13.5, TABLE.y - 10, TABLE.z0 + 22, 5.4, 10, 2.4, 1.2), S.TILE);
-  // o jogo correndo no meio: a serpente de pedras
-  const chain = [
-    [654, 360, 0],
-    [674, 360, 0],
-    [694, 360, 0],
-    [714, 360, Math.PI / 2],
-    [728, 366, 0],
-    [748, 366, 0],
-    [768, 366, 0],
-    [784, 374, Math.PI / 2],
-    [634, 360, 0],
-  ];
-  for (const [x, zz, a] of chain) add(tileFlat(X, Y, z, x, zz, a), S.TILE);
+  // (versão 2.51.1: as costas lisas, sem pinta: a face fica para o rival; o pino de latão no meio)
+  for (let i = 0; i < 7; i += 1) {
+    add(sdRoundBox(X, Y, z, 676 + i * 13.5, TABLE.y - 10, TABLE.z0 + 22, 5.4, 10, 2.4, 1.2), S.TILE_BACK);
+    add(sdSphere(X, Y, z, 676 + i * 13.5, TABLE.y - 10, TABLE.z0 + 24.2, 1.1), S.COIN);
+  }
+  // o jogo correndo no meio: a serpente de pedras (as pintas, de verdade, saem em decals)
+  for (const t of CHAIN) add(tileFlat(X, Y, z, t.x, t.z, t.a), S.TILE);
   // os copos de cerveja, a garrafa, as moedas e o cinzeiro
   for (const [gx, gz] of [
     [600, 330],
@@ -225,21 +273,11 @@ const COLORS = {
   [S.CLOCK_RIM]: ['#b8261c', 'metal'], [S.CLOCK_FACE]: ['#efe6cc'], [S.HAND]: ['#1a1410'], [S.PLANK]: ['#7a4a22'],
   [S.NEON_BACK]: ['#1e1418'], [S.TV]: ['#2a2a2e', 'metal'], [S.TV_SCREEN]: ['#3a9a4a', 'glow'], [S.BRACKET]: ['#4a4a50', 'metal'],
   [S.WIN_FRAME]: ['#3a2414'], [S.WIN_GLASS]: ['#1c2a40', 'metal'], [S.FELT]: ['#2a6e38'], [S.RAIL]: ['#7a4420', 'metal'],
-  [S.TILE]: ['#f4ead2', 'metal'], [S.PIP]: ['#1a0e06'], [S.BEER]: ['#e0a020'], [S.FOAM]: ['#f4ecd8'], [S.MUG]: ['#c8d4cc', 'metal'],
+  [S.TILE]: ['#f4ead2', 'metal'], [S.TILE_BACK]: ['#e4d6b2', 'metal'], [S.PIP]: ['#1a0e06'], [S.BEER]: ['#e0a020'], [S.FOAM]: ['#f4ecd8'], [S.MUG]: ['#c8d4cc', 'metal'],
   [S.BOTTLE]: ['#5a2e14', 'metal'], [S.BOTTLE_LABEL]: ['#e8d8a8'], [S.COIN]: ['#f0b830', 'metal'], [S.ASHTRAY]: ['#9ab0b8', 'metal'],
   [S.CIG]: ['#f0ece0'], [S.EMBER]: ['#ff6a2a', 'glow'], [S.CRATE]: ['#b8901a'], [S.BEAM]: ['#2a1a0e'], [S.CRATE_D]: ['#7a5a10'],
 };
 
-// o ponto do feltro (x, z do mundo) visto no pixel (x, y) da imagem, ou null
-function onTable(px, py) {
-  const dx = px + 0.5 - CAM[0];
-  const dy = py + 0.5 - CAM[1];
-  const dz = -CAM[2];
-  const yWorld = TABLE.y + PAD.y;
-  if (dy <= 0) return null;
-  const t = (yWorld - CAM[1]) / dy;
-  return [CAM[0] + dx * t - PAD.x, CAM[2] + dz * t];
-}
 
 function decals(ctx) {
   const { W: w, H: h, mat, tone, RAMP } = ctx;
@@ -268,13 +306,10 @@ function decals(ctx) {
         // o pelo do feltro (grão miúdo, que também quebra as faixas da luz)
         if (hash2(x * 3 + 1, y * 5 + 2) > 0.82) ctx.set(p, ctx.colorOf(p, RAMP[m], tone[p] + (hash2(x, y) > 0.5 ? 1 : -1)));
       } else if (m === S.TILE) {
-        // as pintas das pedras deitadas (de cima): um ponto aqui e ali na face
-        const tp = onTable(x, y);
-        if (tp && Y > 300) {
-          const fx = ((tp[0] % 6.6) + 6.6) % 6.6;
-          const fz = ((tp[1] % 6.6) + 6.6) % 6.6;
-          if (Math.hypot(fx - 3.3, fz - 3.3) < 1.1 && hash2(Math.floor(tp[0] / 6.6), Math.floor(tp[1] / 6.6)) > 0.45) ctx.set(p, [26, 14, 6]);
-        }
+        // versão 2.51.1: as pintas de verdade na face de cima de cada pedra deitada (o plano do
+        // tampo da pedra, 4,8 acima do feltro), e o risco do meio
+        const tp = onPlane(x, y, TABLE.y - 4.8);
+        if (tp && chainLine(tp[0], tp[1])) ctx.set(p, ctx.colorOf(p, RAMP[m], tone[p] - 2));
       } else if (m === S.WIN_GLASS) {
         // as gotas escorrendo no vidro
         if (hash2(Math.floor(X / 3), Math.floor((Y + X * 2) / 9)) > 0.86) ctx.set(p, ctx.colorOf(p, RAMP[m], tone[p] + 2));
@@ -284,6 +319,23 @@ function decals(ctx) {
         if (Math.abs(X - 846) < 0.6 || Math.abs(Math.hypot(X - 846, Y - 52) - 9) < 0.5) ctx.set(p, [230, 245, 230]);
       }
     }
+  // versão 2.51.1: as pintas das pedras deitadas, cada uma no pixel onde o centro dela cai (uma
+  // pinta de 2 × 1: a face vista de longe e de lado é baixinha), só onde a pedra aparece
+  for (const t of CHAIN) {
+    const c = Math.cos(t.a);
+    const s = Math.sin(t.a);
+    for (const half of [0, 1]) {
+      for (const [gx, gz] of PIPS[t.v[half]]) {
+        const lx = (half ? 5.4 : -5.4) + gx * 2.9;
+        const lz = gz * 2.6;
+        const [ix, iy] = toImage(t.x + lx * c - lz * s, TABLE.y - 4.8, t.z + lx * s + lz * c);
+        for (const dx of [0, 1]) {
+          const q = iy * w + ix + dx;
+          if (mat[q] === S.TILE) ctx.set(q, [26, 14, 6]);
+        }
+      }
+    }
+  }
   // o relógio: os ponteiros e as marcas
   for (let hh = 0; hh < 12; hh += 1) {
     const a = (hh / 12) * Math.PI * 2;
@@ -312,7 +364,7 @@ export const PIXEL = {
   colors: COLORS,
   dither: new Set([S.PLASTER, S.WAINSCOT, S.FLOOR, S.SHELF_BACK]),
   smooth: new Set([S.FELT]),
-  spec: new Set([S.GLASS_G, S.GLASS_A, S.GLASS_B, S.GLASS_C, S.CAP, S.CLOCK_RIM, S.TV, S.BRACKET, S.RAIL, S.TILE, S.MUG, S.BOTTLE, S.COIN, S.ASHTRAY, S.WIN_GLASS]),
+  spec: new Set([S.GLASS_G, S.GLASS_A, S.GLASS_B, S.GLASS_C, S.CAP, S.CLOCK_RIM, S.TV, S.BRACKET, S.RAIL, S.TILE, S.TILE_BACK, S.MUG, S.BOTTLE, S.COIN, S.ASHTRAY, S.WIN_GLASS]),
   flats: new Set([S.PLASTER, S.FLOOR, S.FELT]),
   noEdge: new Set([S.PLASTER, S.WAINSCOT, S.FLOOR, S.FELT, S.SHELF_BACK]),
   decals,
@@ -322,7 +374,7 @@ export const PIXEL = {
 
 /** A camada da frente (a mesa e o que está em cima dela), por cima do busto do rival. */
 export const FRONT = {
-  mats: [S.FELT, S.RAIL, S.TILE, S.PIP, S.BEER, S.FOAM, S.MUG, S.BOTTLE, S.BOTTLE_LABEL, S.COIN, S.ASHTRAY, S.CIG, S.EMBER],
+  mats: [S.FELT, S.RAIL, S.TILE, S.TILE_BACK, S.PIP, S.BEER, S.FOAM, S.MUG, S.BOTTLE, S.BOTTLE_LABEL, S.COIN, S.ASHTRAY, S.CIG, S.EMBER],
   y0: 0,
   y1: H,
 };

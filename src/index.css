@@ -24494,6 +24494,12 @@
 .title-land.is-novo .tl-rival {
   filter: brightness(1.22) saturate(1.35) sepia(0.12);
 }
+/* versão 2.51.1: o piscar e a boca do rival (os quadros por cima do busto) com o mesmo filtro do
+   busto: só o primeiro canvas pegava o "canvas:first-child" e, a cada piscada, o rosto inteiro
+   escurecia por um instante */
+.title-land.is-novo .tl-rival .seat-bust-px {
+  filter: brightness(1.22) saturate(1.35) sepia(0.12);
+}
 
 .title-land.is-novo .tl-logo {
   left: 40px;
@@ -30007,7 +30013,7 @@ html[data-topview] .emote-pick {
   height: 7px;
   background: #fff6c8;
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  animation: of-twinkle 1.8s steps(9) infinite;
+  animation: of-twinkle 1.4s steps(9) infinite;
 }
 .fx-lv35 i {
   top: -2px;
@@ -30070,7 +30076,7 @@ html[data-topview] .emote-pick {
 
 @keyframes of-sweep {
   0%,
-  40% {
+  15% {
     transform: translateX(-150%) skewX(-20deg);
   }
   100% {
@@ -30170,24 +30176,24 @@ html[data-topview] .emote-pick {
     transform: translateY(-2px);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .online-frame-fx i,
-  .online-frame-fx::after {
-    animation: none;
-    opacity: 0;
-  }
-  .fx-lv50 i {
-    opacity: 1;
-  }
+/* (as animações reduzidas valem pela opção do jogo, OPÇÕES → ANIMAÇÕES, não pelo "Reduzir
+   Movimento" do aparelho: com ele ligado no iPhone as molduras ficavam paradas) */
+.reduce-motion .online-frame-fx i,
+.reduce-motion .online-frame-fx::after {
+  animation: none;
+  opacity: 0;
+}
+.reduce-motion .fx-lv50 i {
+  opacity: 1;
 }
 
 /* a barra de XP de quem joga: fixa embaixo, à direita (fora da partida), numa plaquinha de tábua */
 .local-player-xp-bar-br {
   position: fixed;
-  bottom: 14px;
-  right: 16px;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  right: calc(16px + env(safe-area-inset-right, 0px));
+  /* versão 2.51.1: colada no canto (só desvia do recorte da câmera do lado dela) */
+  bottom: 4px;
+  right: calc(4px + env(safe-area-inset-right, 0px));
+  transition: opacity 0.15s steps(3);
   z-index: 60;
   width: 170px;
   padding: 3px 4px 2px;
@@ -30198,6 +30204,9 @@ html[data-topview] .emote-pick {
   image-rendering: pixelated;
   filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.55));
   pointer-events: none;
+}
+.local-player-xp-bar-br.is-hidden {
+  opacity: 0;
 }
 .local-xp-head {
   display: flex;
@@ -30475,11 +30484,13 @@ html[data-topview] .emote-pick {
 .op-frame.is-locked .online-avatar-pic {
   filter: grayscale(1) brightness(0.4);
 }
+/* versão 2.51.1: as molduras que faltam abrir também se mexem (dá vontade de chegar lá); só a
+   foto fica apagada e o nome dá o nível que falta */
 .op-frame.is-locked .online-frame-fx {
-  display: none;
+  opacity: 0.8;
 }
 .op-frame.is-locked .online-frame-ring {
-  filter: grayscale(0.7) brightness(0.55);
+  filter: brightness(0.8) saturate(0.85);
 }
 .op-frame-name {
   font-size: 5px;

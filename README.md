@@ -183,6 +183,15 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 - No APK, o tamanho de fonte do sistema (Acessibilidade) não estica mais o texto do jogo para
   fora das caixas.
 - Na tela da mesa online, o TREINAR COM BOTS aparece mesmo sem apelido.
+- Tela inicial: as pedras de pé do Tio Zé aparecem de costas (lisas, com o pino de latão, sem
+  pinta) e a serpente na mesa é um jogo de verdade (2|5 · 5|1 · 1|4 · 4|6 · 6|6 · 6|3 · 3|0 · 0|2 ·
+  2|2, cada ponta encaixando na vizinha, as pintas no lugar certo).
+- O Tio Zé não escurece mais a cada piscada ou fala: os quadros por cima do busto ganham o mesmo
+  filtro de cor do busto.
+- A barra de XP fica colada no canto de baixo à direita e some sozinha quando algum botão fica
+  embaixo dela.
+- As molduras animadas (do nível 10 em diante) se mexem mesmo antes de abrir (no perfil) e com o
+  "Reduzir Movimento" do iPhone ligado; só a opção ANIMAÇÕES do jogo para elas.
 
 ### 2.51.0: o perfil online
 
