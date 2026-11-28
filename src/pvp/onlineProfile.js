@@ -53,21 +53,38 @@ export function npcFace(id) {
 export const myNetProfile = () => ({ ...profilePayload(get()), face: npcFace(get().selectedNpcId) });
 
 /**
- * Paga a partida (uma vez por `key`): soma a recompensa e devolve o resumo para a tela (ou o
- * resumo da primeira vez, se a tela pedir de novo).
+ * Paga uma recompensa já calculada (uma vez por `key`): soma no perfil e devolve o resumo para a
+ * tela (ou o resumo da primeira vez, se a tela pedir de novo). Versão 3.0: a campanha e a
+ * partida rápida pagam por aqui também; cada pagamento novo avisa o aviso de recompensa.
  */
-export function claimMatchReward(key, { won, mode, playerCount, betAmount, winners = 1 }) {
+export function claimReward(key, reward, extra = {}) {
   const claimed = readJson(CLAIMED_KEY, {});
   if (claimed && claimed[key]) return claimed[key];
-  const reward = calculateMatchReward({ won, mode, playerCount, betAmount, winners });
   const res = applyMatchReward(get(), reward);
   current = saveOnlineProfile(res.profile);
-  const summary = { won, xp: res.xp, coinsDelta: res.coinsDelta, levelBefore: res.before.level, level: res.profile.level, newFrames: res.newFrames, betAmount };
+  const summary = { won: Boolean(extra.won), xp: res.xp, coinsDelta: res.coinsDelta, levelBefore: res.before.level, level: res.profile.level, newFrames: res.newFrames, betAmount: extra.betAmount ?? 0 };
   const keys = Object.keys(claimed ?? {}).slice(-30);
   writeJson(CLAIMED_KEY, { ...Object.fromEntries(keys.map((k) => [k, claimed[k]])), [key]: summary });
   for (const fn of listeners) fn();
+  lastToast = { key, summary, at: Date.now() };
+  for (const fn of toastListeners) fn();
   return summary;
 }
+
+/** Paga a partida online (a conta das apostas) uma vez por `key`. */
+export function claimMatchReward(key, { won, mode, playerCount, betAmount, winners = 1 }) {
+  return claimReward(key, calculateMatchReward({ won, mode, playerCount, betAmount, winners }), { won, betAmount });
+}
+
+/** Versão 3.0: a última recompensa paga (o aviso que aparece por cima da partida). */
+let lastToast = null;
+const toastListeners = new Set();
+const getToast = () => lastToast;
+const subscribeToast = (fn) => {
+  toastListeners.add(fn);
+  return () => toastListeners.delete(fn);
+};
+export const useRewardToast = () => useSyncExternalStore(subscribeToast, getToast, getToast);
 
 /** As classes da moldura ("online-frame frame-lv25"), para pôr num retrato que já existe. */
 export function frameClass(frame) {

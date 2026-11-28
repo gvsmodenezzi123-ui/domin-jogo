@@ -15,7 +15,7 @@ export default function PauseMenu({ rivalName = 'O rival', seedCode = null, mute
   const landscape = useLandscape();
   const waitLine = tutorial ? `${rivalName} limpa os óculos e espera.` : `${rivalName} acende outro cigarro e espera.`;
   const quitNote =
-    tutorial === 'first' ? 'Saindo agora, o treino recomeça no próximo NOVO JOGO.' : tutorial === 'replay' ? 'Saindo agora, o treino acaba aqui.' : 'A run fica salva no mapa; esta mesa recomeça.';
+    tutorial === 'first' ? 'Saindo agora, o treino recomeça na próxima CAMPANHA.' : tutorial === 'replay' ? 'Saindo agora, o treino acaba aqui.' : 'A run fica salva no mapa; esta mesa recomeça.';
   // versão 2.11, deitado: o quadro de giz no meio da mesa escurecida, com as pedras de dominó
   if (landscape) {
     return (

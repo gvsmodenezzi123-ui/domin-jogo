@@ -9,7 +9,7 @@ import { npcFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.
 
 const TABS = [
   { id: 'nivel', label: 'MOLDURAS' },
-  { id: 'vendinha', label: 'DA VENDINHA' },
+  { id: 'vendinha', label: 'DA LOJA' },
   { id: 'pedras', label: 'PEDRAS' },
 ];
 
@@ -125,7 +125,7 @@ export default function ProfilePanel({ onClose, onTap }) {
                 })}
               </div>
             ) : (
-              <p className="op-empty">Nenhuma moldura comprada ainda. A vendinha fica na porta do bar.</p>
+              <p className="op-empty">Nenhuma moldura comprada ainda. A LOJA fica no canto de cima, ao lado do seu nível.</p>
             ))}
           {tab === 'pedras' && (
             <div className="op-grid is-tiles" role="radiogroup" aria-label="Pedras">
@@ -158,7 +158,7 @@ export default function ProfilePanel({ onClose, onTap }) {
           )}
           <div className="op-foot">
             {tab === 'pedras' ? (
-              <span className="op-hint">As pedras valem nas mesas online. Outras, na vendinha.</span>
+              <span className="op-hint">As pedras valem em todos os modos. Outras, na loja.</span>
             ) : (
               <button type="button" className={`op-none font-pixel ${p.equippedFrameLevel === 0 ? 'is-on' : ''}`} aria-pressed={p.equippedFrameLevel === 0} onClick={() => equip(0)}>
                 SEM MOLDURA

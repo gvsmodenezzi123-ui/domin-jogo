@@ -14,10 +14,9 @@ import { useNovo } from '../components/useVisual.js';
 import { useNovoBack } from '../components/novo/useNovoBack.js';
 import { BET_TABLES, canAffordBet, sanitizeBet } from '../engine/onlineProgression.js';
 import { readJson, writeJson } from '../engine/storage.js';
-import { LocalXpBar } from './OnlineAvatar.jsx';
 import { useOnlineProfile } from './onlineProfile.js';
 import ProfilePanel from './ProfilePanel.jsx';
-import ShopPanel from './ShopPanel.jsx';
+import GlobalProfileHud from '../components/GlobalProfileHud.jsx';
 import OnlineHubLand, { DuelRules } from './OnlineHubLand.jsx';
 
 const BET_KEY = 'buxaria:online:aposta';
@@ -41,7 +40,7 @@ function BetRow({ bet, coins, onBet, className = '' }) {
               type="button"
               role="radio"
               aria-checked={bet === t.amount}
-              aria-label={`${t.name}: ${t.amount === 0 ? 'sem aposta, a vitória vale 10 moedas' : `${t.amount} moedas`}, experiência ×${t.xp}${ok ? '' : ' (saldo insuficiente)'}`}
+              aria-label={`${t.name}: ${t.amount === 0 ? 'sem aposta, a vitória dá só experiência' : `${t.amount} moedas`}, experiência ×${t.xp}${ok ? '' : ' (saldo insuficiente)'}`}
               disabled={!ok}
               className={`online-bet font-pixel is-${t.id} ${bet === t.amount ? 'is-on' : ''}`}
               onClick={() => onBet(t.amount)}
@@ -213,23 +212,8 @@ export default function LobbyView({
     onTap?.();
     setShowProfile(true);
   };
-  const [showShop, setShowShop] = useState(false);
-  const openShop = () => {
-    onTap?.();
-    setShowShop(true);
-  };
   const profileLayer = (
     <>
-      {!showProfile && !showShop && <LocalXpBar />}
-      {showShop && (
-        <ShopPanel
-          onTap={onTap}
-          onClose={() => {
-            onTap?.();
-            setShowShop(false);
-          }}
-        />
-      )}
       {showProfile && (
         <ProfilePanel
           onTap={onTap}
@@ -269,7 +253,6 @@ export default function LobbyView({
           onName={onName}
           profile={profile}
           onProfile={openProfile}
-          onShop={openShop}
           bet={bet}
           onBet={pickBet}
           direct={direct}
@@ -569,18 +552,10 @@ export default function LobbyView({
               VOLTAR AO MENU
             </button>
           )}
-          {!busy && (
-            <button type="button" className="text-action pvp-back" onClick={openProfile}>
-              PERFIL · NV {profile.level}
-            </button>
-          )}
-          {!busy && (
-            <button type="button" className="text-action pvp-back" onClick={openShop}>
-              VENDINHA · PEDRAS E MOLDURAS
-            </button>
-          )}
         </div>
       </div>
+      {/* versão 3.0: a conta no canto de cima à direita (o perfil e a loja moram nela) */}
+      {!busy && <GlobalProfileHud onProfile={openProfile} className="is-fixed" />}
       {profileLayer}
     </main>
   );

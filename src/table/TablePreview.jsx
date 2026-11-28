@@ -20,7 +20,11 @@ const BOTS = Object.freeze(
   ].map((b) => ({ ...b, ...botProfile(b.name) })),
 );
 
-function LocalTable({ seats, seed, hearts, rule, teams = false, scoring = 'coracoes', map = null, onLeave, muted, onToggleMute }) {
+/**
+ * A mesa local (o motor da roda com bots). Versão 3.0: exportada para a PARTIDA RÁPIDA, que
+ * passa `reward` (o pódio paga a conta) e `onMenu` (o menu da mesa volta ao título).
+ */
+export function LocalTable({ seats, seed, hearts, rule, teams = false, scoring = 'coracoes', map = null, onLeave, onMenu = null, muted, onToggleMute, reward = null }) {
   const rules = useMemo(() => ({ batida: rule, teams, scoring }), [rule, teams, scoring]);
   const { state, view, clock, act, nextRound, rematch } = useLocalTable({ seats, seed, hearts, coins: 100, rules, turnSec: 30 });
   // versão 2.33: os emotes no treino (os seus e, no fim da rodada, os dos bots de vez em quando)
@@ -69,7 +73,8 @@ function LocalTable({ seats, seed, hearts, rule, teams = false, scoring = 'corac
       onNextRound={nextRound}
       onRematch={rematch}
       onLeave={onLeave}
-      onMenu={onLeave}
+      onMenu={onMenu ?? onLeave}
+      reward={reward}
       muted={muted}
       onToggleMute={onToggleMute}
     />

@@ -29756,6 +29756,7 @@ html[data-topview] .emote-pick {
 :root[data-ui='novo'].mv-vol .chalkboard.unlock-board,
 :root[data-ui='novo'].mv-vol .chalkboard.online-profile,
 :root[data-ui='novo'].mv-vol .chalkboard.online-shop,
+:root[data-ui='novo'].mv-vol .chalkboard.quick-setup,
 :root[data-ui='novo'].mv-vol .chalkboard.oh-rules-card {
   background: none;
   border: 12px solid transparent;
@@ -30998,4 +30999,294 @@ html[data-topview] .emote-pick {
   .op-frames .op-empty {
     min-height: 170px;
   }
+}
+
+/* ============================================================================================
+ * Versão 3.0: a conta da tela inicial e dos menus (o bloco do canto de cima à direita), a
+ * PARTIDA RÁPIDA (o botão travado até o NV 5 e a escolha da mesa) e o aviso do que a partida
+ * rendeu.
+ * ========================================================================================== */
+.global-profile-hud-tr {
+  position: fixed;
+  top: calc(14px + var(--band-y, 0px));
+  right: calc(16px + var(--band-x, 0px));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px 2px 4px;
+  border-style: solid;
+  border-width: 6px;
+  border-image: var(--ol-badge) 4 fill / 6px stretch;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.6));
+}
+/* no palco das cenas (tela inicial, mesa online): no canto do palco, em medidas do palco */
+.global-profile-hud-tr.is-title,
+.global-profile-hud-tr.is-hub {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+}
+.global-profile-hud-tr.is-hub {
+  top: 4px;
+}
+.gph-face {
+  flex: none;
+  padding: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.gph-face:active {
+  transform: translateY(1px);
+}
+.global-profile-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 132px;
+  gap: 4px;
+}
+.global-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  color: #f4edd3;
+  text-shadow: 0 1px 0 #000;
+}
+.gph-lv {
+  color: #ffd76a;
+}
+.gph-coins {
+  display: inline-flex;
+  align-items: center;
+}
+.global-xp-track {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  background: #0d0805;
+  box-shadow: inset 0 0 0 1px #000, 0 0 0 1px #4a2e19;
+}
+.global-xp-fill {
+  height: 100%;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 210, 0.5) 0 2px, transparent 2px),
+    repeating-linear-gradient(90deg, #ffd700 0 3px, #d8a40a 3px 4px);
+  transition: width 0.5s steps(10);
+}
+.gph-xp {
+  font-size: 6px;
+  color: #c9b48a;
+  text-align: right;
+}
+
+/* o botão travado da partida rápida (antes do NV 5) */
+.menu-btn-locked {
+  opacity: 0.55;
+  filter: grayscale(0.75);
+  cursor: not-allowed;
+  position: relative;
+}
+
+/* o menu de tábuas da tela inicial: a partida rápida com a nota e DESAFIOS | COLEÇÃO lado a lado */
+.nv-plank.has-note {
+  height: 42px;
+}
+.nv-plank.has-note .nv-plank-note {
+  margin-top: 2px;
+  font-size: 14px;
+  color: #f3d99a;
+}
+.nv-plank-row {
+  display: flex;
+  gap: 7px;
+  width: 100%;
+}
+.nv-plank.is-half {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+/* a escolha da partida rápida */
+.quick-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(620px, 96vw);
+  max-height: 94vh;
+  padding: 14px 18px;
+}
+.quick-setup h2 {
+  font-size: 12px;
+  text-align: center;
+}
+.qs-sub {
+  font-family: var(--font-term);
+  font-size: 16px;
+  line-height: 1;
+  color: rgba(232, 236, 223, 0.7);
+  text-align: center;
+}
+.qs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.qs-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 4px 8px;
+  color: #e8ecdf;
+  background: rgba(0, 0, 0, 0.22);
+  border: 0;
+  box-shadow: 0 0 0 1px rgba(244, 234, 210, 0.15);
+  cursor: pointer;
+}
+.qs-opt.is-on {
+  background: rgba(240, 182, 74, 0.16);
+  box-shadow: 0 0 0 2px #f0b64a;
+}
+.qs-num {
+  font-size: 26px;
+  line-height: 1;
+  color: #ffe9a8;
+}
+.qs-label {
+  font-size: 6px;
+  color: rgba(232, 236, 223, 0.7);
+}
+.qs-seats {
+  display: flex;
+  gap: 3px;
+  margin: 2px 0;
+}
+.qs-seats i {
+  width: 8px;
+  height: 8px;
+  background: #8a6a3a;
+  box-shadow: 0 0 0 1px #2a1608;
+}
+.qs-seats i.is-me {
+  background: #ffd76a;
+}
+.qs-deal {
+  font-family: var(--font-term);
+  font-size: 13px;
+  line-height: 1;
+  color: rgba(232, 236, 223, 0.7);
+  text-align: center;
+}
+.qs-prize {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 6px;
+  color: #9fe08a;
+}
+.qs-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.qs-back {
+  padding: 6px;
+  font-size: 8px;
+  color: #ffd98a;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.qs-note {
+  flex: 1;
+  font-family: var(--font-term);
+  font-size: 14px;
+  color: rgba(232, 236, 223, 0.55);
+  text-align: center;
+}
+.quick-setup .tl-key-label,
+.quick-setup .tl-key.is-ivory .tl-key-label {
+  font-size: 12px;
+}
+
+/* o aviso do que a partida rendeu (por cima da mesa, alguns segundos) */
+.reward-toast {
+  position: fixed;
+  top: calc(var(--band-y, 0px) + max(env(safe-area-inset-top), 10px) + 40px);
+  left: 50%;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 3px;
+  font-size: 9px;
+  color: #ffe9a8;
+  text-shadow: 0 1px 0 #000;
+  border-style: solid;
+  border-width: 6px;
+  border-image: var(--ol-badge) 4 fill / 6px stretch;
+  image-rendering: pixelated;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: rt-in 4.2s steps(12) both;
+}
+@keyframes rt-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  8%,
+  86% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+.rt-xp {
+  color: #9af08a;
+}
+.rt-coins {
+  display: inline-flex;
+  align-items: center;
+}
+.rt-coins.is-loss {
+  color: #ff8a74;
+}
+.rt-up {
+  color: #ffd76a;
+}
+.rt-frame {
+  color: #f4ead2;
+  font-size: 7px;
+}
+
+/* a carteirinha do online só com o apelido (o perfil e a loja moram na conta, no canto) */
+.oh-me {
+  width: 340px;
+}
+
+/* versão 3.0: o menu da tela inicial com a partida rápida e a loja (clássico e novo) */
+.title-land:not(.is-novo) .tl-nav {
+  top: 150px;
+}
+.title-land:not(.is-novo) .tl-menu {
+  gap: 7px;
+}
+.tl-menu-row {
+  display: flex;
+  gap: 8px;
+}
+.nv-plank.is-half .nv-plank-label {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.nv-plank.is-half {
+  gap: 8px;
 }

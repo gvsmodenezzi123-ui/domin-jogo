@@ -41,8 +41,10 @@ import { useLongPress } from './components/useLongPress.js';
 import { useStableHandler, useStableValue } from './components/useStable.js';
 import { useTripleTap } from './components/useTripleTap.js';
 import { useLandscape } from './components/useLandscape.js';
-import { TileSkinContext } from './components/tileSkin.js';
 import OnlineSkin from './pvp/OnlineSkin.jsx';
+import { claimReward, getOnlineProfile, useOnlineProfile } from './pvp/onlineProfile.js';
+import { QUICK_UNLOCK_LEVEL, campaignReward } from './engine/playerProgression.js';
+import { RewardToast } from './components/GlobalProfileHud.jsx';
 import { BOSS_INTRO_IDS, REGIONS, bossMusicOf } from './data/campaign.js';
 import { getEnhancement } from './data/enhancedTiles.js';
 import { getRelic } from './data/relics.js';
@@ -127,6 +129,11 @@ import HurtBlink from './components/HurtBlink.jsx';
 const DevPanel = lazyIdle(() => import('./components/DevPanel.jsx'));
 const SecretBoss = lazyIdle(() => import('./components/SecretBoss.jsx'));
 const PvpApp = lazyIdle(() => import('./pvp/PvpApp.jsx'));
+// versão 3.0: a partida rápida e a conta na tela inicial (o perfil, a loja e a escolha da rápida)
+const QuickMatch = lazyIdle(() => import('./table/QuickMatch.jsx'));
+const ProfilePanel = lazyIdle(() => import('./pvp/ProfilePanel.jsx'));
+const ShopPanel = lazyIdle(() => import('./pvp/ShopPanel.jsx'));
+const QuickSetup = lazyIdle(() => import('./components/QuickSetup.jsx'));
 const ScreenBreak = lazyIdle(() => import('./components/ScreenBreak.jsx'));
 
 // Patch 0.9.2: as pedras de cada rodada saem da semente da run (engine/seedEngine.js), numa
@@ -622,6 +629,10 @@ export default function App() {
   const [titlePick, setTitlePick] = useState(false);
   // Patch PvP: a mesa online por cima de tudo ({ room } ou null); o solo fica parado na tela inicial
   // (uma mesa guardada — a página recarregou no meio da partida — também volta direto para ela)
+  // versão 3.0: a partida rápida ({ players, key }) e o painel da conta aberto na tela inicial
+  const [quick, setQuick] = useState(null);
+  const [titlePanel, setTitlePanel] = useState(null);
+  const account = useOnlineProfile();
   const [online, setOnline] = useState(() => (linkedRoom() ? { room: linkedRoom() } : linkedTable() ? { room: null, table: linkedTable() } : loadSavedTable() ? { room: null } : null));
   // Patch 0.6.1: corte de cena (fade 350 ms para o preto, troca, 350 ms de volta)
   const { stage: veilStage, go: cutTo } = useSceneTransition();
@@ -861,6 +872,13 @@ export default function App() {
     // conquistas para o ponto de partida das tampinhas ainda não ter as desta mesa
     // Patch 0.9.5: a partida de treino não conta (carreira, lousa, conquistas)
     if (latestState.current.tutorial) return;
+    // versão 3.0: toda partida da campanha rende na conta (XP sempre; moedas na vitória)
+    for (const ev of fresh) {
+      if (ev.type !== 'duelEnd' || ev.tutorial) continue;
+      const st = latestState.current;
+      const won = ev.winner === 'player';
+      claimReward(`campanha:${st.seed ?? 'x'}:${st.run?.match ?? 0}:${ev.seq}:${st.rivalId ?? ''}:${won ? 'v' : 'd'}`, campaignReward({ won, boss: Boolean(ev.boss), runWon: Boolean(ev.runWon) }), { won });
+    }
     trackStatsEvents(fresh, latestState.current);
     // Patch 0.9.2: os números desta tentativa (lousa do fim)
     trackRunStatsEvents(fresh, latestState.current);
@@ -1421,6 +1439,28 @@ export default function App() {
   // Peças Pretas: as pedras comuns da partida viram ébano com pips brancos
   const tileSkin = state.phase !== 'title' ? modeOf(state.mode).skin : 'bone';
 
+  if (quick) {
+    return (
+      <>
+        <OnlineSkin fallback="bone">
+          <Suspense fallback={<div className="fixed inset-0 bg-[#0b0907]" />}>
+            <QuickMatch
+              key={quick.key}
+              players={quick.players}
+              muted={muted}
+              onToggleMute={toggleMute}
+              onExit={() => {
+                setQuick(null);
+                if (sound.ctx) sound.playTrack(REGIONS[0].music);
+              }}
+            />
+          </Suspense>
+        </OnlineSkin>
+        {veil}
+      </>
+    );
+  }
+
   if (online) {
     return (
       <>
@@ -1447,7 +1487,7 @@ export default function App() {
 
   if (state.phase === 'title') {
     return (
-      <TileSkinContext.Provider value={tileSkin}>
+      <OnlineSkin fallback={tileSkin} keepSpecial>
       <div className="app-shell h-full">
         <TitleScreen
           key={titlePick ? 'maletas' : 'menu'}
@@ -1471,13 +1511,45 @@ export default function App() {
             setOpening((o) => ({ ...o, on: false }));
             setOnline({ room: null });
           }}
+          quickLocked={account.level < QUICK_UNLOCK_LEVEL}
+          onQuick={() => {
+            titleTap();
+            if (getOnlineProfile().level < QUICK_UNLOCK_LEVEL) return;
+            setTitlePanel('quick');
+          }}
+          onProfile={() => {
+            titleTap();
+            setTitlePanel('profile');
+          }}
+          onShop={() => {
+            titleTap();
+            setTitlePanel('shop');
+          }}
         />
       </div>
+      {titlePanel && (
+        <Suspense fallback={null}>
+          {titlePanel === 'profile' && <ProfilePanel onTap={titleTap} onClose={() => (titleTap(), setTitlePanel(null))} />}
+          {titlePanel === 'shop' && <ShopPanel onTap={titleTap} onClose={() => (titleTap(), setTitlePanel(null))} />}
+          {titlePanel === 'quick' && (
+            <QuickSetup
+              onTap={titleTap}
+              onClose={() => (titleTap(), setTitlePanel(null))}
+              onStart={(players) => {
+                titleTap();
+                setTitlePanel(null);
+                setOpening((o) => ({ ...o, on: false }));
+                setQuick({ players, key: Date.now() });
+              }}
+            />
+          )}
+        </Suspense>
+      )}
       {!entered && <AccessGate onEnter={enter} />}
       {/* versão 2.46: a abertura é só a tela preta com o BUXARIA (acende e apaga) */}
       {entered && opening.on && <SplashScene skippable={opening.skippable} onDone={openingDone} />}
       {veil}
-      </TileSkinContext.Provider>
+      </OnlineSkin>
     );
   }
 
@@ -1510,7 +1582,7 @@ export default function App() {
 
   if (state.phase === 'map') {
     return (
-      <TileSkinContext.Provider value={tileSkin}>
+      <OnlineSkin fallback={tileSkin} keepSpecial>
         <div ref={shellRef} className="app-shell h-full">
           <CampaignMap key={state.run.node ?? 'start'} state={state} onEnter={enterNode} onMenu={backToMenu} press={press} />
           {devChip}
@@ -1518,13 +1590,13 @@ export default function App() {
           {devPanel}
         </div>
         {veil}
-      </TileSkinContext.Provider>
+      </OnlineSkin>
     );
   }
 
   if (state.phase === 'blackMarket') {
     return (
-      <TileSkinContext.Provider value={tileSkin}>
+      <OnlineSkin fallback={tileSkin} keepSpecial>
         <div ref={shellRef} className="app-shell h-full">
           <BlackMarketModal
             state={state}
@@ -1537,26 +1609,26 @@ export default function App() {
           {devPanel}
         </div>
         {veil}
-      </TileSkinContext.Provider>
+      </OnlineSkin>
     );
   }
 
   if (state.phase === 'coinEvent') {
     return (
-      <TileSkinContext.Provider value={tileSkin}>
+      <OnlineSkin fallback={tileSkin} keepSpecial>
         <div ref={shellRef} className="app-shell h-full">
           <CoinEventModal state={state} onLeave={leaveTo('LEAVE_EVENT')} />
           {devChip}
           {devPanel}
         </div>
         {veil}
-      </TileSkinContext.Provider>
+      </OnlineSkin>
     );
   }
 
   if (state.phase === 'encounter') {
     return (
-      <TileSkinContext.Provider value={tileSkin}>
+      <OnlineSkin fallback={tileSkin} keepSpecial>
         <div ref={shellRef} className="app-shell h-full">
           <EncounterModal
             state={state}
@@ -1570,13 +1642,13 @@ export default function App() {
           {devPanel}
         </div>
         {veil}
-      </TileSkinContext.Provider>
+      </OnlineSkin>
     );
   }
 
   if (state.phase === 'shop') {
     return (
-      <TileSkinContext.Provider value={tileSkin}>
+      <OnlineSkin fallback={tileSkin} keepSpecial>
         <div ref={shellRef} className="app-shell h-full">
           <Shop
             state={state}
@@ -1602,7 +1674,7 @@ export default function App() {
           {devPanel}
         </div>
         {veil}
-      </TileSkinContext.Provider>
+      </OnlineSkin>
     );
   }
 
@@ -1612,7 +1684,7 @@ export default function App() {
   const atmosphere = REGIONS[rival.region - 1]?.atmosphere ?? 'boteco';
 
   return (
-    <TileSkinContext.Provider value={tileSkin}>
+    <OnlineSkin fallback={tileSkin} keepSpecial>
     <div
       ref={shellRef}
       className={`app-shell flex h-full flex-col overflow-hidden ${landscape ? 'is-landscape' : ''}`}
@@ -1859,7 +1931,9 @@ export default function App() {
       <InfoBalloon info={balloon} />
       {devPanel}
     </div>
+    {/* versão 3.0: o que a partida rendeu na conta (+XP, +moedas, nível novo) */}
+    <RewardToast />
     {veil}
-    </TileSkinContext.Provider>
+    </OnlineSkin>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import DominoKey from '../components/DominoKey.jsx';
 import LandStage from '../components/LandStage.jsx';
+import GlobalProfileHud from '../components/GlobalProfileHud.jsx';
 import { STREET_PAD, paintStreetBack } from '../components/art/landStreet.js';
 import { MODE_ART_PX } from '../components/art/onlinePx.js';
 import { describeRoom } from '../data/pvpRoom.js';
@@ -8,8 +9,6 @@ import { BET_TABLES, canAffordBet, betTableOf } from '../engine/onlineProgressio
 import { loadCollection } from '../engine/progress.js';
 import { TABLE_PREFIX } from '../table/tableProtocol.js';
 import NetBadge from './NetBadge.jsx';
-import { OnlineAvatar } from './OnlineAvatar.jsx';
-import { npcFace } from './onlineProfile.js';
 import { ROOM_LENGTH, ROOM_PREFIX, formatRoomId } from './protocol.js';
 
 /** Os dois cartazes do muro: o que cada modo é, em duas linhas. */
@@ -102,7 +101,7 @@ function ChalkBets({ bet, coins, onBet }) {
               type="button"
               role="radio"
               aria-checked={bet === b.amount}
-              aria-label={`${b.name}: ${b.amount === 0 ? 'sem aposta, a vitória vale 10 moedas' : `${b.amount} moedas`}, experiência ×${b.xp}${ok ? '' : ' (saldo insuficiente)'}`}
+              aria-label={`${b.name}: ${b.amount === 0 ? 'sem aposta, a vitória dá só experiência' : `${b.amount} moedas`}, experiência ×${b.xp}${ok ? '' : ' (saldo insuficiente)'}`}
               disabled={!ok}
               className={`oh-chip is-${b.id} ${bet === b.amount ? 'is-on' : ''}`}
               onClick={() => onBet(b.amount)}
@@ -114,7 +113,7 @@ function ChalkBets({ bet, coins, onBet }) {
         })}
       </div>
       <p className="oh-bets-note">
-        {t.amount === 0 ? 'AMISTOSA · GANHA +10' : `${t.name.replace('MESA ', '')} · ${t.amount} DE CADA`} · XP ×{t.xp.toFixed(1).replace('.', ',')}
+        {t.amount === 0 ? 'AMISTOSA · SÓ XP' : `${t.name.replace('MESA ', '')} · ${t.amount} DE CADA`} · XP ×{t.xp.toFixed(1).replace('.', ',')}
       </p>
     </div>
   );
@@ -136,7 +135,6 @@ export default function OnlineHubLand({
   onName,
   profile,
   onProfile,
-  onShop,
   bet,
   onBet,
   direct,
@@ -165,7 +163,6 @@ export default function OnlineHubLand({
   const roda = mode === 'roda';
   const joinOk = typed.length === ROOM_LENGTH && nameOk;
   const joinTableOk = typedTable.length === ROOM_LENGTH && nameOk;
-  const face = npcFace(profile.selectedNpcId);
   const tap = (fn) => () => {
     onTap?.();
     fn?.();
@@ -276,18 +273,10 @@ export default function OnlineHubLand({
           ))}
         </div>
 
-        {/* versão 2.52: a vendinha é a porta do bar (a placa pendurada e a porta acesa) */}
-        <button type="button" className="oh-door" aria-label="Entrar na vendinha: pedras e molduras" disabled={busy} onClick={onShop}>
-          <span className="oh-door-sign">
-            <b>VENDINHA</b>
-            <small>PEDRAS · MOLDURAS</small>
-          </span>
-        </button>
+        {/* versão 3.0: a conta (retrato → PERFIL, LOJA, NV, XP e moedas) no canto de cima à direita */}
+        <GlobalProfileHud onProfile={onProfile} className="is-hub" />
 
         <section className="oh-me" aria-label="Sua carteirinha">
-          <button type="button" className="oh-me-face" aria-label="Abrir o seu perfil" onClick={onProfile}>
-            <OnlineAvatar face={face} frame={profile.equippedFrameLevel} size={56} badge={false} />
-          </button>
           <label className="oh-me-name">
             <span className="oh-me-label">SEU APELIDO NA MESA</span>
             <input
@@ -302,7 +291,6 @@ export default function OnlineHubLand({
               spellCheck={false}
             />
           </label>
-          <DominoKey label="PERFIL" pips={profile.level % 7} tone="ivory" w={124} h={40} className="oh-me-btn" disabled={busy} onClick={onProfile} />
         </section>
 
         <section className="oh-board" aria-label="Mesas da noite">

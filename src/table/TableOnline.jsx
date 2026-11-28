@@ -13,7 +13,6 @@ import { TABLE_FACES, tableNote } from './seats.js';
 import { formatTableId, tablePeerId } from './tableProtocol.js';
 import { createRoamingTable } from './tableRoaming.js';
 import { claimMatchReward, getOnlineProfile, myNetProfile, npcFace, updateOnlineProfile } from '../pvp/onlineProfile.js';
-import { LocalXpBar } from '../pvp/OnlineAvatar.jsx';
 import { betTableOf } from '../engine/onlineProgression.js';
 
 const FACE_KEY = 'buxaria:mesa:face';
@@ -50,7 +49,7 @@ function BetLine({ bet, players }) {
   return (
     <p className="lobby-bet font-pixel" data-bet={bet} style={{ '--chip': `var(--chip-${t.id})` }}>
       <i className="lobby-bet-chip" aria-hidden="true" />
-      {bet === 0 ? `${t.name} · VALE 10 MOEDAS` : `${t.name} · ${bet} CADA · POTE ${bet * Math.max(2, players)}`}
+      {bet === 0 ? `${t.name} · SÓ XP` : `${t.name} · ${bet} CADA · POTE ${bet * Math.max(2, players)}`}
     </p>
   );
 }
@@ -269,7 +268,6 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
           }
         />
         {badge}
-        <LocalXpBar />
         {lost}
         <PvpToast notice={snap.notice} />
       </>

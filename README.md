@@ -172,6 +172,31 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 3.0.0: a conta inteira (nível, XP e moedas em tudo) e a Partida Rápida
+
+- A progressão virou da conta (engine/playerProgression.js): o NV de 1 a 50, o XP e as MOEDAS DA
+  CONTA (começam em 100 e ficam para sempre; o dinheiro da run da campanha continua só dentro
+  dela, para a loja do Valtinho).
+- Tela inicial: o bloco da conta no canto de cima à direita (o retrato com a moldura abre o
+  PERFIL, o NV com a barra de XP e as moedas) e a LOJA entre os botões do menu. O perfil e a
+  loja saíram da mesa online (lá fica o mesmo bloco no canto; a mesa online cuida só do modo,
+  da aposta e das salas). A barra de XP de baixo saiu.
+- NOVO JOGO virou CAMPANHA, e logo embaixo vem a PARTIDA RÁPIDA, travada (cadeado, "Desbloqueia
+  no Nível 5") até o NV 5.
+- PARTIDA RÁPIDA: o dominó clássico contra os bots (2 a 5 na mesa: 7 pedras com 2, 3 e 4, e o
+  dorme de 14, 7 ou nenhum; 5 pedras com 5 e 3 no dorme), sem talismã, sem pedra aprimorada,
+  sem mapa e sem loja. 3 corações.
+- Modos: o Buxaria (talismãs e pedras aprimoradas) é da campanha e do duelo 1×1 online; o
+  clássico, da partida rápida e da roda de 2 a 5. As pedras e molduras compradas valem em todos
+  (nos modos Peças Pretas e Prateadas, a pedra do modo fica).
+- O que rende na conta:
+  - campanha: vitória +45 XP e +8 moedas; chefe +110 XP e +20 moedas; derrota +15 XP; zerar a
+    campanha +40 moedas a mais (um aviso no alto da mesa mostra o que entrou);
+  - partida rápida: vitória 30 + 8 por jogador de XP e 6 + 2 por jogador de moedas; derrota
+    +10 XP;
+  - online: o XP de sempre (com o multiplicador da aposta); moeda só nas mesas apostadas: a
+    amistosa agora dá só XP.
+
 ### 2.52.1: sem spoiler no perfil
 
 - No PERFIL, as molduras de nível que ainda não abriram aparecem só como silhueta (o "?" e o

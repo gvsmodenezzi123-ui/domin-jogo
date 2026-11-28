@@ -16,6 +16,7 @@ import LampRig from './LampRig.jsx';
 import PagedBlocks from './PagedBlocks.jsx';
 import AccountStatsModal from './AccountStatsModal.jsx';
 import TitleLand from './TitleLand.jsx';
+import GlobalProfileHud from './GlobalProfileHud.jsx';
 import { useLandscape } from './useLandscape.js';
 import { BookIcon, GearIcon, LedgerIcon } from './art/SceneArt.jsx';
 import { sound } from '../engine/audioSynth.js';
@@ -63,7 +64,7 @@ function waitingRival(save) {
 }
 
 /** A versão do jogo, no rodapé e nos créditos. */
-const GAME_VERSION = '2.52.1';
+const GAME_VERSION = '3.0.0';
 
 /** Chave das maletas e desafios liberados (muda quando a meta muda). */
 function metaSnapshot() {
@@ -75,7 +76,7 @@ function metaSnapshot() {
  * salva, apagado se não), NOVO JOGO, DESAFIOS (Patch 0.8.0) e VOLTAR. Com run salva, o
  * NOVO JOGO pede confirmação ali mesmo, também em texto.
  */
-function PlayChoices({ save, onNewGame, onContinue, onChallenges, hasChallenges, onBack, onTap, onOnline }) {
+function PlayChoices({ save, onNewGame, onContinue, onChallenges, hasChallenges, onBack, onTap, onOnline, onQuick = null, quickLocked = false, onShop = null }) {
   const [confirm, setConfirm] = useState(false);
   const summary = save ? saveSummary(save) : null;
   if (confirm) {
@@ -116,12 +117,24 @@ function PlayChoices({ save, onNewGame, onContinue, onChallenges, hasChallenges,
             : onNewGame
         }
       >
-        NOVO JOGO
+        {save ? 'NOVA CAMPANHA' : 'CAMPANHA'}
       </button>
+      {/* versão 3.0: a partida rápida (libera no NV 5) */}
+      {onQuick && (
+        <button type="button" className={`case-bone-tab ${quickLocked ? 'menu-btn-locked' : ''}`} aria-disabled={quickLocked || undefined} onClick={onQuick}>
+          PARTIDA RÁPIDA
+          {quickLocked && <span className="title-choice-note">Desbloqueia no Nível 5</span>}
+        </button>
+      )}
       {/* Patch PvP: a mesa online (sala privada com ID) */}
       {onOnline && (
         <button type="button" className="case-bone-tab title-choice-online" onClick={onOnline}>
           MESA ONLINE
+        </button>
+      )}
+      {onShop && (
+        <button type="button" className="case-bone-tab" onClick={onShop}>
+          LOJA
         </button>
       )}
       <button type="button" className={`case-bone-tab ${hasChallenges ? '' : 'title-choice-dim'}`} onClick={onChallenges}>
@@ -219,6 +232,10 @@ export default function TitleScreen({
   tutorialPending = false,
   onTutorial,
   onOnline = null,
+  onQuick = null,
+  quickLocked = false,
+  onProfile = null,
+  onShop = null,
 }) {
   const [modal, setModal] = useState(null);
   const [choosing, setChoosing] = useState(Boolean(startPicking));
@@ -327,6 +344,10 @@ export default function TitleScreen({
           onChallenges={() => open('challenges')}
           hasChallenges={metaKey.split('|')[1] !== ''}
           onOnline={onOnline}
+          onQuick={onQuick}
+          quickLocked={quickLocked}
+          onProfile={onProfile}
+          onShop={onShop}
           onTap={onTap}
           onOpen={open}
           onSecretTap={onSecretTap}
@@ -407,11 +428,16 @@ export default function TitleScreen({
               onBack={back}
               onTap={onTap}
               onOnline={onOnline}
+              onQuick={onQuick}
+              quickLocked={quickLocked}
+              onShop={onShop}
             />
           )}
         </PlayCase>
       </nav>
 
+      {/* versão 3.0: a conta no canto de cima à direita */}
+      {onProfile && <GlobalProfileHud onProfile={onProfile} className="is-fixed" />}
       <footer className="relative z-[5] flex w-full flex-col items-center gap-1">
         {showInstallHint && <p className="font-term text-base text-bone-400">Tela cheia: Compartilhar → Adicionar à Tela de Início.</p>}
         {/* o crédito do criador mora discreto no canto de baixo; tocar abre os créditos */}

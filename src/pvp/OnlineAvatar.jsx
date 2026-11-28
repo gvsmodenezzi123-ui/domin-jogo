@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
 import RivalAvatar from '../components/RivalAvatar.jsx';
-import { frameOf, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
-import { frameClass, useOnlineProfile } from './onlineProfile.js';
+import { frameOf } from '../engine/playerProgression.js';
+import { frameClass } from './onlineProfile.js';
 
 /**
  * Versão 2.51: o retrato de um jogador online dentro da moldura que ele equipou (Lv 5 a 50) e,
@@ -49,69 +48,6 @@ export function LevelBadge({ level }) {
     <span className="avatar-level-badge-tl font-pixel" aria-label={`nível ${level}`}>
       {level}
     </span>
-  );
-}
-
-/** O que se toca na tela (a barra some se cair em cima de um destes). */
-const TOUCHABLE = 'button, a[href], input, select, textarea, [role="button"], [role="radio"], [role="tab"]';
-
-/**
- * Versão 2.51.1: a barra está em cima de algum botão? (o retângulo da barra, com 4 px de folga,
- * cruza o de um botão visível na tela)
- */
-function coversButton(bar) {
-  const b = bar.getBoundingClientRect();
-  if (!b.width) return false;
-  const pad = 4;
-  for (const el of document.querySelectorAll(TOUCHABLE)) {
-    if (bar.contains(el)) continue;
-    const r = el.getBoundingClientRect();
-    if (!r.width || !r.height) continue;
-    if (r.right < b.left - pad || r.left > b.right + pad || r.bottom < b.top - pad || r.top > b.bottom + pad) continue;
-    const st = getComputedStyle(el);
-    if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) === 0) continue;
-    return true;
-  }
-  return false;
-}
-
-/**
- * Versão 2.51: a barra de XP de quem está jogando, no canto de baixo à direita (fora da partida).
- * Versão 2.51.1: colada no canto e, se algum botão ficar embaixo dela, ela some (volta quando a
- * tela muda e o canto fica livre).
- */
-export function LocalXpBar() {
-  const p = useOnlineProfile();
-  const need = getXpForNextLevel(p.level);
-  const pct = need === 0 ? 100 : Math.round((p.xp / need) * 100);
-  const ref = useRef(null);
-  const [hidden, setHidden] = useState(false);
-  useEffect(() => {
-    const check = () => {
-      if (ref.current) setHidden(coversButton(ref.current));
-    };
-    check();
-    const t = setInterval(check, 400);
-    window.addEventListener('resize', check);
-    return () => {
-      clearInterval(t);
-      window.removeEventListener('resize', check);
-    };
-  }, []);
-  return (
-    <div ref={ref} className={`local-player-xp-bar-br font-pixel ${hidden ? 'is-hidden' : ''}`} role="status" aria-hidden={hidden || undefined} aria-label={`Nível ${p.level}, ${p.xp} de ${need} de experiência, ${p.coins} moedas`}>
-      <div className="local-xp-head">
-        <span className="local-xp-lv">NV {String(p.level).padStart(2, '0')}</span>
-        <span className="local-xp-coins">
-          <i className="online-coin" aria-hidden="true" />
-          {p.coins}
-        </span>
-      </div>
-      <div className="local-xp-track">
-        <div className="local-xp-fill" style={{ width: `${pct}%` }} />
-      </div>
-      <div className="local-xp-num">{p.level >= MAX_LEVEL ? 'NV 50 · NO TOPO' : `${p.xp} / ${need} XP`}</div>
-    </div>
   );
 }
 

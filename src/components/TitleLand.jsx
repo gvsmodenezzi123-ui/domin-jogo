@@ -4,6 +4,7 @@ import LampRig from './LampRig.jsx';
 import LandStage from './LandStage.jsx';
 import PixelCanvas from './PixelCanvas.jsx';
 import DominoKey from './DominoKey.jsx';
+import GlobalProfileHud from './GlobalProfileHud.jsx';
 import RivalBust from './RivalBust.jsx';
 import { BookIcon, GearIcon, LedgerIcon } from './art/SceneArt.jsx';
 import { TITLE_GEO, TITLE_H, TITLE_PAD, TITLE_W, paintTitleBack, paintTitleFront } from './art/landTitle.js';
@@ -19,6 +20,10 @@ const ICONS = {
   colecao: [['#c8382a', 'M1 0h6v8H1z'], ['#7a1810', 'M1 0h1v8H1z'], ['#fff3d0', 'M3 2h3v3H3z'], ['#2a1004', 'M4 3h1v1H4z']],
   opcoes: [['#ffcb4a', 'M3 0h2v1h1v1h1v1h1v2H7v1H6v1H5v1H3V7H2V6H1V5H0V3h1V2h1V1h1z'], ['#2a1004', 'M3 3h2v2H3z']],
   voltar: [['#ffcb4a', 'M3 1h1v1H3zM2 2h1v1H2zM1 3h6v2H1zM2 5h1v1H2zM3 6h1v1H3z']],
+  // versão 3.0: a partida rápida (um raio) e o cadeado dela antes do NV 5
+  rapida: [['#ffcb4a', 'M4 0h3v1H6v1H5v1h2v1H6v1H5v1H4v1H3v1H2V6h1V5h1V4H1V3h1V2h1V1h1z']],
+  cadeado: [['#c8c0a8', 'M2 0h4v1h1v3H6V1H2v3H1V1h1z'], ['#ffcb4a', 'M0 3h8v5H0z'], ['#5a3a10', 'M3 4h2v1H5v2H3V5H3z']],
+  loja: [['#c8382a', 'M0 1h8v2H0z'], ['#fff3d0', 'M1 1h2v2H1zM5 1h2v2H5z'], ['#ffcb4a', 'M1 3h6v5H1z'], ['#5a3a10', 'M3 5h2v3H3z']],
   apagar: [['#fff3d0', 'M1 1h1v1H1zM6 1h1v1H6zM2 2h1v1H2zM5 2h1v1H5zM3 3h2v2H3zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM6 6h1v1H6z']],
 };
 
@@ -33,9 +38,14 @@ function PlankIcon({ name }) {
 }
 
 /** Uma tábua do menu novo: `main` é a dourada (com o resumo embaixo), `blood` a de apagar. */
-function Plank({ icon, label, note, main = false, blood = false, dim = false, onClick }) {
+function Plank({ icon, label, note, main = false, blood = false, dim = false, locked = false, half = false, onClick }) {
   return (
-    <button type="button" className={`nv-plank${main ? ' is-main' : ''}${blood ? ' is-blood' : ''}${dim ? ' is-dim' : ''}`} onClick={onClick}>
+    <button
+      type="button"
+      className={`nv-plank${main ? ' is-main' : ''}${blood ? ' is-blood' : ''}${dim ? ' is-dim' : ''}${locked ? ' menu-btn-locked' : ''}${half ? ' is-half' : ''}${note && !main ? ' has-note' : ''}`}
+      aria-disabled={locked || undefined}
+      onClick={onClick}
+    >
       {main ? <span className="nv-play" aria-hidden="true" /> : <PlankIcon name={icon} />}
       <span className="nv-plank-text">
         <span className="nv-plank-label">{label}</span>
@@ -50,7 +60,7 @@ function Plank({ icon, label, note, main = false, blood = false, dim = false, on
  * NOVO JOGO), e embaixo NOVO JOGO, MESA ONLINE, DESAFIOS, COLEÇÃO e CONFIGURAÇÕES. As funções são
  * as mesmas do menu em pedras; o Livro e o Fiado viram COLEÇÃO, e a engrenagem, CONFIGURAÇÕES.
  */
-function PlankMenu({ save, summary, onNewGame, onContinue, onChallenges, hasChallenges, onOnline, onTap, onOpen }) {
+function PlankMenu({ save, summary, onNewGame, onContinue, onChallenges, hasChallenges, onOnline, onQuick, quickLocked, onShop, onTap, onOpen }) {
   const [confirm, setConfirm] = useState(false);
   if (confirm) {
     return (
@@ -75,11 +85,19 @@ function PlankMenu({ save, summary, onNewGame, onContinue, onChallenges, hasChal
   };
   return (
     <div className="nv-menu">
-      {save ? <Plank main label="CONTINUAR" note={summary} onClick={onContinue} /> : <Plank main label="NOVO JOGO" note="Escolha a maleta e sente à mesa" onClick={onNewGame} />}
-      {save && <Plank icon="novo" label="NOVO JOGO" onClick={ask} />}
-      {onOnline && <Plank icon="online" label="MESA ONLINE" onClick={onOnline} />}
-      <Plank icon="desafios" label="DESAFIOS" dim={!hasChallenges} onClick={onChallenges} />
-      <Plank icon="colecao" label="COLEÇÃO" onClick={() => onOpen('book')} />
+      {save ? <Plank main label="CONTINUAR" note={summary} onClick={onContinue} /> : <Plank main label="CAMPANHA" note="Escolha a maleta e sente à mesa" onClick={onNewGame} />}
+      {save && <Plank icon="novo" label="NOVA CAMPANHA" onClick={ask} />}
+      {/* versão 3.0: a partida rápida, logo embaixo da campanha (libera no NV 5) */}
+      {onQuick && <Plank icon={quickLocked ? 'cadeado' : 'rapida'} label="PARTIDA RÁPIDA" note={quickLocked ? 'Desbloqueia no Nível 5' : null} locked={quickLocked} onClick={onQuick} />}
+      {/* versão 3.0: a LOJA (pedras e molduras) é um botão do menu, ao lado da mesa online */}
+      <div className="nv-plank-row">
+        {onOnline && <Plank icon="online" label="MESA ONLINE" half onClick={onOnline} />}
+        {onShop && <Plank icon="loja" label="LOJA" half onClick={onShop} />}
+      </div>
+      <div className="nv-plank-row">
+        <Plank icon="desafios" label="DESAFIOS" half dim={!hasChallenges} onClick={onChallenges} />
+        <Plank icon="colecao" label="COLEÇÃO" half onClick={() => onOpen('book')} />
+      </div>
       <Plank icon="opcoes" label="CONFIGURAÇÕES" onClick={() => onOpen('options')} />
     </div>
   );
@@ -89,7 +107,7 @@ function PlankMenu({ save, summary, onNewGame, onContinue, onChallenges, hasChal
  * O menu em pedras: CONTINUAR (com o resumo da run salva) é a de marfim; sem run salva, o NOVO
  * JOGO é que vira a de marfim. Com run salva, o NOVO JOGO pede confirmação ali mesmo.
  */
-function DominoMenu({ save, summary, onNewGame, onContinue, onChallenges, hasChallenges, onOnline, onTap }) {
+function DominoMenu({ save, summary, onNewGame, onContinue, onChallenges, hasChallenges, onOnline, onQuick, quickLocked, onShop, onTap }) {
   const [confirm, setConfirm] = useState(false);
   if (confirm) {
     return (
@@ -112,10 +130,10 @@ function DominoMenu({ save, summary, onNewGame, onContinue, onChallenges, hasCha
     <div className="tl-menu">
       {save && <DominoKey label="CONTINUAR" note={summary} pips={6} tone="ivory" h={66} onClick={onContinue} className="is-main" />}
       <DominoKey
-        label="NOVO JOGO"
+        label={save ? 'NOVA CAMPANHA' : 'CAMPANHA'}
         pips={5}
         tone={save ? 'ebony' : 'ivory'}
-        h={save ? 50 : 60}
+        h={save ? 42 : 60}
         className={save ? '' : 'is-main'}
         onClick={
           save
@@ -126,8 +144,13 @@ function DominoMenu({ save, summary, onNewGame, onContinue, onChallenges, hasCha
             : onNewGame
         }
       />
-      {onOnline && <DominoKey label="MESA ONLINE" pips={4} onClick={onOnline} />}
-      <DominoKey label="DESAFIOS" pips={3} onClick={onChallenges} className={hasChallenges ? '' : 'is-dim'} />
+      {onQuick && <DominoKey label="PARTIDA RÁPIDA" note={quickLocked ? 'Desbloqueia no Nível 5' : null} pips={quickLocked ? 0 : 2} h={quickLocked ? 48 : 42} className={quickLocked ? 'menu-btn-locked' : ''} onClick={onQuick} />}
+      {onOnline && <DominoKey label="MESA ONLINE" pips={4} h={42} onClick={onOnline} />}
+      {/* versão 3.0: a LOJA e os DESAFIOS lado a lado (o menu cabe na mesa) */}
+      <div className="tl-menu-row">
+        {onShop && <DominoKey label="LOJA" pips={1} w={156} h={42} onClick={onShop} />}
+        <DominoKey label="DESAFIOS" pips={3} w={156} h={42} onClick={onChallenges} className={hasChallenges ? '' : 'is-dim'} />
+      </div>
     </div>
   );
 }
@@ -140,7 +163,7 @@ function DominoMenu({ save, summary, onNewGame, onContinue, onChallenges, hasCha
  * dominó; o Livro e o Caderno de Fiado ficam em cima da mesa, do seu lado.
  * O logo e a lâmpada continuam com as classes que a abertura mede para pousar no lugar certo.
  */
-export default function TitleLand({ save, summary, rival, onNewGame, onContinue, onChallenges, hasChallenges, onOnline, onTap, onOpen, onSecretTap, devUnlocked, showInstallHint, version, visual }) {
+export default function TitleLand({ save, summary, rival, onNewGame, onContinue, onChallenges, hasChallenges, onOnline, onQuick = null, quickLocked = false, onProfile = null, onShop = null, onTap, onOpen, onSecretTap, devUnlocked, showInstallHint, version, visual }) {
   const [ex, ey] = TITLE_GEO.ember;
   const novo = visual !== 'classico';
   // versão 2.50: no visual novo, o salão em volume (a sala atrás do rival e a mesa na frente dele)
@@ -198,7 +221,7 @@ export default function TitleLand({ save, summary, rival, onNewGame, onContinue,
 
         {novo ? (
           <nav className="tl-nav nv-nav" aria-label="Menu principal">
-            <PlankMenu save={save} summary={summary} onNewGame={onNewGame} onContinue={onContinue} onChallenges={onChallenges} hasChallenges={hasChallenges} onOnline={onOnline} onTap={onTap} onOpen={onOpen} />
+            <PlankMenu save={save} summary={summary} onNewGame={onNewGame} onContinue={onContinue} onChallenges={onChallenges} hasChallenges={hasChallenges} onOnline={onOnline} onQuick={onQuick} quickLocked={quickLocked} onShop={onShop} onTap={onTap} onOpen={onOpen} />
           </nav>
         ) : (
           <>
@@ -211,6 +234,9 @@ export default function TitleLand({ save, summary, rival, onNewGame, onContinue,
                 onChallenges={onChallenges}
                 hasChallenges={hasChallenges}
                 onOnline={onOnline}
+                onQuick={onQuick}
+                quickLocked={quickLocked}
+                onShop={onShop}
                 onTap={onTap}
               />
             </nav>
@@ -232,6 +258,8 @@ export default function TitleLand({ save, summary, rival, onNewGame, onContinue,
 
           </>
         )}
+        {/* versão 3.0: a conta no canto de cima à direita (retrato → PERFIL, a LOJA, NV, XP e moedas) */}
+        {onProfile && <GlobalProfileHud onProfile={onProfile} className="is-title" />}
         <footer className="tl-foot">
           <button type="button" className="tl-credit" onClick={() => onOpen('credits')}>
             Criador: Gabriel Modenezzi

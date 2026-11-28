@@ -9,7 +9,7 @@ import NetBadge from './NetBadge.jsx';
 import OpponentStrip from './OpponentStrip.jsx';
 import { formatRoomId } from './protocol.js';
 import { claimMatchReward } from './onlineProfile.js';
-import { LocalXpBar, RewardSummary } from './OnlineAvatar.jsx';
+import { RewardSummary } from './OnlineAvatar.jsx';
 import { useSecondsLeft } from './useNow.js';
 
 /**
@@ -203,7 +203,6 @@ export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu, reward
           </button>
         </div>
       </div>
-      <LocalXpBar />
     </main>
   );
 }

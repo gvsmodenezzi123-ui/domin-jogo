@@ -49,7 +49,7 @@ describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () =
   it('a recompensa: derrota, vitória no 1×1 e na roda, e a amistosa', () => {
     expect(calculateMatchReward({ won: false, mode: '1v1', playerCount: 2, betAmount: 25 })).toEqual({ xp: 15, coinsDelta: -25 });
     expect(calculateMatchReward({ won: false, mode: 'classic', playerCount: 4, betAmount: 0 })).toEqual({ xp: 15, coinsDelta: 0 });
-    expect(calculateMatchReward({ won: true, mode: '1v1', playerCount: 2, betAmount: 0 })).toEqual({ xp: 60, coinsDelta: 10 });
+    expect(calculateMatchReward({ won: true, mode: '1v1', playerCount: 2, betAmount: 0 })).toEqual({ xp: 60, coinsDelta: 0 }); // versão 3.0: a amistosa só dá XP
     expect(calculateMatchReward({ won: true, mode: '1v1', playerCount: 2, betAmount: 50 })).toEqual({ xp: 132, coinsDelta: 50 });
     expect(calculateMatchReward({ won: true, mode: 'classic', playerCount: 4, betAmount: 10 })).toEqual({ xp: Math.round(85 * 1.3), coinsDelta: 30 });
     expect(calculateMatchReward({ won: true, mode: 'classic', playerCount: 5, betAmount: 100 })).toEqual({ xp: 285, coinsDelta: 400 });

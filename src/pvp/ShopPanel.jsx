@@ -65,7 +65,7 @@ export default function ShopPanel({ onClose, onTap }) {
       <div className="online-shop chalkboard">
         <header className="osh-head">
           <h2 id="vendinha-title" className="font-pixel chalk-text">
-            A VENDINHA DO TIO ZÉ
+            A LOJA DO TIO ZÉ
           </h2>
           <div className="osh-tabs" role="tablist" aria-label="Seção da vendinha">
             {TABS.map((t) => (
@@ -134,7 +134,7 @@ export default function ShopPanel({ onClose, onTap }) {
 
         <footer className="osh-foot">
           <p className="osh-tip">
-            {tab === 'pedra' ? 'As pedras valem nas mesas online (duelo e roda). Só a aparência: o jogo é o mesmo.' : 'A moldura aparece no seu retrato para todo mundo na mesa.'} As moedas vêm das mesas apostadas.
+            {tab === 'pedra' ? 'As pedras valem em todos os modos. Só a aparência: o jogo é o mesmo.' : 'A moldura aparece no seu retrato para todo mundo na mesa.'} Moedas: campanha, partida rápida e mesas apostadas.
           </p>
           <DominoKey label="FECHAR" pips={0} tone="ivory" w={140} h={42} onClick={onClose} />
         </footer>

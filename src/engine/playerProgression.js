@@ -1,0 +1,247 @@
+/**
+ * Versão 3.0: a progressão da conta inteira (antes era só do online). O nível de 1 a 50, o XP e
+ * as MOEDAS DA CONTA (`coins`: começam em 100 e ficam para sempre; não são o dinheiro da run da
+ * campanha, que vive só dentro dela e se gasta na loja do Valtinho). Tudo rende XP: a campanha,
+ * a partida rápida e o online; moedas da conta vêm da campanha, da partida rápida e, no online,
+ * só das mesas apostadas.
+ *
+ * Versão 2.51: o perfil do online (só no aparelho, `localStorage`): as moedas da carteira das
+ * mesas apostadas, o nível de 1 a 50 com a experiência, o rosto (o retrato de um personagem do
+ * jogo, até chegar o criador de personagem) e a moldura equipada. As moedas daqui não são as da
+ * run nem as do duelo (essas vivem só dentro da partida).
+ *
+ *   - XP para o próximo nível: floor(100 · nível^1,32); no 50 não sobe mais.
+ *   - Uma moldura a cada 5 níveis (5 é de madeira, parada; de 10 em diante, animadas).
+ *   - As mesas: Amistosa ($0, a vitória dá +10 fixas, para ninguém ficar travado com 0) e as
+ *     apostadas ($10, $25, $50, $100): quem vence leva o pote; o XP sobe com o tamanho da aposta.
+ *
+ * O avatar fica pronto para receber retratos próprios no futuro: `selectedNpcId` é só um id de
+ * retrato (o jogo resolve para os rostos da mesa em `npcFace`).
+ */
+import { readJson, writeJson } from './storage.js';
+
+export const ONLINE_PROFILE_KEY = 'buxaria:online:perfil';
+export const MAX_LEVEL = 50;
+export const START_COINS = 100;
+/** Versão 3.0: a amistosa online não paga moedas (só XP); antes eram +10. */
+export const FRIENDLY_PRIZE = 0;
+
+/** O estado inicial (o do pedido, ao pé da letra). */
+export const DEFAULT_ONLINE_PROFILE = Object.freeze({ coins: START_COINS, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: Object.freeze([]), ownedItems: Object.freeze([]), equippedTileSkin: null });
+
+/** XP para sair de `level` para o próximo (0 no nível máximo). */
+export function getXpForNextLevel(level) {
+  return level >= MAX_LEVEL ? 0 : Math.floor(100 * Math.pow(level, 1.32));
+}
+
+/** As molduras: uma a cada 5 níveis. `dynamic`: animada (CSS acelerado, de 10 em diante). */
+export const FRAMES = Object.freeze([
+  { level: 5, id: 'madeira', name: 'Madeira de Boteco Entalhada', dynamic: false },
+  { level: 10, id: 'latao', name: 'Latão Polido', dynamic: true },
+  { level: 15, id: 'copo', name: 'Copo Suado', dynamic: true },
+  { level: 20, id: 'ficha', name: 'Ficha Clandestina', dynamic: true },
+  { level: 25, id: 'fumaca', name: 'Fumaça de Bar', dynamic: true },
+  { level: 30, id: 'chumbo', name: 'Chumbo & Correntes', dynamic: true },
+  { level: 35, id: 'bicheiro', name: 'Ouro de Bicheiro', dynamic: true },
+  { level: 40, id: 'neon', name: 'Neon da Madrugada', dynamic: true },
+  { level: 45, id: 'obsidiana', name: 'Obsidiana Vulcânica', dynamic: true },
+  { level: 50, id: 'coroa', name: 'Coroa da Buxaria', dynamic: true },
+]);
+export const FRAME_LEVELS = Object.freeze(FRAMES.map((f) => f.level));
+
+/**
+ * Versão 2.52: as molduras da vendinha (compradas com as moedas das mesas apostadas). O número
+ * (101 a 105) faz o papel do nível nas de nível: é o que vai na rede e no perfil.
+ */
+export const SHOP_FRAMES = Object.freeze([
+  { level: 101, id: 'tampinhas', name: 'Tampinhas de Boteco', dynamic: false, price: 500 },
+  { level: 102, id: 'azulejo', name: 'Azulejo Português', dynamic: true, price: 650 },
+  { level: 103, id: 'saojoao', name: 'Bandeirinhas de São João', dynamic: true, price: 750 },
+  { level: 104, id: 'carnaval', name: 'Confete de Carnaval', dynamic: true, price: 900 },
+  { level: 105, id: 'diamante', name: 'Diamante do Bicheiro', dynamic: true, price: 1000 },
+]);
+const SHOP_FRAME_IDS = Object.freeze(SHOP_FRAMES.map((f) => f.level));
+const ALL_FRAMES = Object.freeze([...FRAMES, ...SHOP_FRAMES]);
+
+/** A moldura de um nível (ou da vendinha, 101 a 105); 0 = sem moldura. */
+export const frameOf = (level) => ALL_FRAMES.find((f) => f.level === level) ?? null;
+
+/**
+ * Versão 2.52: as pedras da vendinha (só a aparência: as pedras que você vê nas mesas online,
+ * no duelo e na roda). `id` é o material da pintura em art/tilePixels.js.
+ */
+export const TILE_SKINS = Object.freeze([
+  { id: 'cobre', name: 'Cobre Batido', price: 500, note: 'Cobre martelado, pintas de piche' },
+  { id: 'mogno', name: 'Mogno de Sinuca', price: 600, note: 'Madeira de taco, pintas de marfim' },
+  { id: 'jade', name: 'Jade do Oriente', price: 750, note: 'Pedra verde, pintas de ouro' },
+  { id: 'madreperola', name: 'Madrepérola', price: 850, note: 'Concha furta-cor, pintas de nanquim' },
+  { id: 'neon', name: 'Neon da Lapa', price: 1000, note: 'Breu de madrugada, pintas acesas' },
+]);
+export const TILE_SKIN_IDS = Object.freeze(TILE_SKINS.map((t) => t.id));
+
+/** Tudo o que a vendinha vende (pedras e molduras), com o preço em moedas. */
+export const SHOP_ITEMS = Object.freeze([
+  ...TILE_SKINS.map((t) => Object.freeze({ id: `pedra:${t.id}`, kind: 'pedra', skin: t.id, name: t.name, note: t.note, price: t.price })),
+  ...SHOP_FRAMES.map((f) => Object.freeze({ id: `moldura:${f.level}`, kind: 'moldura', frame: f.level, name: f.name, dynamic: f.dynamic, price: f.price })),
+]);
+const SHOP_IDS = new Set(SHOP_ITEMS.map((i) => i.id));
+export const shopItemOf = (id) => SHOP_ITEMS.find((i) => i.id === id) ?? null;
+
+/** As molduras que um nível já liberou. */
+export const framesForLevel = (level) => FRAME_LEVELS.filter((l) => l <= level);
+
+/** As mesas, da amistosa à pesada (aposta e multiplicador de XP). */
+export const BET_TABLES = Object.freeze([
+  { id: 'amistosa', name: 'AMISTOSA', amount: 0, xp: 1.0 },
+  { id: 'baixa', name: 'MESA BAIXA', amount: 10, xp: 1.3 },
+  { id: 'media', name: 'MESA MÉDIA', amount: 25, xp: 1.6 },
+  { id: 'alta', name: 'MESA ALTA', amount: 50, xp: 2.2 },
+  { id: 'pesada', name: 'MESA PESADA', amount: 100, xp: 3.0 },
+]);
+export const BET_AMOUNTS = Object.freeze(BET_TABLES.map((b) => b.amount));
+
+/** A mesa de uma aposta (desconhecida: a amistosa). */
+export const betTableOf = (amount) => BET_TABLES.find((b) => b.amount === amount) ?? BET_TABLES[0];
+
+/** Uma aposta que existe (o resto vira a amistosa). */
+export const sanitizeBet = (amount) => (BET_AMOUNTS.includes(amount) ? amount : 0);
+
+/** Dá para sentar nessa mesa? A amistosa sempre; as outras, com o saldo da aposta. */
+export const canAffordBet = (coins, amount) => amount === 0 || (Number.isFinite(coins) && coins >= amount);
+
+const clampInt = (x, lo, hi, fallback) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.floor(x))) : fallback);
+
+/** O perfil que veio do aparelho (ou da rede), só com valores possíveis. */
+export function sanitizeOnlineProfile(raw) {
+  const p = raw && typeof raw === 'object' ? raw : {};
+  const level = clampInt(p.level, 1, MAX_LEVEL, 1);
+  const need = getXpForNextLevel(level);
+  const xp = level >= MAX_LEVEL ? 0 : clampInt(p.xp, 0, Math.max(0, need - 1), 0);
+  // as molduras: as que o nível libera (as gravadas nunca passam disso)
+  const unlockedFrames = framesForLevel(level);
+  // versão 2.52: o que foi comprado na vendinha (só ids que existem, sem repetir)
+  const ownedItems = Array.isArray(p.ownedItems) ? [...new Set(p.ownedItems.filter((id) => SHOP_IDS.has(id)))] : [];
+  const ownsFrame = (f) => unlockedFrames.includes(f) || (SHOP_FRAME_IDS.includes(f) && ownedItems.includes(`moldura:${f}`));
+  const equipped = ownsFrame(p.equippedFrameLevel) ? p.equippedFrameLevel : 0;
+  const skin = TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`) ? p.equippedTileSkin : null;
+  const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
+  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin };
+}
+
+export function loadOnlineProfile() {
+  return sanitizeOnlineProfile(readJson(ONLINE_PROFILE_KEY, DEFAULT_ONLINE_PROFILE));
+}
+
+export function saveOnlineProfile(profile) {
+  const clean = sanitizeOnlineProfile(profile);
+  writeJson(ONLINE_PROFILE_KEY, clean);
+  return clean;
+}
+
+/**
+ * O que a partida online rende (a conta do pedido):
+ *   derrota: 15 de XP e perde a aposta (na amistosa, nada);
+ *   vitória: base 60 no 1×1, 45 + 10 por jogador na roda; vezes o multiplicador da mesa; leva o
+ *   pote (a aposta de cada um dos outros). Versão 3.0: na amistosa, só o XP (0 moedas).
+ * `winners` (duplas): quantos dividem o pote (o pote dos perdedores é repartido entre eles).
+ */
+export function calculateMatchReward({ won, mode, playerCount, betAmount, winners = 1 }) {
+  const bet = sanitizeBet(betAmount);
+  const n = clampInt(playerCount, 2, 5, 2);
+  if (!won) return { xp: 15, coinsDelta: bet === 0 ? 0 : -bet };
+  const baseXp = mode === '1v1' ? 60 : 45 + n * 10;
+  const xp = Math.round(baseXp * betTableOf(bet).xp);
+  const w = clampInt(winners, 1, n - 1, 1);
+  const coinsDelta = bet === 0 ? FRIENDLY_PRIZE : Math.floor((bet * (n - w)) / w);
+  return { xp, coinsDelta };
+}
+
+/**
+ * Soma a recompensa no perfil: o XP (pode subir mais de um nível de uma vez; no 50 para), as
+ * moedas (nunca abaixo de 0) e as molduras novas. Devolve o perfil novo e o que mudou, para o
+ * resumo do fim da partida.
+ */
+export function applyMatchReward(profile, reward) {
+  const before = sanitizeOnlineProfile(profile);
+  let { level, xp } = before;
+  xp += Math.max(0, Math.floor(reward?.xp ?? 0));
+  while (level < MAX_LEVEL && xp >= getXpForNextLevel(level)) {
+    xp -= getXpForNextLevel(level);
+    level += 1;
+  }
+  if (level >= MAX_LEVEL) xp = 0;
+  const coins = Math.max(0, before.coins + Math.floor(reward?.coinsDelta ?? 0));
+  const unlockedFrames = framesForLevel(level);
+  const newFrames = unlockedFrames.filter((l) => !before.unlockedFrames.includes(l));
+  const after = sanitizeOnlineProfile({ ...before, level, xp, coins, unlockedFrames });
+  return { profile: after, levelsGained: after.level - before.level, newFrames, xp: Math.max(0, Math.floor(reward?.xp ?? 0)), coinsDelta: after.coins - before.coins, before };
+}
+
+/**
+ * Versão 3.0: o que cada partida da CAMPANHA rende na conta: vitória comum +45 XP e +8 moedas;
+ * contra chefe +110 XP e +20 moedas; derrota +15 XP; zerar a campanha dá +40 moedas a mais.
+ */
+export const CAMPAIGN_REWARD = Object.freeze({ win: { xp: 45, coins: 8 }, boss: { xp: 110, coins: 20 }, loss: { xp: 15, coins: 0 }, clear: 40 });
+export function campaignReward({ won, boss = false, runWon = false }) {
+  if (!won) return { xp: CAMPAIGN_REWARD.loss.xp, coinsDelta: 0 };
+  const base = boss || runWon ? CAMPAIGN_REWARD.boss : CAMPAIGN_REWARD.win;
+  return { xp: base.xp, coinsDelta: base.coins + (runWon ? CAMPAIGN_REWARD.clear : 0) };
+}
+
+/**
+ * Versão 3.0: a PARTIDA RÁPIDA (o dominó clássico contra bots, fora da internet): vitória dá
+ * 30 + 8 por jogador de XP e 6 + 2 por jogador de moedas; derrota, 10 de XP.
+ */
+export const QUICK_UNLOCK_LEVEL = 5;
+export function quickMatchReward({ won, playerCount }) {
+  const n = clampInt(playerCount, 2, 5, 2);
+  if (!won) return { xp: 10, coinsDelta: 0 };
+  return { xp: 30 + n * 8, coinsDelta: 6 + n * 2 };
+}
+
+/**
+ * Versão 2.52: compra um item da vendinha. Devolve `{ ok, profile, reason }`: 'owned' (já é
+ * seu), 'coins' (o saldo não cobre) ou 'unknown' (não existe). Comprou, já fica equipado.
+ */
+export function buyShopItem(profile, id) {
+  const p = sanitizeOnlineProfile(profile);
+  const item = shopItemOf(id);
+  if (!item) return { ok: false, profile: p, reason: 'unknown' };
+  if (p.ownedItems.includes(id)) return { ok: false, profile: p, reason: 'owned' };
+  if (p.coins < item.price) return { ok: false, profile: p, reason: 'coins' };
+  const next = { ...p, coins: p.coins - item.price, ownedItems: [...p.ownedItems, id] };
+  if (item.kind === 'pedra') next.equippedTileSkin = item.skin;
+  else next.equippedFrameLevel = item.frame;
+  return { ok: true, profile: sanitizeOnlineProfile(next), reason: null };
+}
+
+/** O que vai na rede sobre cada jogador (o retrato, o nível, a moldura e o saldo para a aposta). */
+export function profilePayload(profile) {
+  const p = sanitizeOnlineProfile(profile);
+  return { level: p.level, npc: p.selectedNpcId, frame: p.equippedFrameLevel, coins: p.coins };
+}
+
+/** O que chegou da rede sobre um jogador (nível e moldura que façam sentido juntos). */
+export function sanitizePeerProfile(raw) {
+  const level = clampInt(raw?.level, 1, MAX_LEVEL, 1);
+  // (as da vendinha valem em qualquer nível: foram compradas)
+  const frame = (FRAME_LEVELS.includes(raw?.frame) && raw.frame <= level) || SHOP_FRAME_IDS.includes(raw?.frame) ? raw.frame : 0;
+  const coins = clampInt(raw?.coins, 0, 1e9, 0);
+  return { level, frame, coins };
+}
+
+/** Nível e moldura de um bot (fixos pelo nome: o mesmo bot tem sempre o mesmo). */
+export function botProfile(name) {
+  let h = 7;
+  for (const ch of String(name ?? '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const level = 3 + (h % 38);
+  const frames = framesForLevel(level);
+  return { level, frame: frames.length ? frames[(h >>> 5) % frames.length] : 0 };
+}
+
+/** A fração da barra de XP (0–1; cheia no nível máximo). */
+export function xpProgress(profile) {
+  const p = sanitizeOnlineProfile(profile);
+  const need = getXpForNextLevel(p.level);
+  return need === 0 ? 1 : p.xp / need;
+}

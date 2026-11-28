@@ -4,8 +4,9 @@ import RivalAvatar from '../components/RivalAvatar.jsx';
 import { TentoCap } from '../components/TentoCap.jsx';
 import { useState } from 'react';
 import { colorOf, ordinal, plateName, seatsFrom } from './seats.js';
-import { claimMatchReward, frameClass } from '../pvp/onlineProfile.js';
-import { FrameFx, LocalXpBar, RewardSummary } from '../pvp/OnlineAvatar.jsx';
+import { claimMatchReward, claimReward, frameClass } from '../pvp/onlineProfile.js';
+import { quickMatchReward } from '../engine/playerProgression.js';
+import { FrameFx, RewardSummary } from '../pvp/OnlineAvatar.jsx';
 
 /**
  * Versão 2.51: o que a roda online rende a você (uma vez por partida). Só conta gente: os bots não
@@ -14,6 +15,11 @@ import { FrameFx, LocalXpBar, RewardSummary } from '../pvp/OnlineAvatar.jsx';
 function useTableReward(view, me, reward, winners) {
   const [summary] = useState(() => {
     if (!reward) return null;
+    // versão 3.0: a partida rápida (contra bots, fora da internet) paga pela tabela dela
+    if (reward.kind === 'quick') {
+      const won = winners.includes(me);
+      return claimReward(`rapida:${reward.key}:${view.round}:${view.seq}:${winners.join('+')}`, quickMatchReward({ won, playerCount: view.seats.length }), { won });
+    }
     const humans = view.seats.filter((s) => !s.bot);
     if (humans.length < 2 || !humans.some((s) => s.id === me)) return null;
     const humanWinners = humans.filter((s) => winners.includes(s.id)).length;
@@ -156,7 +162,6 @@ function Podium({ view, me, names, onRematch, onLeave, canRematch, reward = null
           )}
         </div>
       </div>
-      {summary && <LocalXpBar />}
     </div>
   );
 }
