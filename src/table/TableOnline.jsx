@@ -12,14 +12,22 @@ import { mapOf } from '../data/tableMaps.js';
 import { TABLE_FACES, tableNote } from './seats.js';
 import { formatTableId, tablePeerId } from './tableProtocol.js';
 import { createRoamingTable } from './tableRoaming.js';
-import { claimMatchReward, getOnlineProfile, myNetProfile, npcFace, updateOnlineProfile } from '../pvp/onlineProfile.js';
+import { claimMatchReward, myNetProfile, tableFace, updateOnlineProfile } from '../pvp/onlineProfile.js';
+import { getPhoto, setDrawnFace } from '../pvp/profilePhoto.js';
 import { betTableOf } from '../engine/onlineProgression.js';
 
 const FACE_KEY = 'buxaria:mesa:face';
 
-/** Versão 2.51: o rosto vem do perfil online (o NPC escolhido no hub). */
-const loadFace = () => npcFace(getOnlineProfile().selectedNpcId);
+/**
+ * Versão 2.51: o rosto vem do perfil online (o NPC escolhido no hub). Versão 3.3: com foto no
+ * perfil, é um personagem sorteado (trocar aqui só troca o sorteado).
+ */
+const loadFace = () => tableFace();
 function saveFace(face) {
+  if (getPhoto()) {
+    setDrawnFace(face);
+    return;
+  }
   updateOnlineProfile({ selectedNpcId: face });
   try {
     window.localStorage.setItem(FACE_KEY, face);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import DominoTile from '../components/DominoTile.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
 import { CHALLENGE_FRAMES, FRAMES, SHOP_FRAMES, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
@@ -6,6 +6,7 @@ import { TABLE_FACES } from '../table/seats.js';
 import { RIVALS } from '../data/rivals.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
 import { npcFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
+import { clearPhoto, importPhoto, usePhoto } from './profilePhoto.js';
 
 const TABS = [
   { id: 'nivel', label: 'MOLDURAS' },
@@ -24,6 +25,20 @@ const faceName = (id) => String(RIVALS[id]?.name ?? id).toUpperCase();
 export default function ProfilePanel({ onClose, onTap }) {
   const p = useOnlineProfile();
   const [tab, setTab] = useState('nivel');
+  const photo = usePhoto();
+  const fileRef = useRef(null);
+  const [photoError, setPhotoError] = useState(false);
+  const pickPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      await importPhoto(file);
+      setPhotoError(false);
+    } catch {
+      setPhotoError(true);
+    }
+  };
   const ownedFrames = SHOP_FRAMES.filter((f) => p.ownedItems.includes(`moldura:${f.level}`));
   const face = npcFace(p.selectedNpcId);
   const need = getXpForNextLevel(p.level);
@@ -43,16 +58,47 @@ export default function ProfilePanel({ onClose, onTap }) {
       <div className="online-profile chalkboard">
         <div className="op-me">
           <h2 id="perfil-title" className="font-pixel chalk-text">SEU PERFIL</h2>
-          <OnlineAvatar face={face} name={faceName(face)} frame={p.equippedFrameLevel} level={p.level} size={92} badge={false} />
-          <div className="op-face font-pixel" role="group" aria-label="Rosto">
-            <button type="button" className="lobby-arrow" aria-label="Rosto anterior" onClick={() => cycle(-1)}>
-              ◀
+          <OnlineAvatar face={face} photo={photo} name={faceName(face)} frame={p.equippedFrameLevel} level={p.level} size={92} badge={false} />
+          {/* versão 3.3: a foto do perfil (só neste aparelho); sem foto, o personagem escolhido */}
+          {photo ? (
+            <p className="op-photo-note">Na mesa online você vira um personagem sorteado.</p>
+          ) : (
+            <div className="op-face font-pixel" role="group" aria-label="Rosto">
+              <button type="button" className="lobby-arrow" aria-label="Rosto anterior" onClick={() => cycle(-1)}>
+                ◀
+              </button>
+              <span>{faceName(face)}</span>
+              <button type="button" className="lobby-arrow" aria-label="Próximo rosto" onClick={() => cycle(1)}>
+                ▶
+              </button>
+            </div>
+          )}
+          <div className="op-photo-row">
+            <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={pickPhoto} />
+            <button
+              type="button"
+              className="op-photo-btn font-pixel"
+              onClick={() => {
+                onTap?.();
+                fileRef.current?.click();
+              }}
+            >
+              {photo ? 'TROCAR FOTO' : 'IMPORTAR FOTO'}
             </button>
-            <span>{faceName(face)}</span>
-            <button type="button" className="lobby-arrow" aria-label="Próximo rosto" onClick={() => cycle(1)}>
-              ▶
-            </button>
+            {photo && (
+              <button
+                type="button"
+                className="op-photo-btn is-off font-pixel"
+                onClick={() => {
+                  onTap?.();
+                  clearPhoto();
+                }}
+              >
+                TIRAR
+              </button>
+            )}
           </div>
+          {photoError && <p className="op-photo-note is-error">Não deu para abrir essa imagem.</p>}
           <p className="op-lv font-pixel">NV {p.level}</p>
           <div className="local-xp-track" aria-hidden="true">
             <div className="local-xp-fill" style={{ width: `${pct}%` }} />
@@ -100,7 +146,7 @@ export default function ProfilePanel({ onClose, onTap }) {
                   >
                     {/* versão 2.52: a que ainda não abriu é só a silhueta (sem spoiler) */}
                     {open ? (
-                      <OnlineAvatar face={face} frame={f.level} size={52} badge={false} />
+                      <OnlineAvatar face={face} photo={photo} frame={f.level} size={52} badge={false} />
                     ) : (
                       <span className="op-secret" aria-hidden="true">
                         ?
@@ -119,7 +165,7 @@ export default function ProfilePanel({ onClose, onTap }) {
                   const on = p.equippedFrameLevel === f.level;
                   return (
                     <button key={f.level} type="button" role="radio" aria-checked={on} aria-label={f.name} className={`op-frame ${on ? 'is-on' : ''}`} onClick={() => equip(f.level)}>
-                      <OnlineAvatar face={face} frame={f.level} size={52} badge={false} />
+                      <OnlineAvatar face={face} photo={photo} frame={f.level} size={52} badge={false} />
                       <span className="op-frame-name font-pixel">{f.name}</span>
                     </button>
                   );
@@ -146,7 +192,7 @@ export default function ProfilePanel({ onClose, onTap }) {
                     onClick={() => equip(f.level)}
                   >
                     {open ? (
-                      <OnlineAvatar face={face} frame={f.level} size={52} badge={false} />
+                      <OnlineAvatar face={face} photo={photo} frame={f.level} size={52} badge={false} />
                     ) : (
                       <span className="op-secret" aria-hidden="true">
                         ?

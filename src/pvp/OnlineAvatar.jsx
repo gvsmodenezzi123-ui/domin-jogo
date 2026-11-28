@@ -6,12 +6,13 @@ import { frameClass } from './onlineProfile.js';
  * Versão 2.51: o retrato de um jogador online dentro da moldura que ele equipou (Lv 5 a 50) e,
  * para os outros, o selo do nível na ponta de cima à esquerda da foto.
  */
-export function OnlineAvatar({ face, name = '', frame = 0, level = null, size = 64, badge = true, className = '' }) {
+export function OnlineAvatar({ face, photo = null, name = '', frame = 0, level = null, size = 64, badge = true, className = '' }) {
   return (
     // versão 3.1: nos retratos grandes, 1 pixel da moldura vale 2 px (o desenho dela aparece)
     <span className={`online-avatar-frame ${frameClass(frame)} ${className}`} style={{ width: size, height: size, '--of-px': size >= 72 ? '2px' : '1px' }}>
       <span className="online-avatar-pic">
-        <RivalAvatar rival={{ art: face ?? 'tioZe', name }} size={size - 8} smoke={false} />
+        {/* versão 3.3: a foto do perfil (só neste aparelho) no lugar do personagem */}
+        {photo ? <img className="online-avatar-photo" src={photo} alt="" width={size - 8} height={size - 8} draggable={false} /> : <RivalAvatar rival={{ art: face ?? 'tioZe', name }} size={size - 8} smoke={false} />}
       </span>
       <FrameFx frame={frame} />
       {badge && level != null && (

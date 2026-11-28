@@ -8,6 +8,7 @@ import { applyMatchReward, calculateMatchReward, frameOf, framesForChallenges, l
 import { loadChallenges, subscribeMeta } from '../engine/meta.js';
 import { readJson, writeJson } from '../engine/storage.js';
 import { TABLE_FACES } from '../table/seats.js';
+import { drawnFace, getPhoto } from './profilePhoto.js';
 
 const LEGACY_FACE_KEY = 'buxaria:mesa:face';
 const CLAIMED_KEY = 'buxaria:online:pagas';
@@ -69,8 +70,14 @@ export function npcFace(id) {
   return TABLE_FACES[0];
 }
 
+/**
+ * Versão 3.3: o rosto na mesa online: o personagem escolhido ou, com foto no perfil, um
+ * personagem sorteado (a foto nunca vai pela rede).
+ */
+export const tableFace = () => (getPhoto() ? drawnFace() : npcFace(get().selectedNpcId));
+
 /** O que vai na rede sobre você (com o rosto já resolvido). */
-export const myNetProfile = () => ({ ...profilePayload(get()), face: npcFace(get().selectedNpcId) });
+export const myNetProfile = () => ({ ...profilePayload(get()), face: tableFace() });
 
 /**
  * Paga uma recompensa já calculada (uma vez por `key`): soma no perfil e devolve o resumo para a

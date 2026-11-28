@@ -29908,6 +29908,13 @@ html[data-topview] .emote-pick {
   place-items: center;
   overflow: hidden;
 }
+/* versão 3.3: a foto do perfil, em pixel como o resto do jogo */
+.online-avatar-photo {
+  display: block;
+  object-fit: cover;
+  image-rendering: pixelated;
+  background: #120c08;
+}
 
 /* a moldura: a textura 30×30 no border-image, 1 pixel dela = --of-px de CSS */
 .online-frame,
@@ -31015,6 +31022,36 @@ html[data-topview] .emote-pick {
 .op-face span {
   min-width: 118px;
   text-align: center;
+}
+/* versão 3.3: a foto do perfil */
+.op-photo-row {
+  display: flex;
+  gap: 4px;
+  margin-top: 3px;
+}
+.op-photo-btn {
+  padding: 3px 7px;
+  font-size: 6px;
+  color: #ffe9a8;
+  background: none;
+  border: 2px solid rgba(255, 233, 168, 0.55);
+  cursor: pointer;
+}
+.op-photo-btn.is-off {
+  color: rgba(232, 236, 223, 0.7);
+  border-color: rgba(232, 236, 223, 0.3);
+}
+.op-photo-note {
+  margin-top: 4px;
+  max-width: 190px;
+  font-family: var(--font-term);
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+  color: rgba(232, 236, 223, 0.75);
+}
+.op-photo-note.is-error {
+  color: #ff9a8a;
 }
 .op-lv {
   font-size: 10px;

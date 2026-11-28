@@ -4,6 +4,7 @@ import { loadChallenges, loadEquippedFrame, saveEquippedFrame, subscribeMeta } f
 import PagedBlocks from './PagedBlocks.jsx';
 import { CHALLENGE_FRAMES } from '../engine/playerProgression.js';
 import { OnlineAvatar } from '../pvp/OnlineAvatar.jsx';
+import { usePhoto } from '../pvp/profilePhoto.js';
 import { npcFace, useOnlineProfile } from '../pvp/onlineProfile.js';
 
 const challengesKey = () => {
@@ -21,6 +22,7 @@ const frameKey = () => loadEquippedFrame() ?? '';
  */
 export default function ChallengesModal({ onPlay }) {
   const profile = useOnlineProfile();
+  const photo = usePhoto();
   const face = npcFace(profile.selectedNpcId);
   const key = useSyncExternalStore(subscribeMeta, challengesKey, () => '|');
   const frame = useSyncExternalStore(subscribeMeta, frameKey, () => '');
@@ -40,7 +42,7 @@ export default function ChallengesModal({ onPlay }) {
           <div key={id} role="group" aria-label={open ? challenge.name : 'Desafio bloqueado'} className={`challenge-card ${open ? '' : 'is-locked'} ${finished ? 'is-done' : ''}`}>
             {/* versão 3.1: concluído, mostra o seu retrato na moldura que o desafio deu */}
             {finished && portrait ? (
-              <OnlineAvatar face={face} frame={portrait.level} size={42} badge={false} className="challenge-portrait" />
+              <OnlineAvatar face={face} photo={photo} frame={portrait.level} size={42} badge={false} className="challenge-portrait" />
             ) : (
               <span className={`challenge-frame frame-${challenge.frame} ${finished ? '' : 'is-dim'}`} aria-hidden="true">
                 {open ? '♠' : '?'}

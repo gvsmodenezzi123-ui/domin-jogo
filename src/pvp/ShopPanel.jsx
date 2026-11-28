@@ -6,6 +6,7 @@ import { SHOP_ITEMS, buyShopItem } from '../engine/onlineProgression.js';
 import { sound } from '../engine/audioSynth.js';
 import { haptic } from '../engine/progress.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
+import { usePhoto } from './profilePhoto.js';
 import { getOnlineProfile, npcFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
 
 const TABS = [
@@ -32,6 +33,7 @@ function TilePreview({ skin }) {
  */
 export default function ShopPanel({ onClose, onTap }) {
   const p = useOnlineProfile();
+  const photo = usePhoto();
   const [tab, setTab] = useState('pedra');
   const [confirm, setConfirm] = useState(null);
   const [bought, setBought] = useState(null);
@@ -100,7 +102,7 @@ export default function ShopPanel({ onClose, onTap }) {
             return (
               <div key={item.id} role="listitem" className={`osh-card ${owned ? 'is-owned' : ''} ${inUse ? 'is-in-use' : ''} ${bought === item.id ? 'is-new' : ''}`}>
                 <div className="osh-show">
-                  {item.kind === 'pedra' ? <TilePreview skin={item.skin} /> : <OnlineAvatar face={face} frame={item.frame} size={60} badge={false} />}
+                  {item.kind === 'pedra' ? <TilePreview skin={item.skin} /> : <OnlineAvatar face={face} photo={photo} frame={item.frame} size={60} badge={false} />}
                   {inUse && <span className="osh-in-use font-pixel">EM USO</span>}
                 </div>
                 <p className="osh-name font-pixel">{item.name}</p>
