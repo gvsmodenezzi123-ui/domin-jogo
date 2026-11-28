@@ -172,6 +172,12 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 3.0.1: a abertura sem o menu piscando
+
+- Ao tocar no portão de entrada, o menu aparecia por um instante antes da abertura (o portão some
+  aos poucos e a abertura só montava depois). Agora o preto da abertura já fica embaixo do portão,
+  então de lá sai direto para o logo.
+
 ### 3.0.0: a conta inteira (nível, XP e moedas em tudo) e a Partida Rápida
 
 - A progressão virou da conta (engine/playerProgression.js): o NV de 1 a 50, o XP e as MOEDAS DA

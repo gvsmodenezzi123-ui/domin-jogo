@@ -1545,6 +1545,9 @@ export default function App() {
           )}
         </Suspense>
       )}
+      {/* versão 3.0.1: o preto da abertura já fica embaixo da gelada; ao tocar, a gelada some aos
+          poucos e, sem ele, o menu aparecia por um instante antes da abertura */}
+      {!entered && opening.on && <div className="splash" aria-hidden="true" />}
       {!entered && <AccessGate onEnter={enter} />}
       {/* versão 2.46: a abertura é só a tela preta com o BUXARIA (acende e apaga) */}
       {entered && opening.on && <SplashScene skippable={opening.skippable} onDone={openingDone} />}
