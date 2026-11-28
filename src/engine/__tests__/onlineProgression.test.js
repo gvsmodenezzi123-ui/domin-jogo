@@ -40,7 +40,12 @@ describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () =
       [25, 1.6],
       [50, 2.2],
       [100, 3],
+      [500, 4],
+      [1000, 5],
     ]);
+    expect(canAffordBet(999, 1000)).toBe(false);
+    expect(calculateMatchReward({ won: true, mode: '1v1', playerCount: 2, betAmount: 1000 })).toEqual({ xp: 300, coinsDelta: 1000 });
+    expect(calculateMatchReward({ won: false, mode: '1v1', playerCount: 2, betAmount: 500 })).toEqual({ xp: 15, coinsDelta: -500 });
     expect(canAffordBet(0, 0)).toBe(true);
     expect(canAffordBet(24, 25)).toBe(false);
     expect(canAffordBet(25, 25)).toBe(true);

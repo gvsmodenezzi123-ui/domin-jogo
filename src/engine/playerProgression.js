@@ -110,6 +110,9 @@ export const BET_TABLES = Object.freeze([
   { id: 'media', name: 'MESA MÉDIA', amount: 25, xp: 1.6 },
   { id: 'alta', name: 'MESA ALTA', amount: 50, xp: 2.2 },
   { id: 'pesada', name: 'MESA PESADA', amount: 100, xp: 3.0 },
+  // versão 3.2: as duas mesas grandes
+  { id: 'ouro', name: 'MESA OURO', amount: 500, xp: 4.0 },
+  { id: 'bicheiro', name: 'MESA BICHEIRO', amount: 1000, xp: 5.0 },
 ]);
 export const BET_AMOUNTS = Object.freeze(BET_TABLES.map((b) => b.amount));
 

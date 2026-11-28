@@ -718,6 +718,9 @@ CHIPS = {
     'media': ('1e7a3c', 'f4ead2', '48b068'),
     'alta': ('22201e', 'f0b64a', '4a4640'),
     'pesada': ('6a2cb0', 'f0b64a', '9a5ae0'),
+    # versão 3.2: a de ouro (500) e a do bicheiro (1000)
+    'ouro': ('d8a020', '2a1a04', 'fff0a0'),
+    'bicheiro': ('9a0e1e', 'ffd84a', 'e04050'),
 }
 
 

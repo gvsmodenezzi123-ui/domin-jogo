@@ -21140,22 +21140,23 @@
 }
 .oh-bets-row {
   display: flex;
-  gap: 4px;
+  gap: 2px;
 }
 .oh-chip {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  width: 43px;
+  /* versão 3.2: sete fichas na ardósia */
+  width: 31px;
   padding: 3px 0 2px;
   background: none;
   border: 0;
   cursor: pointer;
 }
 .oh-chip-art {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   background: var(--chip) center / 100% 100% no-repeat;
   image-rendering: pixelated;
   transition: transform 0.12s steps(3);
@@ -21165,9 +21166,11 @@
 .oh-chip.is-media { --chip: var(--chip-media); }
 .oh-chip.is-alta { --chip: var(--chip-alta); }
 .oh-chip.is-pesada { --chip: var(--chip-pesada); }
+.oh-chip.is-ouro { --chip: var(--chip-ouro); }
+.oh-chip.is-bicheiro { --chip: var(--chip-bicheiro); }
 .oh-chip b {
   font-family: var(--font-pixel);
-  font-size: 7px;
+  font-size: 6px;
   font-weight: normal;
   color: rgba(232, 236, 223, 0.8);
 }
@@ -30873,7 +30876,12 @@ html[data-topview] .emote-pick {
 }
 .online-bets-row {
   display: flex;
+  /* versão 3.2: sete mesas: quebra em duas fileiras (4 + 3) */
+  flex-wrap: wrap;
   gap: 5px;
+}
+.online-bets-row .online-bet {
+  min-width: calc(25% - 4px);
 }
 .online-bet {
   position: relative;
@@ -30911,6 +30919,8 @@ html[data-topview] .emote-pick {
 .online-bet.is-media { --chip: var(--chip-media); }
 .online-bet.is-alta { --chip: var(--chip-alta); }
 .online-bet.is-pesada { --chip: var(--chip-pesada); }
+.online-bet.is-ouro { --chip: var(--chip-ouro); }
+.online-bet.is-bicheiro { --chip: var(--chip-bicheiro); }
 .online-bet b {
   font-size: 8px;
   font-weight: normal;

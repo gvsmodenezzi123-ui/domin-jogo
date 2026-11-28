@@ -172,6 +172,12 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 3.2.0: as mesas de 500 e de 1000
+
+- Duas mesas novas na aposta online: MESA OURO ($500, XP ×4,0) e MESA BICHEIRO ($1000, XP ×5,0),
+  com fichas próprias (tools/online/onlinekit.py). Como as outras, só senta quem tem o saldo; a
+  derrota perde a aposta.
+
 ### 3.1.0: molduras redesenhadas, as dos desafios e a dificuldade pagando mais
 
 - As 18 molduras do retrato foram redesenhadas (tools/online/framekit.py), cada uma com a sua
