@@ -172,6 +172,18 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 3.1.0: molduras redesenhadas, as dos desafios e a dificuldade pagando mais
+
+- As 18 molduras do retrato foram redesenhadas (tools/online/framekit.py), cada uma com a sua
+  silhueta: coroa com pontas, diamante chanfrado, neon em tubos soltos, tampinhas, cristais de
+  obsidiana, correntes vazadas... Nos retratos de 72 px para cima, 1 pixel da moldura vale 2 px.
+- Os efeitos foram refeitos em camadas (brilho só no aro, faíscas, gotas, brasas, bolhas,
+  confete, fumaça); só transform e opacity, em steps(). As Tampinhas também ganharam efeito.
+- Cada desafio concluído dá uma moldura de retrato (201 Osso, 202 Bêbada, 203 Sangue), equipada
+  no PERFIL, aba DESAFIOS (a que falta é só a silhueta). A Bêbada balança, a de Osso chacoalha
+  e a de Sangue bate como coração. Quem já tinha vencido recebe na hora.
+- Campanha: as Peças Pretas pagam ×1,5 e as Prateadas ×2 (XP e moedas da conta).
+
 ### 3.0.1: a abertura sem o menu piscando
 
 - Ao tocar no portão de entrada, o menu aparecia por um instante antes da abertura (o portão some

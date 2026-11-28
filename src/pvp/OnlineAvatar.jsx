@@ -8,7 +8,8 @@ import { frameClass } from './onlineProfile.js';
  */
 export function OnlineAvatar({ face, name = '', frame = 0, level = null, size = 64, badge = true, className = '' }) {
   return (
-    <span className={`online-avatar-frame ${frameClass(frame)} ${className}`} style={{ width: size, height: size }}>
+    // versão 3.1: nos retratos grandes, 1 pixel da moldura vale 2 px (o desenho dela aparece)
+    <span className={`online-avatar-frame ${frameClass(frame)} ${className}`} style={{ width: size, height: size, '--of-px': size >= 72 ? '2px' : '1px' }}>
       <span className="online-avatar-pic">
         <RivalAvatar rival={{ art: face ?? 'tioZe', name }} size={size - 8} smoke={false} />
       </span>
@@ -23,6 +24,31 @@ export function OnlineAvatar({ face, name = '', frame = 0, level = null, size = 
 }
 
 /**
+ * Versão 3.1: as peças do efeito de cada moldura animada (index.css, "os efeitos das
+ * molduras"): `sweep` é o brilho que corre, `star` a faísca, `p` uma partícula (gota, brasa,
+ * bolha, confete...). A ordem conta: o CSS acha cada uma pelo lugar (nth-of-type).
+ */
+const FX_PARTS = {
+  10: ['sweep', 'star', 'star'],
+  15: ['sweep', 'p', 'p'],
+  20: ['p', 'p', 'p'],
+  25: ['p', 'p'],
+  30: ['sweep', 'star', 'star'],
+  35: ['sweep', 'star', 'star'],
+  40: ['p', 'p', 'p'],
+  45: ['p', 'p', 'p'],
+  50: ['sweep', 'star', 'star'],
+  101: ['star', 'star', 'star'],
+  102: ['sweep'],
+  103: ['p', 'p', 'p'],
+  104: ['p', 'p', 'star'],
+  105: ['sweep', 'star', 'star'],
+  201: ['p', 'p'],
+  202: ['p', 'p', 'p'],
+  203: ['p', 'p'],
+};
+
+/**
  * A moldura por cima do retrato (o aro de pixel da moldura) e, nas animadas (Lv 10 em diante), o
  * efeito que corre nela (só transform e opacity: a GPU faz, 60 FPS no Safari do iPhone).
  */
@@ -34,7 +60,9 @@ export function FrameFx({ frame }) {
       <span className={`online-frame-ring ring-lv${f.level}`} aria-hidden="true" />
       {f.dynamic && (
         <span className={`online-frame-fx fx-lv${f.level}`} aria-hidden="true">
-          <i />
+          {(FX_PARTS[f.level] ?? []).map((part, i) => (
+            <i key={i} className={`of-${part}`} />
+          ))}
         </span>
       )}
     </>

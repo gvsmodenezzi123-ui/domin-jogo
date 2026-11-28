@@ -27,7 +27,7 @@ export const START_COINS = 100;
 export const FRIENDLY_PRIZE = 0;
 
 /** O estado inicial (o do pedido, ao pé da letra). */
-export const DEFAULT_ONLINE_PROFILE = Object.freeze({ coins: START_COINS, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: Object.freeze([]), ownedItems: Object.freeze([]), equippedTileSkin: null });
+export const DEFAULT_ONLINE_PROFILE = Object.freeze({ coins: START_COINS, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: Object.freeze([]), ownedItems: Object.freeze([]), equippedTileSkin: null, challengeFrames: Object.freeze([]) });
 
 /** XP para sair de `level` para o próximo (0 no nível máximo). */
 export function getXpForNextLevel(level) {
@@ -54,14 +54,27 @@ export const FRAME_LEVELS = Object.freeze(FRAMES.map((f) => f.level));
  * (101 a 105) faz o papel do nível nas de nível: é o que vai na rede e no perfil.
  */
 export const SHOP_FRAMES = Object.freeze([
-  { level: 101, id: 'tampinhas', name: 'Tampinhas de Boteco', dynamic: false, price: 500 },
+  { level: 101, id: 'tampinhas', name: 'Tampinhas de Boteco', dynamic: true, price: 500 },
   { level: 102, id: 'azulejo', name: 'Azulejo Português', dynamic: true, price: 650 },
   { level: 103, id: 'saojoao', name: 'Bandeirinhas de São João', dynamic: true, price: 750 },
   { level: 104, id: 'carnaval', name: 'Confete de Carnaval', dynamic: true, price: 900 },
   { level: 105, id: 'diamante', name: 'Diamante do Bicheiro', dynamic: true, price: 1000 },
 ]);
 const SHOP_FRAME_IDS = Object.freeze(SHOP_FRAMES.map((f) => f.level));
-const ALL_FRAMES = Object.freeze([...FRAMES, ...SHOP_FRAMES]);
+
+/**
+ * Versão 3.1: as molduras dos desafios (201 a 203), uma para cada desafio concluído (o id do
+ * desafio em `challenge`, data/meta.js). Não se compram nem vêm com o nível: só vencendo.
+ */
+export const CHALLENGE_FRAMES = Object.freeze([
+  { level: 201, id: 'osso', name: 'Moldura de Osso', challenge: 'soNoOsso', dynamic: true },
+  { level: 202, id: 'bebada', name: 'Moldura Bêbada', challenge: 'mesaBebada', dynamic: true },
+  { level: 203, id: 'sangue', name: 'Moldura de Sangue', challenge: 'tudoOuNada', dynamic: true },
+]);
+export const CHALLENGE_FRAME_IDS = Object.freeze(CHALLENGE_FRAMES.map((f) => f.level));
+/** As molduras que os desafios concluídos dão (ids dos desafios → números das molduras). */
+export const framesForChallenges = (done) => CHALLENGE_FRAMES.filter((f) => (done ?? []).includes(f.challenge)).map((f) => f.level);
+const ALL_FRAMES = Object.freeze([...FRAMES, ...SHOP_FRAMES, ...CHALLENGE_FRAMES]);
 
 /** A moldura de um nível (ou da vendinha, 101 a 105); 0 = sem moldura. */
 export const frameOf = (level) => ALL_FRAMES.find((f) => f.level === level) ?? null;
@@ -121,11 +134,13 @@ export function sanitizeOnlineProfile(raw) {
   const unlockedFrames = framesForLevel(level);
   // versão 2.52: o que foi comprado na vendinha (só ids que existem, sem repetir)
   const ownedItems = Array.isArray(p.ownedItems) ? [...new Set(p.ownedItems.filter((id) => SHOP_IDS.has(id)))] : [];
-  const ownsFrame = (f) => unlockedFrames.includes(f) || (SHOP_FRAME_IDS.includes(f) && ownedItems.includes(`moldura:${f}`));
+  // versão 3.1: as dos desafios vencidos
+  const challengeFrames = Array.isArray(p.challengeFrames) ? CHALLENGE_FRAME_IDS.filter((f) => p.challengeFrames.includes(f)) : [];
+  const ownsFrame = (f) => unlockedFrames.includes(f) || challengeFrames.includes(f) || (SHOP_FRAME_IDS.includes(f) && ownedItems.includes(`moldura:${f}`));
   const equipped = ownsFrame(p.equippedFrameLevel) ? p.equippedFrameLevel : 0;
   const skin = TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`) ? p.equippedTileSkin : null;
   const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
-  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin };
+  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames };
 }
 
 export function loadOnlineProfile() {
@@ -180,12 +195,16 @@ export function applyMatchReward(profile, reward) {
 /**
  * Versão 3.0: o que cada partida da CAMPANHA rende na conta: vitória comum +45 XP e +8 moedas;
  * contra chefe +110 XP e +20 moedas; derrota +15 XP; zerar a campanha dá +40 moedas a mais.
+ * Versão 3.1: as Peças Pretas (difícil) pagam ×1,5 e as Prateadas (inferno) ×2, no XP e nas
+ * moedas (a derrota também).
  */
 export const CAMPAIGN_REWARD = Object.freeze({ win: { xp: 45, coins: 8 }, boss: { xp: 110, coins: 20 }, loss: { xp: 15, coins: 0 }, clear: 40 });
-export function campaignReward({ won, boss = false, runWon = false }) {
-  if (!won) return { xp: CAMPAIGN_REWARD.loss.xp, coinsDelta: 0 };
+export const MODE_REWARD_MULT = Object.freeze({ normal: 1, hard: 1.5, inferno: 2 });
+export function campaignReward({ won, boss = false, runWon = false, mode = 'normal' }) {
+  const k = MODE_REWARD_MULT[mode] ?? 1;
+  if (!won) return { xp: Math.round(CAMPAIGN_REWARD.loss.xp * k), coinsDelta: 0 };
   const base = boss || runWon ? CAMPAIGN_REWARD.boss : CAMPAIGN_REWARD.win;
-  return { xp: base.xp, coinsDelta: base.coins + (runWon ? CAMPAIGN_REWARD.clear : 0) };
+  return { xp: Math.round(base.xp * k), coinsDelta: Math.round((base.coins + (runWon ? CAMPAIGN_REWARD.clear : 0)) * k) };
 }
 
 /**
@@ -225,7 +244,7 @@ export function profilePayload(profile) {
 export function sanitizePeerProfile(raw) {
   const level = clampInt(raw?.level, 1, MAX_LEVEL, 1);
   // (as da vendinha valem em qualquer nível: foram compradas)
-  const frame = (FRAME_LEVELS.includes(raw?.frame) && raw.frame <= level) || SHOP_FRAME_IDS.includes(raw?.frame) ? raw.frame : 0;
+  const frame = (FRAME_LEVELS.includes(raw?.frame) && raw.frame <= level) || SHOP_FRAME_IDS.includes(raw?.frame) || CHALLENGE_FRAME_IDS.includes(raw?.frame) ? raw.frame : 0;
   const coins = clampInt(raw?.coins, 0, 1e9, 0);
   return { level, frame, coins };
 }

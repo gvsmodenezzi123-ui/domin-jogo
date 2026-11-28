@@ -4,7 +4,8 @@
  * Cada partida rende uma vez só (`claimMatchReward` guarda a chave da partida).
  */
 import { useSyncExternalStore } from 'react';
-import { applyMatchReward, calculateMatchReward, frameOf, loadOnlineProfile, profilePayload, saveOnlineProfile } from '../engine/onlineProgression.js';
+import { applyMatchReward, calculateMatchReward, frameOf, framesForChallenges, loadOnlineProfile, profilePayload, saveOnlineProfile } from '../engine/onlineProgression.js';
+import { loadChallenges, subscribeMeta } from '../engine/meta.js';
 import { readJson, writeJson } from '../engine/storage.js';
 import { TABLE_FACES } from '../table/seats.js';
 
@@ -35,6 +36,25 @@ export function updateOnlineProfile(patch) {
 
 export function useOnlineProfile() {
   return useSyncExternalStore(subscribeOnlineProfile, get, get);
+}
+
+/**
+ * Versão 3.1: passa para a conta as molduras dos desafios já concluídos (data/meta.js) e fica
+ * ouvindo: venceu um desafio, a moldura dele aparece no perfil na hora. Devolve as novas.
+ */
+export function syncChallengeFrames() {
+  const have = get().challengeFrames;
+  const earned = framesForChallenges(loadChallenges().done);
+  const fresh = earned.filter((f) => !have.includes(f));
+  if (fresh.length) updateOnlineProfile({ challengeFrames: [...have, ...fresh] });
+  return fresh;
+}
+let watching = false;
+export function watchChallengeFrames() {
+  if (watching) return;
+  watching = true;
+  syncChallengeFrames();
+  subscribeMeta(() => syncChallengeFrames());
 }
 
 /** O rosto (retrato da mesa) do id escolhido; o "padrão" é o que a pessoa usava antes. */

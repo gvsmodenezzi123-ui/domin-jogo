@@ -580,6 +580,115 @@ def diamante():
 
 SHOP_FRAMES = [(101, tampinhas), (102, azulejo), (103, saojoao), (104, carnaval), (105, diamante)]
 
+
+# ------------------------------------------------------------------------------------------
+# versão 3.1: as molduras dos desafios (201 a 203), uma por desafio vencido
+def osso():
+    """Só no Osso: ossinhos amarrados lado a lado, com a junta (as duas bolinhas) a cada 8."""
+    t = Tex(S, S)
+    pal = [hx('8a7e62'), hx('b8aa88'), hx('d8ccac'), hx('ece2c8'), hx('fbf6e6')]
+    bevel(t, pal, hx('2a2418'), hx('3a3222'))
+    shade, crack = hx('a89a78'), hx('6a5e44')
+
+    def joints(x, y, d, side, t_):
+        if not 1 <= d <= 5:
+            return None
+        # a junta: duas bolinhas nas pontas de cada osso (t 0 e 7), o vão escuro entre os ossos
+        if t_ in (0, 7):
+            if d == 3:
+                return hx('3a3222')
+            return hx('fbf6e6') if d in (1, 2) and t_ == 0 else shade if d in (4, 5) else None
+        if t_ in (1, 6) and d in (1, 5):
+            return pal[3] if d == 1 else shade
+        # a rachadura no meio do osso
+        if t_ == 4 and d == 3 and (x + y) % 16 < 8:
+            return crack
+        return None
+
+    on_edges(t, joints)
+    corners(t, {'rows': [
+        '.......',
+        '.bb.bb.',
+        '.bWWWb.',
+        '..WeW..',
+        '.bWWWb.',
+        '.bb.bb.',
+        '.......',
+    ], 'key': {'b': hx('ece2c8'), 'W': hx('fbf6e6'), 'e': hx('2a2418')}})
+    # o amarrado de barbante nas juntas dos cantos
+    for (x, y) in ((3, 1), (S - 4, 1), (3, S - 2), (S - 4, S - 2), (1, 3), (S - 2, 3), (1, S - 4), (S - 2, S - 4)):
+        t.set(x, y, hx('8a5a2a'))
+    return t
+
+
+def bebada():
+    """Mesa Bêbada: o vidro verde de garrafa com a cachaça dentro e as bolhinhas subindo."""
+    t = Tex(S, S)
+    pal = [hx('0e3a1c'), hx('16582a'), hx('1f7a3a'), hx('3aa058'), hx('8ae0a0')]
+    bevel(t, pal, hx('061a0c'), hx('0a2814'))
+    amber = [hx('a8620e'), hx('d88a1c'), hx('f0b440')]
+
+    def drink(x, y, d, side, t_):
+        if 2 <= d <= 4:
+            # a cachaça balança: o nível sobe e desce ao longo da beirada
+            lvl = [2, 2, 3, 3, 4, 4, 3, 3][t_]
+            if d >= lvl:
+                c = amber[min(2, d - lvl)] if side in ('top', 'left') else amber[max(0, 2 - (d - lvl))]
+                if (t_ * 3 + d + x // P) % 11 == 0:
+                    return hx('fff0b8')  # a bolha
+                return c
+        if d == 1 and t_ % 4 == 1:
+            return hx('d8ffe0')  # o brilho do vidro
+        return None
+
+    on_edges(t, drink)
+    corners(t, {'rows': [
+        '.......',
+        '..rrr..',
+        '.rRRRr.',
+        '.rRyRr.',
+        '.rRRRr.',
+        '..rrr..',
+        '.......',
+    ], 'key': {'r': hx('8a1a10'), 'R': hx('d83a20'), 'y': hx('f0c020')}})
+    return t
+
+
+def sangue():
+    """Tudo ou Nada: o ferro escuro com o vermelho escorrendo e um coração em cada canto."""
+    t = Tex(S, S)
+    pal = [hx('1a0c0c'), hx('2a1414'), hx('3a1c1c'), hx('4e2626'), hx('6a3434')]
+    bevel(t, pal, hx('080202'), hx('0e0404'))
+    red, deep, shine = hx('c01020'), hx('7a0810'), hx('ff6070')
+
+    def drips(x, y, d, side, t_):
+        if not 1 <= d <= 5:
+            return None
+        # a faixa de sangue rente à beirada de fora e as gotas escorrendo para dentro
+        if d == 1:
+            return shine if t_ == 2 else red
+        length = [0, 3, 0, 0, 1, 0, 2, 0][t_]
+        if length and d - 1 <= length:
+            return shine if d == 2 and t_ == 1 else deep if d - 1 == length else red
+        if d == 3 and t_ in (2, 3):
+            return pal[4]  # o rebite do ferro
+        return None
+
+    on_edges(t, drips)
+    corners(t, {'rows': [
+        '.......',
+        '.RR.RR.',
+        'RrrRrrR',
+        'RrsrrrR',
+        '.RrrrR.',
+        '..RrR..',
+        '...R...',
+    ], 'key': {'R': hx('7a0810'), 'r': hx('e01a2c'), 's': hx('ffb0b8')}})
+    return t
+
+
+CHALLENGE_FRAMES = [(201, osso), (202, bebada), (203, sangue)]
+
 FRAMES = [(5, madeira), (10, latao), (15, copo), (20, ficha), (25, fumaca), (30, chumbo), (35, bicheiro), (40, neon), (45, obsidiana), (50, coroa)]
 
 
@@ -823,7 +932,10 @@ def url(tex):
 
 
 def main():
-    frames = [(lv, fn()) for lv, fn in FRAMES + SHOP_FRAMES]
+    # versão 3.1: as molduras saem do framekit.py (cada uma com a sua silhueta)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import framekit
+    frames = [(lv, fn(Tex)) for lv, fn in framekit.FRAMES + framekit.SHOP_FRAMES + framekit.CHALLENGE_FRAMES]
     chips = [(k, chip(*v)) for k, v in CHIPS.items()]
     c, b = coin(), badge()
     lines = [
@@ -841,10 +953,10 @@ def main():
     print('ok', OUT, os.path.getsize(OUT))
     if len(sys.argv) > 1:
         sc = 8
-        sheet = Image.new('RGBA', ((S + 4) * 5 * sc, ((S + 4) * 2 + 20) * sc), hx('3a3020'))
+        sheet = Image.new("RGBA", ((S + 4) * 5 * sc, ((S + 4) * 4 + 20) * sc), hx('3a3020'))
         for i, (lv, tx) in enumerate(frames):
             sheet.alpha_composite(tx.im.resize((S * sc, S * sc), Image.NEAREST), ((i % 5) * (S + 4) * sc, (i // 5) * (S + 4) * sc))
-        y0 = (S + 4) * 2 * sc
+        y0 = (S + 4) * 4 * sc
         for i, (k, tx) in enumerate(chips):
             sheet.alpha_composite(tx.im.resize((16 * sc, 16 * sc), Image.NEAREST), (i * 18 * sc, y0))
         sheet.alpha_composite(c.im.resize((9 * sc, 9 * sc), Image.NEAREST), (5 * 18 * sc, y0))

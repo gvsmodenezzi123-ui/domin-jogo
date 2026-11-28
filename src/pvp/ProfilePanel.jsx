@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import DominoTile from '../components/DominoTile.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
-import { FRAMES, SHOP_FRAMES, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
+import { CHALLENGE_FRAMES, FRAMES, SHOP_FRAMES, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
 import { TABLE_FACES } from '../table/seats.js';
 import { RIVALS } from '../data/rivals.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
@@ -10,6 +10,7 @@ import { npcFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.
 const TABS = [
   { id: 'nivel', label: 'MOLDURAS' },
   { id: 'vendinha', label: 'DA LOJA' },
+  { id: 'desafios', label: 'DESAFIOS' },
   { id: 'pedras', label: 'PEDRAS' },
 ];
 
@@ -127,6 +128,36 @@ export default function ProfilePanel({ onClose, onTap }) {
             ) : (
               <p className="op-empty">Nenhuma moldura comprada ainda. A LOJA fica no canto de cima, ao lado do seu nível.</p>
             ))}
+          {/* versão 3.1: as molduras dos desafios (as que faltam são só a silhueta) */}
+          {tab === 'desafios' && (
+            <div className="op-grid is-one-row" role="radiogroup" aria-label="Moldura de desafio">
+              {CHALLENGE_FRAMES.map((f) => {
+                const open = p.challengeFrames.includes(f.level);
+                const on = p.equippedFrameLevel === f.level;
+                return (
+                  <button
+                    key={f.level}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    aria-label={open ? f.name : 'Moldura secreta: vença um desafio'}
+                    disabled={!open}
+                    className={`op-frame ${on ? 'is-on' : ''} ${open ? '' : 'is-locked'}`}
+                    onClick={() => equip(f.level)}
+                  >
+                    {open ? (
+                      <OnlineAvatar face={face} frame={f.level} size={52} badge={false} />
+                    ) : (
+                      <span className="op-secret" aria-hidden="true">
+                        ?
+                      </span>
+                    )}
+                    <span className="op-frame-name font-pixel">{open ? f.name : 'DESAFIO'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {tab === 'pedras' && (
             <div className="op-grid is-tiles" role="radiogroup" aria-label="Pedras">
               {[{ id: null, name: 'Padrão (das opções)' }, ...TILE_SKINS.filter((t) => p.ownedItems.includes(`pedra:${t.id}`))].map((t) => {

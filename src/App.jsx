@@ -877,7 +877,7 @@ export default function App() {
       if (ev.type !== 'duelEnd' || ev.tutorial) continue;
       const st = latestState.current;
       const won = ev.winner === 'player';
-      claimReward(`campanha:${st.seed ?? 'x'}:${st.run?.match ?? 0}:${ev.seq}:${st.rivalId ?? ''}:${won ? 'v' : 'd'}`, campaignReward({ won, boss: Boolean(ev.boss), runWon: Boolean(ev.runWon) }), { won });
+      claimReward(`campanha:${st.seed ?? 'x'}:${st.run?.match ?? 0}:${ev.seq}:${st.rivalId ?? ''}:${won ? 'v' : 'd'}`, campaignReward({ won, boss: Boolean(ev.boss), runWon: Boolean(ev.runWon), mode: modeOf(st.mode).id }), { won });
     }
     trackStatsEvents(fresh, latestState.current);
     // Patch 0.9.2: os números desta tentativa (lousa do fim)

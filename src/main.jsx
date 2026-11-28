@@ -16,6 +16,7 @@ import { installHudVolume } from './components/art/hudVolume.js';
 import { installNovoVolume } from './components/art/novoVolume.js';
 import { installMenuVolume } from './components/art/menuVolume.js';
 import { installOnlineArt } from './components/art/onlineArt.js';
+import { watchChallengeFrames } from './pvp/onlineProfile.js';
 import { loadNovoBack } from './components/art/novoBacks.js';
 import { preloadCast } from './components/art/castHD.js';
 
@@ -27,6 +28,8 @@ installHudVolume();
 installNovoVolume();
 installMenuVolume();
 installOnlineArt();
+// versão 3.1: as molduras dos desafios vencidos entram na conta (e as próximas, na hora)
+watchChallengeFrames();
 registerServiceWorker();
 // versão 2.46: os personagens em volume chegam em segundo plano (enquanto isso, o desenho antigo)
 preloadCast();
