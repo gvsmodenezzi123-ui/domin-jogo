@@ -172,6 +172,17 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 3.8.0: a foto do perfil na mesa
+
+- A foto do perfil ficou com mais qualidade (192×192, lisa) e vai para a mesa online numa cópia
+  de 96×96 (pvp/profilePhoto.js): os outros veem a sua foto no saguão, nas cadeiras, no
+  resultado e no duelo. Acabou o personagem sorteado.
+- Quem tem foto escolhe o que usar, FOTO ou PERSONAGEM: no PERFIL e, na sala de espera, na
+  miniatura USAR do lado do seu retrato (só você vê essa escolha). Dos outros, aparece a foto ou,
+  sem foto, o personagem.
+- Rede: `profile.photo` no HELLO (roda e duelo) e `photo` no T_SEAT (protocolo segue o 5, campos
+  a mais); o espelho da mesa não leva fotos, elas ficam do saguão (table/SeatFace.jsx).
+
 ### 3.7.1: o seu nível na sala de espera
 
 - Na sala de espera da roda, o seu retrato (VOCÊ) agora também mostra o quadradinho do nível
