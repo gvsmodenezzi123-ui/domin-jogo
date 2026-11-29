@@ -13,7 +13,7 @@ import { formatTableId, tablePeerId } from './tableProtocol.js';
 import { createRoamingTable } from './tableRoaming.js';
 import { claimMatchReward, myNetProfile, tableFace, updateOnlineProfile } from '../pvp/onlineProfile.js';
 import { getNetPhoto, setPhotoUse, usePhotoUse, useRawPhoto } from '../pvp/profilePhoto.js';
-import { SeatPhotoContext } from './SeatFace.jsx';
+import { SeatPhotoContext } from './seatPhotos.js';
 import { betTableOf } from '../engine/onlineProgression.js';
 
 const FACE_KEY = 'buxaria:mesa:face';

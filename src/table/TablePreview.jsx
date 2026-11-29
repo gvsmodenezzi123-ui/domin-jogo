@@ -9,7 +9,7 @@ import { EMOTE_MS, botReactions, emoteReady, pushEmote } from './emotes.js';
 import { botProfile } from '../engine/onlineProgression.js';
 import { getOnlineProfile, npcFace } from '../pvp/onlineProfile.js';
 import { setPhotoUse, usePhoto, usePhotoUse, useRawPhoto } from '../pvp/profilePhoto.js';
-import { SeatPhotoContext } from './SeatFace.jsx';
+import { SeatPhotoContext } from './seatPhotos.js';
 
 /** Quem senta nas cadeiras de bot da mesa local (versão 2.51: com nível e moldura, sem prêmio). */
 const BOTS = Object.freeze(
