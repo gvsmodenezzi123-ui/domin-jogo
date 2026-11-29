@@ -172,6 +172,13 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 3.7.0: o código de resgate
+
+- CONFIGURAÇÕES → CÓDIGO DE RESGATE (pvp/redeemCodes.js; no jogo só o hash do código). Cada um
+  vale uma vez por aparelho (buxaria:resgates); maiúsculas, acentos e espaços não importam.
+  BALNEÁRIO: nível 50, todas as molduras (nível, loja e desafios) e todas as pedras da loja.
+  DELGADO: +5000 moedas.
+
 ### 3.6.0: o selo do nível por faixa
 
 - O quadradinho do nível (sala de espera e onde mais aparece) muda com a faixa: 10–19 ouro com o
