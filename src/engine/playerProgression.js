@@ -94,7 +94,13 @@ export const CHALLENGE_SKINS = Object.freeze([
 export const CHALLENGE_SKIN_IDS = Object.freeze(CHALLENGE_SKINS.map((t) => t.id));
 export const skinsForChallenges = (done) => CHALLENGE_SKINS.filter((t) => (done ?? []).includes(t.challenge)).map((t) => t.id);
 export const framesForChallenges = (done) => CHALLENGE_FRAMES.filter((f) => (done ?? []).includes(f.challenge)).map((f) => f.level);
-const ALL_FRAMES = Object.freeze([...FRAMES, ...SHOP_FRAMES, ...CHALLENGE_FRAMES]);
+/**
+ * Versão 4.1: a moldura do criador do jogo (dourada, com fogo, a coroa flutuando e as asas que
+ * abrem). Não se compra nem se ganha: só pelo painel dev. Fica na conta em `specialFrames`.
+ */
+export const CREATOR_FRAMES = Object.freeze([{ level: 301, id: 'criador', name: 'Moldura do Criador', dynamic: true }]);
+export const CREATOR_FRAME_IDS = Object.freeze(CREATOR_FRAMES.map((f) => f.level));
+const ALL_FRAMES = Object.freeze([...FRAMES, ...SHOP_FRAMES, ...CHALLENGE_FRAMES, ...CREATOR_FRAMES]);
 
 /** A moldura de um nível (ou da vendinha, 101 a 105); 0 = sem moldura. */
 export const frameOf = (level) => ALL_FRAMES.find((f) => f.level === level) ?? null;
@@ -167,7 +173,9 @@ export function sanitizeOnlineProfile(raw) {
   const ownedItems = Array.isArray(p.ownedItems) ? [...new Set(p.ownedItems.filter((id) => SHOP_IDS.has(id)))] : [];
   // versão 3.1: as dos desafios vencidos
   const challengeFrames = Array.isArray(p.challengeFrames) ? CHALLENGE_FRAME_IDS.filter((f) => p.challengeFrames.includes(f)) : [];
-  const ownsFrame = (f) => unlockedFrames.includes(f) || challengeFrames.includes(f) || (SHOP_FRAME_IDS.includes(f) && ownedItems.includes(`moldura:${f}`));
+  // versão 4.1: a do criador (só pelo painel dev)
+  const specialFrames = Array.isArray(p.specialFrames) ? CREATOR_FRAME_IDS.filter((f) => p.specialFrames.includes(f)) : [];
+  const ownsFrame = (f) => unlockedFrames.includes(f) || challengeFrames.includes(f) || specialFrames.includes(f) || (SHOP_FRAME_IDS.includes(f) && ownedItems.includes(`moldura:${f}`));
   const equipped = ownsFrame(p.equippedFrameLevel) ? p.equippedFrameLevel : 0;
   // versão 3.4: as Peças Pretas e Prateadas também se equipam aqui (quem confere se já abriram é
   // o pvp/OnlineSkin.jsx, que lê a campanha)
@@ -176,7 +184,7 @@ export function sanitizeOnlineProfile(raw) {
   const skin =
     BASE_SKINS.includes(p.equippedTileSkin) || (TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`)) || challengeSkins.includes(p.equippedTileSkin) ? p.equippedTileSkin : null;
   const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
-  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames, challengeSkins };
+  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames, challengeSkins, specialFrames };
 }
 
 export function loadOnlineProfile() {

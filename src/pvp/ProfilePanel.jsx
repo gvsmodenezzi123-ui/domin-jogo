@@ -84,7 +84,7 @@ export default function ProfilePanel({ onClose, onTap }) {
   const tilePage = tileList.slice(tileP * 6, tileP * 6 + 6);
   // versão 4.0: nível, loja e desafio juntos; da loja só as compradas (sem spoiler da vitrine)
   const [frameAt, setFrameAt] = useState(0);
-  const frameList = ALL_FRAME_LIST.filter((f) => f.source !== 'loja' || ownsFrame(p, f));
+  const frameList = ALL_FRAME_LIST.filter((f) => (f.source !== 'loja' && !f.hidden) || ownsFrame(p, f));
   const framePages = Math.max(1, Math.ceil(frameList.length / FRAMES_PER_PAGE));
   const frameP = Math.min(frameAt, framePages - 1);
   const framePage = frameList.slice(frameP * FRAMES_PER_PAGE, frameP * FRAMES_PER_PAGE + FRAMES_PER_PAGE);
@@ -212,7 +212,7 @@ export default function ProfilePanel({ onClose, onTap }) {
                   >
                     {/* a que ainda não abriu é só a silhueta (sem spoiler) */}
                     {open ? (
-                      <OnlineAvatar face={face} photo={photo} frame={f.level} size={52} badge={false} />
+                      <OnlineAvatar frame={f.level} size={52} badge={false} empty />
                     ) : (
                       <span className="op-secret" aria-hidden="true">
                         ?

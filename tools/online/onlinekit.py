@@ -938,7 +938,8 @@ def main():
     # versão 3.1: as molduras saem do framekit.py (cada uma com a sua silhueta)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import framekit
-    frames = [(lv, fn(Tex)) for lv, fn in framekit.FRAMES + framekit.SHOP_FRAMES + framekit.CHALLENGE_FRAMES]
+    frames = [(lv, fn(Tex)) for lv, fn in framekit.FRAMES + framekit.SHOP_FRAMES + framekit.CHALLENGE_FRAMES + framekit.CREATOR_FRAMES]
+    parts = framekit.criador_parts(Tex)
     chips = [(k, chip(*v)) for k, v in CHIPS.items()]
     c, b = coin(), badge()
     lines = [
@@ -947,6 +948,8 @@ def main():
         'export const FRAME_PX = {',
     ]
     lines += [f"  {lv}: '{url(t)}'," for lv, t in frames]
+    lines += ['};', '/** Versão 4.1: as peças do efeito da Moldura do Criador (coroa, asa e labareda). */', 'export const CREATOR_PX = {']
+    lines += [f"  {k}: '{url(t)}'," for k, t in parts.items()]
     lines += ['};', '/** As fichas da aposta (16×16). */', 'export const CHIP_PX = {']
     lines += [f"  {k}: '{url(t)}'," for k, t in chips]
     lines += ['};', '/** As gravuras dos cartazes dos modos (92×56, papel transparente). */', f"export const MODE_ART_PX = {{ duelo: '{url(art_duelo())}', roda: '{url(art_roda())}' }};"]
@@ -956,10 +959,12 @@ def main():
     print('ok', OUT, os.path.getsize(OUT))
     if len(sys.argv) > 1:
         sc = 8
-        sheet = Image.new("RGBA", ((S + 4) * 5 * sc, ((S + 4) * 4 + 20) * sc), hx('3a3020'))
+        sheet = Image.new("RGBA", ((S + 4) * 5 * sc, ((S + 4) * 6 + 20) * sc), hx('3a3020'))
         for i, (lv, tx) in enumerate(frames):
             sheet.alpha_composite(tx.im.resize((S * sc, S * sc), Image.NEAREST), ((i % 5) * (S + 4) * sc, (i // 5) * (S + 4) * sc))
-        y0 = (S + 4) * 4 * sc
+        for i, (k, tx) in enumerate(parts.items()):
+            sheet.alpha_composite(tx.im.resize((tx.w * sc, tx.h * sc), Image.NEAREST), ((i + 1) * (S + 4) * sc, 5 * (S + 4) * sc))
+        y0 = (S + 4) * 6 * sc
         for i, (k, tx) in enumerate(chips):
             sheet.alpha_composite(tx.im.resize((16 * sc, 16 * sc), Image.NEAREST), (i * 18 * sc, y0))
         sheet.alpha_composite(c.im.resize((9 * sc, 9 * sc), Image.NEAREST), (5 * 18 * sc, y0))

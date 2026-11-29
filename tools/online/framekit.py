@@ -927,6 +927,133 @@ def luar(Tex):
     return t
 
 
+# ------------------------------------------------------------------------------------------
+# versão 4.1: a Moldura do Criador (só pelo painel dev). Ouro maciço em três faixas, a beirada de
+# fora recortada em labaredas de ouro (a silhueta), um rubi lapidado no meio de cada lado e uma
+# roseta de ouro com rubi grande em cada canto. O fogo, a coroa e as asas são o efeito (CSS), com
+# os desenhos de criador_parts().
+GOLD = ['5a3204', '8a5a0c', 'c88a20', 'f0b64a', 'ffe08a', 'fffbe0']
+
+
+def criador(Tex):
+    t = Tex(S, S)
+    g = [hx(c) for c in GOLD]
+    ruby = [hx('5a0410'), hx('a0101e'), hx('e8303a'), hx('ff9aa0')]
+    ink = hx('2a1402')
+    # as labaredas da beirada de fora (altura da ponta em cada t)
+    lick = [0, 2, 1, 0, 1, 2, 0, 1]
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            # a roseta: o anel de ouro e o rubi grande no meio
+            r2 = (cx - 3) ** 2 + (cy - 3) ** 2
+            if r2 <= 2.3:
+                if (cx, cy) == (2, 2):
+                    return ruby[3]
+                return ruby[2] if cx + cy <= 6 else ruby[1]
+            if r2 <= 5.2:
+                return ruby[0] if r2 > 4.2 and cx + cy > 6 else g[1]
+            if r2 <= 10.5:
+                # as pétalas da roseta (dentes)
+                k = int((math.atan2(cy - 3, cx - 3) + math.pi) / (math.pi / 4))
+                return (g[4] if cx + cy < 6 else g[3]) if k % 2 == 0 else g[2]
+            if d >= 5:
+                return ink if d == 6 else g[2]
+            return None
+        if d < 2 - lick[t]:
+            return None
+        # a ponta da labareda de ouro e a borda de dentro
+        if d < 2:
+            return g[5] if d == 2 - lick[t] else g[4]
+        if d == 6:
+            return ink
+        # o rubi no meio do lado (a cada 8, no t 3 e 4)
+        if t in (3, 4) and 3 <= d <= 4:
+            return ruby[3] if (t == 3 and d == 3) else ruby[2] if d == 3 else ruby[1]
+        if t in (2, 5) and 3 <= d <= 4:
+            return g[0]
+        if d == 2:
+            return shade(g, side, 4)
+        if d == 5:
+            return shade(g, side, 1)
+        # o friso gravado no meio
+        return shade(g, side, 3 if (t + d) % 4 else 2)
+
+    paint(t, f)
+    return t
+
+
+def criador_parts(Tex):
+    """a coroa (17×10), a asa da esquerda (18×13) e a labareda (5×8, duas fases lado a lado)."""
+    g = [hx(c) for c in GOLD]
+    ruby, sap, em = hx('e8303a'), hx('3a9aff'), hx('40e070')
+    ink = hx('2a1402')
+    # a coroa: três pontas (a do meio mais alta, com a bola), o aro com as pedras
+    crows = [
+        '........o........',
+        '.o.....oHo.....o.',
+        'oHo....yHy....oHo',
+        'yHy...yHHHy...yHy',
+        'yHHy.yHHrHHy.yHHy',
+        'yHHHyHHHHHHHyHHHy',
+        'oooooooooooooooo.',
+        'yHmsmmHmrmHmmemHy',
+        'ymmsmmmmrmmmmemmy',
+        'ddddddddddddddddd',
+    ]
+    crows[6] = 'ooooooooooooooooo'
+    cpal = {'o': g[5], 'H': g[4], 'y': g[3], 'm': g[2], 'd': g[1], 'r': ruby, 's': sap, 'e': em}
+    crown = Tex(17, len(crows))
+    for y, row in enumerate(crows):
+        for x, ch in enumerate(row):
+            if ch in cpal:
+                crown.set(x, y, cpal[ch])
+    crown.set(8, 4, hx('ffffff'))
+
+    # a asa da esquerda (o ombro à direita, as penas caindo para fora); a da direita é o espelho
+    rows = [
+        '..............ddd.',
+        '...........ddHHHd.',
+        '........dddHHwwwd.',
+        '......ddHHwwwwwwd.',
+        '....ddHwwwwwwwwmd.',
+        '..ddHwwwmwwwmwwmd.',
+        '.dHwwmwwmwwwmwmmd.',
+        'dHwmwwmwwmwwmmmd..',
+        'dwmdwmdwmdwmmmd...',
+        '.dmddmddwmdmmd....',
+        '..d.dmd.dmdmd.....',
+        '....d.d..dmd......',
+        '.........d.d......',
+    ]
+    wpal = {'H': g[5], 'w': g[4], 'm': g[2], 'd': g[1]}
+    wing = Tex(18, len(rows))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in wpal:
+                wing.set(x, y, wpal[ch])
+
+    flame = Tex(10, 8)
+    shapes = [
+        ['..y..', '..y..', '.yoy.', '.yoy.', 'yoroy', 'yorry', 'yorry', '.yry.'],
+        ['...y.', '..y..', '.yy..', '.yoy.', 'yoory', 'yorry', 'yorry', '.yry.'],
+    ]
+    pal = {'y': hx('ffe08a'), 'o': hx('ff9a20'), 'r': hx('e8401a')}
+    for i, sh in enumerate(shapes):
+        for y, row in enumerate(sh):
+            for x, ch in enumerate(row):
+                if ch != '.':
+                    flame.set(i * 5 + x, y, pal[ch])
+    wingr = Tex(wing.w, wing.h)
+    for y in range(wing.h):
+        for x in range(wing.w):
+            c = wing.get(x, y)
+            if c[3]:
+                wingr.set(wing.w - 1 - x, y, c)
+    return {'crown': crown, 'wing': wing, 'wingr': wingr, 'flame': flame}
+
+
 FRAMES = [(5, madeira), (10, latao), (15, copo), (20, ficha), (25, fumaca), (30, chumbo), (35, bicheiro), (40, neon), (45, obsidiana), (50, coroa)]
 SHOP_FRAMES = [(101, tampinhas), (102, azulejo), (103, saojoao), (104, carnaval), (105, diamante), (106, sinuca), (107, calcadao), (108, cordel), (109, piscapisca), (110, vitral)]
 CHALLENGE_FRAMES = [(201, osso), (202, bebada), (203, sangue), (204, leilao), (205, luar)]
+CREATOR_FRAMES = [(301, criador)]

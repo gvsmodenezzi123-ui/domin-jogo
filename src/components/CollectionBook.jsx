@@ -22,8 +22,7 @@ import { challengeOf } from '../data/meta.js';
 import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../engine/meta.js';
 import { OnlineAvatar } from '../pvp/OnlineAvatar.jsx';
 import { ALL_FRAME_LIST, frameCaption, frameHow, ownsFrame } from '../pvp/frameCatalog.js';
-import { npcFace, useOnlineProfile } from '../pvp/onlineProfile.js';
-import { usePhoto } from '../pvp/profilePhoto.js';
+import { useOnlineProfile } from '../pvp/onlineProfile.js';
 
 /** Versão 4.0: as pedras de aparência (as de base, as dos desafios e as da loja) no álbum. */
 const SKIN_LIST = Object.freeze([
@@ -51,7 +50,7 @@ const TABS = [
   { id: 'relics', label: 'TALISMÃS', one: 'TALISMÃ', ids: RELIC_IDS },
   { id: 'tiles', label: 'APRIMORADAS', one: 'APRIMORADA', ids: ENHANCEMENT_IDS },
   { id: 'rivals', label: 'RIVAIS', one: 'RIVAL', ids: RIVAL_IDS },
-  { id: 'frames', label: 'MOLDURAS', one: 'MOLDURA', ids: ALL_FRAME_LIST.map((f) => f.level) },
+  { id: 'frames', label: 'MOLDURAS', one: 'MOLDURA', ids: ALL_FRAME_LIST.filter((f) => !f.hidden).map((f) => f.level) },
   { id: 'skins', label: 'PEDRAS', one: 'PEDRA', ids: SKIN_LIST.map((t) => t.id) },
 ];
 
@@ -85,13 +84,13 @@ const SIZES = {
 };
 
 /** O que o álbum mostra de cada item: ícone do nicho, ícone grande da ficha, nome, raridade e texto. */
-function entryOf(kind, id, { known, unlocked, achievement, progress, face, photo }, sizes = SIZES.stand) {
+function entryOf(kind, id, { known, unlocked, achievement, progress }, sizes = SIZES.stand) {
   if (kind === 'frames') {
     const f = FRAME_BY_ID[id];
-    // a que falta é o retrato sem moldura (sem spoiler do desenho)
+    // versão 4.1: só a moldura, sem o retrato dentro (a que falta é o quadro vazio, sem spoiler)
     return {
-      icon: <OnlineAvatar face={face} photo={photo} frame={known ? f.level : 0} size={sizes.frame[0]} badge={false} />,
-      big: <OnlineAvatar face={face} photo={photo} frame={known ? f.level : 0} size={sizes.frame[1]} badge={false} />,
+      icon: <OnlineAvatar frame={known ? f.level : 0} size={sizes.frame[0]} badge={false} empty />,
+      big: <OnlineAvatar frame={known ? f.level : 0} size={sizes.frame[1]} badge={false} empty />,
       name: known ? f.name : '???',
       rarity: null,
       text: frameHow(f, known),
@@ -225,11 +224,12 @@ function useAlbum(collection, sizes, perPage = PER_PAGE) {
   // lido uma vez ao abrir o livro (as conquistas moram no storage, fora do estado da run)
   const [achievements] = useState(() => ({ done: new Set(loadUnlockedAchievements()), progress: loadAchievementProgress() }));
   const profile = useOnlineProfile();
-  const photo = usePhoto();
-  const face = npcFace(profile.selectedNpcId);
   const black = useSyncExternalStore(subscribeMeta, isBlackTilesUnlocked, () => false);
   const silver = useSyncExternalStore(subscribeMeta, isSilverTilesUnlocked, () => false);
-  const current = TABS.find((t) => t.id === tab);
+  const tabDef = TABS.find((t) => t.id === tab);
+  // versão 4.1: a moldura do criador entra no álbum só para quem tem
+  const current =
+    tab === 'frames' ? { ...tabDef, ids: [...tabDef.ids, ...ALL_FRAME_LIST.filter((f) => f.hidden && ownsFrame(profile, f)).map((f) => f.level)] } : tabDef;
   const seen = new Set(collection[tab] ?? []);
   const ownsSkin = (id) => {
     const t = SKIN_BY_ID[id];
@@ -251,7 +251,7 @@ function useAlbum(collection, sizes, perPage = PER_PAGE) {
   const shownPage = Math.min(page, pages - 1);
   const ids = current.ids.slice(shownPage * perPage, shownPage * perPage + perPage);
   const entry = (id) =>
-    entryOf(tab, id, { known: isKnown(id), unlocked: tab === 'relics' ? unlockedRelic(id) : null, achievement: ACHIEVEMENT_BY_RELIC[id], progress: achievements.progress, face, photo }, sizes);
+    entryOf(tab, id, { known: isKnown(id), unlocked: tab === 'relics' ? unlockedRelic(id) : null, achievement: ACHIEVEMENT_BY_RELIC[id], progress: achievements.progress }, sizes);
   const turn = (step) => {
     const next = Math.max(0, Math.min(pages - 1, shownPage + step));
     if (next === shownPage) return;

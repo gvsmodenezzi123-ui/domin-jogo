@@ -6,13 +6,14 @@ import { frameClass } from './onlineProfile.js';
  * Versão 2.51: o retrato de um jogador online dentro da moldura que ele equipou (Lv 5 a 50) e,
  * para os outros, o selo do nível na ponta de cima à esquerda da foto.
  */
-export function OnlineAvatar({ face, photo = null, name = '', frame = 0, level = null, size = 64, badge = true, className = '' }) {
+export function OnlineAvatar({ face, photo = null, name = '', frame = 0, level = null, size = 64, badge = true, className = '', empty = false }) {
   return (
     // versão 3.1: nos retratos grandes, 1 pixel da moldura vale 2 px (o desenho dela aparece)
-    <span className={`online-avatar-frame ${frameClass(frame)} ${className}`} style={{ width: size, height: size, '--of-px': size >= 72 ? '2px' : '1px' }}>
+    // versão 4.1: `empty` = só a moldura, sem retrato dentro (as vitrines: perfil, coleção, loja)
+    <span className={`online-avatar-frame ${frameClass(frame)} ${empty ? 'is-empty' : ''} ${className}`} style={{ width: size, height: size, '--of-px': size >= 72 ? '2px' : '1px' }}>
       <span className="online-avatar-pic">
         {/* versão 3.3: a foto do perfil (só neste aparelho) no lugar do personagem */}
-        {photo ? <img className="online-avatar-photo" src={photo} alt="" width={size - 8} height={size - 8} draggable={false} /> : <RivalAvatar rival={{ art: face ?? 'tioZe', name }} size={size - 8} smoke={false} />}
+        {empty ? null : photo ? <img className="online-avatar-photo" src={photo} alt="" width={size - 8} height={size - 8} draggable={false} /> : <RivalAvatar rival={{ art: face ?? 'tioZe', name }} size={size - 8} smoke={false} />}
       </span>
       <FrameFx frame={frame} />
       {badge && <LevelBadge level={level} />}
@@ -50,6 +51,8 @@ const FX_PARTS = {
   203: ['p', 'p'],
   204: ['sweep', 'p', 'p'],
   205: ['star', 'star'],
+  // versão 4.1: a do criador (o fogo, a coroa e as duas asas)
+  301: ['p', 'p', 'p', 'p', 'p', 'p', 'crown', 'wing', 'wing'],
 };
 
 /**

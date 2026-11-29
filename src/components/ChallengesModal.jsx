@@ -4,8 +4,7 @@ import { loadChallenges, loadEquippedFrame, saveEquippedFrame, subscribeMeta } f
 import PagedBlocks from './PagedBlocks.jsx';
 import { CHALLENGE_FRAMES } from '../engine/playerProgression.js';
 import { OnlineAvatar } from '../pvp/OnlineAvatar.jsx';
-import { usePhoto } from '../pvp/profilePhoto.js';
-import { npcFace, updateOnlineProfile, useOnlineProfile } from '../pvp/onlineProfile.js';
+import { updateOnlineProfile, useOnlineProfile } from '../pvp/onlineProfile.js';
 import DominoTile from './DominoTile.jsx';
 import { TileSkinContext } from './tileSkin.js';
 
@@ -24,8 +23,6 @@ const frameKey = () => loadEquippedFrame() ?? '';
  */
 export default function ChallengesModal({ onPlay }) {
   const profile = useOnlineProfile();
-  const photo = usePhoto();
-  const face = npcFace(profile.selectedNpcId);
   const key = useSyncExternalStore(subscribeMeta, challengesKey, () => '|');
   const frame = useSyncExternalStore(subscribeMeta, frameKey, () => '');
   const [unlockedRaw, doneRaw] = key.split('|');
@@ -55,7 +52,7 @@ export default function ChallengesModal({ onPlay }) {
                 </span>
               </TileSkinContext.Provider>
             ) : finished && portrait ? (
-              <OnlineAvatar face={face} photo={photo} frame={portrait.level} size={42} badge={false} className="challenge-portrait" />
+              <OnlineAvatar frame={portrait.level} size={42} badge={false} className="challenge-portrait" empty />
             ) : (
               <span className={`challenge-frame ${handFrame ? `frame-${challenge.frame}` : ''} ${finished ? '' : 'is-dim'}`} aria-hidden="true">
                 {open ? '♠' : '?'}

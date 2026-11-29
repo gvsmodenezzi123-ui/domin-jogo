@@ -1,4 +1,4 @@
-import { MAX_LEVEL } from '../engine/playerProgression.js';
+import { CREATOR_FRAME_IDS, MAX_LEVEL } from '../engine/playerProgression.js';
 import { updateOnlineProfile, useOnlineProfile } from '../pvp/onlineProfile.js';
 import { useState } from 'react';
 import { ENHANCEMENTS, ENHANCEMENT_IDS } from '../data/enhancedTiles.js';
@@ -56,6 +56,13 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
     updateOnlineProfile({ level, xp: 0 });
     setLevelDraft(String(level));
   };
+  const creatorOwned = (account.specialFrames ?? []).includes(CREATOR_FRAME_IDS[0]);
+  const toggleCreator = () =>
+    updateOnlineProfile(
+      creatorOwned
+        ? { specialFrames: [], equippedFrameLevel: account.equippedFrameLevel === CREATOR_FRAME_IDS[0] ? 0 : account.equippedFrameLevel }
+        : { specialFrames: [...CREATOR_FRAME_IDS], equippedFrameLevel: CREATOR_FRAME_IDS[0] },
+    );
   const setCoins = (n) => {
     const coins = Math.min(9999999, Math.max(0, Math.floor(Number.isFinite(n) ? n : account.coins)));
     updateOnlineProfile({ coins });
@@ -304,6 +311,13 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
                   {n}
                 </button>
               ))}
+            </div>
+            {/* versão 4.1: a Moldura do Criador só sai daqui */}
+            <span className="dev-label mt-2 block">MOLDURA DO CRIADOR</span>
+            <div className="dev-stepper">
+              <button type="button" className="btn-pixel btn-mini" aria-pressed={creatorOwned} onClick={toggleCreator}>
+                {creatorOwned ? 'TIRAR DA CONTA' : 'DAR E EQUIPAR'}
+              </button>
             </div>
           </div>
         </section>
