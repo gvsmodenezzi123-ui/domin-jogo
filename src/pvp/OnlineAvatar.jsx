@@ -15,11 +15,7 @@ export function OnlineAvatar({ face, photo = null, name = '', frame = 0, level =
         {photo ? <img className="online-avatar-photo" src={photo} alt="" width={size - 8} height={size - 8} draggable={false} /> : <RivalAvatar rival={{ art: face ?? 'tioZe', name }} size={size - 8} smoke={false} />}
       </span>
       <FrameFx frame={frame} />
-      {badge && level != null && (
-        <span className="avatar-level-badge-tl font-pixel" aria-label={`nível ${level}`}>
-          {level}
-        </span>
-      )}
+      {badge && <LevelBadge level={level} />}
     </span>
   );
 }
@@ -75,12 +71,31 @@ export function FrameFx({ frame }) {
   );
 }
 
+/**
+ * Versão 3.6: o selo do nível muda com a faixa: 10–19 ouro (o reflexo da pedra de ouro), 20–29
+ * rubi aceso, 30–39 prata com faíscas, 40–49 preto com o número vermelho e faíscas vermelhas, 50
+ * arco-íris com uma chaminha que troca de cor junto.
+ */
+const tierOf = (level) => (level >= 50 ? 'arco' : level >= 40 ? 'preto' : level >= 30 ? 'prata' : level >= 20 ? 'rubi' : level >= 10 ? 'ouro' : null);
+const TIER_SPARKS = { prata: 2, preto: 2, arco: 0 };
+
 /** O selo do nível sozinho (para pôr num retrato que já existe). */
 export function LevelBadge({ level }) {
   if (level == null) return null;
+  const tier = tierOf(level);
   return (
-    <span className="avatar-level-badge-tl font-pixel" aria-label={`nível ${level}`}>
-      {level}
+    <span className={`avatar-level-badge-tl font-pixel ${tier ? `lvt lvt-${tier}` : ''}`} aria-label={`nível ${level}`}>
+      {tier ? (
+        <>
+          {tier === 'arco' && <i className="lvt-flame" aria-hidden="true" />}
+          <span className="lvt-face">{level}</span>
+          {Array.from({ length: TIER_SPARKS[tier] ?? 0 }, (_, i) => (
+            <i key={i} className="lvt-spark" aria-hidden="true" />
+          ))}
+        </>
+      ) : (
+        level
+      )}
     </span>
   );
 }
