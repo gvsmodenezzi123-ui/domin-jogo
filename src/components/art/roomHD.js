@@ -21,6 +21,12 @@ const LOADERS = {
   landcalcada: () => import('./rooms/landcalcada.js'),
   landpraia: () => import('./rooms/landpraia.js'),
   landpraca: () => import('./rooms/landpraca.js'),
+  // versão 4.0: os mapas novos
+  landfeira: () => import('./rooms/landfeira.js'),
+  landquintal: () => import('./rooms/landquintal.js'),
+  landconves: () => import('./rooms/landconves.js'),
+  landrodoviaria: () => import('./rooms/landrodoviaria.js'),
+  landarraial: () => import('./rooms/landarraial.js'),
 };
 
 /** As salas que têm a versão em volume. */

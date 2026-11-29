@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { DAY_ROOMS, LAND_ROOMS, LAND_ROOM_IDS, paintLandRoom, roomFx } from '../art/landRooms.js';
+import { DAY_ROOMS, LAND_ROOMS, LAND_ROOM_IDS, STILL_LIT_ROOMS, paintLandRoom, roomFx } from '../art/landRooms.js';
 import { CANDLE_SIZE, FLAME_FRAMES, FLAME_SIZE, candleWick, paintCandle, paintFlameStrip } from '../art/candleArt.js';
 import { landCandleSpots, landCorners } from '../seatGeometry.js';
 import { candleCorners, paintApron, paintTablePlane } from '../art/tablePixels.js';
-import { DEFAULT_MAP, MAP_IDS, TABLE_MAPS, mapOf, mapTable, mapUnlocked } from '../../data/tableMaps.js';
+import { DEFAULT_MAP, MAP_IDS, TABLE_MAPS, mapForBet, mapOf, mapTable, mapUnlocked } from '../../data/tableMaps.js';
+import { hasRoomHD } from '../art/roomHD.js';
+import { TABLE_KINDS } from '../art/tableKinds.js';
+import { TRACKS } from '../../engine/audioSynth.js';
 import { REGIONS } from '../../data/campaign.js';
 import { sanitizeTableConfig } from '../../table/tableProtocol.js';
 
@@ -42,7 +45,7 @@ describe('versão 2.13: a sala de cada região', () => {
 
   it('o shader de cada sala acende fontes dentro da tela (as velas só na mesa das velas)', () => {
     // versão 2.30: as salas de dia não têm lâmpada nem velas: quem acende é o sol
-    for (const id of LAND_ROOM_IDS.filter((r) => !DAY_ROOMS.includes(r))) {
+    for (const id of LAND_ROOM_IDS.filter((r) => !DAY_ROOMS.includes(r) && !STILL_LIT_ROOMS.includes(r))) {
       for (const candles of [false, true]) {
         const fx = roomFx(id, 422, 195, { candles });
         expect(fx.lights.length).toBeGreaterThan(0);
@@ -109,7 +112,8 @@ describe('versão 2.13: as velas no canto do aro', () => {
 describe('versão 2.13: a sala das mesas online', () => {
   it('as salas, cada uma com a sua trilha; a do Dono da Noite é secreta e acende as velas', () => {
     // versão 2.30: mais os três cenários de dia, depois das quatro de 2.13
-    expect(MAP_IDS).toEqual(['boteco', 'sinuca', 'bicho', 'noite', 'calcada', 'praia', 'praca']);
+    // versão 4.0: e os cinco mapas novos no fim
+    expect(MAP_IDS).toEqual(['boteco', 'sinuca', 'bicho', 'noite', 'calcada', 'praia', 'praca', 'feira', 'quintal', 'conves', 'rodoviaria', 'arraial']);
     expect(DEFAULT_MAP).toBe('boteco');
     expect(new Set(TABLE_MAPS.map((m) => m.music)).size).toBe(TABLE_MAPS.length);
     expect(mapOf('nada').id).toBe('boteco');
@@ -128,5 +132,30 @@ describe('versão 2.13: a sala das mesas online', () => {
     expect(sanitizeTableConfig({}).map).toBe('boteco');
     expect(sanitizeTableConfig({ map: 'bicho' }).map).toBe('bicho');
     expect(sanitizeTableConfig({ map: 'marte' }).map).toBe('boteco');
+  });
+});
+
+describe('versão 4.0: os mapas novos', () => {
+  it('dois de todo mundo; três só nas mesas apostadas altas', () => {
+    for (const id of ['feira', 'quintal']) expect(mapUnlocked(mapOf(id), { rivals: [] }, 0)).toBe(true);
+    expect(mapUnlocked(mapOf('conves'), { rivals: [] }, 50)).toBe(false);
+    expect(mapUnlocked(mapOf('conves'), { rivals: [] }, 100)).toBe(true);
+    expect(mapUnlocked(mapOf('rodoviaria'), { rivals: [] }, 100)).toBe(false);
+    expect(mapUnlocked(mapOf('rodoviaria'), { rivals: [] }, 500)).toBe(true);
+    expect(mapUnlocked(mapOf('arraial'), { rivals: [] }, 500)).toBe(false);
+    expect(mapUnlocked(mapOf('arraial'), { rivals: [] }, 1000)).toBe(true);
+    expect(mapForBet('arraial', 100)).toBe('boteco');
+    expect(mapForBet('feira', 0)).toBe('feira');
+    expect(sanitizeTableConfig({ map: 'rodoviaria', bet: 10 }).map).toBe('boteco');
+    expect(sanitizeTableConfig({ map: 'rodoviaria', bet: 500 }).map).toBe('rodoviaria');
+  });
+  it('cada mapa com a sua sala em volume, a sua mesa e a sua trilha', () => {
+    for (const id of ['feira', 'quintal', 'conves', 'rodoviaria', 'arraial']) {
+      const m = mapOf(id);
+      expect(hasRoomHD(m.room)).toBe(true);
+      expect(TABLE_KINDS).toContain(m.table);
+      expect(TRACKS[m.music]).toBeTruthy();
+      expect(paintLandRoom(m.room, 60, 30).data.length).toBe(60 * 30 * 4);
+    }
   });
 });

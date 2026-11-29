@@ -98,18 +98,18 @@ const SETUP_ROWS = [
 ];
 
 /** A sala que ainda não abriu para você (a secreta, antes de ver o Dono da Noite). */
-const lockedMap = (key, v, collection) => key === 'map' && !mapUnlocked(mapOf(v), collection);
+const lockedMap = (key, v, collection, bet = 0) => key === 'map' && !mapUnlocked(mapOf(v), collection, bet);
 
 /**
  * Os botões de uma linha da configuração. Versão 2.30: a sala vira ◀ SALA ▶ (com os cenários de
  * dia são sete e não cabem lado a lado); as setas pulam a sala que ainda não abriu.
  */
-function choicesOf(row, value, collection) {
+function choicesOf(row, value, collection, bet = 0) {
   if (row.key !== 'map') return row.options.map((v) => ({ key: v, v, text: lockedMap(row.key, v, collection) ? '???' : row.show(v), radio: true, locked: lockedMap(row.key, v, collection) }));
   return [
-    { key: 'prev', v: stepMap(value, -1, collection), text: '◀', aria: 'Sala anterior' },
+    { key: 'prev', v: stepMap(value, -1, collection, bet), text: '◀', aria: 'Sala anterior' },
     { key: 'cur', v: value, text: row.show(value), radio: true, wide: true },
-    { key: 'next', v: stepMap(value, 1, collection), text: '▶', aria: 'Próxima sala' },
+    { key: 'next', v: stepMap(value, 1, collection, bet), text: '▶', aria: 'Próxima sala' },
   ];
 }
 
@@ -128,7 +128,7 @@ function RoomSetup({ room, onChange, onOpen, onBack, nameOk }) {
             {row.song && <span className="ol-song"> ♪ {row.song(room[row.key])}</span>}
           </span>
           <div className="pvp-seg" role="radiogroup" aria-label={row.label}>
-            {choicesOf(row, room[row.key], collection).map((c) => (
+            {choicesOf(row, room[row.key], collection, room.bet ?? 0).map((c) => (
               <button
                 key={c.key}
                 type="button"

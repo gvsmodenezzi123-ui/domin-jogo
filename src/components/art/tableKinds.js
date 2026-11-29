@@ -10,6 +10,18 @@
  *   tabua     a mesa de tábua do quiosque da praia, pintada de azul: as tábuas na horizontal com
  *             as frestas, o veio aparecendo onde a tinta gastou, os pregos e a moldura de tábua.
  *
+ * Versão 4.0, as dos mapas novos:
+ *   caixote     a Feira Livre: caixotes de feira virados, as ripas de pinho cru com as frestas e o
+ *               carimbo vermelho apagado.
+ *   croche      o Quintal da Vó: a toalha de crochê branca (os quadradinhos rendados e a barra de
+ *               bico) por cima da mesa de madeira.
+ *   compensado  o Convés do Gaiola: o tampo de compensado naval com as camadas na beirada, o
+ *               verniz gasto e a borda pintada de verde do barco.
+ *   formica     a Rodoviária: a fórmica vermelha da lanchonete com o friso de alumínio e o
+ *               desenho de bumerangue, a luz fria do teto.
+ *   chita       o Arraial: a toalha de chita (o vermelho com as flores grandes) presa no tampo,
+ *               a luz quente da fogueira.
+ *
  * São mesas de dia (a luz do sol, quase sem diferença do meio para as pontas, só a vinheta de
  * leve), e a da praça leva a sombra rendada da copa da árvore. A frente (a saia) no mesmo material.
  */
@@ -17,7 +29,7 @@ import { paintKit } from './botecoScene.js';
 
 const { hex, shift, rngOf, buffer, bayer } = paintKit;
 
-export const TABLE_KINDS = Object.freeze(['plastico', 'concreto', 'tabua']);
+export const TABLE_KINDS = Object.freeze(['plastico', 'concreto', 'tabua', 'caixote', 'croche', 'compensado', 'formica', 'chita']);
 
 const RAIL = 18;
 const LIP = 14;
@@ -299,7 +311,243 @@ function tabua(b, r) {
   lampLight(b, { ambient: 0.96, peak: 0.12, warm: [1, 0.98, 0.92] });
 }
 
-const PAINTERS = { plastico, concreto, tabua };
+
+// ---------------------------------------------------------------------------
+// Versão 4.0: as mesas dos mapas novos
+// ---------------------------------------------------------------------------
+
+/** A sombra da borda no tampo (a luz vem do alto). */
+function lipShadow(b, k0 = 0.07) {
+  const { w, h } = b;
+  for (let k = 0; k < 4; k += 1) {
+    const a = (4 - k) * k0;
+    b.rect(RAIL, RAIL + k, w - RAIL * 2, 1, [0, 0, 0], a * 1.3);
+    b.rect(RAIL + k, RAIL, 1, h - RAIL * 2, [0, 0, 0], a * 0.7);
+    b.rect(w - RAIL - 1 - k, RAIL, 1, h - RAIL * 2, [0, 0, 0], a * 0.7);
+  }
+}
+
+/** Uma moldura de madeira em volta (a quina escura, o alto claro), no tom `wood`. */
+function woodRim(x, y, w, h, d, side, wood, grain) {
+  const k = d / (LIP - 1);
+  let c = d === 0 ? wood.deep : k < 0.25 ? wood.lo : k < 0.45 ? (side === 'top' ? wood.hi : lerp(wood.mid, wood.hi, 0.5)) : k < 0.9 ? wood.mid : wood.lo;
+  const along = side === 'top' || side === 'bottom' ? x : y;
+  c = shift(c, Math.round(Math.sin(along * 0.31 + d * 1.7) * 3 + (grain - 0.5) * 6));
+  if (Math.abs(Math.min(y, h - 1 - y) - Math.min(x, w - 1 - x)) === 0 && d > 0) c = wood.deep;
+  return c;
+}
+
+const CRATE = { hi: hex('#f0d8a8'), mid: hex('#d4b07a'), lo: hex('#a8844e'), deep: hex('#4a3216') };
+
+function caixote(b, r) {
+  const { w, h } = b;
+  const grain = field(w, h, 2, r);
+  const knots = field(w, h, 14, r);
+  const SLAT = 16;
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const j = y * w + x;
+      const { d, side } = edgeOf(x, y, w, h);
+      let c;
+      if (d < LIP) c = woodRim(x, y, w, h, d, side, CRATE, grain[j]);
+      else if (d < RAIL) c = d - LIP === 0 ? CRATE.deep : CRATE.lo;
+      else {
+        // as ripas na horizontal, com a fresta funda entre elas (dá para ver o escuro embaixo)
+        const py = (y - RAIL) % SLAT;
+        const slat = Math.floor((y - RAIL) / SLAT);
+        const vein = Math.sin(x * 0.09 + slat * 1.7 + Math.sin(x * 0.02 + slat) * 3);
+        c = lerp(CRATE.mid, vein > 0.6 ? CRATE.lo : CRATE.hi, vein > 0.6 ? 0.3 : 0.12);
+        if (py < 2) c = py === 0 ? hex('#1e1408') : CRATE.deep;
+        else if (py === 2) c = CRATE.hi;
+        else if (py === SLAT - 1) c = CRATE.lo;
+        if (knots[j] > 0.93 && py > 3) c = lerp(c, CRATE.lo, 0.5);
+        c = shift(c, Math.round((grain[j] - 0.5) * 9));
+      }
+      b.put(x, y, clampRgb(c));
+    }
+  }
+  // os pregos das ripas e o carimbo vermelho apagado (o nome da fazenda)
+  for (let py = RAIL + 2; py < h - RAIL; py += SLAT)
+    for (const px of [RAIL + 6, w / 2, w - RAIL - 7]) {
+      b.put(Math.round(px), py + 6, hex('#2a2620'));
+      b.put(Math.round(px) - 1, py + 5, hex('#d8d4c8'), 0.7);
+    }
+  const sx = Math.round(w * 0.62);
+  const sy = Math.round(h * 0.3);
+  for (let a = 0; a < Math.PI * 2; a += 0.02) b.put(sx + Math.cos(a) * 22, sy + Math.sin(a) * 12, hex('#b8301e'), 0.35);
+  for (let a = 0; a < Math.PI * 2; a += 0.03) b.put(sx + Math.cos(a) * 18, sy + Math.sin(a) * 9, hex('#b8301e'), 0.25);
+  lipShadow(b);
+  lampLight(b, { ambient: 0.97, peak: 0.1, warm: [1, 0.97, 0.9] });
+}
+
+const LACE = { hi: hex('#ffffff'), mid: hex('#f2eee4'), lo: hex('#d8d2c2'), deep: hex('#a89e88') };
+const TEAK = { hi: hex('#c08a5a'), mid: hex('#8a5a34'), lo: hex('#6a4020'), deep: hex('#2e1a0a') };
+
+function croche(b, r) {
+  const { w, h } = b;
+  const grain = field(w, h, 2, r);
+  const CELL = 18;
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const j = y * w + x;
+      const { d, side } = edgeOf(x, y, w, h);
+      let c;
+      if (d < LIP) c = woodRim(x, y, w, h, d, side, TEAK, grain[j]);
+      else if (d < RAIL) c = d - LIP === 0 ? TEAK.deep : TEAK.lo;
+      else {
+        // o crochê: os quadradinhos (um cheio, um vazado com a florzinha) e a madeira aparecendo
+        // pelos furos
+        const di = d - RAIL;
+        const gx = (x - RAIL) % CELL;
+        const gy = (y - RAIL) % CELL;
+        const cx = Math.floor((x - RAIL) / CELL);
+        const cy = Math.floor((y - RAIL) / CELL);
+        const open = (cx + cy) % 2 === 1;
+        const line = gx < 2 || gy < 2;
+        let lace;
+        if (line) lace = true;
+        else if (!open) lace = (gx + gy) % 2 === 0 || gx === 9 || gy === 9;
+        else {
+          const ux = gx - 9.5;
+          const uy = gy - 9.5;
+          const rr = Math.hypot(ux, uy);
+          lace = (rr > 3 && rr < 4.6) || (Math.abs(ux) < 0.8 && Math.abs(uy) > 5.5) || (Math.abs(uy) < 0.8 && Math.abs(ux) > 5.5);
+        }
+        // a barra de bico na beirada (os arcos)
+        if (di < 6) lace = Math.hypot(((x - RAIL) % 8) - 4, di - 5) < 4.2 && Math.hypot(((x - RAIL) % 8) - 4, di - 5) > 2.2;
+        c = lace ? (line ? LACE.mid : LACE.hi) : lerp(LACE.lo, TEAK.mid, 0.45);
+        if (lace && (gx === 2 || gy === 2)) c = LACE.lo;
+        c = shift(c, Math.round((grain[j] - 0.5) * 6));
+      }
+      b.put(x, y, clampRgb(c));
+    }
+  }
+  lipShadow(b, 0.05);
+  lampLight(b, { ambient: 0.95, peak: 0.12, warm: [1, 0.95, 0.84] });
+}
+
+const PLY = { hi: hex('#e0b880'), mid: hex('#c0965e'), lo: hex('#94703e'), deep: hex('#3e2a12') };
+const BOAT_G = { hi: hex('#5ab8a0'), mid: hex('#2a8a74'), lo: hex('#1e6050'), deep: hex('#0e302a') };
+
+function compensado(b, r) {
+  const { w, h } = b;
+  const grain = field(w, h, 2, r);
+  const flame = field(w, h, 24, r);
+  const wear = field(w, h, 8, r);
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const j = y * w + x;
+      const { d, side } = edgeOf(x, y, w, h);
+      let c;
+      if (d < LIP) {
+        c = woodRim(x, y, w, h, d, side, BOAT_G, grain[j]);
+        if (d > 3 && d < 9 && wear[j] > 0.8) c = PLY.mid;
+      } else if (d < RAIL) {
+        // a beirada do compensado: as camadas (claro, escuro, claro)
+        const k = d - LIP;
+        c = k % 2 ? PLY.lo : PLY.hi;
+        if (k === 0) c = PLY.deep;
+      } else {
+        // a folha de cima: o veio largo em chama, o verniz manchado, as marcas de copo
+        const v = Math.sin(y * 0.55 + flame[j] * 5 + Math.sin(x * 0.012) * 2);
+        c = lerp(PLY.mid, v > 0.6 ? PLY.lo : PLY.hi, v > 0.6 ? 0.4 : 0.12);
+        if (wear[j] > 0.82) c = lerp(c, PLY.hi, 0.3);
+        c = shift(c, Math.round((grain[j] - 0.5) * 8));
+      }
+      b.put(x, y, clampRgb(c));
+    }
+  }
+  // os parafusos de latão nos cantos
+  for (const [px, py] of [
+    [RAIL + 6, RAIL + 6],
+    [w - RAIL - 7, RAIL + 6],
+    [RAIL + 6, h - RAIL - 7],
+    [w - RAIL - 7, h - RAIL - 7],
+  ]) {
+    b.rect(px - 1, py - 1, 3, 3, hex('#8a6a2a'));
+    b.put(px - 1, py - 1, hex('#f0d890'));
+  }
+  lipShadow(b);
+  lampLight(b, { ambient: 0.86, peak: 0.24, warm: [1, 0.86, 0.66] });
+}
+
+const FORMICA = { hi: hex('#f06a5a'), mid: hex('#d8382a'), lo: hex('#a82418'), deep: hex('#5a0e08') };
+const ALU = { hi: hex('#f4f6f8'), mid: hex('#c4c8cc'), lo: hex('#8a8e94'), deep: hex('#3a3e44') };
+
+function formica(b, r) {
+  const { w, h } = b;
+  const grain = field(w, h, 3, r);
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const j = y * w + x;
+      const { d, side } = edgeOf(x, y, w, h);
+      let c;
+      if (d < LIP) {
+        // o friso de alumínio canelado (as listras finas)
+        const k = d / (LIP - 1);
+        c = d === 0 ? ALU.deep : k < 0.3 ? ALU.lo : k < 0.55 ? ALU.hi : ALU.mid;
+        if (d % 3 === 0 && d > 0) c = ALU.lo;
+        if (side === 'bottom') c = lerp(c, ALU.lo, 0.2);
+      } else if (d < RAIL) c = d - LIP === 0 ? FORMICA.deep : FORMICA.lo;
+      else {
+        // a fórmica: o vermelho liso, os bumerangues e os pontinhos do desenho dos anos 60
+        c = shift(FORMICA.mid, Math.round((grain[j] - 0.5) * 4));
+        const u = (x * 0.13 + y * 0.07) % 6.3;
+        const vv = (y * 0.11 - x * 0.05 + 100) % 5.1;
+        const boom = Math.abs(Math.sin(u) * 6 - vv * 2) < 0.6 && u < 3;
+        if (boom) c = FORMICA.lo;
+        if ((x * 7 + y * 13) % 97 === 0) c = FORMICA.hi;
+        if ((x * 11 + y * 5) % 131 === 0) c = hex('#f8e0a0');
+      }
+      b.put(x, y, clampRgb(c));
+    }
+  }
+  // o reflexo comprido da luminária no tampo liso
+  for (let y = RAIL + 10; y < RAIL + 18; y += 1) b.rect(RAIL + 40, y, w - RAIL * 2 - 80, 1, hex('#ffffff'), 0.12 - (y - RAIL - 10) * 0.012);
+  lipShadow(b, 0.06);
+  lampLight(b, { ambient: 0.84, peak: 0.24, warm: [0.92, 0.98, 1.06] });
+}
+
+const CHITA = { red: hex('#d42a2a'), redD: hex('#a01818'), yellow: hex('#f4c628'), green: hex('#2a8a3a'), blue: hex('#2a5ac8'), white: hex('#f8f0dc'), pink: hex('#f06aa0') };
+
+function chita(b, r) {
+  const { w, h } = b;
+  const grain = field(w, h, 2, r);
+  // as flores: centros espalhados (grandes e pequenas)
+  const flowers = [];
+  for (let i = 0; i < Math.round((w * h) / 1300); i += 1) flowers.push([r() * w, r() * h, 8 + r() * 11, Math.floor(r() * 3)]);
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      const j = y * w + x;
+      const { d, side } = edgeOf(x, y, w, h);
+      let c;
+      if (d < LIP) c = woodRim(x, y, w, h, d, side, TEAK, grain[j]);
+      else if (d < RAIL) c = d - LIP === 0 ? TEAK.deep : TEAK.lo;
+      else {
+        c = CHITA.red;
+        // as folhinhas verdes de fundo
+        if (Math.sin(x * 0.45 + Math.sin(y * 0.3) * 2) > 0.92 && Math.sin(y * 0.5) > 0.2) c = CHITA.green;
+        for (const [fx, fy, fr, kind] of flowers) {
+          const dx = x - fx;
+          const dy = y - fy;
+          const rr = Math.hypot(dx, dy);
+          if (rr > fr) continue;
+          const petal = Math.cos(Math.atan2(dy, dx) * 6) * 0.25 + 0.75;
+          // (as flores um tanto apagadas no vermelho: as pedras é que têm de saltar na mesa)
+          if (rr < fr * 0.28) c = lerp(CHITA.yellow, CHITA.red, 0.25);
+          else if (rr < fr * petal) c = lerp(kind === 0 ? CHITA.white : kind === 1 ? CHITA.blue : CHITA.pink, CHITA.red, 0.35);
+          else if (rr < fr * petal + 1) c = CHITA.redD;
+        }
+        c = shift(c, Math.round((grain[j] - 0.5) * 8));
+      }
+      b.put(x, y, clampRgb(c));
+    }
+  }
+  lipShadow(b, 0.08);
+  lampLight(b, { ambient: 0.8, peak: 0.3, warm: [1.06, 0.86, 0.64] });
+}
+
+const PAINTERS = { plastico, concreto, tabua, caixote, croche, compensado, formica, chita };
 
 /** Pinta o tampo do material `kind` em `w` × `h` pixels da mesa. */
 export function paintTableKind(kind, { w, h, seed = 11 }) {
@@ -312,17 +560,25 @@ export function paintTableKind(kind, { w, h, seed = 11 }) {
 export function paintApronKind(kind, w, h, seed = 5) {
   const b = buffer(w, h);
   const r = rngOf(seed);
-  const tones =
-    kind === 'plastico'
-      ? [hex('#ffffff'), hex('#dcdfd8'), hex('#b8bcb4'), hex('#9a9e96'), hex('#7a7e76')]
-      : kind === 'concreto'
-        ? [PAINT_G.hi, CEMENT.hi, CEMENT.mid, CEMENT.lo, CEMENT.deep]
-        : [PAINT_B.hi, PAINT_B.mid, PAINT_B.lo, PAINT_B.deep, PAINT_B.deep];
+  const TONES = {
+    plastico: [hex('#ffffff'), hex('#dcdfd8'), hex('#b8bcb4'), hex('#9a9e96'), hex('#7a7e76')],
+    concreto: [PAINT_G.hi, CEMENT.hi, CEMENT.mid, CEMENT.lo, CEMENT.deep],
+    tabua: [PAINT_B.hi, PAINT_B.mid, PAINT_B.lo, PAINT_B.deep, PAINT_B.deep],
+    caixote: [CRATE.hi, CRATE.mid, CRATE.lo, CRATE.deep, CRATE.deep],
+    croche: [LACE.hi, LACE.mid, LACE.lo, TEAK.lo, TEAK.deep],
+    compensado: [BOAT_G.hi, BOAT_G.mid, BOAT_G.lo, BOAT_G.deep, BOAT_G.deep],
+    formica: [ALU.hi, ALU.mid, ALU.lo, FORMICA.lo, FORMICA.deep],
+    chita: [CHITA.yellow, CHITA.red, CHITA.redD, TEAK.lo, TEAK.deep],
+  };
+  const tones = TONES[kind] ?? TONES.tabua;
   for (let y = 0; y < h - 3; y += 1) {
     for (let x = 0; x < w; x += 1) {
       let c = y === 0 ? tones[0] : y === 1 ? tones[1] : y === 2 ? tones[3] : lerp(tones[2], tones[4], (y - 3) / Math.max(1, h - 6));
       if (kind === 'concreto') c = shift(c, Math.round((r() - 0.5) * 14));
-      if (kind === 'tabua' && y > 3 && Math.sin(x * 0.05 + y * 2.1) > 0.8) c = lerp(c, PAINT_B.deep, 0.4);
+      if ((kind === 'tabua' || kind === 'caixote') && y > 3 && Math.sin(x * 0.05 + y * 2.1) > 0.8) c = lerp(c, tones[3], 0.4);
+      // a barra de bico do crochê e a barra da chita caindo na frente
+      if (kind === 'croche' && y > 2 && y < 9 && Math.hypot((x % 8) - 4, y - 3) < 4) c = LACE.hi;
+      if (kind === 'chita' && y > 2 && y < 12) c = (x + y * 3) % 23 < 3 ? CHITA.yellow : (x * 3 + y) % 31 < 4 ? CHITA.white : CHITA.red;
       if (kind === 'plastico' && y === 6) c = lerp(c, tones[0], 0.4);
       b.put(x, y, clampRgb(c));
     }

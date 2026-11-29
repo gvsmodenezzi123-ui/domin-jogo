@@ -6,6 +6,7 @@ import { STREET_PAD, paintStreetBack } from '../components/art/landStreet.js';
 import { MODE_ART_PX } from '../components/art/onlinePx.js';
 import { describeRoom } from '../data/pvpRoom.js';
 import { BET_TABLES, canAffordBet, betTableOf } from '../engine/onlineProgression.js';
+import { TABLE_MAPS } from '../data/tableMaps.js';
 import { loadCollection } from '../engine/progress.js';
 import { TABLE_PREFIX } from '../table/tableProtocol.js';
 import NetBadge from './NetBadge.jsx';
@@ -90,6 +91,7 @@ function CodeInput({ prefix, value, onChange, ok, go, label }) {
 /** A aposta em fichas de giz na ardósia (a que passa do saldo fica apagada). */
 function ChalkBets({ bet, coins, onBet }) {
   const t = betTableOf(bet);
+  const exclusive = TABLE_MAPS.find((m) => m.minBet === t.amount);
   return (
     <div className="oh-bets" role="group" aria-label="Aposta da mesa">
       <div className="oh-bets-row" role="radiogroup" aria-label="Aposta">
@@ -115,6 +117,8 @@ function ChalkBets({ bet, coins, onBet }) {
       <p className="oh-bets-note">
         {t.amount === 0 ? 'AMISTOSA · SÓ XP' : `${t.name.replace('MESA ', '')} · ${t.amount} DE CADA`} · XP ×{t.xp.toFixed(1).replace('.', ',')}
       </p>
+      {/* versão 4.0: a sala que só essa aposta abre */}
+      {exclusive && <p className="oh-bets-extra">+ SALA {exclusive.label}</p>}
     </div>
   );
 }

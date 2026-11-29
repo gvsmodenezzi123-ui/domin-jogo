@@ -5,7 +5,7 @@
  * Versão 2.13: e a sala do duelo (data/tableMaps.js), com a trilha dela. A sala é opcional na
  * rede (quem tem a versão de antes manda a configuração sem ela: vira o boteco).
  */
-import { DEFAULT_MAP, MAP_IDS, mapOf } from './tableMaps.js';
+import { DEFAULT_MAP, MAP_IDS, mapForBet, mapOf } from './tableMaps.js';
 import { BET_AMOUNTS, betTableOf, sanitizeBet } from '../engine/onlineProgression.js';
 
 /** As escolhas de cada item, na ordem dos botões. */
@@ -39,7 +39,8 @@ export const ROOM_RARITY_CHANCES = Object.freeze({
 export function sanitizeRoom(room) {
   const pick = (key) => (ROOM_OPTIONS[key].includes(room?.[key]) ? room[key] : DEFAULT_ROOM[key]);
   // versão 2.51: a aposta da mesa (as moedas do perfil online; 0 = amistosa)
-  return { coins: pick('coins'), hearts: pick('hearts'), rarity: pick('rarity'), turn: pick('turn'), map: ROOM_MAPS.includes(room?.map) ? room.map : DEFAULT_MAP, bet: sanitizeBet(room?.bet) };
+  const bet = sanitizeBet(room?.bet);
+  return { coins: pick('coins'), hearts: pick('hearts'), rarity: pick('rarity'), turn: pick('turn'), map: mapForBet(ROOM_MAPS.includes(room?.map) ? room.map : DEFAULT_MAP, bet), bet };
 }
 
 /** A configuração veio inteira e válida? (a mensagem da rede; a sala pode faltar) */

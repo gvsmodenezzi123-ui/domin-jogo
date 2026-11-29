@@ -360,13 +360,13 @@ export function TableRules({ config, onChange = null, minSeats = 2, turn = true 
         </span>
         {/* versão 2.30: são sete salas com os cenários de dia: ◀ SALA ▶ (pula a que não abriu) */}
         <span className="lobby-chips lobby-step">
-          <LobbyChip on={false} disabled={ro} onClick={() => set('map', stepMap(sala.id, -1, collection))} label="Sala anterior">
+          <LobbyChip on={false} disabled={ro} onClick={() => set('map', stepMap(sala.id, -1, collection, config.bet ?? 0))} label="Sala anterior">
             ◀
           </LobbyChip>
-          <LobbyChip on disabled={ro} onClick={() => set('map', stepMap(sala.id, 1, collection))} label={`${sala.name}: ${sala.song}`}>
+          <LobbyChip on disabled={ro} onClick={() => set('map', stepMap(sala.id, 1, collection, config.bet ?? 0))} label={`${sala.name}: ${sala.song}`}>
             {sala.label}
           </LobbyChip>
-          <LobbyChip on={false} disabled={ro} onClick={() => set('map', stepMap(sala.id, 1, collection))} label="Próxima sala">
+          <LobbyChip on={false} disabled={ro} onClick={() => set('map', stepMap(sala.id, 1, collection, config.bet ?? 0))} label="Próxima sala">
             ▶
           </LobbyChip>
         </span>

@@ -32217,3 +32217,14 @@ html[data-topview] .emote-pick {
   background: #ffe9a8;
   border-color: #ffe9a8;
 }
+
+/* versão 4.0: a sala exclusiva da aposta, embaixo da nota das fichas */
+.oh-bets-extra {
+  margin-top: 2px;
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #ffd86a;
+  text-shadow: 0 0 4px rgba(255, 200, 80, 0.6);
+}

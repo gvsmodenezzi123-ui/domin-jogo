@@ -20,7 +20,7 @@
  *   T_EMOTE   (os dois)   { emote, seat? }                   versão 2.33: um emote (o anfitrião
  *                                                            repassa aos outros com a cadeira)
  */
-import { DEFAULT_MAP, MAP_IDS } from '../data/tableMaps.js';
+import { DEFAULT_MAP, MAP_IDS, mapForBet } from '../data/tableMaps.js';
 import { ROOM_ALPHABET, ROOM_LENGTH } from '../pvp/protocol.js';
 import { isEmote } from './emotes.js';
 import { BET_AMOUNTS } from '../engine/onlineProgression.js';
@@ -109,7 +109,9 @@ export const DEFAULT_TABLE_CONFIG = Object.freeze({ seats: 4, batida: 'todos', h
 export function sanitizeTableConfig(config) {
   const pick = (key) => (TABLE_OPTIONS[key].includes(config?.[key]) ? config[key] : DEFAULT_TABLE_CONFIG[key]);
   const seats = pick('seats');
-  return { seats, batida: pick('batida'), hearts: pick('hearts'), turn: pick('turn'), teams: seats === 4 && pick('teams'), scoring: pick('scoring'), map: pick('map'), bet: pick('bet') };
+  const bet = pick('bet');
+  // versão 4.0: as salas de aposta alta só valem na mesa com a aposta delas
+  return { seats, batida: pick('batida'), hearts: pick('hearts'), turn: pick('turn'), teams: seats === 4 && pick('teams'), scoring: pick('scoring'), map: mapForBet(pick('map'), bet), bet };
 }
 
 export const makeTableMessage = (type, payload = {}) => ({ type, v: TABLE_PROTOCOL, payload });

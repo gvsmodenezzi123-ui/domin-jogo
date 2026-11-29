@@ -291,6 +291,141 @@ export const TRACKS = {
     hats: '8',
     rim: [],
   },
+  // Versão 4.0: as faixas dos mapas novos.
+  // A Feira Livre: baião de manhã de feira, 124 BPM em Ré mixolídio (a sétima abaixada do
+  // sertão). A sanfona do órgão, o baixo no passo do baião (pontuada e semicolcheia), a zabumba
+  // no bumbo e no bacalhau, o triângulo no agogô e a melodia de pregão.
+  feiraBaiao: {
+    bpm: 124,
+    swing: 0.05,
+    level: 1.02,
+    style: 'rifa',
+    cutoff: 4800,
+    chords: [
+      { root: 50, ep: [60, 62, 66] }, // D7 (sem a quinta, a sanfona aberta)
+      { root: 50, ep: [60, 62, 66] }, // D7
+      { root: 48, ep: [60, 64, 67] }, // C
+      { root: 50, ep: [60, 62, 66] }, // D7
+      { root: 43, ep: [59, 62, 67] }, // G
+      { root: 48, ep: [60, 64, 67] }, // C
+      { root: 45, ep: [61, 64, 67] }, // A7
+      { root: 50, ep: [60, 62, 66] }, // D7
+    ],
+    bass: { 0: 0, 3: 7, 4: 7, 8: 0, 11: 10, 12: 7 },
+    comp: { 2: 0.1, 6: 0.1, 10: 0.12, 14: 0.08 },
+    lead: { 0: 24, 2: 26, 3: 28, 4: 31, 6: 34, 8: 31, 10: 28, 11: 26, 12: 24, 14: 22 },
+    kick: [0, 3, 8, 11],
+    snare: [4, 12],
+    bells: { 1: 'h', 2: 'l', 5: 'h', 6: 'l', 9: 'h', 10: 'l', 13: 'h', 14: 'l' },
+    hats: '8',
+    rim: [],
+  },
+  // O Quintal da Vó: choro de tarde, 100 BPM em Lá menor. O cavaquinho no piano elétrico em
+  // levada, a baixaria do sete cordas andando, a flauta no ponteado (a melodia correndo pelo
+  // acorde) e o pandeiro no ganzá.
+  quintalChoro: {
+    bpm: 100,
+    swing: 0.08,
+    level: 0.96,
+    cutoff: 4400,
+    chords: [
+      { root: 45, ep: [60, 64, 69] }, // Am
+      { root: 52, ep: [59, 62, 68] }, // E7
+      { root: 45, ep: [60, 64, 69] }, // Am
+      { root: 45, ep: [61, 64, 67] }, // A7
+      { root: 50, ep: [62, 65, 69] }, // Dm
+      { root: 45, ep: [60, 64, 69] }, // Am
+      { root: 47, ep: [59, 62, 65] }, // B°
+      { root: 52, ep: [59, 62, 68] }, // E7
+    ],
+    bass: { 0: 0, 4: 7, 6: 5, 8: 4, 10: 2, 12: 0, 14: -1 },
+    comp: { 2: 0.12, 6: 0.12, 7: 0.08, 10: 0.12, 14: 0.12 },
+    lead: { 0: [2, 12], 2: [1, 12], 4: [0, 12], 6: [2, 0], 8: [1, 12], 9: [0, 12], 10: [2, 0], 12: [0, 12], 14: [1, 12], 15: [2, 12] },
+    kick: [0, 8],
+    rim: [4, 12],
+    hats: 'shaker',
+  },
+  // O Convés do Gaiola: carimbó no entardecer do rio, 132 BPM em Sol. O curimbó (o surdo) no
+  // balanço, a guitarrada no órgão em stabs, a cuíca fazendo as vezes do sax e o maracá no
+  // ganzá; o agogô marcando a quadratura.
+  convesCarimbo: {
+    bpm: 132,
+    swing: 0.1,
+    level: 1.02,
+    style: 'samba',
+    cutoff: 4600,
+    chords: [
+      { root: 43, ep: [59, 62, 67] }, // G
+      { root: 50, ep: [60, 62, 66] }, // D7
+      { root: 43, ep: [59, 62, 67] }, // G
+      { root: 48, ep: [60, 64, 67] }, // C
+      { root: 43, ep: [59, 62, 67] }, // G
+      { root: 40, ep: [59, 64, 67] }, // Em
+      { root: 50, ep: [60, 62, 66] }, // D7
+      { root: 43, ep: [59, 62, 67] }, // G
+    ],
+    bass: { 0: 0, 3: 7, 6: 0, 8: 0, 11: 7, 14: 5 },
+    comp: { 2: 0.08, 5: 0.08, 10: 0.08, 13: 0.08 },
+    lead: { 12: 24, 14: 28, 15: 31 },
+    kick: [0, 3, 6, 8, 11, 14],
+    snare: [4, 12],
+    bells: { 0: 'h', 4: 'l', 8: 'h', 12: 'l' },
+    hats: 'shaker',
+    rim: [],
+  },
+  // A Rodoviária: bolero de madrugada, 84 BPM em Mi menor. As cordas no pad, o vibrafone no
+  // vidro (a melodia saudosa), o baixo no passo do bolero, as escovinhas e o aro na clave.
+  rodoviariaBolero: {
+    bpm: 84,
+    swing: 0,
+    level: 0.94,
+    style: 'chic',
+    cutoff: 3600,
+    chords: [
+      { root: 40, ep: [59, 62, 67] }, // Em
+      { root: 40, ep: [59, 62, 66] }, // Em(9)
+      { root: 45, ep: [60, 64, 67] }, // Am7
+      { root: 47, ep: [59, 63, 66] }, // B7
+      { root: 48, ep: [59, 64, 67] }, // Cmaj7
+      { root: 45, ep: [60, 64, 67] }, // Am7
+      { root: 47, ep: [59, 63, 66] }, // B7
+      { root: 40, ep: [59, 62, 67] }, // Em
+    ],
+    bass: { 0: 0, 6: 7, 8: 7, 12: 0 },
+    comp: { 0: 0.9 },
+    lead: { 0: [2, 12], 6: [1, 12], 8: [0, 12], 12: [1, 12], 14: [2, 12] },
+    kick: [0, 8],
+    rim: [4, 6, 12],
+    brush: [2, 6, 10, 14],
+  },
+  // O Arraial: xote de quadrilha na fogueira, 112 BPM em Lá. A sanfona do órgão no
+  // vai-e-vem do xote, o baixo longo-curto, a zabumba (bumbo e bacalhau), o triângulo
+  // corrido e a melodia de quadrilha.
+  arraialXote: {
+    bpm: 112,
+    swing: 0.12,
+    level: 1.02,
+    style: 'rifa',
+    cutoff: 4800,
+    chords: [
+      { root: 45, ep: [61, 64, 69] }, // A
+      { root: 45, ep: [61, 64, 69] }, // A
+      { root: 52, ep: [59, 62, 68] }, // E7
+      { root: 52, ep: [59, 62, 68] }, // E7
+      { root: 45, ep: [61, 64, 69] }, // A
+      { root: 50, ep: [62, 66, 69] }, // D
+      { root: 52, ep: [59, 62, 68] }, // E7
+      { root: 45, ep: [61, 64, 69] }, // A
+    ],
+    bass: { 0: 0, 6: 7, 8: 0, 14: 7 },
+    comp: { 4: 0.14, 12: 0.14 },
+    lead: { 0: 28, 2: 31, 4: 33, 6: 31, 8: 28, 10: 26, 12: 24, 14: 28 },
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    bells: { 2: 'h', 6: 'h', 10: 'h', 14: 'h' },
+    hats: '16',
+    rim: [],
+  },
   // Seu Arlindo, o Rei da Bucha (chefe da Região 1, Patch 0.9.0): "Samba da Navalha". Samba-rock
   // malandro a 136 BPM em Ré menor: baixo de serra limpo e sincopado, órgão em stabs, cuíca
   // nos contratempos, agogô alto/baixo, surdo, palma no 2 e no 4 e ganzá correndo.

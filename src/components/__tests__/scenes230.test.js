@@ -58,8 +58,12 @@ describe('versão 2.30: os cenários de dia', () => {
     expect(stepMap('boteco', 1, none)).toBe('sinuca');
     expect(stepMap('bicho', 1, none)).toBe('calcada');
     expect(stepMap('calcada', -1, none)).toBe('bicho');
-    expect(stepMap('praca', 1, none)).toBe('boteco');
-    expect(stepMap('boteco', -1, none)).toBe('praca');
+    // versão 4.0: depois da praça vêm a feira e o quintal; os de aposta alta só com a aposta
+    expect(stepMap('praca', 1, none)).toBe('feira');
+    expect(stepMap('quintal', 1, none)).toBe('boteco');
+    expect(stepMap('boteco', -1, none)).toBe('quintal');
+    expect(stepMap('quintal', 1, none, 1000)).toBe('conves');
+    expect(stepMap('arraial', 1, none, 1000)).toBe('boteco');
     expect(stepMap('bicho', 1, { rivals: ['donoDaNoite'] })).toBe('noite');
     expect(stepMap('nada', 1, none)).toBe('sinuca');
   });

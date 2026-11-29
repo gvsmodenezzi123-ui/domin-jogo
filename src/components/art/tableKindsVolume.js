@@ -11,6 +11,8 @@
  *   tabua     a mesa de tábua do quiosque: a moldura de tábuas em meia-esquadria, as tábuas
  *             deitadas um tico abauladas com as frestas, o azul gasto mostrando a madeira e os pregos.
  */
+import { paintApronKind, paintTableKind } from './tableKinds.js';
+
 const S = 2;
 
 const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -298,8 +300,27 @@ function tabua(W, H, put, seed) {
 
 const PAINTERS = { plastico, concreto, tabua };
 
+/** O buffer chapado (tableKinds.js) no dobro, pixel por pixel. */
+function doubled(b) {
+  const W = b.w * S;
+  const H = b.h * S;
+  const data = new Uint8ClampedArray(W * H * 4);
+  for (let y = 0; y < H; y += 1)
+    for (let x = 0; x < W; x += 1) {
+      const i = (y * W + x) * 4;
+      const k = (Math.floor(y / S) * b.w + Math.floor(x / S)) * 4;
+      data[i] = b.data[k];
+      data[i + 1] = b.data[k + 1];
+      data[i + 2] = b.data[k + 2];
+      data[i + 3] = b.data[k + 3] || 255;
+    }
+  return { w: W, h: H, S, data };
+}
+
 /** O tampo do material `kind` em volume: `w` × `h` px da mesa (sai no dobro). */
 export function paintTableKindVolume(kind, { w, h, seed = 11 }) {
+  // versão 4.0: as mesas dos mapas novos ainda não têm o relevo: a pintura chapada, no dobro
+  if (!PAINTERS[kind]) return doubled(paintTableKind(kind, { w, h, seed }));
   const W = w * S;
   const H = h * S;
   const data = new Uint8ClampedArray(W * H * 4);
@@ -316,6 +337,7 @@ export function paintTableKindVolume(kind, { w, h, seed = 11 }) {
 
 /** A frente da mesa (a saia) no mesmo material, em volume: `w` px da mesa, `h` de altura (sai no dobro). */
 export function paintApronKindVolume(kind, w, h, seed = 5) {
+  if (!PAINTERS[kind]) return doubled(paintApronKind(kind, w, h, seed));
   const W = w * S;
   const Hh = h * S;
   const data = new Uint8ClampedArray(W * Hh * 4);

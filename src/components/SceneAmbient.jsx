@@ -20,6 +20,10 @@ const SCENES = {
   landpraia: { sky: [6, 44], sun: ['M', 268, 16], birds: true, leaves: [['L', 92, 26, 22], ['R', 332, 32, 20]], gulls: true },
   landpraca: { sky: [4, 34], sun: ['M', 290, 10], birds: true, leaves: [['L', 34, 26, 60], ['R', 388, 30, 60]] },
   landroom: { neon: ['M', 250, 5, 66, 14, '#ffb43a'] },
+  // versão 4.0: os mapas novos com céu (os passarinhos; no quintal, as folhas da mangueira)
+  landfeira: { sky: [2, 12], birds: true },
+  landquintal: { sky: [2, 22], birds: true, leaves: [['L', 52, 20, 70]] },
+  landconves: { sky: [3, 30], birds: true },
   landsinuca: { neon: ['M', 253, 8, 108, 26, '#ff3d9e'] },
   landbicho: { neon: ['M', 252, 11, 86, 13, '#ff5a3a'] },
 };

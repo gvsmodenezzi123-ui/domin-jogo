@@ -7,7 +7,7 @@ import { createPeerTransport } from '../pvp/transport.js';
 import { useSecondsLeft } from '../pvp/useNow.js';
 import TableLobby, { TableRules } from './TableLobby.jsx';
 import TableScreen from './TableScreen.jsx';
-import { mapOf } from '../data/tableMaps.js';
+import { TABLE_MAPS, mapOf } from '../data/tableMaps.js';
 import { TABLE_FACES, tableNote } from './seats.js';
 import { formatTableId, tablePeerId } from './tableProtocol.js';
 import { createRoamingTable } from './tableRoaming.js';
@@ -15,6 +15,9 @@ import { claimMatchReward, myNetProfile, tableFace, updateOnlineProfile } from '
 import { getNetPhoto, setPhotoUse, usePhotoUse, useRawPhoto } from '../pvp/profilePhoto.js';
 import { SeatPhotoContext } from './seatPhotos.js';
 import { betTableOf } from '../engine/onlineProgression.js';
+
+/** Versão 4.0: a roda apostada alta já abre na sala exclusiva da aposta. */
+const exclusiveMap = (bet) => TABLE_MAPS.find((m) => m.minBet === bet)?.id ?? null;
 
 const FACE_KEY = 'buxaria:mesa:face';
 
@@ -132,7 +135,7 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
   // a sessão vale para esta roda (o PvpApp troca a key a cada roda nova)
   const [session] = useState(() =>
     // versão 2.42: a roda continua sem o dono (tableRoaming.js troca o papel quando precisa)
-    createRoamingTable({ role, code, me: { id: me.id, name: me.name, face: loadFace(), profile: myNetProfile() }, config: role === 'host' ? { ...(config ?? {}), bet } : config, makeTransport: (r, opts) => createPeerTransport({ role: r, code, hostPeerId: tablePeerId(code), ...opts }) }),
+    createRoamingTable({ role, code, me: { id: me.id, name: me.name, face: loadFace(), profile: myNetProfile() }, config: role === 'host' ? { ...(config ?? {}), bet, ...(exclusiveMap(bet) ? { map: exclusiveMap(bet) } : {}) } : config, makeTransport: (r, opts) => createPeerTransport({ role: r, code, hostPeerId: tablePeerId(code), ...opts }) }),
   );
   const [menu, setMenu] = useState(false);
   // versão 2.51: a chave desta roda para pagar cada partida uma vez só

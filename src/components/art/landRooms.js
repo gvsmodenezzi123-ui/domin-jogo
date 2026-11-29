@@ -2532,7 +2532,27 @@ function finishPraca(raw, g) {
 // As salas
 // ---------------------------------------------------------------------------
 
+/**
+ * Versão 4.0: os mapas novos só existem em volume (art/rooms/land*.js); enquanto a imagem não
+ * chega, uma pintura lisa nas cores dela (o fundo e o chão), sem lâmpada.
+ */
+function flatRoom(top, floor) {
+  return (b, G, r, g) => {
+    b.rect(0, 0, g.w, Math.round(g.yFar), hex(top));
+    b.rect(0, Math.round(g.yFar), g.w, g.h - Math.round(g.yFar), hex(floor));
+  };
+}
+const flatLights = (amb) => () => ({ ambient: amb, lights: [] });
+/** As salas dos mapas novos (versão 4.0): de dia ou à luz própria, sem a lâmpada pendurada. */
+export const STILL_LIT_ROOMS = Object.freeze(['landfeira', 'landquintal', 'landconves', 'landrodoviaria', 'landarraial']);
+
 const ROOMS = {
+  // versão 4.0: os mapas novos
+  landfeira: { paint: flatRoom('#5aa8b0', '#9a8c7a'), lights: flatLights([0.96, 0.95, 0.92]), bands: 8, haze: null },
+  landquintal: { paint: flatRoom('#e8dcc0', '#a83a2a'), lights: flatLights([0.94, 0.9, 0.84]), bands: 8, haze: null },
+  landconves: { paint: flatRoom('#c87a50', '#3a7a6a'), lights: flatLights([0.86, 0.8, 0.8]), bands: 8, haze: null },
+  landrodoviaria: { paint: flatRoom('#d8d4c4', '#a8a49a'), lights: flatLights([0.8, 0.84, 0.9]), bands: 8, haze: null },
+  landarraial: { paint: flatRoom('#0c1030', '#5a3a22'), lights: flatLights([0.6, 0.5, 0.5]), bands: 8, haze: null },
   // versão 2.30: os cenários de dia
   landcalcada: { paint: sceneCalcada, lights: lightsCalcada, finish: finishCalcada, bands: 8, haze: null },
   landpraia: { paint: scenePraia, lights: lightsPraia, finish: finishPraia, bands: 8, haze: null },
@@ -2745,7 +2765,7 @@ export function roomFx(name, w, h, { candles = false } = {}) {
   const { M, L, R, Y, S, u, cx } = g;
   const lights = [];
   // versão 2.30: de dia não tem a lâmpada (nem o facho com poeira dela)
-  const day = DAY_ROOMS.includes(name);
+  const day = DAY_ROOMS.includes(name) || STILL_LIT_ROOMS.includes(name);
   if (day) {
     // sem lâmpada e sem velas
   } else if (!candles) lights.push({ x: cx, y: Y(16), r: 150 * u, c: [1, 0.82, 0.56], k: 0.5, kind: 4 });
@@ -2761,6 +2781,9 @@ export function roomFx(name, w, h, { candles = false } = {}) {
     const c = landCorners(w * 2, h * 2);
     fx.glintMask = { x0: c.farL / 2 - S(2), x1: c.farR / 2 + S(2), y: c.yFar / 2 - S(2), half: w * 0.1 };
   }
+  // versão 4.0: a fogueira do arraial (a luz dela tremendo no chão) e o lampião do convés
+  if (name === 'landarraial') lights.push({ x: L(27), y: Y(100), r: 130 * u, c: [1, 0.58, 0.24], k: 0.7, kind: 2 });
+  if (name === 'landconves') lights.push({ x: M(283), y: Y(25), r: 60 * u, c: [1, 0.78, 0.46], k: 0.4, kind: 2 });
   if (name === 'landpraca') {
     fx.sun = { x: M(290), y: Y(10), r: S(6), a: 0.8 };
     fx.dapple = { y0: Y(84), y1: Y(110), a: 0.16 };
