@@ -5,7 +5,7 @@
  *  - BALNEÁRIO: todas as molduras (nível 50, as da loja e as dos desafios) e todas as pedras da loja.
  *  - DELGADO: 5000 moedas na conta.
  */
-import { CHALLENGE_FRAME_IDS, MAX_LEVEL, SHOP_ITEMS } from '../engine/playerProgression.js';
+import { CHALLENGE_FRAME_IDS, CHALLENGE_SKIN_IDS, MAX_LEVEL, SHOP_ITEMS } from '../engine/playerProgression.js';
 import { fnv1a } from '../components/devCode.js';
 import { getOnlineProfile, updateOnlineProfile } from './onlineProfile.js';
 
@@ -15,7 +15,7 @@ const CODES = {
   '38f1aa8a': {
     id: 'balneario',
     message: 'Tudo liberado: nível 50, todas as molduras e todas as pedras da loja.',
-    apply: (p) => ({ level: MAX_LEVEL, xp: 0, ownedItems: [...new Set([...p.ownedItems, ...SHOP_ITEMS.map((i) => i.id)])], challengeFrames: [...CHALLENGE_FRAME_IDS] }),
+    apply: (p) => ({ level: MAX_LEVEL, xp: 0, ownedItems: [...new Set([...p.ownedItems, ...SHOP_ITEMS.map((i) => i.id)])], challengeFrames: [...CHALLENGE_FRAME_IDS], challengeSkins: [...CHALLENGE_SKIN_IDS] }),
   },
   '76e6e0c7': {
     id: 'delgado',

@@ -17,13 +17,17 @@ export const TILE_FX = Object.freeze({
   fantasma: { layer: 'wisp', halo: [186, 136, 255], pulse: 'breath' },
   ambar: { layer: 'glint', glint: [255, 238, 196], halo: [255, 146, 36], pulse: 'breath' },
   obsidiana: { layer: 'holo', alpha: 0.2, sparkle: [255, 214, 170], halo: [176, 132, 255], pulse: 'slow' },
+  // versão 4.0: as pedras dos desafios (só o efeito de dentro, sem halo: não são aprimoradas)
+  brasa: { layer: 'ember', halo: null },
+  lua: { layer: 'glint', glint: [214, 228, 255], sparkle: [255, 255, 255], halo: null },
+  rio: { layer: 'wave', halo: null },
 });
 
 /** O reflexo da pedra selecionada (as comuns também): a faixa branca de escada. */
 const PLAIN_GLINT = [255, 255, 255];
 
 /** ms por quadro de cada efeito. */
-const FRAME_MS = { glint: 45, holo: 150, wisp: 140, beat: 120, breath: 140, slow: 170 };
+const FRAME_MS = { glint: 45, holo: 150, wisp: 140, beat: 120, breath: 140, slow: 170, ember: 110, wave: 130 };
 
 const RAINBOW = [
   [255, 110, 200],
@@ -105,6 +109,40 @@ export function paintFxStrip({ kind, w, h, horizontal = false, depth = 1, mat = 
         }
       }
       if (star && twinkle[f]) sparkle(data, W, shape, x0, sx, sy, twinkle[f], star);
+    };
+  } else if (kind === 'ember') {
+    // versão 4.0, brasa: as fagulhas subindo (laranja e amarelo) e a pedra respirando em vermelho
+    const period = 18;
+    frames = period;
+    const glow = [255, 90, 30];
+    const lanes = [0.22, 0.5, 0.78];
+    draw = (data, W, f, x0) => {
+      const breath = 0.06 + 0.08 * (0.5 + 0.5 * Math.sin((f / period) * Math.PI * 2));
+      for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (shape.onFace(x, y)) plot(data, W, x0 + x, y, glow, breath);
+      lanes.forEach((lx, i) => {
+        const yy = h - 1 - ((f * 2 + i * 7) % (h + 6));
+        const xx = Math.round(w * lx + Math.sin((f + i) * 0.9));
+        for (const [dy, a, c] of [
+          [0, 0.85, [255, 224, 120]],
+          [1, 0.5, [255, 120, 40]],
+          [2, 0.25, [255, 80, 20]],
+        ])
+          if (shape.onFace(xx, yy + dy)) plot(data, W, x0 + xx, yy + dy, c, a);
+      });
+    };
+  } else if (kind === 'wave') {
+    // versão 4.0, rio: as faixas de água clara andando de lado, em escada (a correnteza)
+    const period = 16;
+    frames = period;
+    draw = (data, W, f, x0) => {
+      for (let y = 0; y < h; y += 1) {
+        for (let x = 0; x < w; x += 1) {
+          if (!shape.onFace(x, y)) continue;
+          const t = (((x + f + Math.round(Math.sin(y * 0.55) * 2)) % period) + period) % period;
+          if (t === 0 || t === 1) plot(data, W, x0 + x, y, [220, 255, 248], 0.32);
+          else if (t === 2) plot(data, W, x0 + x, y, [220, 255, 248], 0.14);
+        }
+      }
     };
   } else {
     // wisp: os fiapos do fantasma subindo 1 pixel por quadro (um a cada 16 linhas, alternando)

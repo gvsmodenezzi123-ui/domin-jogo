@@ -76,6 +76,58 @@ export const CHALLENGES = Object.freeze({
     frameName: 'Moldura de Sangue',
     maleta: null,
   }),
+  // versão 4.0: cinco desafios novos. Três dão pedras animadas (a pedra do perfil, `skin`); dois
+  // dão molduras de retrato (`portrait`). Não têm moldura de mão.
+  semDorme: Object.freeze({
+    id: 'semDorme',
+    name: 'Sem Dorme',
+    rule: 'O dorme fica fechado a campanha inteira: ninguém compra. Travou, passa a vez.',
+    goal: 'Zere a campanha.',
+    reward: 'pedra',
+    skin: 'brasa',
+    rewardName: 'Pedra de Brasa',
+    maleta: null,
+  }),
+  luaCheia: Object.freeze({
+    id: 'luaCheia',
+    name: 'Lua Cheia',
+    rule: 'Batida de bucha fere em dobro (a sua e a dos rivais), e os rivais sentam com 1 coração a mais.',
+    goal: 'Zere a campanha nas Peças Prateadas.',
+    reward: 'pedra',
+    skin: 'lua',
+    rewardName: 'Pedra de Lua',
+    maleta: null,
+  }),
+  mareAlta: Object.freeze({
+    id: 'mareAlta',
+    name: 'Maré Alta',
+    rule: 'A cada 5 vezes na mesa a maré sobe: todo mundo pega uma pedra do dorme.',
+    goal: 'Zere a campanha com a Maleta Seca.',
+    reward: 'pedra',
+    skin: 'rio',
+    rewardName: 'Pedra de Rio',
+    maleta: null,
+  }),
+  leilao: Object.freeze({
+    id: 'leilao',
+    name: 'Leilão do Bicho',
+    rule: 'A loja e o Mercado Negro cobram o dobro, mas cada chefe vencido paga o triplo.',
+    goal: 'Vença O Dono da Noite.',
+    reward: 'retrato',
+    portrait: 204,
+    rewardName: 'Moldura do Leilão',
+    maleta: null,
+  }),
+  madrugada: Object.freeze({
+    id: 'madrugada',
+    name: 'Madrugada Sem Fim',
+    rule: 'A madrugada não acaba: os rivais comuns sentam com 1 coração a mais e você só recupera 1 coração por mesa (o chefe cura tudo).',
+    goal: 'Conclua o desafio Tudo ou Nada.',
+    reward: 'retrato',
+    portrait: 205,
+    rewardName: 'Moldura da Lua',
+    maleta: null,
+  }),
 });
 
 export const CHALLENGE_IDS = Object.freeze(Object.keys(CHALLENGES));

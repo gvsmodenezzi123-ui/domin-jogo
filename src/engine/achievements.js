@@ -414,6 +414,8 @@ function onDuelEnd(ev, state) {
   const winMode = ev.mode ?? state?.mode;
   if (winMode === 'hard' || winMode === 'inferno') check(won, 'olho_clinico', { dark_mode_wins: bumpCounter(KEYS.dark) });
   const rivalId = state?.rivalId ?? null;
+  // versão 4.0: vencer O Dono da Noite libera o Leilão do Bicho
+  if (rivalId === 'donoDaNoite') unlockChallenge('leilao');
   if (rivalId === 'tioZe') {
     const defeats = readJson(KEYS.tioZe, 0) + 1;
     writeJson(KEYS.tioZe, defeats);
@@ -431,6 +433,11 @@ function onDuelEnd(ev, state) {
     if (maleta === 'classica') unlockChallenge('soNoOsso');
     if (maleta === 'bicheiro') unlockChallenge('mesaBebada');
     if (mode === 'hard' || mode === 'inferno') unlockChallenge('tudoOuNada');
+    // versão 4.0: os desafios novos
+    unlockChallenge('semDorme');
+    if (mode === 'inferno') unlockChallenge('luaCheia');
+    if (maleta === 'seca') unlockChallenge('mareAlta');
+    if (state?.challenge === 'tudoOuNada') unlockChallenge('madrugada');
     if (state?.challenge) completeChallenge(state.challenge);
   }
   if (!match) return won;

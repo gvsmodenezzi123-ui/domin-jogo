@@ -33,7 +33,8 @@ export function maxDrawsFor(state, seat) {
 export const fiadoAvailable = (state) => hasPerk(state, 'fiado') && !state?.run?.fiadoUsed;
 
 /** Preço na Loja do Valtinho com o acréscimo da maleta (Trapaceiro: +20%, arredonda para cima). */
-export const shopPrice = (state, base) => Math.ceil(base * (1 + maletaOf(state?.maleta).shopMarkup) - 1e-9);
+/** O preço na loja (versão 4.0: no Leilão do Bicho, o dobro). */
+export const shopPrice = (state, base) => Math.ceil(base * (1 + maletaOf(state?.maleta).shopMarkup) - 1e-9) * (state?.challenge === 'leilao' ? 2 : 1);
 
 /** Moedas do jogador no começo da run (modo + maleta + Copo Americano). */
 export function startCoinsFor(modeCoins, maletaId, perks = []) {

@@ -29964,6 +29964,9 @@ html[data-topview] .emote-pick {
 .ring-lv201 { --of-ring: var(--of-201); }
 .ring-lv202 { --of-ring: var(--of-202); }
 .ring-lv203 { --of-ring: var(--of-203); }
+/* versão 4.0 */
+.ring-lv204 { --of-ring: var(--of-204); }
+.ring-lv205 { --of-ring: var(--of-205); }
 
 /*
  * Versão 3.1: os efeitos das molduras, refeitos. Cada animada tem até cinco peças (três <i>, o
@@ -30571,6 +30574,109 @@ html[data-topview] .emote-pick {
   --d: 1.05s;
 }
 
+/* versão 4.0 · Moldura do Leilão: o ouro brilhando e as moedas caindo, o martelo batendo */
+.fx-lv204 {
+  --sweep: rgba(255, 240, 180, 0.85);
+  --sweep-t: 2.4s;
+}
+.fx-lv204 .of-p {
+  top: calc(-2 * var(--of-px));
+  width: calc(4 * var(--of-px));
+  height: calc(4 * var(--of-px));
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4c0, #f0b830 55%, #8a5a10);
+  opacity: 0;
+  animation: of-coin 1.8s steps(14) infinite var(--d, 0s);
+}
+.fx-lv204 .of-p:nth-of-type(2) {
+  left: 20%;
+}
+.fx-lv204 .of-p:nth-of-type(3) {
+  left: 70%;
+  --d: 0.9s;
+}
+.ring-lv204 {
+  animation: of-gavel 2.4s steps(1) infinite;
+}
+
+/* Moldura da Lua: as estrelas piscando no céu da moldura e uma estrela cadente atravessando */
+.fx-lv205 {
+  --star: #f4f8ff;
+  --tw: 1.7s;
+}
+.fx-lv205 .of-star:nth-of-type(1) {
+  top: 30%;
+  left: calc(-3 * var(--of-px));
+}
+.fx-lv205 .of-star:nth-of-type(2) {
+  bottom: calc(-3 * var(--of-px));
+  left: 55%;
+  --d: 0.85s;
+}
+.fx-lv205::after {
+  content: '';
+  top: calc(-1 * var(--of-px));
+  left: 0;
+  width: calc(10 * var(--of-px));
+  height: calc(1 * var(--of-px));
+  background: linear-gradient(90deg, transparent, #ffffff);
+  box-shadow: 0 0 3px #cfe0ff;
+  opacity: 0;
+  animation: of-shoot 3.6s steps(20) infinite 0.6s;
+}
+
+@keyframes of-coin {
+  0% {
+    transform: translateY(0) scaleX(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(calc(22 * var(--of-px))) scaleX(0.2);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(44 * var(--of-px))) scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes of-gavel {
+  0%,
+  86%,
+  100% {
+    transform: none;
+  }
+  88% {
+    transform: translateY(1px) scale(0.985);
+  }
+  91% {
+    transform: none;
+  }
+  93% {
+    transform: translateY(1px) scale(0.985);
+  }
+}
+@keyframes of-shoot {
+  0%,
+  60% {
+    transform: translate(0, 0) rotate(18deg);
+    opacity: 0;
+  }
+  64% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate(calc(40 * var(--of-px)), calc(14 * var(--of-px))) rotate(18deg);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 @keyframes of-sweep {
   0%,
   20% {
@@ -30872,13 +30978,15 @@ html[data-topview] .emote-pick {
 .reduce-motion .online-frame-fx::after,
 .reduce-motion .ring-lv201,
 .reduce-motion .ring-lv202,
-.reduce-motion .ring-lv203 {
+.reduce-motion .ring-lv203,
+.reduce-motion .ring-lv204 {
   animation: none;
   opacity: 0;
 }
 .reduce-motion .ring-lv201,
 .reduce-motion .ring-lv202,
-.reduce-motion .ring-lv203 {
+.reduce-motion .ring-lv203,
+.reduce-motion .ring-lv204 {
   opacity: 1;
 }
 
@@ -32227,4 +32335,13 @@ html[data-topview] .emote-pick {
   text-align: center;
   color: #ffd86a;
   text-shadow: 0 0 4px rgba(255, 200, 80, 0.6);
+}
+
+/* versão 4.0: a pedra que o desafio deu, no cartão */
+.challenge-tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  margin: 4px;
 }

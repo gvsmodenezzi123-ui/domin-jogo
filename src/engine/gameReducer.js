@@ -212,7 +212,10 @@ const tone = (seat) => (seat === 'player' ? 'player' : 'enemy');
 
 function startRound(state, deck, dealt = null) {
   // `dealt` (Patch 0.9.5): mãos e dorme já prontos (as rodadas encenadas do treino)
-  const { hands, boneyard } = dealt ?? dealFromDeck(deck);
+  const deal = dealt ?? dealFromDeck(deck);
+  const { hands } = deal;
+  // versão 4.0, Sem Dorme (desafio): o dorme fica fechado (as pedras que sobram saem da mesa)
+  const boneyard = challengeIs(state, 'semDorme') ? [] : deal.boneyard;
   let next = {
     ...state,
     phase: 'playing',
@@ -307,7 +310,9 @@ function startMatch(state, rivalId, deck, { advance = true } = {}) {
   const rival = rivalFor(rivalId, state.mode);
   // Tudo ou Nada: todo mundo senta com 1 coração
   const allIn = challengeIs(state, 'tudoOuNada');
-  const rivalHearts = allIn ? 1 : rival.hearts;
+  // versão 4.0: Lua Cheia (+1 coração em todo rival) e Madrugada Sem Fim (os comuns com +1)
+  const extra = (challengeIs(state, 'luaCheia') ? 1 : 0) + (challengeIs(state, 'madrugada') && !rival.boss ? 1 : 0);
+  const rivalHearts = allIn ? 1 : rival.hearts + extra;
   let next = {
     ...state,
     rivalId: rival.id,
@@ -387,13 +392,16 @@ function endMatch(state, winner) {
     const secret = finalBoss && necroticCount(state) >= SECRET_NECROTICS;
     const runWon = secretWon || (finalBoss && !secret);
     // Maleta Seca: o prêmio vem em dobro
-    const prize = (MATCH_PRIZE + rival.prizeBonus) * maletaOf(state.maleta).prizeMultiplier;
+    // versão 4.0, Leilão do Bicho (desafio): o chefe paga o triplo
+    const prize = (MATCH_PRIZE + rival.prizeBonus) * maletaOf(state.maleta).prizeMultiplier * (boss && challengeIs(state, 'leilao') ? 3 : 1);
     // Tampinhas Douradas (Patch 0.9.6): só 1 por run, e só quando ela é vencida
     const caps = runWon ? CAPS_PER_RUN_WON : 0;
     const max = playerMaxHearts(state);
     // Peças Prateadas: cada mesa (chefe também) devolve só 1 coração
     const perTable = modeOf(state.mode).healPerTable;
-    const healed = perTable ? Math.min(max, state.hearts.player + perTable) : boss ? max : Math.min(max, state.hearts.player + HEAL_AFTER_NODE);
+    // versão 4.0, Madrugada Sem Fim (desafio): fora dos chefes, só 1 coração por mesa
+    const night = challengeIs(state, 'madrugada') && !boss;
+    const healed = night ? Math.min(max, state.hearts.player + 1) : perTable ? Math.min(max, state.hearts.player + perTable) : boss ? max : Math.min(max, state.hearts.player + HEAL_AFTER_NODE);
     const heal = healed - state.hearts.player;
     const cleared = node && !state.run.cleared.includes(node.id) ? [...state.run.cleared, node.id] : state.run.cleared;
     let next = {
@@ -642,6 +650,7 @@ function endTurn(state, from) {
     turns,
   };
   const next = chargeInterest({ ...state, turn: to, fx }, from);
+  if (challengeIs(state, 'mareAlta') && turns % TIDE_EVERY === 0) return highTide(next);
   return challengeIs(state, 'mesaBebada') && turns % DRUNK_EVERY === 0 ? drunkTable(next) : next;
 }
 
@@ -683,6 +692,23 @@ function drunkTable(state) {
   let next = { ...state, board: { ...state.board, drunk } };
   next = emit(next, { type: 'drunk', ends: drunk });
   return proc(next, { source: 'challenge', id: 'mesaBebada', text: `MESA BÊBADA: PONTAS VIRARAM ${drunk.left} E ${drunk.right}`, tone: 'info', owner: 'player' });
+}
+
+/** Maré Alta (versão 4.0, desafio): a cada tantas vezes, todo mundo pega uma pedra do dorme. */
+const TIDE_EVERY = 5;
+function highTide(state) {
+  if (!state.boneyard?.length) return state;
+  let { boneyard } = state;
+  const hands = { ...state.hands };
+  for (const seat of ['player', 'tioZe']) {
+    if (!boneyard.length) break;
+    const [raw, ...rest] = boneyard;
+    boneyard = rest;
+    hands[seat] = [...hands[seat], dressTile(state, seat, raw)];
+  }
+  let next = { ...state, boneyard, hands };
+  next = emit(next, { type: 'tide' });
+  return proc(next, { source: 'challenge', id: 'mareAlta', text: 'MARÉ ALTA: TODO MUNDO PEGOU UMA PEDRA', tone: 'info', owner: 'player' });
 }
 
 /** `seat` comprou ou passou: Rubi do adversário, e os talismãs do adversário (Cinzeiro, Dedal, Espelho). */

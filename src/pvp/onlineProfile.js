@@ -5,6 +5,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { applyMatchReward, calculateMatchReward, frameOf, framesForChallenges, loadOnlineProfile, profilePayload, saveOnlineProfile } from '../engine/onlineProgression.js';
+import { skinsForChallenges } from '../engine/playerProgression.js';
 import { loadChallenges, subscribeMeta } from '../engine/meta.js';
 import { readJson, writeJson } from '../engine/storage.js';
 import { TABLE_FACES } from '../table/seats.js';
@@ -44,10 +45,13 @@ export function useOnlineProfile() {
  * ouvindo: venceu um desafio, a moldura dele aparece no perfil na hora. Devolve as novas.
  */
 export function syncChallengeFrames() {
+  const { done } = loadChallenges();
   const have = get().challengeFrames;
-  const earned = framesForChallenges(loadChallenges().done);
-  const fresh = earned.filter((f) => !have.includes(f));
-  if (fresh.length) updateOnlineProfile({ challengeFrames: [...have, ...fresh] });
+  const fresh = framesForChallenges(done).filter((f) => !have.includes(f));
+  // versão 4.0: e as pedras dos desafios
+  const haveSkins = get().challengeSkins ?? [];
+  const freshSkins = skinsForChallenges(done).filter((t) => !haveSkins.includes(t));
+  if (fresh.length || freshSkins.length) updateOnlineProfile({ challengeFrames: [...have, ...fresh], challengeSkins: [...haveSkins, ...freshSkins] });
   return fresh;
 }
 let watching = false;

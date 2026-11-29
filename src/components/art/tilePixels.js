@@ -68,6 +68,10 @@ export const PX_MATERIALS = Object.freeze({
   madreperola: { line: '#2a2034', face: ['#fff6fb', '#f4e4f4', '#e4e6fa', '#dcf2ee', '#ead8ec'], hi: '#ffffff', lo: '#a89cb8', side: ['#d8c8dc', '#7a6a8a'], pip: '#1a1838', pipLip: '#6a6488', divider: '#4a4060' },
   neon: { line: '#000000', face: ['#2e1c4a', '#22143a', '#1a0f30', '#150b28', '#10081e'], hi: '#5e3e90', lo: '#08040e', side: ['#24143a', '#08040e'], pip: '#ff4fa8', pipLip: '#5cdcff', divider: '#5cdcff' },
   // versão 3.4: mais cinco na vendinha
+  // versão 4.0: as pedras dos desafios (o efeito animado vem de tileFx.js)
+  brasa: { line: '#000000', face: ['#3a2a26', '#2a1e1c', '#221816', '#1a1210', '#120c0a'], hi: '#5a4038', lo: '#060302', side: ['#241816', '#060302'], pip: '#ff6a1e', pipLip: '#ffd040', divider: '#ff4a1e' },
+  lua: { line: '#1a2240', face: ['#f4f8ff', '#dce6f8', '#c8d6f0', '#b4c6e8', '#a0b4dc'], hi: '#ffffff', lo: '#5a6a9a', side: ['#94a6d0', '#3a4870'], pip: '#3a4a8a', pipLip: '#9ab0f0', divider: '#7a8ac8' },
+  rio: { line: '#06302a', face: ['#7ad8c8', '#5ac0b0', '#40a898', '#30907e', '#227868'], hi: '#b8f4ea', lo: '#0e4a40', side: ['#2a8070', '#0a3a32'], pip: '#f4fffa', pipLip: '#a8e8dc', divider: '#e8fff8' },
   marmore: { line: '#2a2c30', face: ['#ffffff', '#f2f2f0', '#e2e4e6', '#d4d6da', '#c4c6cc'], hi: '#ffffff', lo: '#8a8e96', side: ['#b8bcc2', '#5a5e66'], pip: '#3a3e48', pipLip: '#9aa0aa', divider: '#7a7e88' },
   terracota: { line: '#2a0e04', face: ['#f0a070', '#d8784a', '#c8663a', '#b0542e', '#924222'], hi: '#ffc8a0', lo: '#5a2008', side: ['#a04a24', '#40160a'], pip: '#fbecd2', pipLip: '#c89a70', divider: '#5a2008' },
   vinho: { line: '#1a0208', face: ['#b0304a', '#8a1a32', '#741428', '#5e0e20', '#480818'], hi: '#d8607a', lo: '#2a0410', side: ['#5a0c1e', '#1e0208'], pip: '#f4dca0', pipLip: '#a88a4a', divider: '#2a0410' },

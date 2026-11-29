@@ -20,7 +20,8 @@ export function buildMarket(state) {
   const picked = [];
   while (picked.length < MARKET_OFFERS && pool.length) {
     const [id] = pool.splice(Math.floor(rng() * pool.length), 1);
-    picked.push({ id, price: RELICS[id].price, sold: false });
+    // versão 4.0: no Leilão do Bicho, o Mercado Negro também cobra o dobro
+    picked.push({ id, price: RELICS[id].price * (state.challenge === 'leilao' ? 2 : 1), sold: false });
   }
   return { offers: picked };
 }

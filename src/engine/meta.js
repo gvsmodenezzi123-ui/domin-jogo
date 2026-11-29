@@ -173,12 +173,12 @@ export function completeChallenge(id) {
     done: CHALLENGE_IDS.filter((c) => c === id || current.done.includes(c)),
   });
   changed();
-  announce({ id: `frame:${id}`, kind: 'frame', kicker: 'DESAFIO CONCLUÍDO!', title: challenge.name, line: `${challenge.frameName} liberada` });
+  announce({ id: `frame:${id}`, kind: 'frame', kicker: 'DESAFIO CONCLUÍDO!', title: challenge.name, line: `${challenge.frameName ?? challenge.rewardName} liberada` });
   return true;
 }
 
 /** Molduras liberadas (uma por desafio concluído). */
-export const loadFrames = () => loadChallenges().done.map((id) => CHALLENGES[id].frame);
+export const loadFrames = () => loadChallenges().done.map((id) => CHALLENGES[id].frame).filter(Boolean);
 
 export function loadEquippedFrame() {
   const frame = readRaw(KEYS.frame);

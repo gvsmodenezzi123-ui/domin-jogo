@@ -161,10 +161,11 @@ function encounterPick(state) {
   return 'b';
 }
 
-export function simulateRun({ mode = 'normal', seed = 1, maleta = 'classica', perks = [], unlocks = [], samples = 0 } = {}) {
+export function simulateRun({ mode = 'normal', seed = 1, maleta = 'classica', perks = [], unlocks = [], samples = 0, challenge = null } = {}) {
   const rng = createSeededRng(seed * 7919 + 13);
   const deck = () => shuffle(FULL_SET, rng);
-  let state = gameReducer(createInitialState(), { type: 'NEW_RUN', seed, mode, maleta, perks, unlocks });
+  // versão 4.0: dá para simular um desafio (`challenge`)
+  let state = gameReducer(createInitialState(), { type: 'NEW_RUN', seed, mode, maleta, perks, unlocks, challenge });
   const wins = [];
   const stats = { rounds: 0, roundWins: 0, kinds: {}, heartSpent: 0 };
   const rivalMissing = new Set();

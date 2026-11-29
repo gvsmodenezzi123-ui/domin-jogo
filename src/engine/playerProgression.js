@@ -27,7 +27,7 @@ export const START_COINS = 100;
 export const FRIENDLY_PRIZE = 0;
 
 /** O estado inicial (o do pedido, ao pé da letra). */
-export const DEFAULT_ONLINE_PROFILE = Object.freeze({ coins: START_COINS, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: Object.freeze([]), ownedItems: Object.freeze([]), equippedTileSkin: null, challengeFrames: Object.freeze([]) });
+export const DEFAULT_ONLINE_PROFILE = Object.freeze({ coins: START_COINS, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: Object.freeze([]), ownedItems: Object.freeze([]), equippedTileSkin: null, challengeFrames: Object.freeze([]), challengeSkins: Object.freeze([]) });
 
 /** XP para sair de `level` para o próximo (0 no nível máximo). */
 export function getXpForNextLevel(level) {
@@ -76,9 +76,23 @@ export const CHALLENGE_FRAMES = Object.freeze([
   { level: 201, id: 'osso', name: 'Moldura de Osso', challenge: 'soNoOsso', dynamic: true },
   { level: 202, id: 'bebada', name: 'Moldura Bêbada', challenge: 'mesaBebada', dynamic: true },
   { level: 203, id: 'sangue', name: 'Moldura de Sangue', challenge: 'tudoOuNada', dynamic: true },
+  // versão 4.0
+  { level: 204, id: 'leilao', name: 'Moldura do Leilão', challenge: 'leilao', dynamic: true },
+  { level: 205, id: 'luar', name: 'Moldura da Lua', challenge: 'madrugada', dynamic: true },
 ]);
 export const CHALLENGE_FRAME_IDS = Object.freeze(CHALLENGE_FRAMES.map((f) => f.level));
 /** As molduras que os desafios concluídos dão (ids dos desafios → números das molduras). */
+/**
+ * Versão 4.0: as pedras dos desafios (animadas). Não se compram: só vencendo o desafio. Ficam na
+ * conta em `challengeSkins` e aparecem no PERFIL → PEDRAS.
+ */
+export const CHALLENGE_SKINS = Object.freeze([
+  { id: 'brasa', name: 'Pedra de Brasa', challenge: 'semDorme', note: 'Carvão com as pintas em brasa' },
+  { id: 'lua', name: 'Pedra de Lua', challenge: 'luaCheia', note: 'Pérola azulada com o luar passando' },
+  { id: 'rio', name: 'Pedra de Rio', challenge: 'mareAlta', note: 'Verde-água com o rio correndo dentro' },
+]);
+export const CHALLENGE_SKIN_IDS = Object.freeze(CHALLENGE_SKINS.map((t) => t.id));
+export const skinsForChallenges = (done) => CHALLENGE_SKINS.filter((t) => (done ?? []).includes(t.challenge)).map((t) => t.id);
 export const framesForChallenges = (done) => CHALLENGE_FRAMES.filter((f) => (done ?? []).includes(f.challenge)).map((f) => f.level);
 const ALL_FRAMES = Object.freeze([...FRAMES, ...SHOP_FRAMES, ...CHALLENGE_FRAMES]);
 
@@ -157,9 +171,12 @@ export function sanitizeOnlineProfile(raw) {
   const equipped = ownsFrame(p.equippedFrameLevel) ? p.equippedFrameLevel : 0;
   // versão 3.4: as Peças Pretas e Prateadas também se equipam aqui (quem confere se já abriram é
   // o pvp/OnlineSkin.jsx, que lê a campanha)
-  const skin = BASE_SKINS.includes(p.equippedTileSkin) || (TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`)) ? p.equippedTileSkin : null;
+  // versão 4.0: as pedras dos desafios vencidos
+  const challengeSkins = Array.isArray(p.challengeSkins) ? CHALLENGE_SKIN_IDS.filter((t) => p.challengeSkins.includes(t)) : [];
+  const skin =
+    BASE_SKINS.includes(p.equippedTileSkin) || (TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`)) || challengeSkins.includes(p.equippedTileSkin) ? p.equippedTileSkin : null;
   const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
-  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames };
+  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames, challengeSkins };
 }
 
 export function loadOnlineProfile() {

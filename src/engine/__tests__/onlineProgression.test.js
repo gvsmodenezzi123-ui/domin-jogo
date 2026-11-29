@@ -17,7 +17,7 @@ import {
 
 describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () => {
   it('começa com 100 moedas, nível 1 e sem moldura', () => {
-    expect(DEFAULT_ONLINE_PROFILE).toEqual({ coins: 100, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: [], ownedItems: [], equippedTileSkin: null, challengeFrames: [] });
+    expect(DEFAULT_ONLINE_PROFILE).toEqual({ coins: 100, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: [], ownedItems: [], equippedTileSkin: null, challengeFrames: [], challengeSkins: [] });
     expect(loadOnlineProfile()).toEqual(sanitizeOnlineProfile(DEFAULT_ONLINE_PROFILE));
   });
 

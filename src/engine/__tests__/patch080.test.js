@@ -195,9 +195,10 @@ describe('Patch 0.8.0: desafios', () => {
     expect(placed.drunk.right).toBe(next.board.drunk.right);
   });
 
-  it('as definições: 3 desafios com moldura', () => {
-    expect(Object.keys(CHALLENGES)).toEqual(['soNoOsso', 'mesaBebada', 'tudoOuNada']);
-    for (const c of Object.values(CHALLENGES)) expect(c.frame).toBeTruthy();
+  it('as definições: 3 desafios com moldura (versão 4.0: e mais 5, com pedra ou moldura de retrato)', () => {
+    expect(Object.keys(CHALLENGES)).toEqual(['soNoOsso', 'mesaBebada', 'tudoOuNada', 'semDorme', 'luaCheia', 'mareAlta', 'leilao', 'madrugada']);
+    for (const c of Object.values(CHALLENGES).slice(0, 3)) expect(c.frame).toBeTruthy();
+    for (const c of Object.values(CHALLENGES).slice(3)) expect(c.reward === 'pedra' ? c.skin : c.portrait).toBeTruthy();
   });
 });
 
@@ -314,10 +315,11 @@ describe('Patch 0.8.0: desbloqueios permanentes', () => {
   it('desafios: zerar com a Clássica, com o Bicheiro e nas Peças Pretas; concluir dá a moldura', () => {
     const clear = (extra) => [ev('duelStart'), ev('duelEnd', { winner: 'player', boss: true, finalBoss: true, runWon: true, mode: extra.mode ?? 'normal' })];
     trackAchievements(clear({}), st({ rivalId: 'comendador' }));
-    expect(loadChallenges().unlocked).toEqual(['soNoOsso']);
+    // versão 4.0: zerar também libera o Sem Dorme
+    expect(loadChallenges().unlocked).toEqual(['soNoOsso', 'semDorme']);
     trackAchievements(clear({}), st({ rivalId: 'comendador', maleta: 'bicheiro' }));
     trackAchievements(clear({ mode: 'hard' }), st({ rivalId: 'comendador', mode: 'hard', maleta: 'borracharia' }));
-    expect(loadChallenges().unlocked).toEqual(['soNoOsso', 'mesaBebada', 'tudoOuNada']);
+    expect(loadChallenges().unlocked).toEqual(['soNoOsso', 'mesaBebada', 'tudoOuNada', 'semDorme']);
     expect(loadFrames()).toEqual([]);
     trackAchievements(clear({}), st({ rivalId: 'comendador', challenge: 'mesaBebada' }));
     expect(loadChallenges().done).toEqual(['mesaBebada']);

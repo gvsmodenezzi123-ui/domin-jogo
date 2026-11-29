@@ -2,7 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../engine/meta.js';
 import DominoTile from '../components/DominoTile.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
-import { CHALLENGE_FRAMES, FRAMES, SHOP_FRAMES, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
+import { CHALLENGE_FRAMES, CHALLENGE_SKINS, FRAMES, SHOP_FRAMES, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
 import { TABLE_FACES } from '../table/seats.js';
 import { RIVALS } from '../data/rivals.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
@@ -51,6 +51,8 @@ export default function ProfilePanel({ onClose, onTap }) {
     { id: null, name: 'Peças de Marfim' },
     { id: 'onyx', name: 'Peças Pretas', locked: !black, hint: 'ZERE A CAMPANHA' },
     { id: 'silver', name: 'Peças Prateadas', locked: !silver, hint: 'ZERE NO DIFÍCIL' },
+    // versão 4.0: as dos desafios (a que falta é só a silhueta)
+    ...CHALLENGE_SKINS.map((t) => ({ ...t, locked: !(p.challengeSkins ?? []).includes(t.id), hint: 'DESAFIO' })),
     ...TILE_SKINS.filter((t) => p.ownedItems.includes(`pedra:${t.id}`)),
   ];
   const tilePages = Math.max(1, Math.ceil(tileList.length / 6));

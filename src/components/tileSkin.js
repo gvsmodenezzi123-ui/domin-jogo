@@ -9,4 +9,6 @@ import { createContext } from 'react';
 export const TileSkinContext = createContext('bone');
 
 /** Versão 2.52: as pedras da vendinha do online (os materiais de art/tilePixels.js). */
-export const SHOP_SKINS = new Set(['cobre', 'mogno', 'jade', 'madreperola', 'neon', 'marmore', 'terracota', 'vinho', 'lapis', 'gelo']);
+export const SHOP_SKINS = new Set(['cobre', 'mogno', 'jade', 'madreperola', 'neon', 'marmore', 'terracota', 'vinho', 'lapis', 'gelo', 'brasa', 'lua', 'rio']);
+/** Versão 4.0: as pedras dos desafios (as primeiras animadas: art/tileFx.js, sem halo). */
+export const ANIMATED_SKINS = new Set(['brasa', 'lua', 'rio']);

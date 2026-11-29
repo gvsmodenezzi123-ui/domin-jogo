@@ -862,6 +862,71 @@ def vitral(Tex):
     return t
 
 
+# versão 4.0: as molduras dos desafios novos (204 e 205)
+# Moldura do Leilão: ouro grosso com as notas de dinheiro presas e o martelo de leilão nos cantos
+def leilao(Tex):
+    t = Tex(S, S)
+    gold = [hx('6a4208'), hx('a87418'), hx('e0a830'), hx('f8d870'), hx('fff4c0')]
+    note = [hx('2a6a3a'), hx('4a9a5a'), hx('8ad89a')]
+    ink = hx('2a1a04')
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            # o martelo: a cabeça (um barril deitado) e o cabo na diagonal
+            if 1 <= cy <= 3 and 0 <= cx <= 4:
+                return ink if cy in (1, 3) and cx in (0, 4) else gold[3] if cy == 1 else gold[2] if cy == 2 else gold[1]
+            if cx == cy and cx >= 3:
+                return hx('8a4a1a')
+            if (cx, cy) in ((4, 3), (3, 4)):
+                return hx('5a2a0a')
+            if d >= 5:
+                return ink if d == 6 else gold[2]
+            return None
+        if d == 0 or d == 6:
+            return ink
+        # a cada beirada, uma nota de dinheiro presa por cima do ouro (no meio do período)
+        if t in (2, 3, 4, 5) and 1 <= d <= 4:
+            if d in (1, 4):
+                return note[0]
+            return note[2] if (t == 3 and d == 2) else note[1]
+        return shade(gold, side, 3 if d == 1 else 2 if d == 2 else 1)
+
+    paint(t, f)
+    return t
+
+
+# Moldura da Lua: o céu da madrugada (azul-noite com as estrelinhas) e a lua minguante nos cantos
+def luar(Tex):
+    t = Tex(S, S)
+    night = [hx('0a1030'), hx('141c48'), hx('22306a')]
+    silver = hx('c8d4f0')
+    ink = hx('04060e')
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            # a lua: o círculo claro menos o círculo deslocado (a fatia)
+            moon = disc(cx, cy, 3, 3, 3.1) and not disc(cx, cy, 4.4, 2.2, 2.6)
+            if moon:
+                return hx('fff6d0') if cx + cy < 5 else hx('e8dca8')
+            if d <= 1:
+                return ink if d == 0 else silver
+            return night[1]
+        if d == 0 or d == 6:
+            return ink
+        if d == 1 or d == 5:
+            return silver if d == 1 else hx('7a88b8')
+        # as estrelinhas (umas maiores)
+        k = (t * 3 + d * 5 + x // P + y // P) % 13
+        if k == 0:
+            return hx('ffffff')
+        if k == 6:
+            return hx('a8b8f0')
+        return night[2] if d == 2 else night[1] if d == 3 else night[0]
+
+    paint(t, f)
+    return t
+
+
 FRAMES = [(5, madeira), (10, latao), (15, copo), (20, ficha), (25, fumaca), (30, chumbo), (35, bicheiro), (40, neon), (45, obsidiana), (50, coroa)]
 SHOP_FRAMES = [(101, tampinhas), (102, azulejo), (103, saojoao), (104, carnaval), (105, diamante), (106, sinuca), (107, calcadao), (108, cordel), (109, piscapisca), (110, vitral)]
-CHALLENGE_FRAMES = [(201, osso), (202, bebada), (203, sangue)]
+CHALLENGE_FRAMES = [(201, osso), (202, bebada), (203, sangue), (204, leilao), (205, luar)]

@@ -196,6 +196,9 @@ export function applyBatidaDamage(state, seat, base, tile = null) {
       damage = after;
     }
   }
+  // versão 4.0, Lua Cheia (desafio): a batida de bucha fere em dobro, dos dois lados
+  // (não entra nos passos: os passos são de talismã, com o nome dele)
+  if (state?.challenge === 'luaCheia' && tile && tile.a === tile.b && damage > 0) damage *= 2;
   return { damage, steps };
 }
 

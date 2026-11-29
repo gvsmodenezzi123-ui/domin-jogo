@@ -1,6 +1,6 @@
 import { memo, useContext } from 'react';
 import { getEnhancement } from '../data/enhancedTiles.js';
-import { SHOP_SKINS, TileSkinContext } from './tileSkin.js';
+import { ANIMATED_SKINS, SHOP_SKINS, TileSkinContext } from './tileSkin.js';
 import { pixelClip, tileGrid, tileSprite } from './art/tilePixels.js';
 import { HALO_M, TILE_FX, fxStrip } from './art/tileFx.js';
 
@@ -106,10 +106,12 @@ function DominoTile({
   const enhClass = enh ? `tile-enh tile-enh-${enh.id} ${dimmed ? 'tile-enh-still' : ''} ${still ? 'tile-enh-rest' : ''}` : 'tile-px';
   // versão 2.15.2: os brilhos em pixel (o de dentro e o halo de fora), na mesma grade da pedra.
   // A de repouso (na mão sem seleção, no miolo da mesa) mostra o 1º quadro parado.
-  const fx = enh ? TILE_FX[enh.id] : null;
+  // versão 4.0: as pedras dos desafios também têm o efeito de dentro (sem halo)
+  const skinFx = !enh && ANIMATED_SKINS.has(skin) ? skin : null;
+  const fx = enh ? TILE_FX[enh.id] : skinFx ? TILE_FX[skinFx] : null;
   const kind = fx?.layer ?? (shimmer ? 'glint' : null);
   const animate = !still && !dimmed;
-  const layer = kind && (animate || kind !== 'glint') ? fxStrip({ kind, mat: enh ? enh.id : null, w: artW, h: artH, horizontal, depth }) : null;
+  const layer = kind && (animate || kind !== 'glint') ? fxStrip({ kind, mat: enh ? enh.id : skinFx, w: artW, h: artH, horizontal, depth }) : null;
   const ringKind = selected ? (power ? 'power' : 'selected') : playable ? 'playable' : openEnd ? 'open' : null;
   const ring = ringKind ? fxStrip({ ring: ringKind, w: artW, h: artH, horizontal, depth }) : null;
   const halo = fx?.halo && !dimmed ? fxStrip({ halo: true, mat: enh.id, w: artW, h: artH, horizontal, depth }) : null;
