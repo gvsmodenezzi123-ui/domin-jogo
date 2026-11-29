@@ -31925,3 +31925,19 @@ html[data-topview] .emote-pick {
 .nv-plank.is-half {
   gap: 8px;
 }
+
+/* versão 3.5: o painel DEV: a conta (nível e moedas) e o código */
+.dev-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.dev-num-input {
+  width: 56px;
+  text-align: center;
+}
+.dev-num-input.is-wide {
+  width: 96px;
+}

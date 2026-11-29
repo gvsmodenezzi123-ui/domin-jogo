@@ -127,6 +127,7 @@ import HurtBlink from './components/HurtBlink.jsx';
 
 // versão 2.45.1: em pedaços à parte (lazyIdle.js)
 const DevPanel = lazyIdle(() => import('./components/DevPanel.jsx'));
+const DevCodePrompt = lazyIdle(() => import('./components/DevCodePrompt.jsx'));
 const SecretBoss = lazyIdle(() => import('./components/SecretBoss.jsx'));
 const PvpApp = lazyIdle(() => import('./pvp/PvpApp.jsx'));
 // versão 3.0: a partida rápida e a conta na tela inicial (o perfil, a loja e a escolha da rápida)
@@ -169,7 +170,8 @@ function linkedTable() {
 /** O jogo abre direto numa mesa online (o link ?mesa= / ?roda= ou uma mesa guardada)? */
 const startsOnline = () => Boolean(linkedRoom() || linkedTable() || loadSavedTable());
 
-const DEV_KEY = 'buxaria:dev';
+// versão 3.5: a chave mudou: quem já tinha liberado antes precisa digitar o código uma vez
+const DEV_KEY = 'buxaria:dev:codigo';
 /**
  * Painel DEV por build (APK): 'on' = já vem liberado; 'off' = não existe (os 3 toques não
  * fazem nada); sem a variável (site) = escondido até os 3 toques. Vem de VITE_DEV_PANEL.
@@ -1363,8 +1365,35 @@ export default function App() {
     unlockDev();
     setDevOpen(true);
   }, [unlockDev]);
-  const titleSecretTap = useTripleTap(unlockDev);
-  const gameSecretTap = useTripleTap(openDevFromGame);
+  // versão 3.5: os 3 toques pedem o código (shinhakkai) antes de liberar; já liberado, abre direto
+  const [devAsk, setDevAsk] = useState(null);
+  const askTitle = useCallback(() => {
+    if (DEV_BUILD === 'off') return;
+    // já liberado: os 3 toques no logo abrem o painel (nível e moedas da conta, etc.)
+    if (devUnlocked) setDevOpen(true);
+    else setDevAsk('title');
+  }, [devUnlocked]);
+  const askGame = useCallback(() => {
+    if (DEV_BUILD === 'off') return;
+    if (devUnlocked) setDevOpen(true);
+    else setDevAsk('game');
+  }, [devUnlocked]);
+  const devCodeOk = useCallback(() => {
+    const from = devAsk;
+    setDevAsk(null);
+    if (from === 'game') openDevFromGame();
+    else {
+      unlockDev();
+      setDevOpen(true);
+    }
+  }, [devAsk, openDevFromGame, unlockDev]);
+  const devPrompt = devAsk && (
+    <Suspense fallback={null}>
+      <DevCodePrompt onOk={devCodeOk} onCancel={() => setDevAsk(null)} />
+    </Suspense>
+  );
+  const titleSecretTap = useTripleTap(askTitle);
+  const gameSecretTap = useTripleTap(askGame);
 
   // painel DEV: tranca ou libera as Peças Pretas (para testar o Balcão)
   const toggleBlack = () => {
@@ -1430,6 +1459,19 @@ export default function App() {
   };
 
   // o corte de cena e o aviso de conquista vão em todas as telas
+  const devPanel = devOpen && (
+    <Suspense fallback={null}>
+    <DevPanel
+      state={state}
+      onAction={devAction}
+      onClose={() => setDevOpen(false)}
+      blackUnlocked={blackUnlocked}
+      onToggleBlack={toggleBlack}
+      silverUnlocked={silverUnlocked}
+      onToggleSilver={toggleSilver}
+    />
+    </Suspense>
+  );
   const veil = (
     <>
       <ScreenVeil stage={veilStage} />
@@ -1456,6 +1498,7 @@ export default function App() {
             />
           </Suspense>
         </OnlineSkin>
+        {devPrompt}
         {veil}
       </>
     );
@@ -1480,6 +1523,7 @@ export default function App() {
         />
         </Suspense>
         </OnlineSkin>
+        {devPrompt}
         {veil}
       </>
     );
@@ -1551,26 +1595,15 @@ export default function App() {
       {!entered && <AccessGate onEnter={enter} />}
       {/* versão 2.46: a abertura é só a tela preta com o BUXARIA (acende e apaga) */}
       {entered && opening.on && <SplashScene skippable={opening.skippable} onDone={openingDone} />}
-      {veil}
+      {devPanel}
+        {devPrompt}
+        {veil}
       </OnlineSkin>
     );
   }
 
   // nas cenas (loja, beco, Seu Tião) o saldo mora no topo: o chip DEV desce
   const sceneChip = ['shop', 'blackMarket', 'coinEvent', 'encounter'].includes(state.phase);
-  const devPanel = devOpen && (
-    <Suspense fallback={null}>
-    <DevPanel
-      state={state}
-      onAction={devAction}
-      onClose={() => setDevOpen(false)}
-      blackUnlocked={blackUnlocked}
-      onToggleBlack={toggleBlack}
-      silverUnlocked={silverUnlocked}
-      onToggleSilver={toggleSilver}
-    />
-    </Suspense>
-  );
   // no mapa fica ao lado do menu; na loja, em cima do botão de voltar (o saldo mora no topo)
   const devChip = devUnlocked && (
     <button
@@ -1592,6 +1625,7 @@ export default function App() {
           <InfoBalloon info={balloon} />
           {devPanel}
         </div>
+        {devPrompt}
         {veil}
       </OnlineSkin>
     );
@@ -1611,6 +1645,7 @@ export default function App() {
           <InfoBalloon info={balloon} />
           {devPanel}
         </div>
+        {devPrompt}
         {veil}
       </OnlineSkin>
     );
@@ -1624,6 +1659,7 @@ export default function App() {
           {devChip}
           {devPanel}
         </div>
+        {devPrompt}
         {veil}
       </OnlineSkin>
     );
@@ -1644,6 +1680,7 @@ export default function App() {
           {devChip}
           {devPanel}
         </div>
+        {devPrompt}
         {veil}
       </OnlineSkin>
     );
@@ -1676,6 +1713,7 @@ export default function App() {
           <InfoBalloon info={balloon} />
           {devPanel}
         </div>
+        {devPrompt}
         {veil}
       </OnlineSkin>
     );
@@ -1936,7 +1974,8 @@ export default function App() {
     </div>
     {/* versão 3.0: o que a partida rendeu na conta (+XP, +moedas, nível novo) */}
     <RewardToast />
-    {veil}
+    {devPrompt}
+        {veil}
     </OnlineSkin>
   );
 }

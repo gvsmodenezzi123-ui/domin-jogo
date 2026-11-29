@@ -1,3 +1,5 @@
+import { MAX_LEVEL } from '../engine/playerProgression.js';
+import { updateOnlineProfile, useOnlineProfile } from '../pvp/onlineProfile.js';
 import { useState } from 'react';
 import { ENHANCEMENTS, ENHANCEMENT_IDS } from '../data/enhancedTiles.js';
 import { getRarity } from '../data/rarities.js';
@@ -45,6 +47,20 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
   const mine = state.relics.player;
   const slots = relicSlotsFor(state);
   const full = mine.length >= slots;
+  // versão 3.5: a conta (nível e moedas)
+  const account = useOnlineProfile();
+  const [levelDraft, setLevelDraft] = useState(String(account.level));
+  const [coinsDraft, setCoinsDraft] = useState(String(account.coins));
+  const setLevel = (n) => {
+    const level = Math.min(MAX_LEVEL, Math.max(1, Math.floor(Number.isFinite(n) ? n : account.level)));
+    updateOnlineProfile({ level, xp: 0 });
+    setLevelDraft(String(level));
+  };
+  const setCoins = (n) => {
+    const coins = Math.min(9999999, Math.max(0, Math.floor(Number.isFinite(n) ? n : account.coins)));
+    updateOnlineProfile({ coins });
+    setCoinsDraft(String(coins));
+  };
 
   return (
     <div className="overlay-backdrop fixed inset-0 z-[80] flex items-end justify-center" role="dialog" aria-modal="true" aria-labelledby="dev-title">
@@ -256,6 +272,39 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
             <button type="button" data-tone="blood" className="btn-pixel btn-mini" onClick={() => onAction({ op: 'achievementReset' })}>
               ZERAR CONQUISTAS
             </button>
+          </div>
+        </section>
+
+        {/* versão 3.5: a conta (nível e moedas da conta, as do perfil/online/loja) */}
+        <section className="dev-section mt-3 pt-3" aria-labelledby="dev-conta">
+          <h3 id="dev-conta" className="dev-label">
+            CONTA · NÍVEL E MOEDAS
+          </h3>
+          <div className="dev-conta mt-2">
+            <span className="dev-label">NÍVEL</span>
+            <div className="dev-stepper">
+              <button type="button" className="btn-pixel btn-mini" onClick={() => setLevel(account.level - 1)} disabled={account.level <= 1}>
+                −
+              </button>
+              <input className="dev-select dev-num-input" type="number" min={1} max={MAX_LEVEL} value={levelDraft} onChange={(e) => setLevelDraft(e.target.value)} onBlur={() => setLevel(Number(levelDraft))} onKeyDown={(e) => e.key === 'Enter' && setLevel(Number(levelDraft))} aria-label="Nível" />
+              <button type="button" className="btn-pixel btn-mini" onClick={() => setLevel(account.level + 1)} disabled={account.level >= MAX_LEVEL}>
+                +
+              </button>
+              {[1, 5, 10, 25, 50].map((n) => (
+                <button key={n} type="button" className="dev-num" aria-pressed={account.level === n} onClick={() => setLevel(n)}>
+                  {n}
+                </button>
+              ))}
+            </div>
+            <span className="dev-label mt-2 block">MOEDAS</span>
+            <div className="dev-stepper">
+              <input className="dev-select dev-num-input is-wide" type="number" min={0} max={9999999} value={coinsDraft} onChange={(e) => setCoinsDraft(e.target.value)} onBlur={() => setCoins(Number(coinsDraft))} onKeyDown={(e) => e.key === 'Enter' && setCoins(Number(coinsDraft))} aria-label="Moedas" />
+              {[0, 500, 1000, 5000, 20000].map((n) => (
+                <button key={n} type="button" className="dev-num" aria-pressed={account.coins === n} onClick={() => setCoins(n)}>
+                  {n}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
