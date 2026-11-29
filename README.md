@@ -172,6 +172,13 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 3.6.0: o selo do nível por faixa
+
+- O quadradinho do nível (sala de espera e onde mais aparece) muda com a faixa: 10–19 ouro com o
+  reflexo da pedra de ouro; 20–29 vermelho com o brilho batendo; 30–39 prata com reflexo e
+  faíscas de prata; 40–49 preto com o número vermelho aceso e faíscas vermelhas; 50 arco-íris com
+  uma chaminha que troca de cor junto (pvp/OnlineAvatar.jsx, LevelBadge).
+
 ### 3.5.0: o código do painel DEV e a conta no painel
 
 - Os 3 toques no logo agora pedem o código do painel DEV (só o hash fica no jogo,
