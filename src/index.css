@@ -32491,8 +32491,8 @@ html[data-topview] .emote-pick {
 }
 .ring-lv301 { --of-ring: var(--of-301); }
 
-/* Moldura do Criador: o ouro respira em brasa, as labaredas sobem pela beirada, a coroa flutua
-   em cima e as asas de ouro abrem dos lados e somem. Tudo em transform e opacity. */
+/* Moldura do Criador: o ouro respira, as faíscas douradas sobem pelas beiradas e a coroa
+   flutua em cima. Tudo em transform e opacity. */
 .fx-lv301 {
   --sweep: rgba(255, 246, 200, 0.9);
 }
@@ -32500,29 +32500,32 @@ html[data-topview] .emote-pick {
   content: '';
   inset: calc(1 * var(--of-px));
   box-shadow:
-    0 0 calc(6 * var(--of-px)) calc(2 * var(--of-px)) rgba(255, 120, 20, 0.75),
-    0 0 calc(12 * var(--of-px)) calc(3 * var(--of-px)) rgba(255, 190, 60, 0.35);
-  animation: of-cr-glow 0.9s steps(6) infinite alternate;
+    0 0 calc(5 * var(--of-px)) calc(1 * var(--of-px)) rgba(255, 200, 80, 0.7),
+    0 0 calc(11 * var(--of-px)) calc(2 * var(--of-px)) rgba(255, 220, 120, 0.3);
+  animation: of-cr-glow 1.6s steps(8) infinite alternate;
 }
-/* as labaredas: a pixel art, subindo por fora das beiradas dos lados (nunca por cima do rosto) */
+/* as faíscas: um pontinho quadrado de ouro aceso, subindo em zigue-zague e apagando */
 .fx-lv301 .of-p {
-  width: calc(8 * var(--of-px));
-  height: calc(13 * var(--of-px));
-  background: var(--of-301-flame) 0 0 / calc(16 * var(--of-px)) calc(13 * var(--of-px)) no-repeat;
-  image-rendering: pixelated;
-  transform-origin: 50% 100%;
+  width: calc(2 * var(--of-px));
+  height: calc(2 * var(--of-px));
+  background: #fff4c0;
+  box-shadow: 0 0 calc(2 * var(--of-px)) calc(1 * var(--of-px)) rgba(255, 196, 64, 0.9);
   opacity: 0;
-  animation: of-cr-flame 1.2s steps(12) infinite var(--d, 0s);
+  animation: of-cr-spark 1.8s steps(18) infinite var(--d, 0s);
 }
 .fx-lv301 .of-p:nth-of-type(even) {
-  background-position: calc(-8 * var(--of-px)) 0;
+  width: var(--of-px);
+  height: var(--of-px);
+  --sx: -1;
 }
-.fx-lv301 .of-p:nth-of-type(1) { left: calc(-5 * var(--of-px)); bottom: 2%; }
-.fx-lv301 .of-p:nth-of-type(2) { left: calc(-6 * var(--of-px)); bottom: 34%; --d: 0.4s; }
-.fx-lv301 .of-p:nth-of-type(3) { left: calc(-5 * var(--of-px)); bottom: 64%; --d: 0.8s; }
-.fx-lv301 .of-p:nth-of-type(4) { right: calc(-5 * var(--of-px)); bottom: 10%; --d: 0.6s; }
-.fx-lv301 .of-p:nth-of-type(5) { right: calc(-6 * var(--of-px)); bottom: 42%; --d: 0.15s; }
-.fx-lv301 .of-p:nth-of-type(6) { right: calc(-5 * var(--of-px)); bottom: 70%; --d: 0.95s; }
+.fx-lv301 .of-p:nth-of-type(1) { left: calc(-2 * var(--of-px)); bottom: 6%; }
+.fx-lv301 .of-p:nth-of-type(2) { left: calc(-3 * var(--of-px)); bottom: 40%; --d: 0.45s; }
+.fx-lv301 .of-p:nth-of-type(3) { left: calc(-1 * var(--of-px)); bottom: 68%; --d: 1.1s; }
+.fx-lv301 .of-p:nth-of-type(4) { right: calc(-2 * var(--of-px)); bottom: 12%; --d: 0.7s; }
+.fx-lv301 .of-p:nth-of-type(5) { right: calc(-3 * var(--of-px)); bottom: 46%; --d: 0.2s; }
+.fx-lv301 .of-p:nth-of-type(6) { right: calc(-1 * var(--of-px)); bottom: 74%; --d: 1.35s; }
+.fx-lv301 .of-p:nth-of-type(7) { left: 30%; bottom: calc(-2 * var(--of-px)); --d: 0.9s; }
+.fx-lv301 .of-p:nth-of-type(8) { right: 30%; bottom: calc(-2 * var(--of-px)); --d: 1.55s; }
 /* a coroa flutuando em cima */
 .fx-lv301 .of-crown {
   left: 50%;
@@ -32535,28 +32538,6 @@ html[data-topview] .emote-pick {
   filter: drop-shadow(0 0 calc(2 * var(--of-px)) rgba(255, 200, 80, 0.9));
   animation: of-cr-float 2.4s steps(12) infinite;
 }
-/* as asas: nascem fechadas no ombro, abrem, ficam um instante e somem */
-.fx-lv301 .of-wing {
-  top: 8%;
-  width: calc(31 * var(--of-px));
-  height: calc(22 * var(--of-px));
-  background: var(--of-301-wing) 0 0 / 100% 100% no-repeat;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 calc(3 * var(--of-px)) rgba(255, 220, 120, 0.8));
-  opacity: 0;
-  --flip: 1;
-  animation: of-cr-wing 4.2s steps(42) infinite;
-}
-.fx-lv301 .of-wing:nth-of-type(8) {
-  left: calc(-27 * var(--of-px));
-  transform-origin: 100% 75%;
-}
-.fx-lv301 .of-wing:nth-of-type(9) {
-  right: calc(-27 * var(--of-px));
-  transform-origin: 0% 75%;
-  background-image: var(--of-301-wingr);
-  --flip: -1;
-}
 @keyframes of-cr-glow {
   from {
     opacity: 0.55;
@@ -32565,21 +32546,25 @@ html[data-topview] .emote-pick {
     opacity: 1;
   }
 }
-@keyframes of-cr-flame {
+@keyframes of-cr-spark {
   0% {
-    transform: translateY(0) scale(0.5);
+    transform: translate(0, 0) scale(0.6);
     opacity: 0;
   }
-  15% {
-    transform: translateY(calc(-3 * var(--of-px))) scale(1, 1.1);
+  12% {
+    opacity: 1;
+    transform: translate(calc(var(--sx, 1) * 1 * var(--of-px)), calc(-3 * var(--of-px))) scale(1.2);
+  }
+  40% {
+    transform: translate(calc(var(--sx, 1) * -1 * var(--of-px)), calc(-9 * var(--of-px))) scale(1);
     opacity: 1;
   }
-  45% {
-    transform: translateY(calc(-9 * var(--of-px))) scale(0.85, 1.25);
-    opacity: 0.95;
+  70% {
+    transform: translate(calc(var(--sx, 1) * 1.5 * var(--of-px)), calc(-15 * var(--of-px))) scale(0.8);
+    opacity: 0.8;
   }
   100% {
-    transform: translateY(calc(-18 * var(--of-px))) scale(0.3, 0.6);
+    transform: translate(0, calc(-21 * var(--of-px))) scale(0.4);
     opacity: 0;
   }
 }
@@ -32592,32 +32577,208 @@ html[data-topview] .emote-pick {
     transform: translateY(calc(-3 * var(--of-px))) rotate(3deg);
   }
 }
-@keyframes of-cr-wing {
-  0% {
-    transform: scaleX(0.1) rotate(calc(30deg * var(--flip)));
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  38% {
-    transform: scaleX(1) rotate(calc(-6deg * var(--flip)));
-    opacity: 1;
-  }
-  46% {
-    transform: scaleX(1) rotate(calc(2deg * var(--flip)));
-  }
-  62% {
-    transform: scaleX(1) rotate(calc(-4deg * var(--flip)));
-    opacity: 1;
-  }
-  80%,
-  100% {
-    transform: scaleX(1.1) rotate(calc(-10deg * var(--flip))) translateY(calc(-3 * var(--of-px)));
-    opacity: 0;
-  }
-}
 /* a coroa da Moldura do Criador não encosta no título do perfil */
 .op-me > .online-avatar-frame.frame-lv301 {
   margin-top: 22px;
+}
+
+/* ============================================================================================
+ * Versão 4.1: os DESAFIOS refeitos: o quadro dos 11 desafios à esquerda e a ficha do escolhido
+ * à direita (como o álbum). Sem rolar, nada cortado ao meio.
+ * ========================================================================================== */
+.chx {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  padding: 2px 2px 4px;
+}
+.chx-board {
+  display: flex;
+  flex-direction: column;
+  width: 52%;
+  min-width: 0;
+  min-height: 0;
+}
+.chx-count {
+  font-size: 6px;
+  color: #c9b48a;
+  margin-bottom: 5px;
+}
+.chx-count b {
+  font-weight: normal;
+  color: #8fe0a0;
+}
+.chx-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  flex: 1;
+  min-height: 0;
+}
+.chx-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 0;
+  padding: 3px 2px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: 0 0 0 1px rgba(244, 234, 210, 0.14);
+  cursor: pointer;
+}
+.chx-cell.is-open {
+  box-shadow: 0 0 0 1px rgba(255, 211, 106, 0.55);
+}
+.chx-cell.is-done {
+  background: rgba(60, 120, 70, 0.18);
+  box-shadow: 0 0 0 1px rgba(143, 224, 160, 0.5);
+}
+.chx-cell.is-on {
+  background: rgba(240, 182, 74, 0.18);
+  box-shadow: 0 0 0 2px #f0b64a;
+}
+.chx-art {
+  display: grid;
+  place-items: center;
+  height: 52px;
+}
+.chx-cell.is-open .chx-art {
+  opacity: 0.75;
+}
+.chx-q {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+  color: rgba(232, 236, 223, 0.35);
+  background: rgba(0, 0, 0, 0.45);
+}
+.chx-name {
+  font-size: 6px;
+  line-height: 1.35;
+  text-align: center;
+  color: #f4ead2;
+}
+.chx-cell.is-locked .chx-name {
+  color: #8a7e68;
+}
+.chx-check {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-style: normal;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #8fe0a0;
+}
+.chx-tile {
+  display: inline-flex;
+}
+.chx-sheet {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 1px rgba(244, 234, 210, 0.18);
+}
+.chx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(244, 234, 210, 0.25);
+}
+.chx-title {
+  font-size: 9px;
+  color: #ffe9a8;
+}
+.chx-stamp {
+  flex: none;
+  padding: 3px 5px 2px;
+  font-size: 5px;
+  color: #1a120a;
+}
+.chx-stamp.is-done {
+  background: #8fe0a0;
+}
+.chx-stamp.is-open {
+  background: #ffd36a;
+}
+.chx-stamp.is-locked {
+  color: #f4ead2;
+  background: #5a5040;
+}
+.chx-body {
+  flex: 1;
+  min-height: 0;
+  padding-top: 6px;
+}
+.chx-k {
+  display: block;
+  font-size: 5px;
+  color: #c9b48a;
+  margin: 4px 0 2px;
+}
+.chx-text {
+  display: block;
+  font-family: var(--font-term);
+  font-size: 16px;
+  line-height: 1;
+  color: #f4ead2;
+}
+.chx-text.is-small {
+  font-size: 14px;
+  color: #c9b48a;
+}
+.chx-text.is-dim {
+  color: #8a7e68;
+}
+.chx-prize {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.chx-prize-art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 70px;
+  height: 64px;
+}
+.chx-prize-art.is-dim {
+  opacity: 0.6;
+}
+.chx-prize-name {
+  display: block;
+  font-size: 7px;
+  line-height: 1.4;
+  color: #ffd36a;
+  margin-bottom: 2px;
+}
+.chx-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+}
+@media (max-height: 400px) {
+  .chx-art {
+    height: 44px;
+  }
+  .chx-art .online-avatar-frame {
+    transform: scale(0.85);
+  }
+  .chx-text {
+    font-size: 15px;
+  }
 }

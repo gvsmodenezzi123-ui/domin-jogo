@@ -930,8 +930,8 @@ def luar(Tex):
 # ------------------------------------------------------------------------------------------
 # versão 4.1: a Moldura do Criador (só pelo painel dev). Ouro maciço em três faixas, a beirada de
 # fora recortada em labaredas de ouro (a silhueta), um rubi lapidado no meio de cada lado e uma
-# roseta de ouro com rubi grande em cada canto. O fogo, a coroa e as asas são o efeito (CSS), com
-# os desenhos de criador_parts().
+# roseta de ouro com rubi grande em cada canto. As faíscas e a coroa são o efeito (CSS); a coroa
+# sai de criador_parts().
 GOLD = ['5a3204', '8a5a0c', 'c88a20', 'f0b64a', 'ffe08a', 'fffbe0']
 
 
@@ -984,7 +984,7 @@ def criador(Tex):
 
 
 def criador_parts(Tex):
-    """a coroa (17×10), a asa da esquerda (18×13) e a labareda (5×8, duas fases lado a lado)."""
+    """a coroa (17×10) que flutua em cima da moldura."""
     g = [hx(c) for c in GOLD]
     ruby, sap, em = hx('e8303a'), hx('3a9aff'), hx('40e070')
     ink = hx('2a1402')
@@ -1010,47 +1010,7 @@ def criador_parts(Tex):
                 crown.set(x, y, cpal[ch])
     crown.set(8, 4, hx('ffffff'))
 
-    # a asa da esquerda (o ombro à direita, as penas caindo para fora); a da direita é o espelho
-    rows = [
-        '..............ddd.',
-        '...........ddHHHd.',
-        '........dddHHwwwd.',
-        '......ddHHwwwwwwd.',
-        '....ddHwwwwwwwwmd.',
-        '..ddHwwwmwwwmwwmd.',
-        '.dHwwmwwmwwwmwmmd.',
-        'dHwmwwmwwmwwmmmd..',
-        'dwmdwmdwmdwmmmd...',
-        '.dmddmddwmdmmd....',
-        '..d.dmd.dmdmd.....',
-        '....d.d..dmd......',
-        '.........d.d......',
-    ]
-    wpal = {'H': g[5], 'w': g[4], 'm': g[2], 'd': g[1]}
-    wing = Tex(18, len(rows))
-    for y, row in enumerate(rows):
-        for x, ch in enumerate(row):
-            if ch in wpal:
-                wing.set(x, y, wpal[ch])
-
-    flame = Tex(10, 8)
-    shapes = [
-        ['..y..', '..y..', '.yoy.', '.yoy.', 'yoroy', 'yorry', 'yorry', '.yry.'],
-        ['...y.', '..y..', '.yy..', '.yoy.', 'yoory', 'yorry', 'yorry', '.yry.'],
-    ]
-    pal = {'y': hx('ffe08a'), 'o': hx('ff9a20'), 'r': hx('e8401a')}
-    for i, sh in enumerate(shapes):
-        for y, row in enumerate(sh):
-            for x, ch in enumerate(row):
-                if ch != '.':
-                    flame.set(i * 5 + x, y, pal[ch])
-    wingr = Tex(wing.w, wing.h)
-    for y in range(wing.h):
-        for x in range(wing.w):
-            c = wing.get(x, y)
-            if c[3]:
-                wingr.set(wing.w - 1 - x, y, c)
-    return {'crown': crown, 'wing': wing, 'wingr': wingr, 'flame': flame}
+    return {'crown': crown}
 
 
 FRAMES = [(5, madeira), (10, latao), (15, copo), (20, ficha), (25, fumaca), (30, chumbo), (35, bicheiro), (40, neon), (45, obsidiana), (50, coroa)]

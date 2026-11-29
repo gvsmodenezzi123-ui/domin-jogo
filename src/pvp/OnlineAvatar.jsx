@@ -51,8 +51,8 @@ const FX_PARTS = {
   203: ['p', 'p'],
   204: ['sweep', 'p', 'p'],
   205: ['star', 'star'],
-  // versão 4.1: a do criador (o fogo, a coroa e as duas asas)
-  301: ['p', 'p', 'p', 'p', 'p', 'p', 'crown', 'wing', 'wing'],
+  // versão 4.1: a do criador (as faíscas subindo e a coroa flutuando)
+  301: ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p', 'crown'],
 };
 
 /**
