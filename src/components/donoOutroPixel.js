@@ -1,55 +1,67 @@
-// Versão 4.0: a queda do Dono da Noite, em pixel art (a cena da vitória sobre o chefe secreto).
-// Tudo numa grade de 144 px de altura (a largura acompanha a tela), cores fechadas, pontilhado no
-// lugar de degradê, e o canvas ampliado sem suavizar (como a entrada dele, secretPixel.js).
+// Versão 4.0: a queda do Dono da Noite, desenhada POR CIMA da própria sala dele (landnoite), na
+// grade da arte da sala (1 px da arte = 1 px deste canvas), para casar pixel com pixel.
 //
-// As almas que ele juntou na mesa ("Mais uma alma na minha mesa") estão presas em frascos nas
-// prateleiras dos dois lados. Vencido, o feitiço quebra:
-//   0,0–0,7 s  o breu abre: o Dono no meio, ferido, os frascos brilhando
-//   1,0–2,5 s  os frascos tremem e racham (as almas batendo no vidro)
-//   2,5–3,3 s  estouram um a um: cacos voando e a alma solta
-//   3,3–5,6 s  as almas giram em volta dele, com rastro
-//   5,2–6,0 s  o círculo do chão acende e o chão abre: o buraco de fogo
-//   5,6–6,3 s  as almas agarram ele (os ombros, os braços, a aba do chapéu)
-//   6,3–8,6 s  ele é arrastado para baixo, tremendo, as almas puxando (os fios até o fundo)
-//   8,7–9,3 s  o buraco fecha num clarão
-//   9,3–12 s   as almas saem livres, sobem e somem; o céu clareia: o sol nasce
-// `render(ms)` é puro: o mesmo instante dá sempre o mesmo quadro (dá para filmar).
+// As almas que ele tomou na mesa são os corações nas redomas da prateleira da esquerda (quatro
+// acesos e a quinta vazia, esperando o seu). Vencido, o feitiço quebra:
+//   0,0–0,9 s  a sala escurece; os corações batem cada vez mais rápido
+//   0,9–2,4 s  as redomas tremem e racham
+//   2,4–3,1 s  estouram uma a uma (a vazia também): cacos e, de cada coração, sai uma alma
+//   3,1–5,6 s  as almas atravessam a sala e giram em volta dele, com rastro
+//   5,0–8,9 s  atrás da mesa o chão pega fogo (labaredas por cima da borda da mesa)
+//   5,6–6,3 s  as almas agarram ele (os ombros e as abas do chapéu)
+//   6,3–8,6 s  e o arrastam para baixo, atrás da mesa, tremendo (o busto desce: DonoOutro.jsx)
+//   8,5–9,8 s  o fogo apaga num último estouro de brasas
+//   9,2–11,4 s as almas voltam livres por trás da mesa e saem pela janela, para a lua
+//   11,0–12,7 s o relógio parado na meia-noite volta a andar
+// `render(ms, scene)` é puro no tempo: o mesmo instante dá sempre o mesmo quadro.
 
-export const OUTRO_MS = 12600;
+export const OUTRO_MS = 13000;
 export const T = {
-  crack: [1000, 2500],
-  shatter: 2500,
-  shatterGap: 150,
-  open: [5200, 6000],
+  dim: [0, 900],
+  crack: [900, 2400],
+  shatter: 2400,
+  shatterGap: 170,
+  fire: [5000, 8900],
   latch: [5600, 6300],
   sink: [6300, 8600],
-  close: [8700, 9300],
-  free: [9300, 11800],
-  dawn: [9300, 11800],
+  free: [9200, 11400],
+  moon: [10600, 12000],
+  clock: 11000,
+  clockGap: 340,
+  light: [9200, 12200],
 };
-const AH = 144;
+
+/** As redomas na arte da sala (x do vidro, de cada uma) e a altura do vidro e dos corações. */
+export const DOMES = [
+  [145, 165],
+  [179, 199],
+  [214, 234],
+  [248, 268],
+  [282, 302],
+];
+const GLASS_Y = [116, 147];
+const HEART_Y = 136;
+/** O tijolo da parede se repete a cada 34 px na vertical: é dali que vem a parede atrás da redoma. */
+const BRICK = 34;
+/** A janela (a lua) e o relógio parado. */
+const MOON = [520, 52];
+const CLOCK = [755, 82];
+const RW = 1040;
+const RH = 414;
 
 // ---- cores (0xAABBGGRR) ---------------------------------------------------------------------
 const C = (hex) => {
   const n = parseInt(hex.slice(1), 16);
   return (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | ((n >> 16) & 255)) >>> 0;
 };
-const rgbOf = (hex) => {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const BLACK = C('#000000');
-const NIGHT = ['#050203', '#0c0407', '#16060b', '#240a10'].map(rgbOf);
-const DAWN = ['#2a1a4a', '#5a2a62', '#a8466a', '#ff7a5a', '#ffb070', '#ffe0a0'].map(rgbOf);
-const WOOD = [C('#1a0d08'), C('#2a160c'), C('#3a2010'), C('#4a2a14')];
-const DAWN_WOOD = [C('#3a2016'), C('#5a321c'), C('#7a4624'), C('#9a5e30')];
-const RUNE = [C('#3c0006'), C('#8c0e14'), C('#ff3b2f'), C('#ffd9c4')];
-const GLASS = [C('#1e4a50'), C('#3a8088'), C('#8ad0d8'), C('#e8ffff')];
-const CORK = [C('#5a3418'), C('#8a5a2c')];
-const SOUL = { w: C('#7fe0d0'), W: C('#e8fff8'), k: C('#0a2a2a'), o: C('#0a2a2a'), t: C('#3aa8a0') };
-const FIRE = [C('#1a0004'), C('#5a060c'), C('#c81018'), C('#ff4a1a'), C('#ff9a2a'), C('#ffe08a')];
 const WHITE = C('#ffffff');
-const GOLD = [C('#fff6c8'), C('#ffd24a')];
+const GLASS = [C('#5a6478'), C('#8e9ab4'), C('#c8d4ec')];
+const HEART = [C('#7a0a14'), C('#d0182a'), C('#ff3b4a'), C('#ff9aa0')];
+const SOUL = { w: C('#7fd8e0'), W: C('#e8fcff'), k: C('#0a2030'), o: C('#0a2030'), r: C('#ff3b4a'), R: C('#ff9aa0'), t: C('#3a90a8') };
+const FREE = { ...SOUL, r: C('#ffffff'), R: C('#ffffff') };
+const FIRE = [C('#3c0006'), C('#8c0e14'), C('#e0301a'), C('#ff7a2a'), C('#ffc050'), C('#fff0b0')];
+const MOONLIGHT = [C('#b8c4ff'), C('#e8ecff')];
+const HAND = C('#1a1010');
 
 const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21].map((v) => (v + 0.5) / 64);
 const bayer = (x, y) => BAYER[((y & 7) << 3) | (x & 7)];
@@ -62,541 +74,347 @@ const hash = (i, s = 0) => {
   const x = Math.sin(i * 127.1 + s * 311.7 + 74.7) * 43758.5453;
   return x - Math.floor(x);
 };
-const pack = (c) => (0xff000000 | (Math.round(c[2]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[0])) >>> 0;
 
 // ---- os desenhos ----------------------------------------------------------------------------
-/** O frasco (15x18): rolha, gargalo e o bojo redondo de vidro. g = contorno, G = brilho. */
-const JAR = [
-  '.....ccccc.....',
-  '.....cCCCc.....',
-  '......gGg......',
-  '......g.g......',
-  '.....gG..g.....',
-  '...ggG....gg...',
-  '..gG.......g...',
-  '.gG.........g..',
-  '.gG..........g.',
-  'gG...........g.',
-  'g.............g',
-  'g.............g',
-  'g.............g',
-  'g.............g',
-  '.g...........g.',
-  '.g...........g.',
-  '..g.........g..',
-  '...ggggggggg...',
+/** O coração solto (9x8), o mesmo da redoma. */
+const HEART_ROWS = ['.rr...rr.', 'rRRr.rRrr', 'rRrrrrrrr', 'rrrrrrrrr', '.rrrrrrr.', '..rrrrr..', '...rrr...', '....r....'];
+/** A alma (13x16): o rostinho, o coração aceso no peito e o rabo de fumaça. */
+const SOUL_ROWS = [
+  '....wwwww....',
+  '..wwWWWWWww..',
+  '.wWWWWWWWWWw.',
+  '.wWWkWWWkWWw.',
+  '.wWWkWWWkWWw.',
+  'wWWWWWWWWWWWw',
+  'wWWWWWoWWWWWw',
+  'wWWWrRWrrWWWw',
+  'wWWWrrrrrWWWw',
+  'wWWWWrrrWWWWw',
+  '.wWWWWrWWWWw.',
+  '.wWWWWWWWWWw.',
+  '.wWwWWWWWwWw.',
+  '.ww.wWWWw.ww.',
+  '.w...wWw...w.',
+  '......w......',
 ];
-const JW = 15;
-const JH = JAR.length;
-/** O miolo do vidro (onde a alma fica e o brilho pinta): entre o contorno de cada linha. */
-const JAR_IN = JAR.map((row, y) => {
-  if (y < 5) return [];
-  const a = row.search(/[gG]/);
-  const b = row.length - 1 - [...row].reverse().join('').search(/[gG]/);
-  const out = [];
-  for (let x = a + 1; x < b; x += 1) if (row[x] === '.') out.push(x);
-  return out;
-});
-/** A alma (9x12): o rostinho (os olhos e a boca em "o") e o rabo de fumaça. */
-const SOUL_ROWS = ['...www...', '..wWWWw..', '.wWWWWWw.', 'wWWkWkWWw', 'wWWkWkWWw', 'wWWWWWWWw', 'wWWWoWWWw', '.wWWWWWw.', '..wWWWw..', '...wWt...', '....wt...', '.....t...'];
-
-/** As prateleiras: os frascos (x relativo ao centro, y do pé) e as tábuas. */
-function jarsFor(W) {
-  const far = Math.min(104, W / 2 - 14);
-  const near = 64;
-  const mid = (far + near) / 2;
-  const list = [
-    [-far, 58],
-    [-near, 58],
-    [-mid, 92],
-    [near, 58],
-    [far, 58],
-    [mid, 92],
-  ];
-  return list.map(([dx, y], i) => ({ i, x: Math.round(W / 2 + dx), y }));
-}
-/** As rachaduras de cada frasco: três caminhos aleatórios a partir do meio do bojo. */
+/** Onde cada alma agarra o Dono (fração da caixa do busto): ombros e as duas abas do chapéu. */
+const GRAB = [
+  [0.12, 0.62],
+  [0.06, 0.2],
+  [0.94, 0.2],
+  [0.88, 0.62],
+];
+/** As rachaduras de cada redoma (caminhos a partir de um ponto do vidro). */
 function cracksFor(i) {
   const out = [];
   for (let k = 0; k < 3; k += 1) {
-    let x = 7;
-    let y = 11;
-    for (let s = 0; s < 8; s += 1) {
-      x += Math.round(hash(i * 31 + k * 7 + s, 3) * 2 - 1) * (k === 1 ? 1 : 1);
+    let x = 4 + Math.floor(hash(i, k) * 12);
+    let y = 6 + Math.floor(hash(i, k + 9) * 10);
+    for (let s = 0; s < 9; s += 1) {
+      x += Math.round(hash(i * 31 + k * 7 + s, 3) * 2 - 1);
       y += Math.round(hash(i * 17 + k * 5 + s, 9) * 2 - 1);
-      x = Math.max(2, Math.min(12, x));
-      y = Math.max(6, Math.min(16, y));
-      out.push([x, y, s]);
+      out.push([Math.max(1, Math.min(19, x)), Math.max(2, Math.min(28, y)), s]);
     }
   }
   return out;
 }
-/** Onde cada alma agarra o Dono (no busto 88x84): ombros, braços, aba do chapéu, cintura. */
-const GRAB = [
-  [10, 44],
-  [16, 16],
-  [22, 70],
-  [78, 44],
-  [72, 16],
-  [66, 70],
-];
+
+/** Quantos corações já saíram das redomas (para o FxLayer parar de acender a luz deles). */
+export const heartsOutAt = (ms) => (ms < T.shatter ? 0 : Math.min(4, 1 + Math.floor((ms - T.shatter) / T.shatterGap)));
 
 /**
- * O renderizador. `sprite` é o busto do Dono (ferido) em 88x84: { w, h, px: Uint32Array }.
- * Sem ele (o desenho ainda não chegou), uma silhueta de chapéu no lugar.
+ * O desenho em cima da sala. `room` é a arte da sala inteira (Uint32Array 1040x414) e `x0`/`vis`
+ * o recorte dela que está na tela (a mesma conta do fundo, roomCrop).
  */
-export function createOutroRenderer(canvas, sprite) {
+export function createOutroOverlay(canvas, room, x0, vis) {
+  const W = vis;
+  const H = RH;
+  canvas.width = W;
+  canvas.height = H;
   const g = canvas.getContext('2d');
-  let W = 0;
-  let H = 0;
-  let buf = null;
-  let img = null;
+  const img = g.createImageData(W, H);
+  const buf = new Uint32Array(img.data.buffer);
 
-  const fit = () => {
-    const cw = Math.max(1, canvas.clientWidth || 640);
-    const ch = Math.max(1, canvas.clientHeight || 360);
-    const w = Math.max(240, Math.round((cw / ch) * AH));
-    if (w === W && H === AH) return;
-    W = w;
-    H = AH;
-    canvas.width = W;
-    canvas.height = H;
-    img = g.createImageData(W, H);
-    buf = new Uint32Array(img.data.buffer);
-  };
+  // tudo em coordenadas da arte da sala; o canvas começa em x0
   const set = (x, y, c) => {
-    x = Math.round(x);
+    x = Math.round(x) - x0;
     y = Math.round(y);
     if (x < 0 || y < 0 || x >= W || y >= H) return;
     buf[y * W + x] = c;
   };
-  /** Pinta com "opacidade" em pontilhado (o pixel entra ou não, pela grade de Bayer). */
   const dset = (x, y, c, a) => {
+    if (a <= 0) return;
+    const X = Math.round(x);
+    const Y = Math.round(y);
+    if (a >= 1 || bayer(X, Y) < a) set(X, Y, c);
+  };
+  // a sala está escurecida por baixo (DonoOutro.jsx): o que a gente copia dela escurece igual
+  let shade = 1;
+  const roomAt = (x, y) => {
+    const c = room[Math.max(0, Math.min(RH - 1, y)) * RW + Math.max(0, Math.min(RW - 1, x))];
+    if (shade >= 1) return c;
+    return (0xff000000 | (Math.round(((c >> 16) & 255) * shade) << 16) | (Math.round(((c >> 8) & 255) * shade) << 8) | Math.round((c & 255) * shade)) >>> 0;
+  };
+  const isGlass = (c) => {
+    const r = c & 255;
+    const gg = (c >> 8) & 255;
+    const b = (c >> 16) & 255;
+    return (b > 120 && r > 90 && Math.abs(r - gg) < 30 && b > r) || (r > 150 && gg < 90);
+  };
+
+  /** A parede atrás da redoma (o tijolo de cima), para apagar o vidro e o coração. */
+  const eraseDome = (i) => {
+    const [a, b] = DOMES[i];
+    for (let y = GLASS_Y[0]; y <= GLASS_Y[1]; y += 1) for (let x = a - 2; x <= b + 2; x += 1) set(x, y, roomAt(x, y - BRICK));
+  };
+  /** A redoma (o vidro e o coração da arte) redesenhada com `dx` de tremida. */
+  const shakeDome = (i, dx) => {
+    const [a, b] = DOMES[i];
+    eraseDome(i);
+    for (let y = GLASS_Y[0]; y <= GLASS_Y[1]; y += 1) for (let x = a - 1; x <= b + 1; x += 1) {
+      const raw = room[y * RW + x];
+      if (isGlass(raw)) set(x + dx, y, roomAt(x, y));
+    }
+  };
+
+  /** Um desenho de linhas de texto, em `z` px por pixel (as almas vão em dobro), cortado em `clipY`. */
+  function drawSprite(rows, x, y, pal, alpha = 1, clipY = Infinity, z = 1) {
     x = Math.round(x);
     y = Math.round(y);
-    if (a <= 0 || x < 0 || y < 0 || x >= W || y >= H) return;
-    if (a >= 1 || bayer(x, y) < a) buf[y * W + x] = c;
-  };
-
-  const silhouette = () => {
-    const px = new Uint32Array(88 * 84);
-    const ink = C('#0c0507');
-    const eye = C('#ff3b3b');
-    for (let y = 0; y < 84; y += 1) {
-      for (let x = 0; x < 88; x += 1) {
-        const hat = y < 26 && Math.abs(x - 44) < (y < 18 ? 16 : 38);
-        const body = y >= 26 && Math.abs(x - 44) < 14 + (y - 26) * 0.55;
-        if (hat || body) px[y * 88 + x] = ink;
-      }
-    }
-    [36, 37, 51, 52].forEach((x) => (px[32 * 88 + x] = eye));
-    return { w: 88, h: 84, px };
-  };
-  const dono = sprite ?? silhouette();
-
-  function render(ms) {
-    fit();
-    const cx = Math.round(W / 2);
-    const floorY = 108;
-    const vpY = floorY - 70;
-    const jars = jarsFor(W);
-    const dawn = easeInOut(span(ms, T.dawn));
-    const fadeIn = clamp(ms / 700);
-    const openK = easeOut(span(ms, T.open));
-    const closeK = easeIn(span(ms, T.close));
-    const rx = 62 * openK * (1 - closeK);
-    const ry = rx * 0.24;
-    const hy = floorY + 7;
-    const fireLight = openK * (1 - closeK);
-    // as velas (uma do lado de cada frasco): apagam no sopro do frasco estourando
-    const candles = jars.map((j) => {
-      const x = j.x + (j.x < cx ? 11 : -11);
-      const out = T.shatter + j.i * T.shatterGap + 60;
-      const on = ms < out;
-      const flick = 0.85 + 0.15 * Math.sin(ms / 70 + j.i * 2.3) * Math.sin(ms / 113 + j.i);
-      return { x, y: j.y, on, flick, out };
-    });
-
-    // ---- o fundo: a sala dele (as cortinas de veludo, a vinheta, a luz das velas) ----
-    for (let y = 0; y < H; y += 1) {
-      for (let x = 0; x < W; x += 1) {
-        let c;
-        if (y < floorY) {
-          const dx = (x - cx) / (W * 0.6);
-          const dy = (y - 52) / 96;
-          let v = clamp(1 - Math.sqrt(dx * dx + dy * dy)) * 2.2;
-          // as dobras da cortina
-          const fold = Math.sin((x + Math.sin(y / 23) * 3) / 4.2);
-          v += fold * 0.35;
-          // a luz das velas
-          for (const cd of candles) {
-            if (!cd.on) continue;
-            const d = Math.hypot(x - cd.x, (y - cd.y + 8) * 1.2);
-            if (d < 22) v += (1 - d / 22) * 1.4 * cd.flick;
-          }
-          // o fogo do buraco batendo na parede
-          if (fireLight > 0) {
-            const d = Math.hypot((x - cx) / 1.6, y - floorY);
-            if (d < 70) v += (1 - d / 70) * 2.2 * fireLight;
-          }
-          const vi = Math.max(0, Math.min(3, Math.floor(v + bayer(x, y) * 0.999)));
-          const night = NIGHT[vi];
-          if (dawn > 0 && bayer(x + 3, y + 5) < dawn) {
-            const k = (y / floorY) * (DAWN.length - 1);
-            const ki = Math.min(DAWN.length - 2, Math.floor(k));
-            c = pack(k - ki > bayer(x, y) ? DAWN[ki + 1] : DAWN[ki]);
-          } else c = pack(night);
-        } else {
-          // o assoalho em perspectiva (as tábuas fogem para o meio)
-          const u = ((x - cx) / (y - vpY)) * 5;
-          const f = u - Math.floor(u);
-          const z = 400 / (y - vpY);
-          const cut = Math.floor(z + Math.floor(u) * 0.37) % 3 === 0 && (z % 1) < 0.18;
-          const wood = bayer(x + 7, y) < dawn ? DAWN_WOOD : WOOD;
-          let shade = Math.floor(u) % 2 === 0 ? 2 : 1;
-          if (y - floorY < 3) shade = 3;
-          if (fireLight > 0) {
-            const d = Math.hypot((x - cx) / 2.2, (y - hy) * 1.4);
-            if (d < 60 && bayer(x, y) < (1 - d / 60) * fireLight) shade = 3;
-          }
-          c = f < 0.07 || cut ? wood[0] : wood[shade];
-        }
-        buf[y * W + x] = c;
-      }
-    }
-
-    // ---- o sol nascendo atrás (um disco subindo, só no fim) ----
-    if (dawn > 0) {
-      const sy = floorY + 14 - dawn * 30;
-      const r = 18;
-      for (let y = Math.floor(sy - r - 10); y < floorY; y += 1) {
-        for (let x = Math.floor(cx - r - 10); x <= cx + r + 10; x += 1) {
-          const d = Math.hypot(x - cx, y - sy);
-          if (d < r) dset(x, y, d < r - 3 ? GOLD[0] : GOLD[1], dawn);
-          else if (d < r + 10) dset(x, y, C('#ffc070'), dawn * (1 - (d - r) / 10) * 0.6);
-        }
-      }
-      for (let k = 0; k < 11; k += 1) {
-        const a = Math.PI + ((k + 0.5) / 11) * Math.PI;
-        for (let s = r + 4; s < r + 80; s += 1) {
-          const x = cx + Math.cos(a) * s;
-          const y = sy + Math.sin(a) * s;
-          if (y < floorY) dset(x, y, C('#ffe0a0'), dawn * 0.4 * (1 - (s - r) / 80));
+    for (let r = 0; r < rows.length; r += 1) {
+      const row = rows[r];
+      for (let c = 0; c < row.length; c += 1) {
+        const ch = row[c];
+        if (ch === '.') continue;
+        for (let yy = 0; yy < z; yy += 1) {
+          const Y = y + r * z + yy;
+          if (Y >= clipY) continue;
+          for (let xx = 0; xx < z; xx += 1) dset(x + c * z + xx, Y, pal[ch], alpha);
         }
       }
     }
+  }
 
-    // ---- o círculo de runas no chão (acende quando o chão vai abrir) ----
-    if (ms < T.close[1]) {
-      const glow = clamp((ms - T.open[0] + 600) / 600) * (1 - closeK);
-      const rc = glow > 0.6 ? RUNE[2] : glow > 0.2 ? RUNE[1] : RUNE[0];
-      for (let a = 0; a < 360; a += 1) {
-        const t = (a * Math.PI) / 180;
-        const x = cx + Math.cos(t) * 74;
-        const y = hy + Math.sin(t) * 15;
-        if (Math.floor(a / 8) % 3 !== 2 || glow > 0.5) set(x, y, rc);
-        if (glow > 0.5 && a % 30 === 0) {
-          // as runas acesas na volta
-          set(x, y - 1, RUNE[3]);
-          set(x + 1, y - 1, RUNE[3]);
-        }
-      }
-    }
+  /**
+   * O quadro do instante `ms`. `scene`: a caixa do busto do Dono AGORA (em px da arte:
+   * { x, y, w, h }, já com a descida) e a borda de cima da mesa (`table`, em px da arte).
+   */
+  function render(ms, scene) {
+    buf.fill(0);
+    const { bust, table } = scene;
+    shade = 1 - (scene.dim ?? 0);
+    const bcx = bust.x + bust.w / 2;
+    const bcy = bust.y + bust.h * 0.42;
 
-    // ---- o buraco de fogo ----
-    if (rx > 0.5) {
-      for (let y = Math.floor(hy - ry); y <= hy + ry; y += 1) {
-        for (let x = Math.floor(cx - rx); x <= cx + rx; x += 1) {
-          const e = ((x - cx) / rx) ** 2 + ((y - hy) / ry) ** 2;
-          if (e > 1) continue;
-          const swirl = hash(Math.floor(x / 2) + Math.floor(ms / 90) * 13, Math.floor(y / 2)) * 0.35;
-          const depth = clamp(1 - e + swirl * (1 - e));
-          const idx = e > 0.82 ? 5 - Math.floor(bayer(x, y) * 2) : Math.min(4, Math.floor((1 - depth) * 4 + bayer(x, y)));
-          set(x, y, FIRE[idx]);
-        }
-      }
-    }
-
-    // ---- as prateleiras, as velas e os frascos ----
+    // ---- as redomas: batendo, tremendo, rachando e estourando ----
     const crackK = span(ms, T.crack);
-    const woodNow = dawn > 0.5 ? DAWN_WOOD : WOOD;
-    jars.forEach((j) => {
-      const cd = candles[j.i];
-      const b0 = Math.min(j.x - 10, cd.x - 3);
-      const b1 = Math.max(j.x + 10, cd.x + 3);
-      for (let x = b0; x <= b1; x += 1) {
-        set(x, j.y + 1, woodNow[3]);
-        set(x, j.y + 2, woodNow[2]);
-        set(x, j.y + 3, woodNow[0]);
-      }
-      // as mãos-francesas
-      for (let k = 0; k < 4; k += 1) {
-        set(b0 + 2 + k * 0.5, j.y + 4 + k, woodNow[1]);
-        set(b1 - 2 - k * 0.5, j.y + 4 + k, woodNow[1]);
-      }
-      // a vela (o toco derretido e a chama, ou a fumacinha depois do sopro)
-      for (let y = 0; y < 5; y += 1) for (let x = -1; x <= 1; x += 1) set(cd.x + x, j.y - y, y === 4 ? C('#d8c8a0') : C('#b8a880'));
-      set(cd.x - 1, j.y - 2, C('#e8dcc0'));
-      if (cd.on) {
-        const tip = Math.round(Math.sin(ms / 60 + j.i) * 0.8);
-        set(cd.x, j.y - 5, FIRE[4]);
-        set(cd.x, j.y - 6, FIRE[5]);
-        set(cd.x + tip, j.y - 7, FIRE[5]);
-        set(cd.x + tip, j.y - 8, FIRE[4]);
-        if (cd.flick > 0.9) set(cd.x + tip, j.y - 9, FIRE[3]);
-      } else {
-        const st = (ms - cd.out) / 1400;
-        if (st < 1) for (let k = 0; k < 5; k += 1) dset(cd.x + Math.sin(st * 8 + k) * 1.5, j.y - 6 - st * 18 - k * 2, C('#5a5058'), (1 - st) * (1 - k / 6));
-      }
-
-      const breakAt = T.shatter + j.i * T.shatterGap;
-      if (ms >= breakAt) {
-        // o fundo quebrado que sobra na prateleira, com os cacos em pé
-        for (let x = 2; x < 13; x += 1) set(j.x - 7 + x, j.y, GLASS[1]);
-        [[2, 1], [3, 3], [5, 2], [9, 1], [11, 4], [12, 2]].forEach(([x, h]) => {
-          for (let y = 1; y <= h; y += 1) set(j.x - 7 + x, j.y - y, y === h ? GLASS[3] : GLASS[2]);
+    DOMES.forEach(([a, b], i) => {
+      const t0 = T.shatter + i * T.shatterGap;
+      const cx = (a + b) / 2;
+      if (ms >= t0) {
+        eraseDome(i);
+        // o que sobra: o pé da redoma com cacos em pé
+        [[-9, 2], [-6, 4], [-2, 1], [2, 3], [6, 2], [9, 5]].forEach(([dx, h]) => {
+          for (let y = 0; y < h; y += 1) set(cx + dx, GLASS_Y[1] - y, y === h - 1 ? GLASS[2] : GLASS[1]);
         });
         return;
       }
-      const shake = crackK > 0 ? Math.round(Math.sin(ms / (24 - crackK * 14) + j.i * 2) * crackK * 1.6) : 0;
-      const x0 = j.x - 7 + shake;
-      const y0 = j.y - JH + 1;
-      // o vidro escuro e o brilho da alma lá dentro
-      const pulse = 0.5 + 0.3 * Math.sin(ms / 260 + j.i) + crackK * 0.3;
-      JAR_IN.forEach((xs, y) => xs.forEach((x) => {
-        const d = Math.hypot(x - 7, y - 11) / 7;
-        set(x0 + x, y0 + y, GLASS[0]);
-        dset(x0 + x, y0 + y, C('#2a6a70'), pulse * (1 - d));
-      }));
-      // a alma presa (batendo no vidro: sobe e desce)
-      const bob = Math.round(Math.sin(ms / (300 - crackK * 220) + j.i * 1.7) * (1 + crackK * 1.5));
-      drawSoul(x0 + 3, y0 + 5 + bob, 1, false);
-      for (let y = 0; y < JH; y += 1) for (let x = 0; x < JW; x += 1) {
-        const ch = JAR[y][x];
-        if (ch === 'c') set(x0 + x, y0 + y, CORK[0]);
-        else if (ch === 'C') set(x0 + x, y0 + y, CORK[1]);
-        else if (ch === 'g') set(x0 + x, y0 + y, GLASS[1]);
-        else if (ch === 'G') set(x0 + x, y0 + y, GLASS[3]);
+      const shake = crackK > 0 ? Math.round(Math.sin(ms / (26 - crackK * 16) + i * 2) * crackK * 1.6) : 0;
+      if (shake) shakeDome(i, shake);
+      // o coração batendo (cada vez mais rápido): o brilho em volta e o coração aceso
+      if (i < 4) {
+        const rate = 620 - span(ms, [0, T.shatter]) * 420;
+        const beat = Math.max(0, Math.sin(((ms + i * 90) / rate) * Math.PI * 2)) ** 3;
+        for (let y = -10; y <= 10; y += 1) for (let x = -10; x <= 10; x += 1) {
+          const d = Math.hypot(x, y) / 10;
+          if (d < 1 && d > 0.55) dset(cx + x + shake, HEART_Y + y, HEART[2], beat * (1 - d) * 1.2);
+        }
+        if (beat > 0.55) drawSprite(HEART_ROWS, cx - 4 + shake, HEART_Y - 4, { r: HEART[2], R: HEART[3] });
       }
-      // o reflexo
-      set(x0 + 3, y0 + 9, GLASS[3]);
-      set(x0 + 3, y0 + 10, GLASS[2]);
-      // as rachaduras crescendo
+      // as rachaduras
       if (crackK > 0) {
-        const show = crackK * (1 + j.i * 0.05) * 8;
-        cracksFor(j.i).forEach(([x, y, s]) => {
-          if (s < show) set(x0 + x, y0 + y, WHITE);
+        const show = crackK * (1 + i * 0.06) * 9;
+        cracksFor(i).forEach(([x, y, s]) => {
+          if (s < show) set(a + x + shake, GLASS_Y[0] + y, WHITE);
         });
       }
     });
 
-    // ---- o Dono (afundando no buraco, cortado no chão) ----
-    const sinkK = span(ms, T.sink);
-    const sinkY = easeIn(sinkK) * 92;
-    const fear = clamp((ms - T.shatter) / 3000);
-    const shake = Math.round(Math.sin(ms / 31) * (fear * 1.2 + sinkK * 2.5));
-    const dx0 = Math.round(cx - dono.w / 2) + shake;
-    const dy0 = floorY - dono.h + 6 + Math.round(sinkY);
-    for (let y = 0; y < dono.h; y += 1) {
-      const Y = dy0 + y;
-      // com o buraco aberto, o que passa da linha do meio do buraco já está dentro do fogo
-      if (Y >= (rx > 0.5 ? hy : floorY + 4) || Y < 0) continue;
-      // a luz do fogo de baixo (mais forte embaixo)
-      const heat = fireLight * clamp((y / dono.h - 0.5) * 2.2) * 0.38;
-      for (let x = 0; x < dono.w; x += 1) {
-        const c = dono.px[y * dono.w + x];
-        if (!(c >>> 24)) continue;
-        const X = dx0 + x;
-        if (fadeIn < 1 && bayer(X, Y) > fadeIn) continue;
-        set(X, Y, heat > 0 ? warm(c, heat) : c);
-      }
-    }
-    // as labaredas lambendo o corte (onde ele entra no fogo)
-    if (rx > 0.5) {
-      for (let x = dx0; x < dx0 + dono.w; x += 1) {
-        const k = (x - cx) / rx;
-        if (k * k >= 1) continue;
-        const h = Math.floor(hash(Math.floor(x / 2), Math.floor(ms / 80)) * 6 * openK * (1 - closeK) + 1);
-        for (let y = 0; y < h; y += 1) {
-          const idx = y === h - 1 ? 3 : y > h / 2 ? 4 : 5;
-          set(x, hy - 1 - y, FIRE[idx]);
-        }
-      }
-    }
-
-    // ---- os cacos de vidro (física simples: sai, cai, some) ----
-    jars.forEach((j) => {
-      const t0 = T.shatter + j.i * T.shatterGap;
-      const t = (ms - t0) / 1000;
-      if (t < 0 || t > 1.2) return;
-      const jy = j.y - 9;
-      // o clarão do estouro (um anel que abre)
+    // ---- os cacos (saem, caem na prateleira e no chão) e o clarão do estouro ----
+    DOMES.forEach(([a, b], i) => {
+      const t = (ms - (T.shatter + i * T.shatterGap)) / 1000;
+      if (t < 0 || t > 1.4) return;
+      const cx = (a + b) / 2;
+      const cy = (GLASS_Y[0] + GLASS_Y[1]) / 2;
       if (t < 0.12) {
-        const r = 4 + t * 90;
-        for (let a = 0; a < 48; a += 1) {
-          const ang = (a / 48) * Math.PI * 2;
-          dset(j.x + Math.cos(ang) * r, jy + Math.sin(ang) * r, WHITE, 1 - t / 0.12);
+        const r = 5 + t * 120;
+        for (let k = 0; k < 56; k += 1) {
+          const ang = (k / 56) * Math.PI * 2;
+          dset(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r * 0.9, WHITE, 1 - t / 0.12);
         }
-        for (let y = -5; y <= 5; y += 1) for (let x = -5; x <= 5; x += 1) if (x * x + y * y < 26) dset(j.x + x, jy + y, WHITE, 1 - t / 0.12);
+        for (let y = -7; y <= 7; y += 1) for (let x = -7; x <= 7; x += 1) if (x * x + y * y < 50) dset(cx + x, cy + y, WHITE, 1 - t / 0.12);
       }
-      for (let k = 0; k < 22; k += 1) {
-        const ang = hash(k, j.i * 3) * Math.PI * 2;
-        const v = 30 + hash(k, j.i * 5) * 70;
-        let x = j.x + Math.cos(ang) * v * t;
-        let y = jy + Math.sin(ang) * v * t * 0.8 + 140 * t * t;
-        // quicando no chão
-        if (y > floorY + 6 + (k % 5)) {
-          y = floorY + 6 + (k % 5);
-          x = j.x + Math.cos(ang) * v * Math.min(t, 0.9);
+      for (let k = 0; k < 26; k += 1) {
+        const ang = hash(k, i * 3) * Math.PI * 2;
+        const v = 30 + hash(k, i * 5) * 90;
+        let x = cx + Math.cos(ang) * v * t;
+        let y = cy + Math.sin(ang) * v * t * 0.8 + 160 * t * t;
+        // a prateleira segura os que caem em cima dela; os outros vão até o chão
+        const onShelf = Math.abs(Math.cos(ang) * v * 0.4) < 14;
+        const stop = onShelf ? GLASS_Y[1] + 1 : 214 + (k % 7);
+        if (y > stop) {
+          y = stop;
+          x = cx + Math.cos(ang) * v * Math.min(t, 0.5);
         }
-        const c = (k + Math.floor(ms / 50)) % 5 === 0 ? WHITE : k % 2 ? GLASS[2] : GLASS[3];
-        dset(x, y, c, 1.15 - t * 0.9);
-        if (k % 3 === 0) dset(x + 1, y + (k % 2), GLASS[1], 1.1 - t);
+        const c = (k + Math.floor(ms / 50)) % 5 === 0 ? WHITE : k % 2 ? GLASS[2] : GLASS[1];
+        dset(x, y, c, 1.4 - t);
+        if (k % 3 === 0) dset(x + 1, y, GLASS[0], 1.4 - t);
       }
     });
+
+    // ---- o fogo atrás da mesa (as labaredas por cima da borda) ----
+    const fireIn = easeOut(span(ms, [T.fire[0], T.fire[0] + 700]));
+    const fireOut = 1 - easeIn(span(ms, [T.fire[1] - 400, T.fire[1]]));
+    const fire = fireIn * fireOut;
+    if (fire > 0) {
+      const fx0 = Math.round(bust.x - 30);
+      const fx1 = Math.round(bust.x + bust.w + 30);
+      // a luz vermelha na parede atrás
+      for (let y = Math.round(table - 120); y < table; y += 1) {
+        for (let x = Math.round(bcx - 210); x < bcx + 210; x += 1) {
+          const d = Math.hypot((x - bcx) / 1.7, (y - table) * 1.1) / 120;
+          if (d < 1 && bayer(x, y) < (1 - d) ** 2 * 0.3 * fire) set(x, y, d < 0.45 ? FIRE[2] : FIRE[1]);
+        }
+      }
+      for (let x = fx0; x <= fx1; x += 1) {
+        const edge = Math.min(x - fx0, fx1 - x) / 30;
+        const n = hash(Math.floor(x / 3), Math.floor(ms / 70)) * 0.6 + hash(Math.floor(x / 7), Math.floor(ms / 130) + 5) * 0.6;
+        const h = Math.round((6 + n * 24) * fire * clamp(edge));
+        for (let y = 0; y < h; y += 1) {
+          const k = y / Math.max(1, h);
+          const idx = k < 0.2 ? 5 : k < 0.45 ? 4 : k < 0.7 ? 3 : k < 0.9 ? 2 : 1;
+          set(x, table - 1 - y, FIRE[idx]);
+        }
+      }
+    }
+    // as brasas subindo (e o último estouro quando o fogo apaga)
+    const burst = span(ms, [T.fire[1] - 400, T.fire[1] + 900]);
+    if (fire > 0 || (burst > 0 && burst < 1)) {
+      const n = fire > 0 ? 60 : 90;
+      for (let k = 0; k < n; k += 1) {
+        const life = 900 + hash(k, 1) * 800;
+        const t = fire > 0 ? ((ms + hash(k, 2) * life) % life) / life : burst;
+        const x = bcx + (hash(k, 3) - 0.5) * (bust.w + 80) + Math.sin(t * 6 + k) * 4;
+        const y = table - t * (60 + hash(k, 4) * (fire > 0 ? 90 : 160));
+        dset(x, y, t < 0.3 ? FIRE[5] : t < 0.6 ? FIRE[4] : FIRE[3], (1 - t) * (fire > 0 ? fire : 1));
+      }
+    }
 
     // ---- as almas ----
     const latchK = easeInOut(span(ms, T.latch));
     const freeK = span(ms, T.free);
-    const orbit = (i, t0, tt) => {
-      const a = ((tt - t0) / 1000) * (2.4 + (i % 3) * 0.35) + (i / 6) * Math.PI * 2;
-      return [cx - 4 + Math.cos(a) * (52 + (i % 2) * 14), 58 + Math.sin(a) * (22 + (i % 3) * 5) + Math.sin(tt / 170 + i) * 2];
+    const orbit = (i, tt) => {
+      const a = (tt / 1000) * 2.2 + (i / 4) * Math.PI * 2;
+      return [bcx - 6 + Math.cos(a) * (bust.w * 0.62 + (i % 2) * 12), bcy - 8 + Math.sin(a) * (bust.h * 0.32) + Math.sin(tt / 170 + i) * 2];
     };
-    const path = (j, t0, tt) => {
-      const [ox, oy] = orbit(j.i, t0, tt);
-      const k = easeOut(clamp((tt - t0) / 700));
-      const sx = j.x - 4;
-      const sy = j.y - 16;
-      // sai pela boca do frasco subindo um pouco e vai até a órbita
-      return [sx + (ox - sx) * k, sy - Math.sin(k * Math.PI) * 10 + (oy - sy) * k];
+    /** Da redoma até a órbita: sobe um pouco, vira alma e atravessa a sala em curva. */
+    const path = (i, tt) => {
+      const t0 = T.shatter + i * T.shatterGap;
+      const [a, b] = DOMES[i];
+      const sx = (a + b) / 2 - 6;
+      const sy = HEART_Y - 8;
+      const rise = easeOut(clamp((tt - t0) / 450));
+      const k = easeInOut(clamp((tt - t0 - 400) / 1100));
+      const [ox, oy] = orbit(i, tt);
+      return [sx + (ox - sx) * k, sy - rise * 12 + (oy - sy + 12) * k - Math.sin(k * Math.PI) * 40];
     };
-    jars.forEach((j) => {
-      const t0 = T.shatter + j.i * T.shatterGap;
-      if (ms < t0) return;
-      const i = j.i;
-      if (ms > T.close[0]) {
-        if (ms < T.close[1]) return;
-        // livres: saem do chão fechado, sobem em zigue-zague e viram luz
-        const k = freeK;
-        const x = cx - 4 + (i - 2.5) * 20 + Math.sin(ms / 240 + i * 1.3) * 6 * k;
-        const y = hy - 8 - easeInOut(k) * (hy + 16) - (i % 2) * 8 * k;
-        drawSoul(x, y, 1 - k * 0.6, true, k);
-        return;
+    /** Livres: de trás da mesa até a lua. */
+    const flight = (i, f) => {
+      const k = easeInOut(clamp((f - i * 0.06) / 0.85));
+      const sx = bcx - 30 + i * 20;
+      const sy = table - 6;
+      return [sx + (MOON[0] - 6 - sx) * k + Math.sin(k * 9 + i) * 10 * (1 - k), sy + (MOON[1] - 8 - sy) * k - Math.sin(k * Math.PI) * 24, k];
+    };
+    for (let i = 0; i < 4; i += 1) {
+      const t0 = T.shatter + i * T.shatterGap;
+      if (ms < t0) continue;
+      if (ms >= T.free[0]) {
+        const [x, y, k] = flight(i, freeK);
+        const a = 1 - clamp((k - 0.75) / 0.25);
+        if (a <= 0) continue;
+        for (let s = 1; s <= 10; s += 1) {
+          const [px, py] = flight(i, freeK - s * 0.012);
+          dset(px + 6, py + 9, s < 4 ? SOUL.W : SOUL.w, (1 - s / 11) * a);
+          dset(px + 7, py + 9, SOUL.w, (1 - s / 11) * a);
+          dset(px + 6, py + 10, SOUL.w, (1 - s / 11) * a);
+        }
+        drawSprite(SOUL_ROWS, x - 7, y - 8, FREE, a, k < 0.15 ? table : Infinity, 2);
+        continue;
       }
-      let [x, y] = path(j, t0, ms);
-      const [gx, gy] = GRAB[i];
+      let [x, y] = path(i, ms);
       if (latchK > 0) {
-        x += (dx0 + gx - 4 - x) * latchK;
-        y += (dy0 + gy - 5 - y) * latchK;
-        // quem agarrou embaixo fica na beira do buraco, puxando
-        if (rx > 4) y = Math.min(y, hy - 9 - (i % 3) * 2);
+        const [gx, gy] = GRAB[i];
+        x += (bust.x + gx * bust.w - 6 - x) * latchK;
+        y += (bust.y + gy * bust.h - 8 - y) * latchK;
       }
-      // o rastro (as posições de antes)
+      // o rastro
       if (latchK < 1) {
-        for (let s = 1; s <= 14; s += 1) {
+        for (let s = 1; s <= 16; s += 1) {
           const tt = ms - s * 24;
-          if (tt < t0 + 60) break;
-          const [px, py] = path(j, t0, tt);
-          dset(px + 4, py + 6, s < 5 ? SOUL.w : SOUL.t, (1 - s / 15) * (1 - latchK));
-          if (s < 4) dset(px + 4, py + 7, SOUL.t, (1 - s / 5) * (1 - latchK));
+          if (tt < t0 + 200) break;
+          const [px, py] = path(i, tt);
+          const ta = (1 - s / 17) * (1 - latchK) * 0.9;
+          dset(px + 6, py + 12, s < 6 ? SOUL.w : SOUL.t, ta);
+          dset(px + 7, py + 12, s < 6 ? SOUL.w : SOUL.t, ta);
+          dset(px + 6, py + 13, SOUL.t, ta);
+          if (s < 6) dset(px + 7, py + 13, SOUL.w, ta);
         }
       }
-      // os fios de fumaça puxando para o fundo do buraco
-      if (latchK > 0.5 && rx > 4) {
-        const steps = 30;
-        for (let s = 0; s < steps; s += 1) {
-          const k = s / steps;
-          const fx = x + 4 + (cx + (i - 2.5) * 7 - x - 4) * k + Math.sin(k * 10 + ms / 80 + i) * 2.2 * (1 - k);
-          const fy = y + 8 + (hy + 2 - y - 8) * k;
-          dset(fx, fy, s % 3 ? SOUL.t : SOUL.w, (latchK - 0.5) * 2 * (1 - k * 0.3));
+      // o coração virando alma (nos primeiros 400 ms)
+      const morph = clamp((ms - t0) / 400);
+      if (morph < 1) {
+        const [a, b] = DOMES[i];
+        drawSprite(HEART_ROWS, (a + b) / 2 - 4, HEART_Y - 4 - morph * 8, { r: HEART[2], R: HEART[3] }, 1 - morph);
+      }
+      // a mão de fumaça puxando para baixo da mesa
+      if (latchK > 0.5) {
+        for (let s = 0; s < 22; s += 1) {
+          const k = s / 22;
+          const fx = x + 6 + Math.sin(k * 10 + ms / 80 + i) * 2 * (1 - k);
+          const fy = y + 22 + (table + 4 - y - 22) * k;
+          if (fy < table) {
+            dset(fx, fy, s % 3 ? SOUL.t : SOUL.w, (latchK - 0.5) * 2 * (1 - k * 0.3));
+            dset(fx + 1, fy, SOUL.t, (latchK - 0.5) * 2 * (1 - k * 0.3));
+          }
         }
       }
-      drawSoul(x, y, 1, false);
-    });
+      drawSprite(SOUL_ROWS, x - 7, y - 8, SOUL, morph, table, 2);
+    }
 
-    // ---- as brasas subindo do buraco ----
-    if (rx > 2 || (ms > T.close[0] && ms < T.close[1] + 900)) {
-      const fade = ms > T.close[1] ? 1 - (ms - T.close[1]) / 900 : 1;
-      for (let k = 0; k < 48; k += 1) {
-        const life = 900 + hash(k, 1) * 700;
-        const t = ((ms + hash(k, 2) * life) % life) / life;
-        const x = cx + (hash(k, 3) - 0.5) * 2 * Math.max(rx, 30) * 0.9 + Math.sin(t * 6 + k) * 3;
-        const y = hy - t * (50 + hash(k, 4) * 50);
-        dset(x, y, t < 0.3 ? FIRE[5] : t < 0.6 ? FIRE[4] : FIRE[3], (1 - t) * fade);
+    // ---- a lua acendendo quando as almas chegam ----
+    const moonK = span(ms, T.moon);
+    if (moonK > 0 && moonK < 1) {
+      const a = Math.sin(moonK * Math.PI);
+      for (let y = -46; y <= 46; y += 1) for (let x = -46; x <= 46; x += 1) {
+        const d = Math.hypot(x, y);
+        if (d > 18 && d < 46) dset(MOON[0] + x, MOON[1] + y, d < 28 ? MOONLIGHT[1] : MOONLIGHT[0], a * (1 - (d - 18) / 28) * 0.7);
       }
     }
 
-    // ---- o clarão quando fecha (do chão para fora) ----
-    const flash = ms > T.close[1] ? clamp(1 - (ms - T.close[1]) / 600) : 0;
-    if (flash > 0) {
-      for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
-        const d = Math.hypot((x - cx) / 1.8, y - hy) / 140;
-        const a = flash * (1.2 - d);
-        if (bayer(x, y) < a) buf[y * W + x] = a > 0.7 ? WHITE : C('#ffe8c0');
-      }
+    // ---- o relógio voltando a andar (o ponteiro dos minutos sai da meia-noite) ----
+    if (ms >= T.clock) {
+      const ticks = Math.min(5, 1 + Math.floor((ms - T.clock) / T.clockGap));
+      const [cx, cy] = CLOCK;
+      // apaga os ponteiros pintados (com o mostrador do lado)
+      for (let y = cy - 14; y <= cy + 3; y += 1) for (let x = cx - 2; x <= cx + 2; x += 1) set(x, y, roomAt(x + 5, y));
+      for (let s = 0; s <= 8; s += 1) set(cx, cy - s, HAND);
+      const ang = -Math.PI / 2 + (ticks * 6 * Math.PI) / 180;
+      for (let s = 0; s <= 12; s += 1) set(cx + Math.cos(ang) * s, cy + Math.sin(ang) * s, HAND);
+      set(cx, cy, C('#c89a40'));
     }
-
-    // ---- a abertura (o breu saindo) e o fim (o breu voltando para a lousa) ----
-    const outK = clamp((ms - (OUTRO_MS - 700)) / 700);
-    const veil = Math.max(1 - fadeIn, outK * 0.85);
-    if (veil > 0) for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (bayer(x, y) < veil) buf[y * W + x] = BLACK;
 
     g.putImageData(img, 0, 0);
   }
 
-  /** O pixel puxado para a luz do fogo (`k` do caminho até o laranja). */
-  function warm(c, k) {
-    const r = c & 255;
-    const gg = (c >> 8) & 255;
-    const b = (c >> 16) & 255;
-    return pack([r + (255 - r) * k, gg + (90 - gg) * k * 0.8, b * (1 - k * 0.7)]);
-  }
-
-  /** A alma em (x, y). Com `free`, ela vai virando luz (fica menor e mais clara). */
-  function drawSoul(x, y, alpha, free = false, k = 0) {
-    x = Math.round(x);
-    y = Math.round(y);
-    if (free && k > 0.55) {
-      // já é só uma luzinha
-      dset(x + 4, y + 5, SOUL.W, alpha);
-      dset(x + 4, y + 4, SOUL.w, alpha * 0.8);
-      dset(x + 3, y + 5, SOUL.w, alpha * 0.8);
-      dset(x + 5, y + 5, SOUL.w, alpha * 0.8);
-      dset(x + 4, y + 6, SOUL.w, alpha * 0.8);
-      if (k < 0.85) {
-        dset(x + 4, y + 3, SOUL.t, alpha * 0.5);
-        dset(x + 4, y + 7, SOUL.t, alpha * 0.5);
-        dset(x + 2, y + 5, SOUL.t, alpha * 0.5);
-        dset(x + 6, y + 5, SOUL.t, alpha * 0.5);
-      }
-      return;
-    }
-    for (let r = 0; r < SOUL_ROWS.length; r += 1) {
-      const row = SOUL_ROWS[r];
-      for (let c = 0; c < row.length; c += 1) {
-        const ch = row[c];
-        if (ch === '.') continue;
-        const col = free && (ch === 'k' || ch === 'o') ? SOUL.W : SOUL[ch];
-        dset(x + c, y + r, col, alpha);
-      }
-    }
-  }
-
-  return { render, fit };
-}
-
-/** O busto do Dono (176x168, o dobro) reduzido para 88x84 a partir de um quadro de castFront. */
-export function spriteFromBoard(board) {
-  const w = board.w / 2;
-  const h = board.h / 2;
-  const px = new Uint32Array(w * h);
-  for (let y = 0; y < h; y += 1) {
-    for (let x = 0; x < w; x += 1) {
-      const i = (y * 2 * board.w + x * 2) * 4;
-      const a = board.data[i + 3];
-      if (a < 128) continue;
-      px[y * w + x] = (0xff000000 | (board.data[i + 2] << 16) | (board.data[i + 1] << 8) | board.data[i]) >>> 0;
-    }
-  }
-  return { w, h, px };
+  return { render };
 }

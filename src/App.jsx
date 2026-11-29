@@ -727,6 +727,13 @@ export default function App() {
   const [outroDone, setOutroDone] = useState(null);
   const outroKey = finaleOver && state.phase === 'runWon' && state.rivalId === SECRET_BOSS && !state.tutorial ? finaleKey : null;
   const outroPlaying = outroKey !== null && outroDone !== outroKey;
+  // depois da cena, o Dono não volta para a cadeira (foi arrastado): some até a lousa sair
+  const donoGone = state.phase === 'runWon' && state.rivalId === SECRET_BOSS && Boolean(finaleKey) && outroDone === finaleKey;
+  useEffect(() => {
+    document.documentElement.classList.toggle('dono-gone', donoGone);
+    return () => document.documentElement.classList.remove('dono-gone');
+  }, [donoGone]);
+  const holdToasts = state.phase === 'runWon' && state.rivalId === SECRET_BOSS && !state.tutorial && Boolean(finaleKey) && outroDone !== finaleKey;
 
   // Rival: cada mudança de estado na vez dele agenda a próxima ação (cada um tem seu tempo).
   // Ele espera com o menu ou o painel DEV abertos, enquanto você decide
@@ -1481,7 +1488,8 @@ export default function App() {
   const veil = (
     <>
       <ScreenVeil stage={veilStage} />
-      <AchievementToast toast={toasts[0] ?? null} onDone={toastDone} />
+      {/* versão 4.0: vencido o Dono da Noite, os avisos esperam a cena das almas acabar */}
+      <AchievementToast toast={holdToasts ? null : (toasts[0] ?? null)} onDone={toastDone} />
     </>
   );
   // Peças Pretas: as pedras comuns da partida viram ébano com pips brancos

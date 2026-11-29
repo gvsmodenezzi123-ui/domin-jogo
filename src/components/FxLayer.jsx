@@ -27,6 +27,12 @@ const enhOf = (el) => {
  * luar, a persiana, a aura das pedras aprimoradas (na mesa e na sua mão) e o clarão de cada pedra
  * que cai. Sem WebGL, não aparece (o jogo fica como era). Com animações reduzidas, a luz para.
  */
+/** As luzes da sala sem as `n` primeiras dos corações (as de tipo 5, da esquerda para a direita). */
+function heartLightsOff(lights, n) {
+  let k = 0;
+  return lights.filter((l) => l.kind !== 5 || (k += 1) > n);
+}
+
 export default function FxLayer({ scene, candles = false, rootRef }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -102,7 +108,8 @@ export default function FxLayer({ scene, candles = false, rootRef }) {
         time,
         unit: size.h / 195,
         motion,
-        lights: room.lights,
+        // versão 4.0: na queda do Dono, a luz dos corações que já saíram das redomas apaga
+        lights: globalThis.__buxHeartsOut ? heartLightsOff(room.lights, globalThis.__buxHeartsOut) : room.lights,
         tiles,
         bursts: motion ? bursts.map((B) => ({ ...B, age: (now - B.t0) / 1000 })) : [],
         haze: room.haze,

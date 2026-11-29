@@ -32790,15 +32790,16 @@ html[data-topview] .emote-pick {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: #000;
   cursor: pointer;
-  animation: dono-outro-in 0.35s steps(5) both;
+}
+.dono-outro-dim {
+  position: absolute;
+  inset: 0;
+  background: #05000a;
+  opacity: 0;
 }
 .dono-outro-canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   image-rendering: pixelated;
 }
 .dono-outro-skip {
@@ -32806,7 +32807,7 @@ html[data-topview] .emote-pick {
   right: max(14px, env(safe-area-inset-right));
   bottom: 10px;
   font-size: 6px;
-  color: rgba(244, 234, 210, 0.45);
+  color: rgba(244, 234, 210, 0.5);
   animation: dono-outro-in 0.6s 1.5s steps(4) both;
 }
 @keyframes dono-outro-in {
@@ -32895,4 +32896,10 @@ html[data-topview] .emote-pick {
 .reduce-motion :is(.tl-rain, .title-rain, .bl-rain, .web-obj-rain, .bm-rain, .q-rain)::before,
 .reduce-motion :is(.tl-rain, .title-rain, .bl-rain, .web-obj-rain, .bm-rain, .q-rain)::after {
   animation: none;
+}
+
+/* versão 4.0: arrastado pelas almas, o Dono não volta para a cadeira */
+.dono-gone .seat-bust,
+.dono-gone .rival-slot {
+  visibility: hidden;
 }

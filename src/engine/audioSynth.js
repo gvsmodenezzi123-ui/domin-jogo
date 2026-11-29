@@ -2584,7 +2584,13 @@ export class SoundEngine {
     this.noise({ freq: 3000, filter: 'highpass', q: 0.7, peak: 0.12, dur: 0.05, delay: 0.01 });
   }
 
-  /** O sol nascendo: as almas livres subindo, um arpejo de sino em maior, devagar. */
+  /** O relógio parado na meia-noite voltando a andar: o tique de madeira e mola. */
+  playClockTick(k = 0) {
+    this.noise({ freq: k % 2 ? 3400 : 2900, filter: 'bandpass', q: 6, peak: 0.22, dur: 0.025 });
+    this.tone({ type: 'square', freq: k % 2 ? 1180 : 980, peak: 0.03, dur: 0.03 });
+  }
+
+  /** As almas livres saindo pela janela: um arpejo de sino em maior, devagar. */
   playDawnChime() {
     [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((freq, i) => {
       this.tone({ type: 'sine', freq, peak: 0.06, dur: 1.4, attack: 0.01, delay: i * 0.22 });
