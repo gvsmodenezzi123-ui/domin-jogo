@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PRIVACY, PRIVACY_EMAIL, PRIVACY_URL } from '../data/privacy.js';
 import PagedBlocks from './PagedBlocks.jsx';
+import RedeemPrompt from './RedeemPrompt.jsx';
 import MenuModal from './MenuModal.jsx';
 import { NovoLogo, NovoStage, SaloonBack } from './novo/NovoKit.jsx';
 
@@ -100,6 +101,7 @@ export default function OptionsPanel({ settings, onChange, onResetProgress, onTu
   const [confirming, setConfirming] = useState(false);
   const [done, setDone] = useState(false);
   const [privacy, setPrivacy] = useState(false);
+  const [redeem, setRedeem] = useState(false);
   const set = (patch) => onChange({ ...settings, ...patch });
   if (privacy) return <PrivacyPolicy onBack={() => setPrivacy(false)} />;
   return (
@@ -134,6 +136,11 @@ export default function OptionsPanel({ settings, onChange, onResetProgress, onTu
       >
         VISUAL: {settings.visual === 'classico' ? 'CLÁSSICO' : 'NOVO'}
       </button>
+      {/* versão 3.7: o código de resgate */}
+      <button type="button" className="btn-pixel w-full" onClick={() => setRedeem(true)}>
+        CÓDIGO DE RESGATE
+      </button>
+      {redeem && <RedeemPrompt onClose={() => setRedeem(false)} />}
       {/* Patch 0.9.5: rever a partida de treino (só na tela inicial) */}
       {onTutorial && (
         <button type="button" className="btn-pixel w-full" onClick={onTutorial}>
@@ -216,6 +223,7 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
   const [confirming, setConfirming] = useState(false);
   const [done, setDone] = useState(false);
   const [privacy, setPrivacy] = useState(false);
+  const [redeem, setRedeem] = useState(false);
   const set = (patch) => onChange({ ...settings, ...patch });
   return (
     <>
@@ -253,6 +261,13 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
                 REVER O TREINO (VÔ JUCA)
               </button>
             )}
+            {/* versão 3.7: o código de resgate */}
+            <button type="button" className="q-wood q-dark q-rowbtn" onClick={() => setRedeem(true)}>
+              <span className="q-rowico" aria-hidden="true">
+                ★
+              </span>
+              CÓDIGO DE RESGATE
+            </button>
             <button type="button" className="q-wood q-dark q-rowbtn" onClick={() => setPrivacy(true)}>
               <span className="q-rowico" aria-hidden="true">
                 ≡
@@ -295,6 +310,7 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
         </button>
         <p className="q-ver">v{version} · Criador: Gabriel Modenezzi</p>
       </NovoStage>
+      {redeem && <RedeemPrompt onClose={() => setRedeem(false)} />}
       {privacy && (
         <MenuModal id="privacy-title" title="PRIVACIDADE" onClose={() => setPrivacy(false)}>
           <PrivacyPolicy onBack={() => setPrivacy(false)} />

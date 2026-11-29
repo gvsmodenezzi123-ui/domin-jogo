@@ -29765,6 +29765,7 @@ html[data-topview] .emote-pick {
 :root[data-ui='novo'].mv-vol .chalkboard.online-profile,
 :root[data-ui='novo'].mv-vol .chalkboard.online-shop,
 :root[data-ui='novo'].mv-vol .chalkboard.quick-setup,
+:root[data-ui='novo'].mv-vol .chalkboard.redeem-card,
 :root[data-ui='novo'].mv-vol .chalkboard.oh-rules-card {
   background: none;
   border: 12px solid transparent;
@@ -32129,4 +32130,41 @@ html[data-topview] .emote-pick {
 .reduce-motion .lvt-arco,
 .reduce-motion .lvt-flame {
   animation: none;
+}
+
+/* versão 3.7: a lousa do código de resgate */
+.redeem-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(340px, 100%);
+  padding: 18px 18px 14px;
+}
+.redeem-card h2 {
+  font-size: 11px;
+  text-align: center;
+}
+.redeem-card .pvp-input {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.redeem-msg {
+  min-height: 30px;
+  font-family: var(--font-term);
+  font-size: 16px;
+  line-height: 1;
+  text-align: center;
+  color: rgba(232, 236, 223, 0.7);
+}
+.redeem-msg.is-ok {
+  color: #9af0b0;
+}
+.redeem-msg.is-bad {
+  color: #ff9a8a;
+}
+.redeem-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
 }
