@@ -198,6 +198,19 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
   fogo atrás da mesa; depois saem livres pela janela e o relógio parado na meia-noite volta a
   andar (DonoOutro.jsx, donoOutroPixel.js). Os avisos de conquista esperam a cena acabar.
 - Chuva nova em pixel art (gotas em duas camadas) em todos os menus com chuva.
+- O PROVADOR, o criador de personagem: o seu personagem no mesmo motor em volume do elenco, numa
+  tela só, sem rolar. O espelho de camarim (de frente ou sentado na cadeira de madeira; as
+  lâmpadas acendem quando o desenho fica pronto) e a lousa com ROSTO, CABELO, BARBA, CHAPÉU,
+  ROUPA, ENFEITES, CORPO, FUNDO e ELENCO: amostras desenhadas com o próprio personagem, as cores,
+  SORTEAR e desfazer; o elenco serve de ponto de partida. A bota de cano alto aparece de lado. Os
+  quadros saem dos ajudantes (Web Workers, character/charRender.js) e ficam guardados no aparelho.
+- A primeira vez: quem ainda não tem personagem passa pelo provador antes do menu. O Tio Zé
+  recebe no salão, a cortina de veludo abre no provador (sem pular) e sai a carteirinha de sócio,
+  com o apelido, a assinatura do Tio Zé e o carimbo de APROVADO (character/CharacterIntro.jsx).
+- PERFIL: EDITAR PERSONAGEM abre o provador (no lugar da troca de rosto).
+- Mesa online: cada um senta com o seu personagem. O código dele (`char`) vai no perfil da rede
+  e em cada cadeira; os bots seguem com o elenco e quem ainda está numa versão antiga continua
+  vendo um rosto do elenco (`face`).
 
 ### 3.8.0: a foto do perfil na mesa
 
