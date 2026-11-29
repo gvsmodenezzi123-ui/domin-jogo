@@ -172,6 +172,21 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 4.0.0: cinco mapas, cinco desafios e o perfil novo
+
+- Cinco mapas novos, cada um com a sua mesa e a sua trilha: FEIRA (caixote, baião) e QUINTAL
+  (toalha de crochê, choro) liberados para todos; CONVÉS (compensado, carimbó), RODOVIÁRIA
+  (fórmica, bolero) e ARRAIAL (chita, xote) exclusivos das apostas de 100, 500 e 1000 no online.
+  Uma roda criada com aposta alta já abre no mapa dela (data/tableMaps.js).
+- Cinco desafios novos, com prêmio: SEM DORME (Pedra de Brasa), LUA CHEIA (Pedra de Lua), MARÉ
+  ALTA (Pedra de Rio), LEILÃO (Moldura do Leilão) e MADRUGADA (Moldura da Lua). As três pedras
+  são animadas e valem em todos os modos.
+- PERFIL: as molduras de nível, da loja e dos desafios viraram uma aba só, em páginas; a legenda
+  embaixo de cada uma diz de onde ela veio. A aba ESTATÍSTICAS traz a carreira (o antigo Caderno
+  de Fiado), que saiu da COLEÇÃO.
+- COLEÇÃO: entram as abas MOLDURAS e PEDRAS (aparência), com o que falta e como conseguir; as
+  pedras de efeito passam a se chamar APRIMORADAS.
+
 ### 3.8.0: a foto do perfil na mesa
 
 - A foto do perfil ficou com mais qualidade (192×192, lisa) e vai para a mesa online numa cópia

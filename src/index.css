@@ -32345,3 +32345,140 @@ html[data-topview] .emote-pick {
   width: 42px;
   margin: 4px;
 }
+
+/* ============================================================================================
+ * Versão 4.0: o perfil com as molduras numa aba só (a legenda diz de onde veio) e a aba das
+ * estatísticas da conta (o antigo Caderno de Fiado).
+ * ========================================================================================== */
+.op-frames .op-grid.is-frames {
+  gap: 6px 6px;
+}
+.op-grid.is-frames .op-frame {
+  gap: 4px;
+  padding: 7px 2px 4px;
+}
+.op-grid.is-frames .op-frame > .online-avatar-frame,
+.op-grid.is-frames .op-frame > .op-secret {
+  margin-bottom: 4px;
+}
+.op-grid.is-frames .op-frame-name {
+  min-height: 14px;
+}
+.op-frame-src {
+  font-size: 5px;
+  padding: 2px 4px 1px;
+  color: #1a120a;
+  background: #c9b48a;
+}
+.op-frame-src.is-nivel {
+  background: #8fc6a0;
+}
+.op-frame-src.is-loja {
+  background: #ffd36a;
+}
+.op-frame-src.is-desafio {
+  color: #fff0e4;
+  background: #c4473a;
+}
+.op-frame.is-locked .op-frame-src {
+  opacity: 0.55;
+}
+.op-foot-l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ops {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 186px;
+}
+.ops-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.ops-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px 5px;
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 0 1px rgba(244, 234, 210, 0.15);
+}
+.ops-cell b {
+  font-size: 11px;
+  font-weight: normal;
+  color: #f4ead2;
+}
+.ops-cell span {
+  font-size: 5px;
+  color: #c9b48a;
+}
+.ops-cell.is-win b {
+  color: #8fe0a0;
+}
+.ops-cell.is-rate b {
+  color: #ffe08a;
+}
+.ops-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.ops-fav,
+.ops-rival {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 5px;
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 0 1px rgba(244, 234, 210, 0.15);
+}
+.ops-fav {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ops-fav-body {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ops-rival-pic {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ops-none.op-secret {
+  width: 30px;
+  height: 30px;
+  font-size: 10px;
+}
+.ops-k {
+  display: block;
+  font-size: 5px;
+  color: #ffe9a8;
+  margin-bottom: 3px;
+}
+.ops-rival-name {
+  display: block;
+  font-family: var(--font-term);
+  font-size: 14px;
+  line-height: 0.95;
+  color: #f4ead2;
+}
+@media (max-height: 400px) {
+  .ops {
+    min-height: 170px;
+    gap: 6px;
+  }
+  .ops-cell {
+    padding: 4px 2px;
+  }
+}

@@ -2,19 +2,43 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../engine/meta.js';
 import DominoTile from '../components/DominoTile.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
-import { CHALLENGE_FRAMES, CHALLENGE_SKINS, FRAMES, SHOP_FRAMES, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
+import { CHALLENGE_SKINS, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
 import { TABLE_FACES } from '../table/seats.js';
 import { RIVALS } from '../data/rivals.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
 import { npcFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
+import { ALL_FRAME_LIST, frameCaption, ownsFrame } from './frameCatalog.js';
+import ProfileStats from './ProfileStats.jsx';
 import { clearPhoto, importPhoto, setPhotoUse, usePhoto, usePhotoUse, useRawPhoto } from './profilePhoto.js';
 
+// versão 4.0: as molduras numa aba só (a legenda diz de onde veio) e as estatísticas da conta
 const TABS = [
-  { id: 'nivel', label: 'MOLDURAS' },
-  { id: 'vendinha', label: 'DA LOJA' },
-  { id: 'desafios', label: 'DESAFIOS' },
+  { id: 'molduras', label: 'MOLDURAS' },
   { id: 'pedras', label: 'PEDRAS' },
+  { id: 'stats', label: 'ESTATISTICAS' },
 ];
+const FRAMES_PER_PAGE = 10;
+
+/** As setas de página das abas (sem rolar a lousa). */
+function Pager({ at, pages, label, onTap, onGo }) {
+  const go = (dir) => {
+    onTap?.();
+    onGo((at + dir + pages) % pages);
+  };
+  return (
+    <div className="osh-pager font-pixel" role="group" aria-label={label}>
+      <button type="button" className="lobby-arrow" aria-label="Página anterior" onClick={() => go(-1)}>
+        ◀
+      </button>
+      <span>
+        {at + 1}/{pages}
+      </span>
+      <button type="button" className="lobby-arrow" aria-label="Próxima página" onClick={() => go(1)}>
+        ▶
+      </button>
+    </div>
+  );
+}
 
 const faceName = (id) => String(RIVALS[id]?.name ?? id).toUpperCase();
 
@@ -25,7 +49,7 @@ const faceName = (id) => String(RIVALS[id]?.name ?? id).toUpperCase();
  */
 export default function ProfilePanel({ onClose, onTap }) {
   const p = useOnlineProfile();
-  const [tab, setTab] = useState('nivel');
+  const [tab, setTab] = useState('molduras');
   const photo = usePhoto();
   const rawPhoto = useRawPhoto();
   const photoUse = usePhotoUse();
@@ -58,11 +82,15 @@ export default function ProfilePanel({ onClose, onTap }) {
   const tilePages = Math.max(1, Math.ceil(tileList.length / 6));
   const tileP = Math.min(tileAt, tilePages - 1);
   const tilePage = tileList.slice(tileP * 6, tileP * 6 + 6);
-  const ownedFrames = SHOP_FRAMES.filter((f) => p.ownedItems.includes(`moldura:${f.level}`));
+  // versão 4.0: nível, loja e desafio juntos; da loja só as compradas (sem spoiler da vitrine)
+  const [frameAt, setFrameAt] = useState(0);
+  const frameList = ALL_FRAME_LIST.filter((f) => f.source !== 'loja' || ownsFrame(p, f));
+  const framePages = Math.max(1, Math.ceil(frameList.length / FRAMES_PER_PAGE));
+  const frameP = Math.min(frameAt, framePages - 1);
+  const framePage = frameList.slice(frameP * FRAMES_PER_PAGE, frameP * FRAMES_PER_PAGE + FRAMES_PER_PAGE);
   const face = npcFace(p.selectedNpcId);
   const need = getXpForNextLevel(p.level);
   const pct = need === 0 ? 100 : Math.round((p.xp / need) * 100);
-  const unlocked = new Set(p.unlockedFrames);
   const cycle = (dir) => {
     onTap?.();
     const at = TABLE_FACES.indexOf(face);
@@ -166,10 +194,10 @@ export default function ProfilePanel({ onClose, onTap }) {
               </button>
             ))}
           </div>
-          {tab === 'nivel' && (
-            <div className="op-grid" role="radiogroup" aria-label="Moldura de nível">
-              {FRAMES.map((f) => {
-                const open = unlocked.has(f.level);
+          {tab === 'molduras' && (
+            <div key={frameP} className="op-grid is-frames" role="radiogroup" aria-label="Molduras">
+              {framePage.map((f) => {
+                const open = ownsFrame(p, f);
                 const on = p.equippedFrameLevel === f.level;
                 return (
                   <button
@@ -177,12 +205,12 @@ export default function ProfilePanel({ onClose, onTap }) {
                     type="button"
                     role="radio"
                     aria-checked={on}
-                    aria-label={open ? f.name : `Moldura secreta: abre no nível ${f.level}`}
+                    aria-label={open ? `${f.name} (${frameCaption(f).toLowerCase()})` : f.source === 'nivel' ? `Moldura secreta: abre no nível ${f.level}` : 'Moldura secreta: vença um desafio'}
                     disabled={!open}
                     className={`op-frame ${on ? 'is-on' : ''} ${open ? '' : 'is-locked'}`}
                     onClick={() => equip(f.level)}
                   >
-                    {/* versão 2.52: a que ainda não abriu é só a silhueta (sem spoiler) */}
+                    {/* a que ainda não abriu é só a silhueta (sem spoiler) */}
                     {open ? (
                       <OnlineAvatar face={face} photo={photo} frame={f.level} size={52} badge={false} />
                     ) : (
@@ -190,58 +218,14 @@ export default function ProfilePanel({ onClose, onTap }) {
                         ?
                       </span>
                     )}
-                    <span className="op-frame-name font-pixel">{open ? f.name : `NV ${f.level}`}</span>
+                    <span className="op-frame-name font-pixel">{open ? f.name : '???'}</span>
+                    <span className={`op-frame-src font-pixel is-${f.source}`}>{frameCaption(f)}</span>
                   </button>
                 );
               })}
             </div>
           )}
-          {tab === 'vendinha' &&
-            (ownedFrames.length ? (
-              <div className="op-grid is-one-row" role="radiogroup" aria-label="Moldura da vendinha">
-                {ownedFrames.map((f) => {
-                  const on = p.equippedFrameLevel === f.level;
-                  return (
-                    <button key={f.level} type="button" role="radio" aria-checked={on} aria-label={f.name} className={`op-frame ${on ? 'is-on' : ''}`} onClick={() => equip(f.level)}>
-                      <OnlineAvatar face={face} photo={photo} frame={f.level} size={52} badge={false} />
-                      <span className="op-frame-name font-pixel">{f.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="op-empty">Nenhuma moldura comprada ainda. A LOJA fica no canto de cima, ao lado do seu nível.</p>
-            ))}
-          {/* versão 3.1: as molduras dos desafios (as que faltam são só a silhueta) */}
-          {tab === 'desafios' && (
-            <div className="op-grid is-one-row" role="radiogroup" aria-label="Moldura de desafio">
-              {CHALLENGE_FRAMES.map((f) => {
-                const open = p.challengeFrames.includes(f.level);
-                const on = p.equippedFrameLevel === f.level;
-                return (
-                  <button
-                    key={f.level}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-label={open ? f.name : 'Moldura secreta: vença um desafio'}
-                    disabled={!open}
-                    className={`op-frame ${on ? 'is-on' : ''} ${open ? '' : 'is-locked'}`}
-                    onClick={() => equip(f.level)}
-                  >
-                    {open ? (
-                      <OnlineAvatar face={face} photo={photo} frame={f.level} size={52} badge={false} />
-                    ) : (
-                      <span className="op-secret" aria-hidden="true">
-                        ?
-                      </span>
-                    )}
-                    <span className="op-frame-name font-pixel">{open ? f.name : 'DESAFIO'}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          {tab === 'stats' && <ProfileStats />}
           {tab === 'pedras' && (
             <div className="op-grid is-tiles" role="radiogroup" aria-label="Pedras">
               {tilePage.map((t) => {
@@ -273,43 +257,17 @@ export default function ProfilePanel({ onClose, onTap }) {
             </div>
           )}
           <div className="op-foot">
-            {tab === 'pedras' ? (
-              tilePages > 1 ? (
-                <div className="osh-pager font-pixel" role="group" aria-label="Páginas das pedras">
-                  <button
-                    type="button"
-                    className="lobby-arrow"
-                    aria-label="Página anterior"
-                    onClick={() => {
-                      onTap?.();
-                      setTileAt((tileP - 1 + tilePages) % tilePages);
-                    }}
-                  >
-                    ◀
-                  </button>
-                  <span>
-                    {tileP + 1}/{tilePages}
-                  </span>
-                  <button
-                    type="button"
-                    className="lobby-arrow"
-                    aria-label="Próxima página"
-                    onClick={() => {
-                      onTap?.();
-                      setTileAt((tileP + 1) % tilePages);
-                    }}
-                  >
-                    ▶
-                  </button>
-                </div>
-              ) : (
-                <span className="op-hint">As pedras valem em todos os modos. Outras, na loja.</span>
-              )
-            ) : (
-              <button type="button" className={`op-none font-pixel ${p.equippedFrameLevel === 0 ? 'is-on' : ''}`} aria-pressed={p.equippedFrameLevel === 0} onClick={() => equip(0)}>
-                SEM MOLDURA
-              </button>
+            {tab === 'pedras' && tilePages > 1 && <Pager at={tileP} pages={tilePages} label="Páginas das pedras" onTap={onTap} onGo={setTileAt} />}
+            {tab === 'pedras' && tilePages <= 1 && <span className="op-hint">As pedras valem em todos os modos. Outras, na loja.</span>}
+            {tab === 'molduras' && (
+              <span className="op-foot-l">
+                {framePages > 1 && <Pager at={frameP} pages={framePages} label="Páginas das molduras" onTap={onTap} onGo={setFrameAt} />}
+                <button type="button" className={`op-none font-pixel ${p.equippedFrameLevel === 0 ? 'is-on' : ''}`} aria-pressed={p.equippedFrameLevel === 0} onClick={() => equip(0)}>
+                  SEM MOLDURA
+                </button>
+              </span>
             )}
+            {tab === 'stats' && <span className="op-hint">A sua carreira no boteco, anotada a lápis.</span>}
             <button type="button" data-tone="play" className="btn-pixel op-close" onClick={onClose}>
               FECHAR
             </button>

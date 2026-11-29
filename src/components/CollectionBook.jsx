@@ -1,5 +1,4 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { favoriteTileOf, loadAccountStats, subscribeAccountStats, tileNameOf, winRateOf } from '../engine/accountStats.js';
 import { NovoLamp, NovoLogo, NovoStage, SaloonBack } from './novo/NovoKit.jsx';
 import { TileSkinContext } from './tileSkin.js';
 import { ENHANCEMENTS, ENHANCEMENT_IDS } from '../data/enhancedTiles.js';
@@ -18,11 +17,42 @@ import { useLandscape } from './useLandscape.js';
 import { BOOK_PAD, paintAlbumSpread } from './art/landBook.js';
 import { sound } from '../engine/audioSynth.js';
 import { rivalBlurb } from '../engine/rivalInfo.js';
+import { CHALLENGE_SKINS, TILE_SKINS } from '../engine/playerProgression.js';
+import { challengeOf } from '../data/meta.js';
+import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../engine/meta.js';
+import { OnlineAvatar } from '../pvp/OnlineAvatar.jsx';
+import { ALL_FRAME_LIST, frameCaption, frameHow, ownsFrame } from '../pvp/frameCatalog.js';
+import { npcFace, useOnlineProfile } from '../pvp/onlineProfile.js';
+import { usePhoto } from '../pvp/profilePhoto.js';
 
+/** Versão 4.0: as pedras de aparência (as de base, as dos desafios e as da loja) no álbum. */
+const SKIN_LIST = Object.freeze([
+  { id: 'bone', name: 'Peças de Marfim', note: 'As de sempre: osso claro, pintas pretas.', source: 'base' },
+  { id: 'onyx', name: 'Peças Pretas', note: 'Breu polido, pintas brancas.', source: 'black' },
+  { id: 'silver', name: 'Peças Prateadas', note: 'Prata escovada, pintas de grafite.', source: 'silver' },
+  ...CHALLENGE_SKINS.map((t) => ({ ...t, source: 'desafio' })),
+  ...TILE_SKINS.map((t) => ({ ...t, source: 'loja' })),
+]);
+const SKIN_BY_ID = Object.fromEntries(SKIN_LIST.map((t) => [t.id, t]));
+const FRAME_BY_ID = Object.fromEntries(ALL_FRAME_LIST.map((f) => [f.level, f]));
+
+function skinHow(t, owned) {
+  if (t.source === 'base') return 'Todo mundo começa com elas.';
+  if (t.source === 'black') return owned ? 'Liberadas ao zerar a campanha.' : 'Zere a campanha.';
+  if (t.source === 'silver') return owned ? 'Liberadas ao zerar a campanha no difícil.' : 'Zere a campanha no difícil.';
+  if (t.source === 'loja') return owned ? `Comprada na loja do online por ${t.price} moedas.` : 'À venda na loja do online.';
+  const name = challengeOf(t.challenge)?.name ?? 'um desafio';
+  return owned ? `Prêmio do desafio ${name}.` : `Vença o desafio ${name}.`;
+}
+
+// versão 4.0: as pedras de aprimoramento viraram APRIMORADAS; entram as MOLDURAS e as PEDRAS
+// (aparência) da conta
 const TABS = [
   { id: 'relics', label: 'TALISMÃS', one: 'TALISMÃ', ids: RELIC_IDS },
-  { id: 'tiles', label: 'PEDRAS', one: 'PEDRA', ids: ENHANCEMENT_IDS },
+  { id: 'tiles', label: 'APRIMORADAS', one: 'APRIMORADA', ids: ENHANCEMENT_IDS },
   { id: 'rivals', label: 'RIVAIS', one: 'RIVAL', ids: RIVAL_IDS },
+  { id: 'frames', label: 'MOLDURAS', one: 'MOLDURA', ids: ALL_FRAME_LIST.map((f) => f.level) },
+  { id: 'skins', label: 'PEDRAS', one: 'PEDRA', ids: SKIN_LIST.map((t) => t.id) },
 ];
 
 function Rarity({ id }) {
@@ -50,12 +80,45 @@ const PER_PAGE = 12;
 
 /** Os tamanhos dos desenhos: em pé (nicho e ficha) e deitado (figurinha e figurinha grande). */
 const SIZES = {
-  stand: { relic: [40, 48], tile: [15, 20], rival: [40, 52] },
-  land: { relic: [46, 96], tile: [14, 26], rival: [56, 112] },
+  stand: { relic: [40, 48], tile: [15, 20], rival: [40, 52], frame: [36, 52] },
+  land: { relic: [46, 96], tile: [14, 26], rival: [56, 112], frame: [46, 96] },
 };
 
 /** O que o álbum mostra de cada item: ícone do nicho, ícone grande da ficha, nome, raridade e texto. */
-function entryOf(kind, id, { known, unlocked, achievement, progress }, sizes = SIZES.stand) {
+function entryOf(kind, id, { known, unlocked, achievement, progress, face, photo }, sizes = SIZES.stand) {
+  if (kind === 'frames') {
+    const f = FRAME_BY_ID[id];
+    // a que falta é o retrato sem moldura (sem spoiler do desenho)
+    return {
+      icon: <OnlineAvatar face={face} photo={photo} frame={known ? f.level : 0} size={sizes.frame[0]} badge={false} />,
+      big: <OnlineAvatar face={face} photo={photo} frame={known ? f.level : 0} size={sizes.frame[1]} badge={false} />,
+      name: known ? f.name : '???',
+      rarity: null,
+      text: frameHow(f, known),
+      source: frameCaption(f),
+      goal: known ? null : frameHow(f, false),
+      locked: !known,
+      known,
+    };
+  }
+  if (kind === 'skins') {
+    const t = SKIN_BY_ID[id];
+    const tile = (unit) => (
+      <TileSkinContext.Provider value={t.id}>
+        <DominoTile values={[3, 5]} unit={unit} depth={unit > 16 ? 3 : 2} still />
+      </TileSkinContext.Provider>
+    );
+    return {
+      icon: tile(sizes.tile[0]),
+      big: tile(sizes.tile[1]),
+      name: known ? t.name : '???',
+      rarity: null,
+      text: known ? `${t.note}. ${skinHow(t, true)}`.replace('..', '.') : skinHow(t, false),
+      goal: known ? null : skinHow(t, false),
+      locked: !known,
+      known,
+    };
+  }
   if (kind === 'relics') {
     const relic = RELICS[id];
     const locked = unlocked === false;
@@ -161,20 +224,34 @@ function useAlbum(collection, sizes, perPage = PER_PAGE) {
   const [swipe, setSwipe] = useState(null);
   // lido uma vez ao abrir o livro (as conquistas moram no storage, fora do estado da run)
   const [achievements] = useState(() => ({ done: new Set(loadUnlockedAchievements()), progress: loadAchievementProgress() }));
+  const profile = useOnlineProfile();
+  const photo = usePhoto();
+  const face = npcFace(profile.selectedNpcId);
+  const black = useSyncExternalStore(subscribeMeta, isBlackTilesUnlocked, () => false);
+  const silver = useSyncExternalStore(subscribeMeta, isSilverTilesUnlocked, () => false);
   const current = TABS.find((t) => t.id === tab);
-  const seen = new Set(collection[tab]);
+  const seen = new Set(collection[tab] ?? []);
+  const ownsSkin = (id) => {
+    const t = SKIN_BY_ID[id];
+    if (t.source === 'base') return true;
+    if (t.source === 'black') return black;
+    if (t.source === 'silver') return silver;
+    if (t.source === 'desafio') return (profile.challengeSkins ?? []).includes(id);
+    return (profile.ownedItems ?? []).includes(`pedra:${id}`);
+  };
   const unlockedRelic = (id) => {
     const achievement = ACHIEVEMENT_BY_RELIC[id];
     return achievement ? achievements.done.has(achievement.id) : null;
   };
   // talismã de conquista liberado conta como visto (ele aparece inteiro no livro)
-  const isKnown = (id) => seen.has(id) || (tab === 'relics' && unlockedRelic(id) === true);
+  const isKnown = (id) =>
+    tab === 'frames' ? ownsFrame(profile, FRAME_BY_ID[id]) : tab === 'skins' ? ownsSkin(id) : seen.has(id) || (tab === 'relics' && unlockedRelic(id) === true);
   const found = current.ids.filter(isKnown).length;
   const pages = Math.max(1, Math.ceil(current.ids.length / perPage));
   const shownPage = Math.min(page, pages - 1);
   const ids = current.ids.slice(shownPage * perPage, shownPage * perPage + perPage);
   const entry = (id) =>
-    entryOf(tab, id, { known: isKnown(id), unlocked: tab === 'relics' ? unlockedRelic(id) : null, achievement: ACHIEVEMENT_BY_RELIC[id], progress: achievements.progress }, sizes);
+    entryOf(tab, id, { known: isKnown(id), unlocked: tab === 'relics' ? unlockedRelic(id) : null, achievement: ACHIEVEMENT_BY_RELIC[id], progress: achievements.progress, face, photo }, sizes);
   const turn = (step) => {
     const next = Math.max(0, Math.min(pages - 1, shownPage + step));
     if (next === shownPage) return;
@@ -204,9 +281,9 @@ function useAlbum(collection, sizes, perPage = PER_PAGE) {
  * arrastar para o lado, viram a página. Sem scroll.
  * Versão 2.11: deitado, o livro abre inteiro na mesa (AlbumLand, com o próprio FECHAR).
  */
-export default function CollectionBook({ collection, onClose, onStats }) {
+export default function CollectionBook({ collection, onClose }) {
   const landscape = useLandscape();
-  if (landscape && onClose) return <AlbumLand collection={collection} onClose={onClose} onStats={onStats} />;
+  if (landscape && onClose) return <AlbumLand collection={collection} onClose={onClose} />;
   return <AlbumStand collection={collection} />;
 }
 
@@ -356,7 +433,7 @@ function Ficha({ entry, kind, label }) {
  * cima; na página da esquerda as 12 figurinhas da folha (4 × 3), com as setas (ou arrastar) para
  * virar; na da direita, sempre aberta, a ficha da figurinha tocada (a primeira da folha, de saída).
  */
-function AlbumLand({ collection, onClose, onStats }) {
+function AlbumLand({ collection, onClose }) {
   const { tab, openTab, current, found, pages, shownPage, ids, entry, turn, picked, setPicked, swipe, setSwipe, achievements } = useAlbum(collection, SIZES.land);
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose?.();
@@ -378,12 +455,6 @@ function AlbumLand({ collection, onClose, onStats }) {
             {t.label}
           </button>
         ))}
-        {/* versão 2.20: no visual novo o Caderno de Fiado mora aqui, na COLEÇÃO */}
-        {onStats && (
-          <button type="button" className="lb-tab" data-tab="career" onClick={onStats}>
-            CARREIRA
-          </button>
-        )}
       </div>
       <DominoKey label="FECHAR" pips={0} w={156} h={40} className="lb-close" onClick={onClose} />
 
@@ -441,99 +512,17 @@ function AlbumLand({ collection, onClose, onStats }) {
 }
 
 
-const SIZES_NOVO = { relic: [34, 70], tile: [10, 20], rival: [42, 84] };
+const SIZES_NOVO = { relic: [34, 70], tile: [10, 20], rival: [42, 84], frame: [30, 70] };
 /** Versão 2.29: a folha da Coleção nova cheia: 6 × 4 figurinhas (antes 2 fileiras e o resto vazio). */
 const PER_PAGE_NOVO = 24;
-const money = (n) => `$${n.toLocaleString('pt-BR')}`;
-
-/** A aba CARREIRA da Coleção nova: o Caderno de Fiado em duas páginas. */
-function CareerPages() {
-  const stats = useSyncExternalStore(subscribeAccountStats, loadAccountStats, loadAccountStats);
-  const rate = Math.round(winRateOf(stats) * 100);
-  const favorite = favoriteTileOf(stats);
-  const beaten = RIVAL_IDS.map((id) => [id, stats.rivalsDefeated?.[id] ?? 0])
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 12);
-  return (
-    <>
-      <div className="q-page q-l">
-        <h3>RESUMO DA CARREIRA</h3>
-        <div className="q-stat">
-          <span>Runs zeradas / aproveitamento</span>
-          <b>
-            {stats.runsWon} · {rate}%
-          </b>
-        </div>
-        <div className="q-stat">
-          <span>Runs perdidas pelo caminho</span>
-          <b>{stats.runsLost}</b>
-        </div>
-        <div className="q-stat">
-          <span>Dinheiro gasto na vida</span>
-          <b>{money(stats.totalGoldSpent)}</b>
-        </div>
-        <div className="q-stat">
-          <span>Tampinhas de boteco</span>
-          <b>{stats.totalCapsEarned}</b>
-        </div>
-        <h3 style={{ marginTop: 12 }}>PEÇA MAIS JOGADA</h3>
-        <div className="q-mark">
-          {favorite ? (
-            <>
-              <TileSkinContext.Provider value="bone">
-                <DominoTile values={[favorite.b, favorite.a]} unit={22} depth={3} />
-              </TileSkinContext.Provider>
-              <p>
-                A sua marca registrada: {tileNameOf(favorite.a, favorite.b)}
-                <br />
-                <b>
-                  [{favorite.b}|{favorite.a}] · {favorite.count.toLocaleString('pt-BR')} {favorite.count === 1 ? 'vez' : 'vezes'}
-                </b>
-              </p>
-            </>
-          ) : (
-            <p>Nenhuma pedra jogada ainda. A primeira fica anotada aqui.</p>
-          )}
-        </div>
-      </div>
-      <div className="q-page q-r">
-        <h3>ANÁLISE DE DOMINÓ</h3>
-        <div className="q-stat">
-          <span>Especialista em múltiplos de 5</span>
-          <b>{stats.totalMugginsClosed}</b>
-        </div>
-        <div className="q-stat">
-          <span>Trancas vencidas na raça</span>
-          <b>{stats.totalTrancasWon}</b>
-        </div>
-        <div className="q-stat">
-          <span>Total de buchas batidas</span>
-          <b>{stats.totalBuchasPlayed}</b>
-        </div>
-        <h3 style={{ marginTop: 12 }}>
-          DOSSIÊ DE RIVAIS <small>vitórias</small>
-        </h3>
-        <div className="q-riv">
-          {beaten.map(([id, count]) => (
-            <div key={id} className="q-ph" title={RIVALS[id].name}>
-              <RivalAvatar rival={RIVALS[id]} mood="idle" size={44} smoke={false} bare />
-              <span>{count}×</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
 
 /**
  * Versão 2.25, visual novo: a COLEÇÃO (o Livro de Boteco e o Caderno de Fiado juntos) no livro
- * vermelho: as abas em cima, a folha das figurinhas à esquerda, a ficha da escolhida à direita,
- * e a aba CARREIRA com as contas da vida.
+ * vermelho: as abas em cima, a folha das figurinhas à esquerda, a ficha da escolhida à direita.
+ * Versão 4.0: a CARREIRA foi para o PERFIL (ESTATÍSTICAS); entram as MOLDURAS e as PEDRAS.
  */
 export function CollectionNovo({ collection, onClose }) {
   const { tab, openTab, current, found, pages, shownPage, ids, entry, turn, picked, setPicked } = useAlbum(collection, SIZES_NOVO, PER_PAGE_NOVO);
-  const [career, setCareer] = useState(false);
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose?.();
     window.addEventListener('keydown', onKey);
@@ -556,24 +545,16 @@ export function CollectionNovo({ collection, onClose }) {
             key={t.id}
             type="button"
             role="tab"
-            aria-selected={!career && tab === t.id}
-            className={`q-tab ${!career && tab === t.id ? 'q-on' : ''}`}
-            onClick={() => {
-              setCareer(false);
-              if (tab !== t.id) openTab(t.id);
-            }}
+            aria-selected={tab === t.id}
+            className={`q-tab ${tab === t.id ? 'q-on' : ''}`}
+            onClick={() => tab !== t.id && openTab(t.id)}
           >
             {t.label}
           </button>
         ))}
-        <button type="button" role="tab" aria-selected={career} className={`q-tab ${career ? 'q-on' : ''}`} onClick={() => setCareer(true)}>
-          CARREIRA
-        </button>
       </div>
-      <div className="q-bookc" id={career ? 'career' : undefined}>
-        {career ? (
-          <CareerPages />
-        ) : (
+      <div className="q-bookc">
+        {
           <>
             <div className="q-page q-l">
               <h3>
@@ -643,23 +624,23 @@ export function CollectionNovo({ collection, onClose }) {
                       {sel.quote && <p className="q-q">“{sel.quote}”</p>}
                     </div>
                   </div>
-                  {(sel.locked || sel.badge || (tab === 'rivals' && sel.known)) && (
+                  {(sel.locked || sel.badge || sel.source || (tab === 'rivals' && sel.known)) && (
                     <div className="q-how">
-                      <b>{sel.locked ? 'COMO DESBLOQUEAR' : sel.badge ? 'CONQUISTA' : 'QUEM É'}</b>
-                      {sel.locked ? (sel.extra ?? sel.goal) : sel.badge ? sel.badge : sel.text}
+                      <b>{sel.locked ? 'COMO DESBLOQUEAR' : sel.badge ? 'CONQUISTA' : sel.source ? 'DE ONDE VEIO' : 'QUEM É'}</b>
+                      {sel.locked ? (sel.extra ?? sel.goal) : sel.badge ? sel.badge : sel.source ?? sel.text}
                     </div>
                   )}
                 </>
               )}
             </div>
           </>
-        )}
+        }
       </div>
       <div className="q-ribbonm" />
       <button type="button" className="q-wood q-btn q-backbtn" onClick={onClose}>
         ◀ VOLTAR
       </button>
-      <p className="q-ver">COLEÇÃO · o Livro de Boteco e o Caderno de Fiado juntos</p>
+      <p className="q-ver">COLEÇÃO · tudo que já passou pela sua mesa</p>
     </NovoStage>
   );
 }
