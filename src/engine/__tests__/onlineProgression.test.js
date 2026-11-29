@@ -124,5 +124,7 @@ describe('Versão 2.52: a vendinha do online', () => {
     expect(sanitizeOnlineProfile({ equippedTileSkin: 'neon', equippedFrameLevel: 104 })).toMatchObject({ equippedTileSkin: null, equippedFrameLevel: 0 });
     expect(sanitizePeerProfile({ level: 2, frame: 104 }).frame).toBe(104);
     expect(sanitizePeerProfile({ level: 2, frame: 30 }).frame).toBe(0);
+    // versão 4.0: a Moldura do Criador chega pela rede (a sala de espera mostra)
+    expect(sanitizePeerProfile({ level: 1, frame: 301 }).frame).toBe(301);
   });
 });

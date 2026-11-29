@@ -288,7 +288,7 @@ export function profilePayload(profile) {
 export function sanitizePeerProfile(raw) {
   const level = clampInt(raw?.level, 1, MAX_LEVEL, 1);
   // (as da vendinha valem em qualquer nível: foram compradas)
-  const frame = (FRAME_LEVELS.includes(raw?.frame) && raw.frame <= level) || SHOP_FRAME_IDS.includes(raw?.frame) || CHALLENGE_FRAME_IDS.includes(raw?.frame) ? raw.frame : 0;
+  const frame = (FRAME_LEVELS.includes(raw?.frame) && raw.frame <= level) || SHOP_FRAME_IDS.includes(raw?.frame) || CHALLENGE_FRAME_IDS.includes(raw?.frame) || CREATOR_FRAME_IDS.includes(raw?.frame) ? raw.frame : 0;
   const coins = clampInt(raw?.coins, 0, 1e9, 0);
   return { level, frame, coins };
 }
