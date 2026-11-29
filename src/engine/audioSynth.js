@@ -2536,6 +2536,63 @@ export class SoundEngine {
     [0, 0.2, 0.78, 0.98].forEach((delay, i) => this.tone({ type: 'triangle', freq: i % 2 ? 64 : 74, freqEnd: 38, peak: i % 2 ? 0.5 : 0.62, dur: 0.16, delay }));
   }
 
+  /**
+   * Versão 4.0, a queda do Dono (DonoOutro.jsx). O vidro do frasco rangendo (um estalo fino e um
+   * gemido agudo de vidro esticado).
+   */
+  playGlassCreak(step = 0) {
+    this.noise({ freq: 6200 - step * 400, filter: 'highpass', q: 1.4, peak: 0.12, dur: 0.03 });
+    this.tone({ type: 'sine', freq: 2350 + step * 180, freqEnd: 2200 + step * 160, peak: 0.025, dur: 0.22, attack: 0.02 });
+  }
+
+  /** O frasco estourando: o estilhaço (ruído agudo), o corpo do vidro e os cacos tilintando no chão. */
+  playGlassShatter(i = 0) {
+    const pitch = 1 + (i % 3) * 0.08;
+    this.noise({ freq: 5200 * pitch, filter: 'highpass', q: 0.8, peak: 0.34, dur: 0.07, attack: 0.001 });
+    this.noise({ freq: 2600 * pitch, filter: 'bandpass', q: 1.6, peak: 0.22, dur: 0.16, attack: 0.002, delay: 0.01 });
+    this.tone({ type: 'triangle', freq: 1760 * pitch, freqEnd: 1320 * pitch, peak: 0.07, dur: 0.12, delay: 0.005 });
+    [0.09, 0.15, 0.24, 0.33].forEach((delay, k) => this.tone({ type: 'sine', freq: (3100 + k * 410) * pitch, peak: 0.03, dur: 0.07, delay }));
+  }
+
+  /** A alma saindo do frasco: o sopro subindo, mais suave que o do Fantasma, com um coro fino. */
+  playSoulRelease(i = 0) {
+    const f = [523, 587, 659, 698, 784, 880][i % 6];
+    this.tone({ type: 'sine', freq: f, freqEnd: f * 1.5, peak: 0.05, dur: 0.6, attack: 0.12 });
+    this.noise({ freq: 1400, filter: 'bandpass', q: 3, peak: 0.07, dur: 0.5, attack: 0.15 });
+  }
+
+  /** O chão abrindo debaixo dele: o ronco de pedra rachando e o fogo de baixo respirando. */
+  playAbyssOpen() {
+    this.duck();
+    this.noise({ freq: 220, filter: 'lowpass', q: 0.9, peak: 0.5, dur: 1.4, attack: 0.25 });
+    this.noise({ freq: 900, filter: 'bandpass', q: 0.7, peak: 0.16, dur: 0.9, attack: 0.05, delay: 0.1 });
+    this.tone({ type: 'sawtooth', freq: 41, freqEnd: 33, peak: 0.22, dur: 2, attack: 0.3 });
+  }
+
+  /** O Dono arrastado para baixo: o grito dele descendo (serra com vibrato) e a fumaça. */
+  playDonoFall() {
+    this.duck();
+    [0, 0.07, 0.14].forEach((delay, k) => this.tone({ type: 'sawtooth', freq: 330 - k * 6, freqEnd: 55, peak: 0.09, dur: 2.1, attack: 0.05, delay }));
+    this.tone({ type: 'square', freq: 165, freqEnd: 30, peak: 0.05, dur: 2.2, attack: 0.1 });
+    this.noise({ freq: 500, filter: 'lowpass', q: 0.8, peak: 0.3, dur: 2.2, attack: 0.5 });
+  }
+
+  /** O buraco fechando: o baque surdo. */
+  playAbyssShut() {
+    this.tone({ type: 'sine', freq: 70, freqEnd: 28, peak: 0.7, dur: 0.9, attack: 0.005 });
+    this.noise({ freq: 160, filter: 'lowpass', q: 0.8, peak: 0.55, dur: 0.6, attack: 0.004 });
+    this.noise({ freq: 3000, filter: 'highpass', q: 0.7, peak: 0.12, dur: 0.05, delay: 0.01 });
+  }
+
+  /** O sol nascendo: as almas livres subindo, um arpejo de sino em maior, devagar. */
+  playDawnChime() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((freq, i) => {
+      this.tone({ type: 'sine', freq, peak: 0.06, dur: 1.4, attack: 0.01, delay: i * 0.22 });
+      this.tone({ type: 'sine', freq: freq * 2.76, peak: 0.012, dur: 0.6, attack: 0.01, delay: i * 0.22 });
+    });
+    this.tone({ type: 'triangle', freq: 130.8, peak: 0.08, dur: 2.6, attack: 0.6 });
+  }
+
   /** 3: as runas do círculo acendendo uma a uma: um "tim" frio descendo, meio-tom contra meio-tom. */
   playRuneIgnite(count = 8, gap = 0.13) {
     const notes = [659, 622, 698, 587, 554, 523, 494, 466];

@@ -129,6 +129,8 @@ import HurtBlink from './components/HurtBlink.jsx';
 const DevPanel = lazyIdle(() => import('./components/DevPanel.jsx'));
 const DevCodePrompt = lazyIdle(() => import('./components/DevCodePrompt.jsx'));
 const SecretBoss = lazyIdle(() => import('./components/SecretBoss.jsx'));
+// versão 4.0: a cena da vitória sobre o Dono da Noite (as almas o levam de volta)
+const DonoOutro = lazyIdle(() => import('./components/DonoOutro.jsx'));
 const PvpApp = lazyIdle(() => import('./pvp/PvpApp.jsx'));
 // versão 3.0: a partida rápida e a conta na tela inicial (o perfil, a loja e a escolha da rápida)
 const QuickMatch = lazyIdle(() => import('./table/QuickMatch.jsx'));
@@ -721,6 +723,10 @@ export default function App() {
   const finaleOver = Boolean(finaleKey) && finaleDone === finaleKey;
   const loseBreakKey = finaleOver && state.phase === 'gameOver' && !state.tutorial ? finaleKey : null;
   const [brokeKey, setBrokeKey] = useState(null);
+  // versão 4.0: vencido o Dono da Noite, a cena das almas antes da lousa (uma vez por vitória)
+  const [outroDone, setOutroDone] = useState(null);
+  const outroKey = finaleOver && state.phase === 'runWon' && state.rivalId === SECRET_BOSS && !state.tutorial ? finaleKey : null;
+  const outroPlaying = outroKey !== null && outroDone !== outroKey;
 
   // Rival: cada mudança de estado na vez dele agenda a próxima ação (cada um tem seu tempo).
   // Ele espera com o menu ou o painel DEV abertos, enquanto você decide
@@ -1890,7 +1896,13 @@ export default function App() {
           />
         </Suspense>
       )}
-      {roundFinished && finaleOver && state.phase !== 'roundOver' && state.phase !== 'secretReveal' && !celebrate && !state.tutorial && (state.phase !== 'gameOver' || brokeKey === loseBreakKey) && (
+      {outroPlaying && (
+        <Suspense fallback={null}>
+          <DonoOutro key={outroKey} onDone={() => setOutroDone(outroKey)} />
+        </Suspense>
+      )}
+
+      {roundFinished && finaleOver && !outroPlaying && state.phase !== 'roundOver' && state.phase !== 'secretReveal' && !celebrate && !state.tutorial && (state.phase !== 'gameOver' || brokeKey === loseBreakKey) && (
         <RoundOverlay
           state={state}
           rival={rival}
@@ -1902,7 +1914,7 @@ export default function App() {
         />
       )}
 
-      {celebrate && finaleOver && !animBusy && (
+      {celebrate && finaleOver && !animBusy && !outroPlaying && (
         <TilesUnlockModal
           kind={reward}
           continueLabel={state.phase === 'secretReveal' ? 'CONTINUAR' : 'VER O FINAL'}
