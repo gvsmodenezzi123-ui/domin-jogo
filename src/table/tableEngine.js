@@ -153,6 +153,8 @@ export function createTable({ seed, seats, hearts = 5, coins = 100, rules = {} }
       id: s.id,
       name: s.name ?? s.id,
       face: s.face ?? null,
+      // versão 4.0: o personagem do criador (o código; quem desenha confere)
+      char: typeof s.char === 'string' && s.char.length <= 200 ? s.char : null,
       // versão 2.51: o nível e a moldura do perfil online (só enfeite: a mesa não muda por isso)
       level: Number.isInteger(s.level) ? s.level : null,
       frame: Number.isInteger(s.frame) ? s.frame : 0,

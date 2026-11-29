@@ -52,8 +52,9 @@ function silhouetteOf(b) {
 export function paintBust(spec, mood = 'idle', speaking = false, { silhouette = false, profile = null, gesture = null, frame = 0, raise = null } = {}) {
   // versão 2.46: o personagem em volume (art/castHD.js), quando os quadros dele já chegaram
   // (`raise` 0 ou 1: o braço do emote ainda subindo)
+  // (versão 4.0: o personagem do criador chega aos pedaços: só usa o lado que já está pronto)
   const hd = castOf(spec);
-  if (hd) {
+  if (hd && (profile ? hd.side?.idle : hd.front?.idle)) {
     const out = profile ? castProfile(hd, mood, speaking, profile) : castFront(hd, mood, speaking, gesture, frame, raise);
     for (let y = (BUST_RAIL - 8) * 2; y < BUST_H * 2; y += 1) {
       const k = ((y - (BUST_RAIL - 8) * 2) / ((BUST_H - (BUST_RAIL - 8)) * 2)) * 0.42;
@@ -84,7 +85,7 @@ export { SEATED_H, SEATED_W };
 export function paintSeatedBust(spec, mood = 'idle', speaking = false, { silhouette = false, facing = 'right', chair = 'madeira', part = 'all', gesture = null, frame = 0, raise = null } = {}) {
   // versão 2.46: o personagem em volume (a cadeira nova vem com ele)
   const hd = castOf(spec);
-  if (hd) {
+  if (hd?.side?.idle && hd.side.legs) {
     const out = castSeated(hd, mood, speaking, facing, chair, part, gesture, frame, raise);
     return silhouette && part !== 'chair' ? silhouetteOf(out) : out;
   }

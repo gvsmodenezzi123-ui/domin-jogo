@@ -17,7 +17,8 @@ import {
 
 describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () => {
   it('começa com 100 moedas, nível 1 e sem moldura', () => {
-    expect(DEFAULT_ONLINE_PROFILE).toEqual({ coins: 100, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: [], ownedItems: [], equippedTileSkin: null, challengeFrames: [], challengeSkins: [] });
+    // (versão 4.0: `char`, o personagem do criador, que ninguém tem antes de passar por ele)
+    expect(DEFAULT_ONLINE_PROFILE).toEqual({ coins: 100, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: [], ownedItems: [], equippedTileSkin: null, challengeFrames: [], challengeSkins: [], char: null });
     expect(loadOnlineProfile()).toEqual(sanitizeOnlineProfile(DEFAULT_ONLINE_PROFILE));
   });
 
@@ -83,7 +84,8 @@ describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () =
   it('não dá para equipar moldura que o nível não liberou', () => {
     expect(sanitizeOnlineProfile({ level: 7, equippedFrameLevel: 10 }).equippedFrameLevel).toBe(0);
     expect(sanitizeOnlineProfile({ level: 12, equippedFrameLevel: 10 }).equippedFrameLevel).toBe(10);
-    expect(sanitizePeerProfile({ level: 3, frame: 50 })).toEqual({ level: 3, frame: 0, coins: 0 });
+    // (versão 4.0: e o personagem do criador, que aqui não veio)
+    expect(sanitizePeerProfile({ level: 3, frame: 50 })).toEqual({ level: 3, frame: 0, coins: 0, char: null });
   });
 
   it('grava e lê de volta; os bots têm nível fixo', () => {

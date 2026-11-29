@@ -35,11 +35,12 @@ export function makeSeat(P) {
   const head = makeHead(P);
   const o = P.outfit;
   const T = o.type;
-  const belly = BELLY[P.key] ?? 0;
+  // versão 4.0: quem vem do criador de personagem traz a barriga, as mangas, a bota e o sapato na ficha
+  const belly = P.belly ?? BELLY[P.key] ?? 0;
   const br = P.broad ? 1 : 0;
   const fm = P.fem ? 1 : 0;
   const low = lowerOf(P);
-  const bareArm = BARE.has(T) || ROLLED.has(P.key);
+  const bareArm = BARE.has(T) || ROLLED.has(P.key) || Boolean(P.rolled);
   const tucked = ['shirt', 'uniform', 'jersey', 'tank'].includes(T);
   const hem = T === 'coat' ? 236 : T === 'suit' || T === 'jacket' || T === 'cardigan' || T === 'apron' ? 224 : null;
   const inner = ['suit', 'cardigan', 'jacket', 'coat', 'robe'].includes(T);
@@ -234,6 +235,16 @@ export function makeSeat(P) {
     return d;
   }
   function shoeD(x, y, z, cx, ankleZ) {
+    if (P.boots) {
+      // a bota de cano alto (do criador): o cano sobe por cima da barra da calça, que entra nela, e
+      // fecha em cima com a borda dobrada
+      let d = sdRoundCone(x, y, z, cx + 1, 274, ankleZ - 1.5, cx + 1, 309, ankleZ + 1, 10.2, 8.8);
+      d = smin(d, smax(sdRoundCone(x, y, z, cx + 1, 271, ankleZ - 1.5, cx + 1, 279, ankleZ - 1.2, 11.2, 10.9), Math.max(270.5 - y, y - 279.5), 0.8), 1);
+      d = smin(d, sdRoundBox(x, y, z, cx + 1, 313.5, ankleZ + 12, 8, 5.6, 18.5, 5), 5);
+      d = smin(d, sdEllipsoid(x, y, z, cx + 1, 311, ankleZ + 25, 8, 6, 8.6), 4);
+      d = smin(d, sdEllipsoid(x, y, z, cx + 1, 312.5, ankleZ - 5, 8, 7, 6), 3);
+      return d;
+    }
     if (P.fem) {
       let d = sdRoundBox(x, y, z, cx + 1, 314, ankleZ + 10, 6.6, 4.4, 14, 4);
       d = smin(d, sdEllipsoid(x, y, z, cx + 1, 312.5, ankleZ + 21, 6.4, 4.4, 7), 3);
@@ -247,7 +258,7 @@ export function makeSeat(P) {
     return d;
   }
   function soleD(x, y, z, cx, ankleZ) {
-    if (P.fem) return Math.min(sdRoundBox(x, y, z, cx + 1, 319.6, ankleZ + 13, 6.8, 1.6, 15, 1), sdRoundBox(x, y, z, cx + 1, 316, ankleZ - 2, 2.2, 5.6, 2.2, 0.8));
+    if (P.fem && !P.boots) return Math.min(sdRoundBox(x, y, z, cx + 1, 319.6, ankleZ + 13, 6.8, 1.6, 15, 1), sdRoundBox(x, y, z, cx + 1, 316, ankleZ - 2, 2.2, 5.6, 2.2, 0.8));
     return Math.min(sdRoundBox(x, y, z, cx + 1, 319.8, ankleZ + 13, 8.6, 2.2, 20.6, 1.4), sdRoundBox(x, y, z, cx + 1, 318, ankleZ - 2.5, 7.8, 4, 5.8, 1.2));
   }
   function legs(x, y, z) {
@@ -283,10 +294,14 @@ export function makeSeat(P) {
     } else {
       const nearS = Math.min(near, shinD(x, y, z, 70, nearA));
       const farS = Math.min(far, shinD(x, y, z, 106, farA));
-      add(smax(nearS - 1.6, y - 302, 1.2), M.PANTS);
-      add(smax(farS - 1.6, y - 302, 1.2), M.PANTSD);
-      add(smax(sdRoundCone(x, y, z, 71, 292, nearA, 71, 302.5, nearA, 10.2, 10.6), Math.max(288 - y, y - 303.5), 1), M.PANTS);
-      add(smax(sdRoundCone(x, y, z, 107, 292, farA, 107, 302.5, farA, 10.2, 10.6), Math.max(288 - y, y - 303.5), 1), M.PANTSD);
+      // com a bota de cano alto (do criador) a calça entra nela: sem a barra dobrada
+      const hem = P.boots ? 282 : 302;
+      add(smax(nearS - 1.6, y - hem, 1.2), M.PANTS);
+      add(smax(farS - 1.6, y - hem, 1.2), M.PANTSD);
+      if (!P.boots) {
+        add(smax(sdRoundCone(x, y, z, 71, 292, nearA, 71, 302.5, nearA, 10.2, 10.6), Math.max(288 - y, y - 303.5), 1), M.PANTS);
+        add(smax(sdRoundCone(x, y, z, 107, 292, farA, 107, 302.5, farA, 10.2, 10.6), Math.max(288 - y, y - 303.5), 1), M.PANTSD);
+      }
     }
     add(shoeD(x, y, z, 70, nearA), M.SHOE);
     add(shoeD(x, y, z, 106, farA), M.SHOED);
@@ -352,7 +367,7 @@ export function seatCfg(P, part, mood = 'idle', chairKind = 'madeira', pose = nu
   R[M.PANTS] = ramp(low.kind === 'skirt' || low.kind === 'robe' ? low.color : low.color, 'cloth');
   R[M.PANTSD] = ramp(low.color, 'cloth').map((c) => c.map((v) => v * 0.72));
   R[M.SKIN2] = R[M.SKIN].map((c) => c.map((v) => v * 0.8));
-  R[M.SHOE] = ramp(P.fem ? '#4a1c24' : P.key === 'tioZe' ? '#683a20' : '#3a2a20', 'cloth');
+  R[M.SHOE] = ramp(P.shoe ? P.shoe : P.fem ? '#4a1c24' : P.key === 'tioZe' ? '#683a20' : '#3a2a20', 'cloth');
   R[M.SHOED] = R[M.SHOE].map((c) => c.map((v) => v * 0.75));
   R[M.SOLE] = ramp('#2a2222', 'cloth');
   R[M.BELT] = ramp('#4a2a16', 'cloth');

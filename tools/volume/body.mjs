@@ -198,7 +198,7 @@ export function makeFrontBody(P, poses = {}) {
     forearms(x, y, z);
   }
 
-  const bare = T === 'tank' || T === 'jersey' || ROLLED.has(P.key);
+  const bare = T === 'tank' || T === 'jersey' || ROLLED.has(P.key) || Boolean(P.rolled);
   function forearms(x, y, z) {
     for (const s of [-1, 1]) {
       const pose = poses[s];

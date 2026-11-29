@@ -3,10 +3,9 @@ import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../e
 import DominoTile from '../components/DominoTile.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
 import { CHALLENGE_SKINS, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
-import { TABLE_FACES } from '../table/seats.js';
-import { RIVALS } from '../data/rivals.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
-import { npcFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
+import { myFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
+import { openCreator } from '../character/creatorStore.js';
 import { ALL_FRAME_LIST, frameCaption, ownsFrame } from './frameCatalog.js';
 import ProfileStats from './ProfileStats.jsx';
 import { clearPhoto, importPhoto, setPhotoUse, usePhoto, usePhotoUse, useRawPhoto } from './profilePhoto.js';
@@ -40,12 +39,19 @@ function Pager({ at, pages, label, onTap, onGo }) {
   );
 }
 
-const faceName = (id) => String(RIVALS[id]?.name ?? id).toUpperCase();
+/** O apelido da mesa online (o da carteirinha de sócio). */
+function myNick() {
+  try {
+    return JSON.parse(globalThis.localStorage?.getItem('buxaria:pvp:me') ?? 'null')?.name ?? '';
+  } catch {
+    return '';
+  }
+}
 
 /**
  * Versão 2.51: o perfil do online (a lousa do hub): o seu retrato na moldura equipada, o nível,
- * a experiência e a carteira; o seletor de rosto (um personagem do jogo, até chegar o criador de
- * personagem) e as 10 molduras (as que ainda não abriram mostram o nível que falta).
+ * a experiência e a carteira e as molduras (as que ainda não abriram mostram o nível que falta).
+ * Versão 4.0: o retrato é o seu personagem, e o botão do provador muda ele.
  */
 export default function ProfilePanel({ onClose, onTap }) {
   const p = useOnlineProfile();
@@ -88,14 +94,11 @@ export default function ProfilePanel({ onClose, onTap }) {
   const framePages = Math.max(1, Math.ceil(frameList.length / FRAMES_PER_PAGE));
   const frameP = Math.min(frameAt, framePages - 1);
   const framePage = frameList.slice(frameP * FRAMES_PER_PAGE, frameP * FRAMES_PER_PAGE + FRAMES_PER_PAGE);
-  const face = npcFace(p.selectedNpcId);
+  // (o perfil muda quando o personagem muda: `p.char`)
+  const face = myFace();
+  const nick = myNick();
   const need = getXpForNextLevel(p.level);
   const pct = need === 0 ? 100 : Math.round((p.xp / need) * 100);
-  const cycle = (dir) => {
-    onTap?.();
-    const at = TABLE_FACES.indexOf(face);
-    updateOnlineProfile({ selectedNpcId: TABLE_FACES[(at + dir + TABLE_FACES.length) % TABLE_FACES.length] });
-  };
   const equip = (level) => {
     onTap?.();
     updateOnlineProfile({ equippedFrameLevel: level });
@@ -105,9 +108,9 @@ export default function ProfilePanel({ onClose, onTap }) {
       <div className="online-profile chalkboard">
         <div className="op-me">
           <h2 id="perfil-title" className="font-pixel chalk-text">SEU PERFIL</h2>
-          <OnlineAvatar face={face} photo={photo} name={faceName(face)} frame={p.equippedFrameLevel} level={p.level} size={92} badge={false} />
-          {/* versão 3.8: com foto, escolhe o que usar (a foto vai para a mesa online); o personagem
-              segue escolhível */}
+          <OnlineAvatar face={face} photo={photo} name={nick || 'Você'} frame={p.equippedFrameLevel} level={p.level} size={92} badge={false} />
+          {/* versão 3.8: com foto, escolhe o que mostrar no perfil e no saguão (na mesa, versão 4.0,
+              todo mundo senta com o seu personagem) */}
           {rawPhoto && (
             <div className="op-use font-pixel" role="radiogroup" aria-label="O que usar">
               {[
@@ -130,15 +133,16 @@ export default function ProfilePanel({ onClose, onTap }) {
               ))}
             </div>
           )}
-          <div className="op-face font-pixel" role="group" aria-label="Rosto">
-              <button type="button" className="lobby-arrow" aria-label="Rosto anterior" onClick={() => cycle(-1)}>
-                ◀
-              </button>
-              <span>{faceName(face)}</span>
-              <button type="button" className="lobby-arrow" aria-label="Próximo rosto" onClick={() => cycle(1)}>
-                ▶
-              </button>
-            </div>
+          <button
+            type="button"
+            className="op-edit font-pixel"
+            onClick={() => {
+              onTap?.();
+              openCreator();
+            }}
+          >
+            EDITAR PERSONAGEM
+          </button>
           <div className="op-photo-row">
             <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={pickPhoto} />
             <button

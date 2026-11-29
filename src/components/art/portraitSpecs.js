@@ -719,10 +719,11 @@ export const PORTRAITS = {
 };
 
 /** De onde sai a fumaça (na grade do retrato, 64) de quem fuma; no hurt o cigarro cai. */
-export const PORTRAIT_EMBER = Object.freeze({
+// (versão 4.0: sem congelar a lista: quem fuma no criador de personagem entra nela)
+export const PORTRAIT_EMBER = {
   tioZe: Object.freeze({ x: 46, y: 47, grid: 64, moods: ['idle', 'thinking', 'smug'] }),
   comendador: Object.freeze({ x: 48, y: 47, grid: 64, moods: ['idle', 'thinking', 'smug'] }),
-});
+};
 
 /**
  * Versão 2.17: os olhos que brilham de verdade (uma luz vermelha que pulsa por cima do desenho),

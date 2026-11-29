@@ -140,6 +140,19 @@ export function preloadCast() {
 export function setCastData(key, data) {
   DATA.set(key, data);
 }
+/**
+ * Versão 4.0: o personagem do criador entra no elenco: a ficha dele passa a ter chave (`key`) e,
+ * conforme os quadros ficam prontos (src/character/charRender.js), os dados chegam aqui e quem
+ * desenha personagem repinta.
+ */
+export function registerCastSpec(key, spec) {
+  KEY_OF.set(spec, key);
+}
+export function putCastData(key, data) {
+  DATA.set(key, data);
+  bump();
+}
+export const hasCastData = (key) => DATA.has(key);
 /** Os dados de `spec` (ou null, se ainda não chegaram; sem as cadeiras, também não). */
 export function castOf(spec) {
   const k = castKeyOf(spec);

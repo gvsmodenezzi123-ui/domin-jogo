@@ -127,7 +127,7 @@ function portraitHD(hd, spec, mood, speaking, bare) {
 
 export function paintPortrait(spec, mood = 'idle', speaking = false, bare = false) {
   const hd = castOf(spec);
-  if (hd) return portraitHD(hd, spec, mood, speaking, bare);
+  if (hd?.front?.idle) return portraitHD(hd, spec, mood, speaking, bare);
   // versão 2.17: a figura é a nova (art/figurePixels.js), pintada no tamanho do busto; o retrato
   // é o recorte do meio dela
   const full = paintFigure(spec, mood, speaking);

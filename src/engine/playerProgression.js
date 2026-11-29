@@ -19,6 +19,7 @@
  * retrato (o jogo resolve para os rostos da mesa em `npcFace`).
  */
 import { readJson, writeJson } from './storage.js';
+import { isCharCode } from '../character/charModel.js';
 
 export const ONLINE_PROFILE_KEY = 'buxaria:online:perfil';
 export const MAX_LEVEL = 50;
@@ -27,7 +28,7 @@ export const START_COINS = 100;
 export const FRIENDLY_PRIZE = 0;
 
 /** O estado inicial (o do pedido, ao pé da letra). */
-export const DEFAULT_ONLINE_PROFILE = Object.freeze({ coins: START_COINS, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: Object.freeze([]), ownedItems: Object.freeze([]), equippedTileSkin: null, challengeFrames: Object.freeze([]), challengeSkins: Object.freeze([]) });
+export const DEFAULT_ONLINE_PROFILE = Object.freeze({ coins: START_COINS, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: Object.freeze([]), ownedItems: Object.freeze([]), equippedTileSkin: null, challengeFrames: Object.freeze([]), challengeSkins: Object.freeze([]), char: null });
 
 /** XP para sair de `level` para o próximo (0 no nível máximo). */
 export function getXpForNextLevel(level) {
@@ -184,7 +185,9 @@ export function sanitizeOnlineProfile(raw) {
   const skin =
     BASE_SKINS.includes(p.equippedTileSkin) || (TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`)) || challengeSkins.includes(p.equippedTileSkin) ? p.equippedTileSkin : null;
   const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
-  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames, challengeSkins, specialFrames };
+  // versão 4.0: o personagem do criador (o código curto; sem ele, o jogo pede para criar)
+  const char = isCharCode(p.char) ? p.char : null;
+  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames, challengeSkins, specialFrames, char };
 }
 
 export function loadOnlineProfile() {
@@ -281,7 +284,7 @@ export function buyShopItem(profile, id) {
 /** O que vai na rede sobre cada jogador (o retrato, o nível, a moldura e o saldo para a aposta). */
 export function profilePayload(profile) {
   const p = sanitizeOnlineProfile(profile);
-  return { level: p.level, npc: p.selectedNpcId, frame: p.equippedFrameLevel, coins: p.coins };
+  return { level: p.level, npc: p.selectedNpcId, frame: p.equippedFrameLevel, coins: p.coins, ...(p.char ? { char: p.char } : {}) };
 }
 
 /** O que chegou da rede sobre um jogador (nível e moldura que façam sentido juntos). */
@@ -290,7 +293,9 @@ export function sanitizePeerProfile(raw) {
   // (as da vendinha valem em qualquer nível: foram compradas)
   const frame = (FRAME_LEVELS.includes(raw?.frame) && raw.frame <= level) || SHOP_FRAME_IDS.includes(raw?.frame) || CHALLENGE_FRAME_IDS.includes(raw?.frame) || CREATOR_FRAME_IDS.includes(raw?.frame) ? raw.frame : 0;
   const coins = clampInt(raw?.coins, 0, 1e9, 0);
-  return { level, frame, coins };
+  // versão 4.0: o personagem de cada um (o código; o que não vale fica de fora)
+  const char = isCharCode(raw?.char) ? raw.char : null;
+  return { level, frame, coins, char };
 }
 
 /** Nível e moldura de um bot (fixos pelo nome: o mesmo bot tem sempre o mesmo). */

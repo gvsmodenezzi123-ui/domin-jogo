@@ -16,6 +16,9 @@ import { SeatGesture } from './EmoteBar.jsx';
 import { useLiveEmote } from './useLiveEmote.js';
 import { EMOTE_MOOD } from './emotes.js';
 import { PORTRAITS } from '../components/art/portraitSpecs.js';
+import { faceOf, usePrepareChars } from '../character/charFaces.js';
+import { isCharKey } from '../character/charModel.js';
+import { charReady } from '../character/charRender.js';
 
 /** Tamanho do retrato e das pedrinhas de cada formato de cadeira (1, 2 ou 3 rivais na mesa). */
 const LAYOUT = Object.freeze({
@@ -204,11 +207,16 @@ function SeatChair({ seat, x, bust, unit, room, roundKey, solo, maxHearts, targe
   // versão 2.36: quem perdeu as vidas não vira cinza com um X: desmaia ali mesmo, na cadeira
   // versão 2.41: enquanto faz um gesto (o emote), o rosto acompanha
   const gesture = useLiveEmote(emote);
-  const spec = PORTRAITS[seat.face] ?? null;
+  // versão 4.0: quem tem personagem do criador senta com ele (os quadros vão chegando)
+  const face = faceOf(seat);
+  const custom = isCharKey(face);
+  usePrepareChars(custom ? [{ char: seat.char, parts: side ? ['side', 'sideG'] : ['front', 'frontG'] }] : []);
+  const spec = PORTRAITS[face] ?? null;
   const laughing = gesture?.id === 'risada' && !out && !hit;
   // versão 2.45: o emote feito pelo próprio personagem, com a mão dele (quem não tem retrato
   // continua com a mão solta ao lado)
-  const byHand = Boolean(gesture) && !out && !hit && handGesture(seat.face, side ? side.facing : null, side ? chair : null);
+  // (o do criador só faz o gesto com a mão dele quando os quadros do emote já chegaram)
+  const byHand = Boolean(gesture) && !out && !hit && handGesture(face, side ? side.facing : null, side ? chair : null) && (!custom || charReady(face, side ? 'sideG' : 'frontG'));
   const mood = out ? 'out' : hit ? 'hurt' : gesture ? (EMOTE_MOOD[gesture.id] ?? 'idle') : seat.isTurn && seat.bot ? 'thinking' : seat.smug ? 'smug' : 'idle';
   const L = LAYOUT.half;
   return (
@@ -248,7 +256,7 @@ function SeatChair({ seat, x, bust, unit, room, roundKey, solo, maxHearts, targe
             style={{ '--sway-dur': `${(6 + (seat.name.length % 5) * 0.7).toFixed(1)}s`, '--sway-delay': `${(-((seat.name.charCodeAt(0) ?? 0) % 9) * 0.6).toFixed(1)}s` }}
           >
             <RivalBust
-              rival={{ art: seat.face, name: seat.name }}
+              rival={{ art: face, name: seat.name }}
               mood={mood}
               profile={side ? side.facing : null}
               seated={side ? chair : null}

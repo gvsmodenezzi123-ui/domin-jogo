@@ -12,6 +12,7 @@ import { useNovo } from '../components/useVisual.js';
 import { useNovoBack } from '../components/novo/useNovoBack.js';
 import { ROOM_PAD, paintBackRoom } from '../components/art/landRoom.js';
 import { SEAT_COLORS, plateName } from './seats.js';
+import { faceOf, usePrepareChars } from '../character/charFaces.js';
 
 /** Onde cada cadeira senta em volta da mesa vista de cima (a sua sempre embaixo), na ordem da vez. */
 const SPOTS = Object.freeze({
@@ -78,6 +79,8 @@ export default function TableLobby({
   // quem pediu para trocar de lugar com você (o primeiro pedido aparece no feltro)
   const asked = swaps.find((r) => r.to === you && slots.some((s) => s?.id === r.from));
   const myLevel = useOnlineProfile().level;
+  // versão 4.0: os personagens de quem sentou já vão sendo desenhados (o retrato primeiro)
+  usePrepareChars(slots.filter((s) => s?.char && s.id !== you).map((s) => ({ char: s.char, parts: ['front'] })));
   const mineAsked = new Set(swaps.filter((r) => r.from === you).map((r) => r.to));
   const spots = SPOTS[count] ?? SPOTS[4];
   const head = (
@@ -173,7 +176,7 @@ export default function TableLobby({
                 ) : !mine && seat.photo ? (
                   <img className="seat-photo" src={seat.photo} alt="" width={44} height={44} draggable={false} />
                 ) : (
-                  <RivalAvatar rival={{ art: seat.face ?? 'tioZe', name: seat.name }} size={44} smoke={false} />
+                  <RivalAvatar rival={{ art: faceOf(seat), name: seat.name }} size={44} smoke={false} />
                 )}
                 <FrameFx frame={seat.frame} />
                 {/* versão 2.51: o nível no canto de cima à esquerda da foto (versão 3.7.1: o seu também) */}
@@ -194,7 +197,7 @@ export default function TableLobby({
                   aria-label={photoUse === 'foto' ? 'Usar o personagem' : 'Usar a sua foto'}
                   onClick={() => onPhotoUse(photoUse === 'foto' ? 'personagem' : 'foto')}
                 >
-                  {photoUse === 'foto' ? <RivalAvatar rival={{ art: seat.face ?? 'tioZe', name: seat.name }} size={22} smoke={false} /> : <img src={myPhoto} alt="" width={22} height={22} draggable={false} />}
+                  {photoUse === 'foto' ? <RivalAvatar rival={{ art: faceOf(seat), name: seat.name }} size={22} smoke={false} /> : <img src={myPhoto} alt="" width={22} height={22} draggable={false} />}
                   <span className="lobby-alt-tag font-pixel">USAR</span>
                 </button>
               )}

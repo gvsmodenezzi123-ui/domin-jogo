@@ -127,7 +127,7 @@ const isAction = (a) =>
 
 /** O que chega dos convidados é conferido com rigor (o anfitrião é quem manda na mesa). */
 const CHECKS = {
-  T_HELLO: (p) => isStr(p.id, 64) && isStr(p.name, 40) && optStr(p.face, 24) && Number.isInteger(p.version) && (p.profile == null || (isObj(p.profile) && Number.isInteger(p.profile.level) && Number.isInteger(p.profile.frame) && Number.isInteger(p.profile.coins) && optStr(p.profile.photo, 16000))),
+  T_HELLO: (p) => isStr(p.id, 64) && isStr(p.name, 40) && optStr(p.face, 24) && Number.isInteger(p.version) && (p.profile == null || (isObj(p.profile) && Number.isInteger(p.profile.level) && Number.isInteger(p.profile.frame) && Number.isInteger(p.profile.coins) && optStr(p.profile.photo, 16000) && optStr(p.profile.char, 200))),
   T_LOBBY: (p) => isObj(p.config) && Array.isArray(p.seats) && optStr(p.you, 4),
   T_SEAT: (p) => optStr(p.face, 24) && optStr(p.photo, 16000) && (p.ready == null || typeof p.ready === 'boolean') && isPlace(p.place) && isAnswer(p.answer),
   T_STATE: (p) => isObj(p.view) && Array.isArray(p.view.seats) && isObj(p.view.board),

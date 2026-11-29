@@ -124,11 +124,14 @@ import { snapshotRun } from './engine/save.js';
 import { markTutorialDone, markTutorialPending, needsTutorial, tutorialStepOf } from './engine/tutorial.js';
 import { sellPriceFor } from './engine/shop.js';
 import HurtBlink from './components/HurtBlink.jsx';
+import CreatorHost from './character/CreatorHost.jsx';
 
 // versão 2.45.1: em pedaços à parte (lazyIdle.js)
 const DevPanel = lazyIdle(() => import('./components/DevPanel.jsx'));
 const DevCodePrompt = lazyIdle(() => import('./components/DevCodePrompt.jsx'));
 const SecretBoss = lazyIdle(() => import('./components/SecretBoss.jsx'));
+// versão 4.0: a primeira vez (o Tio Zé, o provador e a carteirinha)
+const CharacterIntro = lazyIdle(() => import('./character/CharacterIntro.jsx'));
 // versão 4.0: a cena da vitória sobre o Dono da Noite (as almas o levam de volta)
 const DonoOutro = lazyIdle(() => import('./components/DonoOutro.jsx'));
 const PvpApp = lazyIdle(() => import('./pvp/PvpApp.jsx'));
@@ -637,6 +640,8 @@ export default function App() {
   const [quick, setQuick] = useState(null);
   const [titlePanel, setTitlePanel] = useState(null);
   const account = useOnlineProfile();
+  // versão 4.0: quem ainda não criou o seu personagem passa pelo provador antes de tudo
+  const [introOn, setIntroOn] = useState(() => !getOnlineProfile().char);
   const [online, setOnline] = useState(() => (linkedRoom() ? { room: linkedRoom() } : linkedTable() ? { room: null, table: linkedTable() } : loadSavedTable() ? { room: null } : null));
   // Patch 0.6.1: corte de cena (fade 350 ms para o preto, troca, 350 ms de volta)
   const { stage: veilStage, go: cutTo } = useSceneTransition();
@@ -1490,6 +1495,14 @@ export default function App() {
       <ScreenVeil stage={veilStage} />
       {/* versão 4.0: vencido o Dono da Noite, os avisos esperam a cena das almas acabar */}
       <AchievementToast toast={holdToasts ? null : (toasts[0] ?? null)} onDone={toastDone} />
+      {/* versão 4.0: o provador (editar o personagem, de qualquer tela) e, para quem ainda não tem
+          personagem, a primeira vez: o Tio Zé, o provador e a carteirinha (antes do menu) */}
+      <CreatorHost />
+      {introOn && !opening.on && (entered || online || quick || state.phase !== 'title') && (
+        <Suspense fallback={<div className="intro-root" />}>
+          <CharacterIntro onDone={() => setIntroOn(false)} />
+        </Suspense>
+      )}
     </>
   );
   // Peças Pretas: as pedras comuns da partida viram ébano com pips brancos

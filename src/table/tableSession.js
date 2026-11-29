@@ -17,6 +17,7 @@ import { TABLE_FACES } from './seats.js';
 import { botProfile, sanitizePeerProfile } from '../engine/onlineProgression.js';
 import { isNetPhoto } from '../pvp/profilePhoto.js';
 import { EMOTE_MS, botReactions, emoteReady, pushEmote } from './emotes.js';
+import { isCharCode } from '../character/charModel.js';
 
 /** Quanto uma cadeira caída tem para voltar antes do W.O. (o mesmo do duelo). */
 export const TABLE_GRACE_MS = 60000;
@@ -61,12 +62,14 @@ export const HOST_WAIT_MS = 150000;
  */
 /** Versão 2.51: o nível e a moldura que vão na cadeira (do perfil online que chegou). */
 const peerLevel = (profile) => {
-  if (!profile) return { level: null, frame: 0, photo: null };
+  if (!profile) return { level: null, frame: 0, photo: null, char: null };
   const p = sanitizePeerProfile(profile);
   // versão 3.8: a foto do perfil (a cópia pequena), quando a pessoa escolheu usar
-  return { level: p.level, frame: p.frame, photo: isNetPhoto(profile.photo) ? profile.photo : null };
+  // versão 4.0: e o personagem do criador
+  return { level: p.level, frame: p.frame, photo: isNetPhoto(profile.photo) ? profile.photo : null, char: p.char };
 };
 const cleanPhoto = (photo) => (isNetPhoto(photo) ? photo : null);
+const cleanChar = (char) => (isCharCode(char) ? char : null);
 
 export function createTableSession({ role, code, me, transport, clock = realClock, config = null, random = Math.random, resume = null, onTakeover = null }) {
   const listeners = new Set();
@@ -142,7 +145,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
       resume.seats.slice(0, cfg.seats).forEach((s, i) => {
         if (!s) return;
         const local = s.id === mine;
-        seats[i] = { id: s.id, playerId: s.playerId ?? null, name: s.name, face: s.face, level: s.level ?? null, frame: s.frame ?? 0, photo: cleanPhoto(s.photo), bot: Boolean(s.bot), ready: local || Boolean(s.bot) || Boolean(s.ready), host: local, connId: null, lost: !local && !s.bot, lostAt: !local && !s.bot ? clock.now() : null, ping: null };
+        seats[i] = { id: s.id, playerId: s.playerId ?? null, name: s.name, face: s.face, char: cleanChar(s.char), level: s.level ?? null, frame: s.frame ?? 0, photo: cleanPhoto(s.photo), bot: Boolean(s.bot), ready: local || Boolean(s.bot) || Boolean(s.ready), host: local, connId: null, lost: !local && !s.bot, lostAt: !local && !s.bot ? clock.now() : null, ping: null };
       });
     } else {
       seats[0] = { id: 's0', playerId: me.id, name: cleanName(me.name), face: me.face ?? TABLE_FACES[0], ...peerLevel(me.profile), bot: false, ready: true, host: true, connId: null, lost: false, lostAt: null, ping: null };
@@ -208,7 +211,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
     }
     const usedFaces = () => new Set(seats.filter(Boolean).map((s) => s.face));
     const freeFace = (wanted) => (wanted && !usedFaces().has(wanted) ? wanted : (TABLE_FACES.find((f) => !usedFaces().has(f)) ?? TABLE_FACES[0]));
-    const publicSeat = (s) => s && { id: s.id, name: s.name, face: s.face, level: s.level ?? null, frame: s.frame ?? 0, photo: s.photo ?? null, bot: s.bot, ready: s.ready, host: Boolean(s.host), lost: s.lost };
+    const publicSeat = (s) => s && { id: s.id, name: s.name, face: s.face, char: s.char ?? null, level: s.level ?? null, frame: s.frame ?? 0, photo: s.photo ?? null, bot: s.bot, ready: s.ready, host: Boolean(s.host), lost: s.lost };
     const humans = () => seats.filter((s) => s && !s.bot && !s.host);
 
     const linksNow = () => {
@@ -230,7 +233,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
     let lastHeir = null;
     const backupOf = (extra = {}) => ({
       cfg: { ...cfg },
-      seats: seats.map((s) => s && { id: s.id, playerId: s.playerId, name: s.name, face: s.face, level: s.level, frame: s.frame, photo: s.photo ?? null, bot: s.bot, ready: s.ready }),
+      seats: seats.map((s) => s && { id: s.id, playerId: s.playerId, name: s.name, face: s.face, char: s.char ?? null, level: s.level, frame: s.frame, photo: s.photo ?? null, bot: s.bot, ready: s.ready }),
       engine,
       ready: [...nextReady],
       hostSeat: mine,
@@ -568,7 +571,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
         const seed = Math.floor(random() * 2 ** 31) >>> 0;
         const table = createTable({
           seed,
-          seats: seated.map((s) => ({ id: s.id, name: s.name, face: s.face, level: s.level ?? null, frame: s.frame ?? 0, bot: s.bot })),
+          seats: seated.map((s) => ({ id: s.id, name: s.name, face: s.face, char: s.char ?? null, level: s.level ?? null, frame: s.frame ?? 0, bot: s.bot })),
           hearts: cfg.hearts,
           coins: 100,
           rules: { batida: cfg.batida, teams: cfg.teams, scoring: cfg.scoring },
@@ -634,7 +637,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
       return true;
     }
 
-    const hello = () => send(hostConn, TMSG.HELLO, { id: me.id, name: cleanName(me.name), face: me.face ?? null, version: TABLE_PROTOCOL, ...(me.profile ? { profile: { level: me.profile.level, frame: me.profile.frame, coins: me.profile.coins, ...(cleanPhoto(me.profile.photo) ? { photo: me.profile.photo } : {}) } } : {}) });
+    const hello = () => send(hostConn, TMSG.HELLO, { id: me.id, name: cleanName(me.name), face: me.face ?? null, version: TABLE_PROTOCOL, ...(me.profile ? { profile: { level: me.profile.level, frame: me.profile.frame, coins: me.profile.coins, ...(cleanPhoto(me.profile.photo) ? { photo: me.profile.photo } : {}), ...(cleanChar(me.profile.char) ? { char: me.profile.char } : {}) } } : {}) });
 
     function retry() {
       if (destroyed || leaving || hostConn != null) return;

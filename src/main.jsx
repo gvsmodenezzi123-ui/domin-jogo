@@ -19,6 +19,7 @@ import { installOnlineArt } from './components/art/onlineArt.js';
 import { getOnlineProfile, updateOnlineProfile, watchChallengeFrames } from './pvp/onlineProfile.js';
 import { loadNovoBack } from './components/art/novoBacks.js';
 import { preloadCast } from './components/art/castHD.js';
+import { prepareChar, setOwnChar } from './character/charRender.js';
 
 installTouchGuards();
 installViewportFit();
@@ -41,6 +42,16 @@ try {
 registerServiceWorker();
 // versão 2.46: os personagens em volume chegam em segundo plano (enquanto isso, o desenho antigo)
 preloadCast();
+// versão 4.0: o seu personagem do criador já vai sendo desenhado (o que está guardado chega na hora)
+try {
+  const myChar = getOnlineProfile().char;
+  if (myChar) {
+    setOwnChar(myChar);
+    prepareChar(myChar, ['front', 'side', 'frontG', 'sideG'], 2);
+  }
+} catch {
+  /* sem storage */
+}
 // as animações reduzidas valem desde o 1º quadro (a abertura lê isso ao montar, antes dos efeitos do App)
 applyReducedMotion(loadSettings().reducedMotion);
 applyVisual(loadSettings().visual);

@@ -7,7 +7,7 @@ import { TABLE_FACES, tableNote } from './seats.js';
 import { useLocalTable } from './useLocalTable.js';
 import { EMOTE_MS, botReactions, emoteReady, pushEmote } from './emotes.js';
 import { botProfile } from '../engine/onlineProgression.js';
-import { getOnlineProfile, npcFace } from '../pvp/onlineProfile.js';
+import { myFace as myFaceOf, useOnlineProfile } from '../pvp/onlineProfile.js';
 import { setPhotoUse, usePhoto, usePhotoUse, useRawPhoto } from '../pvp/profilePhoto.js';
 import { SeatPhotoContext } from './seatPhotos.js';
 
@@ -97,7 +97,10 @@ export default function TablePreview({ onExit = null, muted: mutedProp, onToggle
   // versão 2.13: a trilha da sala escolhida (o modo online toca)
   const track = mapOf(config.map).music;
   useEffect(() => onTrack?.(track), [onTrack, track]);
-  const [myFace, setMyFace] = useState(() => npcFace(getOnlineProfile().selectedNpcId));
+  // versão 4.0: você senta com o seu personagem do criador (nada de escolher rosto aqui)
+  const profile = useOnlineProfile();
+  const myFace = myFaceOf();
+  const myChar = profile.char ?? null;
   const rawPhoto = useRawPhoto();
   const photoUse = usePhotoUse();
   // versão 2.13: no treino, você escolhe a cadeira (os bots trocam de lugar com você)
@@ -111,13 +114,13 @@ export default function TablePreview({ onExit = null, muted: mutedProp, onToggle
     // versão 2.51: o bot com o mesmo rosto que o seu troca por um rosto livre
     const free = TABLE_FACES.filter((f) => f !== myFace && !BOTS.some((b) => b.face === f));
     const out = BOTS.slice(0, n - 1).map((b) => (b.face === myFace ? { ...b, face: free[0] ?? b.face } : b));
-    out.splice(Math.min(myPlace, n - 1), 0, { id: 's0', name: 'Você', face: myFace, ready: true });
+    out.splice(Math.min(myPlace, n - 1), 0, { id: 's0', name: 'Você', face: myFace, char: myChar, ready: true });
     return out;
   };
   const start = () => {
     sound.init();
     sound.playClick();
-    const seats = arrange(config.seats).map((s) => (s.id === 's0' ? { id: 's0', name: 'Você', face: myFace } : s));
+    const seats = arrange(config.seats).map((s) => (s.id === 's0' ? { id: 's0', name: 'Você', face: myFace, char: myChar } : s));
     setGame({ seats, seed: (Date.now() & 0xffffff) >>> 0, key: Date.now() });
   };
   const toggleMute = () => {
@@ -127,11 +130,6 @@ export default function TablePreview({ onExit = null, muted: mutedProp, onToggle
     }
     sound.init();
     setMutedLocal(sound.toggleMute());
-  };
-  const face = (dir) => {
-    sound.playClick();
-    const at = TABLE_FACES.indexOf(myFace);
-    setMyFace(TABLE_FACES[(at + dir + TABLE_FACES.length) % TABLE_FACES.length]);
   };
 
   if (game) {
@@ -158,7 +156,6 @@ export default function TablePreview({ onExit = null, muted: mutedProp, onToggle
       code="TREINO COM BOTS"
       slots={slots}
       you="s0"
-      onFace={face}
       myPhoto={rawPhoto}
       photoUse={photoUse}
       onPhotoUse={(mode) => {

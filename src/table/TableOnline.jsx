@@ -8,10 +8,10 @@ import { useSecondsLeft } from '../pvp/useNow.js';
 import TableLobby, { TableRules } from './TableLobby.jsx';
 import TableScreen from './TableScreen.jsx';
 import { TABLE_MAPS, mapOf } from '../data/tableMaps.js';
-import { TABLE_FACES, tableNote } from './seats.js';
+import { tableNote } from './seats.js';
 import { formatTableId, tablePeerId } from './tableProtocol.js';
 import { createRoamingTable } from './tableRoaming.js';
-import { claimMatchReward, myNetProfile, tableFace, updateOnlineProfile } from '../pvp/onlineProfile.js';
+import { claimMatchReward, myNetProfile, netFace } from '../pvp/onlineProfile.js';
 import { getNetPhoto, setPhotoUse, usePhotoUse, useRawPhoto } from '../pvp/profilePhoto.js';
 import { SeatPhotoContext } from './seatPhotos.js';
 import { betTableOf } from '../engine/onlineProgression.js';
@@ -19,21 +19,12 @@ import { betTableOf } from '../engine/onlineProgression.js';
 /** Versão 4.0: a roda apostada alta já abre na sala exclusiva da aposta. */
 const exclusiveMap = (bet) => TABLE_MAPS.find((m) => m.minBet === bet)?.id ?? null;
 
-const FACE_KEY = 'buxaria:mesa:face';
-
 /**
- * Versão 2.51: o rosto vem do perfil online (o NPC escolhido no hub). Versão 3.8: sem sorteio;
- * a foto (se a pessoa escolheu usar) vai junto, à parte.
+ * Versão 2.51: o rosto vem do perfil online. Versão 4.0: cada um senta com o seu personagem do
+ * criador (vai no perfil, `char`); o rosto do elenco segue junto só para quem ainda está numa
+ * versão antiga ver alguém na cadeira.
  */
-const loadFace = () => tableFace();
-function saveFace(face) {
-  updateOnlineProfile({ selectedNpcId: face });
-  try {
-    window.localStorage.setItem(FACE_KEY, face);
-  } catch {
-    /* sem storage */
-  }
-}
+const loadFace = () => netFace();
 
 const ERRORS = {
   notFound: 'Roda não encontrada. Confira o código (ou peça um novo).',
@@ -131,7 +122,6 @@ function TableMenu({ playing, host, muted, onToggleMute, onResume, onQuit }) {
  * e o pódio. `role` 'host' abre a roda com `code`; 'guest' entra nela.
  */
 export default function TableOnline({ role, code, me, bet = 0, config = null, onExit, muted, onToggleMute, onTrack = null }) {
-  const [face, setFace] = useState(loadFace);
   // a sessão vale para esta roda (o PvpApp troca a key a cada roda nova)
   const [session] = useState(() =>
     // versão 2.42: a roda continua sem o dono (tableRoaming.js troca o papel quando precisa)
@@ -203,19 +193,6 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
   if (snap.stage === 'lobby' && snap.lobby) {
     const { config: cfg, seats } = snap.lobby;
     const mine = seats.find((s) => s?.id === snap.you);
-    const others = new Set(seats.filter((s) => s && s.id !== snap.you).map((s) => s.face));
-    const cycleFace = (dir) => {
-      tap();
-      let at = TABLE_FACES.indexOf(mine?.face ?? face);
-      for (let k = 0; k < TABLE_FACES.length; k += 1) {
-        at = (at + dir + TABLE_FACES.length) % TABLE_FACES.length;
-        if (!others.has(TABLE_FACES[at])) break;
-      }
-      const next = TABLE_FACES[at];
-      setFace(next);
-      saveFace(next);
-      session.setFace(next);
-    };
     const copy = async () => {
       tap();
       const link = roomLink(code, 'roda');
@@ -234,7 +211,6 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
           copied={copied}
           slots={seats}
           you={snap.you}
-          onFace={cycleFace}
           myPhoto={myPhoto}
           photoUse={photoUse}
           onPhotoUse={(mode) => {

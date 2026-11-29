@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { MAX_LEVEL, frameOf, getXpForNextLevel } from '../engine/playerProgression.js';
 import { OnlineAvatar } from '../pvp/OnlineAvatar.jsx';
 import { usePhoto } from '../pvp/profilePhoto.js';
-import { npcFace, useOnlineProfile, useRewardToast } from '../pvp/onlineProfile.js';
+import { myFace, useOnlineProfile, useRewardToast } from '../pvp/onlineProfile.js';
 
 /**
  * Versão 3.0: o bloco da conta no canto de cima à direita (tela inicial, mesa online): o retrato
@@ -17,7 +17,7 @@ export default function GlobalProfileHud({ onProfile, className = '' }) {
   return (
     <div className={`global-profile-hud-tr ${className}`} role="group" aria-label={`Sua conta: nível ${p.level}, ${p.coins} moedas`}>
       <button type="button" className="gph-face" aria-label="Abrir o perfil" onClick={onProfile}>
-        <OnlineAvatar face={npcFace(p.selectedNpcId)} photo={photo} frame={p.equippedFrameLevel} size={44} badge={false} />
+        <OnlineAvatar face={myFace()} photo={photo} frame={p.equippedFrameLevel} size={44} badge={false} />
       </button>
       <div className="global-profile-info">
         <div className="global-profile-header font-pixel">

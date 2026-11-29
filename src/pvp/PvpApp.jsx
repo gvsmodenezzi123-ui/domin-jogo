@@ -29,6 +29,7 @@ import { createPeerTransport } from './transport.js';
 import TableOnline from '../table/TableOnline.jsx';
 import TablePreview from '../table/TablePreview.jsx';
 import { parseTableInput } from '../table/tableProtocol.js';
+import { faceOf, usePrepareChars } from '../character/charFaces.js';
 
 const ME_KEY = 'buxaria:pvp:me';
 
@@ -132,6 +133,8 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
   const store = ctl ?? emptyStore;
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot, () => null);
   const net = view?.net ?? null;
+  // versão 4.0: o personagem do adversário já vai sendo desenhado (o retrato primeiro)
+  usePrepareChars([{ char: net?.opp?.char ?? null, parts: ['front'] }]);
   const run = view?.run ?? null;
   const frame = useMemo(() => loadEquippedFrame(), []);
 
@@ -340,7 +343,8 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
   }
 
   // versão 2.51: o retrato, a moldura e o nível do outro (o perfil online que veio no HELLO)
-  const opp = { name: net.opp?.name ?? 'Oponente', maleta: net.oppHandshake?.suitcase ?? net.oppStatus?.maleta ?? 'classica', face: net.opp?.face ?? null, photo: net.opp?.photo ?? null, frame: net.opp?.profile?.frame ?? 0, level: net.opp?.profile?.level ?? null };
+  // versão 4.0: o adversário com o personagem dele (o retrato vai sendo desenhado lá em cima)
+  const opp = { name: net.opp?.name ?? 'Oponente', maleta: net.oppHandshake?.suitcase ?? net.oppStatus?.maleta ?? 'classica', face: net.opp?.char ? faceOf(net.opp) : (net.opp?.face ?? null), photo: net.opp?.photo ?? null, frame: net.opp?.profile?.frame ?? 0, level: net.opp?.profile?.level ?? null };
 
   // --- duelo (e a última rodada, antes do fim da noite) ---------------------------------
   const lastRound = net.stage === 'over' && net.over?.reason === 'hearts' && net.duel?.result?.matchOver && endSeen !== net.code;

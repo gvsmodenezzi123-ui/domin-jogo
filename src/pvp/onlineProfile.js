@@ -10,6 +10,7 @@ import { loadChallenges, subscribeMeta } from '../engine/meta.js';
 import { readJson, writeJson } from '../engine/storage.js';
 import { TABLE_FACES } from '../table/seats.js';
 import { getNetPhoto } from './profilePhoto.js';
+import { setOwnChar } from '../character/charRender.js';
 
 const LEGACY_FACE_KEY = 'buxaria:mesa:face';
 const CLAIMED_KEY = 'buxaria:online:pagas';
@@ -74,16 +75,30 @@ export function npcFace(id) {
   return TABLE_FACES[0];
 }
 
-/** O rosto na mesa online: o personagem escolhido (versão 3.8: sem sorteio, com ou sem foto). */
-export const tableFace = () => npcFace(get().selectedNpcId);
+/**
+ * O seu rosto: versão 4.0, o seu personagem do criador (a chave dele no elenco); sem ele (quem
+ * ainda não passou pelo criador), o personagem do elenco que você usava.
+ */
+export function myFace() {
+  const char = get().char;
+  const key = char ? setOwnChar(char) : null;
+  return key ?? npcFace(get().selectedNpcId);
+}
+/** O rosto do elenco que vai na rede junto com o personagem (para as versões antigas). */
+export const netFace = () => npcFace(get().selectedNpcId);
+/** O seu código de personagem (ou null). */
+export const myChar = () => get().char ?? null;
+/** O rosto na mesa online: o seu personagem (versão 4.0: todo mundo com o seu, nada de sorteio). */
+export const tableFace = () => myFace();
 
 /**
- * O que vai na rede sobre você (com o rosto já resolvido). Versão 3.8: e a foto (a cópia de 96),
- * quando você escolheu usar a foto.
+ * O que vai na rede sobre você. Versão 3.8: e a foto (a cópia de 96), quando você escolheu usar a
+ * foto. Versão 4.0: e o personagem (`char`); o `face` segue sendo um do elenco, para quem ainda
+ * está numa versão antiga ver alguém na cadeira.
  */
 export function myNetProfile() {
   const photo = getNetPhoto();
-  return { ...profilePayload(get()), face: tableFace(), ...(photo ? { photo } : {}) };
+  return { ...profilePayload(get()), face: npcFace(get().selectedNpcId), ...(photo ? { photo } : {}) };
 }
 
 /**
