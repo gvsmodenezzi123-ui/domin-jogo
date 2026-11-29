@@ -96,10 +96,10 @@ describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () =
 });
 
 describe('Versão 2.52: a vendinha do online', () => {
-  it('vende 5 pedras e 5 molduras, de 500 a 1000 moedas', async () => {
+  it('vende 10 pedras e 10 molduras (versão 3.4), de 500 a 1000 moedas', async () => {
     const { SHOP_ITEMS } = await import('../onlineProgression.js');
-    expect(SHOP_ITEMS.filter((i) => i.kind === 'pedra')).toHaveLength(5);
-    expect(SHOP_ITEMS.filter((i) => i.kind === 'moldura')).toHaveLength(5);
+    expect(SHOP_ITEMS.filter((i) => i.kind === 'pedra')).toHaveLength(10);
+    expect(SHOP_ITEMS.filter((i) => i.kind === 'moldura')).toHaveLength(10);
     for (const i of SHOP_ITEMS) {
       expect(i.price).toBeGreaterThanOrEqual(500);
       expect(i.price).toBeLessThanOrEqual(1000);

@@ -16,7 +16,7 @@ import { installHudVolume } from './components/art/hudVolume.js';
 import { installNovoVolume } from './components/art/novoVolume.js';
 import { installMenuVolume } from './components/art/menuVolume.js';
 import { installOnlineArt } from './components/art/onlineArt.js';
-import { watchChallengeFrames } from './pvp/onlineProfile.js';
+import { getOnlineProfile, updateOnlineProfile, watchChallengeFrames } from './pvp/onlineProfile.js';
 import { loadNovoBack } from './components/art/novoBacks.js';
 import { preloadCast } from './components/art/castHD.js';
 
@@ -30,6 +30,14 @@ installMenuVolume();
 installOnlineArt();
 // versão 3.1: as molduras dos desafios vencidos entram na conta (e as próximas, na hora)
 watchChallengeFrames();
+// versão 3.4: quem tinha escolhido Pretas/Prateadas nas OPÇÕES (que saiu de lá) segue com elas
+// no PERFIL, se ainda não tiver pedra equipada (abrir ou não continua valendo pela campanha)
+try {
+  const old = loadSettings().onlineTiles;
+  if ((old === 'onyx' || old === 'silver') && !getOnlineProfile().equippedTileSkin) updateOnlineProfile({ equippedTileSkin: old });
+} catch {
+  /* sem storage */
+}
 registerServiceWorker();
 // versão 2.46: os personagens em volume chegam em segundo plano (enquanto isso, o desenho antigo)
 preloadCast();

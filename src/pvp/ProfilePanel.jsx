@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
+import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../engine/meta.js';
 import DominoTile from '../components/DominoTile.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
 import { CHALLENGE_FRAMES, FRAMES, SHOP_FRAMES, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
@@ -39,6 +40,20 @@ export default function ProfilePanel({ onClose, onTap }) {
       setPhotoError(true);
     }
   };
+  // versão 3.4: as pedras vão de seis em seis (sem rolar a tela)
+  const [tileAt, setTileAt] = useState(0);
+  // versão 3.4: Marfim (todo mundo tem), Pretas (zerar a campanha), Prateadas (zerar no difícil)
+  const black = useSyncExternalStore(subscribeMeta, isBlackTilesUnlocked, () => false);
+  const silver = useSyncExternalStore(subscribeMeta, isSilverTilesUnlocked, () => false);
+  const tileList = [
+    { id: null, name: 'Peças de Marfim' },
+    { id: 'onyx', name: 'Peças Pretas', locked: !black, hint: 'ZERE A CAMPANHA' },
+    { id: 'silver', name: 'Peças Prateadas', locked: !silver, hint: 'ZERE NO DIFÍCIL' },
+    ...TILE_SKINS.filter((t) => p.ownedItems.includes(`pedra:${t.id}`)),
+  ];
+  const tilePages = Math.max(1, Math.ceil(tileList.length / 6));
+  const tileP = Math.min(tileAt, tilePages - 1);
+  const tilePage = tileList.slice(tileP * 6, tileP * 6 + 6);
   const ownedFrames = SHOP_FRAMES.filter((f) => p.ownedItems.includes(`moldura:${f.level}`));
   const face = npcFace(p.selectedNpcId);
   const need = getXpForNextLevel(p.level);
@@ -206,16 +221,17 @@ export default function ProfilePanel({ onClose, onTap }) {
           )}
           {tab === 'pedras' && (
             <div className="op-grid is-tiles" role="radiogroup" aria-label="Pedras">
-              {[{ id: null, name: 'Padrão (das opções)' }, ...TILE_SKINS.filter((t) => p.ownedItems.includes(`pedra:${t.id}`))].map((t) => {
-                const on = (p.equippedTileSkin ?? null) === t.id;
+              {tilePage.map((t) => {
+                const on = !t.locked && (p.equippedTileSkin ?? null) === t.id;
                 return (
                   <button
                     key={t.id ?? 'padrao'}
                     type="button"
                     role="radio"
                     aria-checked={on}
-                    aria-label={t.name}
-                    className={`op-frame op-tile ${on ? 'is-on' : ''}`}
+                    aria-label={t.locked ? `${t.name}: ${t.hint.toLowerCase()}` : t.name}
+                    disabled={t.locked}
+                    className={`op-frame op-tile ${on ? 'is-on' : ''} ${t.locked ? 'is-locked' : ''}`}
                     onClick={() => {
                       onTap?.();
                       updateOnlineProfile({ equippedTileSkin: t.id });
@@ -227,7 +243,7 @@ export default function ProfilePanel({ onClose, onTap }) {
                         <DominoTile values={[2, 2]} orientation="vertical" unit={18} depth={3} still />
                       </span>
                     </TileSkinContext.Provider>
-                    <span className="op-frame-name font-pixel">{t.name}</span>
+                    <span className="op-frame-name font-pixel">{t.locked ? t.hint : t.name}</span>
                   </button>
                 );
               })}
@@ -235,7 +251,37 @@ export default function ProfilePanel({ onClose, onTap }) {
           )}
           <div className="op-foot">
             {tab === 'pedras' ? (
-              <span className="op-hint">As pedras valem em todos os modos. Outras, na loja.</span>
+              tilePages > 1 ? (
+                <div className="osh-pager font-pixel" role="group" aria-label="Páginas das pedras">
+                  <button
+                    type="button"
+                    className="lobby-arrow"
+                    aria-label="Página anterior"
+                    onClick={() => {
+                      onTap?.();
+                      setTileAt((tileP - 1 + tilePages) % tilePages);
+                    }}
+                  >
+                    ◀
+                  </button>
+                  <span>
+                    {tileP + 1}/{tilePages}
+                  </span>
+                  <button
+                    type="button"
+                    className="lobby-arrow"
+                    aria-label="Próxima página"
+                    onClick={() => {
+                      onTap?.();
+                      setTileAt((tileP + 1) % tilePages);
+                    }}
+                  >
+                    ▶
+                  </button>
+                </div>
+              ) : (
+                <span className="op-hint">As pedras valem em todos os modos. Outras, na loja.</span>
+              )
             ) : (
               <button type="button" className={`op-none font-pixel ${p.equippedFrameLevel === 0 ? 'is-on' : ''}`} aria-pressed={p.equippedFrameLevel === 0} onClick={() => equip(0)}>
                 SEM MOLDURA

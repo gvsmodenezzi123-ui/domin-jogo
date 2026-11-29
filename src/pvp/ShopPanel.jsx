@@ -9,6 +9,8 @@ import { OnlineAvatar } from './OnlineAvatar.jsx';
 import { usePhoto } from './profilePhoto.js';
 import { getOnlineProfile, npcFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
 
+const PER_PAGE = 5;
+
 const TABS = [
   { id: 'pedra', label: 'PEDRAS' },
   { id: 'moldura', label: 'MOLDURAS' },
@@ -38,7 +40,17 @@ export default function ShopPanel({ onClose, onTap }) {
   const [confirm, setConfirm] = useState(null);
   const [bought, setBought] = useState(null);
   const face = npcFace(p.selectedNpcId);
-  const items = SHOP_ITEMS.filter((i) => i.kind === tab);
+  const [page, setPage] = useState(0);
+  const all = SHOP_ITEMS.filter((i) => i.kind === tab);
+  // versão 3.4: dez de cada: a vitrine vai de cinco em cinco (sem rolar a tela)
+  const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+  const at = Math.min(page, pages - 1);
+  const items = all.slice(at * PER_PAGE, at * PER_PAGE + PER_PAGE);
+  const turn = (dir) => {
+    tap();
+    setConfirm(null);
+    setPage((at + dir + pages) % pages);
+  };
 
   const tap = () => onTap?.();
   const buy = (item) => {
@@ -81,6 +93,7 @@ export default function ShopPanel({ onClose, onTap }) {
                   tap();
                   setConfirm(null);
                   setTab(t.id);
+                  setPage(0);
                 }}
               >
                 {t.label}
@@ -135,6 +148,19 @@ export default function ShopPanel({ onClose, onTap }) {
         </div>
 
         <footer className="osh-foot">
+          {pages > 1 && (
+            <div className="osh-pager font-pixel" role="group" aria-label="Páginas da vitrine">
+              <button type="button" className="lobby-arrow" aria-label="Página anterior" onClick={() => turn(-1)}>
+                ◀
+              </button>
+              <span>
+                {at + 1}/{pages}
+              </span>
+              <button type="button" className="lobby-arrow" aria-label="Próxima página" onClick={() => turn(1)}>
+                ▶
+              </button>
+            </div>
+          )}
           <p className="osh-tip">
             {tab === 'pedra' ? 'As pedras valem em todos os modos. Só a aparência: o jogo é o mesmo.' : 'A moldura aparece no seu retrato para todo mundo na mesa.'} Moedas: campanha, partida rápida e mesas apostadas.
           </p>

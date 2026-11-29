@@ -1464,7 +1464,7 @@ export default function App() {
   if (online) {
     return (
       <>
-        <OnlineSkin fallback={settings.onlineTiles ?? 'bone'}>
+        <OnlineSkin fallback="bone">
         <Suspense fallback={<div className="fixed inset-0 bg-[#0b0907]" />}>
         <PvpApp
           settings={settings}

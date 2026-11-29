@@ -1,4 +1,6 @@
 import { TileSkinContext } from '../components/tileSkin.js';
+import { useSyncExternalStore } from 'react';
+import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../engine/meta.js';
 import { useOnlineProfile } from './onlineProfile.js';
 
 /**
@@ -9,6 +11,11 @@ export default function OnlineSkin({ fallback = 'bone', keepSpecial = false, chi
   const profile = useOnlineProfile();
   // versão 3.0: na campanha a pedra comprada também vale, menos nos modos que já trocam a pedra
   // (Peças Pretas e Prateadas: a pedra é parte do modo)
-  const value = keepSpecial && fallback !== 'bone' ? fallback : (profile.equippedTileSkin ?? fallback);
+  // versão 3.4: as Pretas só depois de zerar a campanha; as Prateadas, depois de zerar no difícil
+  const black = useSyncExternalStore(subscribeMeta, isBlackTilesUnlocked, () => false);
+  const silver = useSyncExternalStore(subscribeMeta, isSilverTilesUnlocked, () => false);
+  const eq = profile.equippedTileSkin;
+  const own = (eq === 'onyx' && !black) || (eq === 'silver' && !silver) ? null : eq;
+  const value = keepSpecial && fallback !== 'bone' ? fallback : (own ?? fallback);
   return <TileSkinContext.Provider value={value}>{children}</TileSkinContext.Provider>;
 }

@@ -67,6 +67,12 @@ export const PX_MATERIALS = Object.freeze({
   jade: { line: '#06281a', face: ['#a6ecbe', '#62ca8e', '#44b276', '#2e9660', '#1e784a'], hi: '#dcffe8', lo: '#0e5434', side: ['#2a8a58', '#0a3a22'], pip: '#f2c84a', pipLip: '#8a6414', divider: '#0e4a2e' },
   madreperola: { line: '#2a2034', face: ['#fff6fb', '#f4e4f4', '#e4e6fa', '#dcf2ee', '#ead8ec'], hi: '#ffffff', lo: '#a89cb8', side: ['#d8c8dc', '#7a6a8a'], pip: '#1a1838', pipLip: '#6a6488', divider: '#4a4060' },
   neon: { line: '#000000', face: ['#2e1c4a', '#22143a', '#1a0f30', '#150b28', '#10081e'], hi: '#5e3e90', lo: '#08040e', side: ['#24143a', '#08040e'], pip: '#ff4fa8', pipLip: '#5cdcff', divider: '#5cdcff' },
+  // versão 3.4: mais cinco na vendinha
+  marmore: { line: '#2a2c30', face: ['#ffffff', '#f2f2f0', '#e2e4e6', '#d4d6da', '#c4c6cc'], hi: '#ffffff', lo: '#8a8e96', side: ['#b8bcc2', '#5a5e66'], pip: '#3a3e48', pipLip: '#9aa0aa', divider: '#7a7e88' },
+  terracota: { line: '#2a0e04', face: ['#f0a070', '#d8784a', '#c8663a', '#b0542e', '#924222'], hi: '#ffc8a0', lo: '#5a2008', side: ['#a04a24', '#40160a'], pip: '#fbecd2', pipLip: '#c89a70', divider: '#5a2008' },
+  vinho: { line: '#1a0208', face: ['#b0304a', '#8a1a32', '#741428', '#5e0e20', '#480818'], hi: '#d8607a', lo: '#2a0410', side: ['#5a0c1e', '#1e0208'], pip: '#f4dca0', pipLip: '#a88a4a', divider: '#2a0410' },
+  lapis: { line: '#040a2a', face: ['#4a6ad8', '#2c4ab8', '#22409e', '#1a3284', '#12266a'], hi: '#90a8ff', lo: '#08123e', side: ['#1a2e80', '#060c30'], pip: '#f4c84a', pipLip: '#8a6414', divider: '#f4c84a' },
+  gelo: { line: '#0a2a3e', face: ['#f4ffff', '#d8f6fc', '#bceaf6', '#a0dcee', '#86cce4'], hi: '#ffffff', lo: '#4a8aa8', side: ['#7ab8d0', '#2a5a74'], pip: '#0e3a6a', pipLip: '#5a8ab8', divider: '#2a6a9a' },
   back: { line: '#0b0705', face: ['#56432f', '#4a3a29', '#3f3123', '#35291e', '#2b2119'], hi: '#6b5440', lo: '#1f1711', side: ['#3a2c1e', '#120b06'], sigil: '#9a6e3a', sigilIn: '#5a1410' },
 });
 

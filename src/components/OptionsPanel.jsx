@@ -1,4 +1,3 @@
-import { ONLINE_TILES, ONLINE_TILE_NAMES } from '../engine/progress.js';
 import { useState } from 'react';
 import { PRIVACY, PRIVACY_EMAIL, PRIVACY_URL } from '../data/privacy.js';
 import PagedBlocks from './PagedBlocks.jsx';
@@ -135,14 +134,6 @@ export default function OptionsPanel({ settings, onChange, onResetProgress, onTu
       >
         VISUAL: {settings.visual === 'classico' ? 'CLÁSSICO' : 'NOVO'}
       </button>
-      {/* Versão 2.23: as pedras do modo online (só enfeite) */}
-      <button
-        type="button"
-        className="btn-pixel w-full"
-        onClick={() => set({ onlineTiles: ONLINE_TILES[(ONLINE_TILES.indexOf(settings.onlineTiles ?? 'bone') + 1) % ONLINE_TILES.length] })}
-      >
-        PEDRAS ONLINE: {ONLINE_TILE_NAMES[settings.onlineTiles ?? 'bone']}
-      </button>
       {/* Patch 0.9.5: rever a partida de treino (só na tela inicial) */}
       {onTutorial && (
         <button type="button" className="btn-pixel w-full" onClick={onTutorial}>
@@ -226,7 +217,6 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
   const [done, setDone] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const set = (patch) => onChange({ ...settings, ...patch });
-  const tiles = settings.onlineTiles ?? 'bone';
   return (
     <>
       <NovoStage kind="settings" bleed="#0d0805" label="Configurações" className="nvs-over">
@@ -252,7 +242,6 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
               <NovoSwitch label="VIBRAÇÃO" text={settings.haptics ? 'LIGADA' : 'DESLIGADA'} on={settings.haptics} onClick={() => set({ haptics: !settings.haptics })} />
               <NovoSwitch label="ANIMAÇÕES" text={settings.reducedMotion ? 'REDUZIDAS' : 'COMPLETAS'} on={!settings.reducedMotion} onClick={() => set({ reducedMotion: !settings.reducedMotion })} />
               <NovoSwitch label="VISUAL" text={settings.visual === 'classico' ? 'CLÁSSICO' : 'NOVO'} on={settings.visual !== 'classico'} onClick={() => set({ visual: settings.visual === 'classico' ? 'novo' : 'classico' })} />
-              <NovoSwitch label="PEDRAS ONLINE" text={ONLINE_TILE_NAMES[tiles]} on={tiles !== 'bone'} onClick={() => set({ onlineTiles: ONLINE_TILES[(ONLINE_TILES.indexOf(tiles) + 1) % ONLINE_TILES.length] })} />
             </div>
           </div>
           <div>

@@ -38,7 +38,7 @@ export function PvpWaiting({ run, opp, oppStatus, link, ping, press, onMenu }) {
           <span className="font-pixel text-[7px] text-bone-400">VOCÊ</span>
           <HeartsBar current={run.hearts.player} max={run.maxHearts.player} pixel={2} label="Seus corações" />
         </div>
-        <OpponentStrip name={opp.name} maleta={opp.maleta} status={oppStatus} press={press} face={opp.face} frame={opp.frame} level={opp.level} />
+        <OpponentStrip name={opp.name} maleta={opp.maleta} status={oppStatus} press={press} face={opp.face} frame={opp.frame} />
         <button type="button" className="text-action pvp-back mt-auto" onClick={onMenu}>
           MENU DA MESA
         </button>

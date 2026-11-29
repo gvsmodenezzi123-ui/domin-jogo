@@ -717,6 +717,151 @@ def sangue(Tex):
     return t
 
 
+# ------------------------------------------------------------------------------------------
+# versão 3.4: mais cinco na vendinha (106 a 110)
+# Mesa de Sinuca: o feltro verde com a borda de madeira por fora e as caçapas pretas nos cantos
+def sinuca(Tex):
+    t = Tex(S, S)
+    wood = [hx('3a1a08'), hx('6a3416'), hx('8a4a22'), hx('b06a34')]
+    felt = [hx('0e4a24'), hx('16642e'), hx('1e7a3a')]
+    ink = hx('140802')
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            # a caçapa: o buraco preto com a boca de couro
+            if disc(cx, cy, 3.6, 3.6, 3.2):
+                if disc(cx, cy, 3.6, 3.6, 2.0):
+                    return hx('050505')
+                return hx('5a2e10')
+            if cx + cy <= 3:
+                return None
+            return wood[2] if min(cx, cy) <= 2 else felt[1]
+        if d == 0 or d == 6:
+            return ink
+        if d <= 2:
+            if d == 1 and t in (3, 4):
+                return hx('f4ead2')  # o diamante de marcação da tabela
+            return shade(wood, side, 2 if d == 1 else 1)
+        return felt[2] if d == 3 else felt[1] if d == 4 else felt[0]
+
+    paint(t, f)
+    return t
+
+
+# Calçadão de Copacabana: as ondas de pedra portuguesa, preto e branco, o contorno de fora ondulando
+def calcadao(Tex):
+    t = Tex(S, S)
+    black, white, ink = hx('1a1a1a'), hx('f4f0e6'), hx('050505')
+
+    def wave(u):
+        return 1.5 * math.sin(u * math.pi / 4)
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        u = t if not corner else (cx + cy)
+        if corner:
+            r = math.hypot(cx - 3, cy - 3)
+            if r > 3.5:
+                return None
+            # o canto: um redemoinho de onda
+            return black if (r + math.atan2(cy - 3, cx - 3) * 0.8) % 2.4 < 1.2 else white
+        edge = 0 if t in (6, 7, 0) else 1
+        if d < edge:
+            return None
+        if d == 6:
+            return ink
+        mid = 3 + wave(t + (x + y) // P * 0)
+        return black if d < mid else white
+
+    paint(t, f)
+    return t
+
+
+# Xilogravura de Cordel: preto no papel cru, os talhos de goiva e um sol de cordel em cada canto
+def cordel(Tex):
+    t = Tex(S, S)
+    paper, ink = hx('efe2c0'), hx('141008')
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            # o sol: o miolo e os raios
+            r = math.hypot(cx - 3, cy - 3)
+            if r <= 1.6:
+                return ink
+            if r <= 3.6:
+                a = math.atan2(cy - 3, cx - 3)
+                return ink if round(a / (math.pi / 4)) % 2 == 0 and r > 2.2 else paper
+            return None
+        if d == 0 or d == 6:
+            return ink
+        if d == 1 or d == 5:
+            return paper
+        # os talhos: triângulos alternados (dente de serra) entre os dois filetes
+        k = t % 4
+        if side in ('top', 'left'):
+            return ink if d - 2 <= k % 3 and k != 3 else paper
+        return ink if 4 - d <= k % 3 and k != 3 else paper
+
+    paint(t, f)
+    return t
+
+
+# Pisca-Pisca de Natal: o fio verde em volta e as lampadinhas coloridas penduradas para fora
+def piscapisca(Tex):
+    t = Tex(S, S)
+    wire = hx('1e5a28')
+    bulbs = ['ff3040', 'f0c020', '30d060', '40a0ff', 'ff60d0']
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            # o laço de fita vermelha
+            if (cx, cy) in ((2, 2), (3, 3), (4, 4), (2, 4), (4, 2), (3, 2), (2, 3)):
+                return hx('d81c2c') if (cx + cy) % 2 == 0 else hx('ff6070')
+            if 4 <= d <= 4:
+                return wire
+            return None
+        if d == 4:
+            return wire
+        if t in (2, 3, 4, 5) and d in (1, 2, 3):
+            k = (x // P) * 2 + (y // P) + (0 if side in ('top', 'bottom') else 1) + (0 if t < 4 else 1)
+            if t in (3, 4) or d == 2:
+                if d == 3:
+                    return hx('6a6a5a')  # o soquete
+                c = hx(bulbs[k % len(bulbs)])
+                return mix(c, hx('ffffff'), 0.5) if d == 1 and t == 3 else c
+        return None
+
+    paint(t, f)
+    return t
+
+
+# Vitral de Capela: chumbo preto separando os vidros coloridos, arco nos cantos
+def vitral(Tex):
+    t = Tex(S, S)
+    lead = hx('101014')
+    glass = ['d82a3a', '2a5ad8', 'f0c020', '2aa04a', '8a3ad8', 'f07a20']
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            r = math.hypot(6.5 - cx, 6.5 - cy)
+            if r > 6.6:
+                return None
+            if r > 5.8 or abs(r - 3.2) < 0.5:
+                return lead
+            if r < 3.2:
+                return mix(hx(glass[4]), hx('ffffff'), 0.25)
+            return hx(glass[2]) if cx > cy else hx(glass[0])
+        if d in (0, 6, 3) or t == 7:
+            return lead
+        k = ((x // P) + (y // P) * 2 + (1 if d > 3 else 0) + (0 if side in ('top', 'bottom') else 3)) % len(glass)
+        c = hx(glass[k])
+        if d in (1, 4) and t in (1, 2):
+            return mix(c, hx('ffffff'), 0.45)
+        return c
+
+    paint(t, f)
+    return t
+
+
 FRAMES = [(5, madeira), (10, latao), (15, copo), (20, ficha), (25, fumaca), (30, chumbo), (35, bicheiro), (40, neon), (45, obsidiana), (50, coroa)]
-SHOP_FRAMES = [(101, tampinhas), (102, azulejo), (103, saojoao), (104, carnaval), (105, diamante)]
+SHOP_FRAMES = [(101, tampinhas), (102, azulejo), (103, saojoao), (104, carnaval), (105, diamante), (106, sinuca), (107, calcadao), (108, cordel), (109, piscapisca), (110, vitral)]
 CHALLENGE_FRAMES = [(201, osso), (202, bebada), (203, sangue)]

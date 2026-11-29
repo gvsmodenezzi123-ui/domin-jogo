@@ -39,3 +39,12 @@ describe('Versão 3.1: dificuldade paga mais e os desafios dão moldura', () => 
     expect(CHALLENGE_FRAMES.every((f) => frameOf(f.level)?.dynamic)).toBe(true);
   });
 });
+
+describe('Versão 3.4: Pretas e Prateadas no perfil', () => {
+  it('equipa onyx/silver sem compra; as da loja só compradas', () => {
+    expect(sanitizeOnlineProfile({ equippedTileSkin: 'onyx' }).equippedTileSkin).toBe('onyx');
+    expect(sanitizeOnlineProfile({ equippedTileSkin: 'silver' }).equippedTileSkin).toBe('silver');
+    expect(sanitizeOnlineProfile({ equippedTileSkin: 'lapis' }).equippedTileSkin).toBe(null);
+    expect(sanitizeOnlineProfile({ equippedTileSkin: 'lapis', ownedItems: ['pedra:lapis'] }).equippedTileSkin).toBe('lapis');
+  });
+});

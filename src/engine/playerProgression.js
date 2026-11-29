@@ -59,6 +59,12 @@ export const SHOP_FRAMES = Object.freeze([
   { level: 103, id: 'saojoao', name: 'Bandeirinhas de São João', dynamic: true, price: 750 },
   { level: 104, id: 'carnaval', name: 'Confete de Carnaval', dynamic: true, price: 900 },
   { level: 105, id: 'diamante', name: 'Diamante do Bicheiro', dynamic: true, price: 1000 },
+  // versão 3.4: mais cinco
+  { level: 106, id: 'sinuca', name: 'Mesa de Sinuca', dynamic: true, price: 550 },
+  { level: 107, id: 'calcadao', name: 'Calçadão de Copacabana', dynamic: true, price: 650 },
+  { level: 108, id: 'cordel', name: 'Xilogravura de Cordel', dynamic: true, price: 750 },
+  { level: 109, id: 'piscapisca', name: 'Pisca-Pisca de Natal', dynamic: true, price: 850 },
+  { level: 110, id: 'vitral', name: 'Vitral de Capela', dynamic: true, price: 1000 },
 ]);
 const SHOP_FRAME_IDS = Object.freeze(SHOP_FRAMES.map((f) => f.level));
 
@@ -89,8 +95,16 @@ export const TILE_SKINS = Object.freeze([
   { id: 'jade', name: 'Jade do Oriente', price: 750, note: 'Pedra verde, pintas de ouro' },
   { id: 'madreperola', name: 'Madrepérola', price: 850, note: 'Concha furta-cor, pintas de nanquim' },
   { id: 'neon', name: 'Neon da Lapa', price: 1000, note: 'Breu de madrugada, pintas acesas' },
+  // versão 3.4: mais cinco
+  { id: 'marmore', name: 'Mármore de Balcão', price: 550, note: 'Pedra fria de balcão, pintas de grafite' },
+  { id: 'terracota', name: 'Terracota', price: 600, note: 'Barro de moringa, pintas de cal' },
+  { id: 'vinho', name: 'Vinho do Porto', price: 700, note: 'Tinto escuro, pintas de rolha' },
+  { id: 'lapis', name: 'Lápis-Lazúli', price: 850, note: 'Azul de pedra rara, pintas de ouro' },
+  { id: 'gelo', name: 'Gelo de Isopor', price: 950, note: 'Cubo de gelo, pintas de anil' },
 ]);
 export const TILE_SKIN_IDS = Object.freeze(TILE_SKINS.map((t) => t.id));
+/** Versão 3.4: as pedras da campanha (Pretas ao zerar, Prateadas ao zerar no difícil). */
+export const BASE_SKINS = Object.freeze(['onyx', 'silver']);
 
 /** Tudo o que a vendinha vende (pedras e molduras), com o preço em moedas. */
 export const SHOP_ITEMS = Object.freeze([
@@ -141,7 +155,9 @@ export function sanitizeOnlineProfile(raw) {
   const challengeFrames = Array.isArray(p.challengeFrames) ? CHALLENGE_FRAME_IDS.filter((f) => p.challengeFrames.includes(f)) : [];
   const ownsFrame = (f) => unlockedFrames.includes(f) || challengeFrames.includes(f) || (SHOP_FRAME_IDS.includes(f) && ownedItems.includes(`moldura:${f}`));
   const equipped = ownsFrame(p.equippedFrameLevel) ? p.equippedFrameLevel : 0;
-  const skin = TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`) ? p.equippedTileSkin : null;
+  // versão 3.4: as Peças Pretas e Prateadas também se equipam aqui (quem confere se já abriram é
+  // o pvp/OnlineSkin.jsx, que lê a campanha)
+  const skin = BASE_SKINS.includes(p.equippedTileSkin) || (TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`)) ? p.equippedTileSkin : null;
   const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
   return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames };
 }

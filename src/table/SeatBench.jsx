@@ -8,7 +8,7 @@ import { FAR_X, RODA_SIDES, SEAT_RAIL, landCorners, seatBust, seatUnit, sideFigu
 import CoinCount from '../components/CoinCount.jsx';
 import { HeartsBar, PixelHeart } from '../components/PixelHeart.jsx';
 import RivalAvatar from '../components/RivalAvatar.jsx';
-import { FrameFx, LevelBadge } from '../pvp/OnlineAvatar.jsx';
+import { FrameFx } from '../pvp/OnlineAvatar.jsx';
 import { frameClass } from '../pvp/onlineProfile.js';
 import { TentoCap, TentosBar } from '../components/TentoCap.jsx';
 import { ordinal, plateName } from './seats.js';
@@ -130,7 +130,6 @@ function SeatCard({ seat, variant, maxHearts, target, turnKey, turnMs, turnLeft,
           </span>
           {/* versão 2.51: a moldura do perfil online e o nível no canto de cima à esquerda */}
           <FrameFx frame={seat.frame} />
-          {!(seat.isTurn && !out && turnLeft != null) && <LevelBadge level={seat.level} />}
           {seat.isTurn && !out && (
             <svg key={turnKey} className="seat-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ '--ring-ms': `${turnMs}ms` }}>
               <rect x="1.5" y="1.5" width="97" height="97" pathLength="100" />
@@ -289,7 +288,6 @@ function SeatChair({ seat, x, bust, unit, room, roundKey, solo, maxHearts, targe
       <div className={`chair-plate ${seat.isTurn && !out ? 'is-on' : ''}`} data-coin-target={seat.id}>
         <h3 className="seat-plate rival-nameplate font-pixel" aria-label={seat.name}>
           {/* versão 2.51: o nível de quem está na cadeira, no canto de cima à esquerda da plaquinha */}
-          {!out && !(seat.isTurn && turnLeft != null) && <LevelBadge level={seat.level} />}
           {out ? `FORA · ${ordinal(seat.place)}` : plateName(seat.name)}
           {seat.isTurn && !out && turnLeft != null && <span className={`seat-secs chair-secs font-pixel ${turnLeft <= 10 ? 'is-urgent' : ''}`}>{turnLeft}</span>}
         </h3>

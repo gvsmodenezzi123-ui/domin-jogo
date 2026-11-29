@@ -95,8 +95,8 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
   const oppRival = useMemo(() => ({ id: 'tioZe', name: opp.name, art: null, felt: sala.felt, decor: sala.decor, light: sala.lighting }), [opp.name, sala]);
   // versão 2.51: o retrato do outro na moldura dele, com o nível na ponta (sem perfil: a maleta)
   const avatar = useMemo(
-    () => (opp.face ? <OnlineAvatar face={opp.face} name={opp.name} frame={opp.frame} level={opp.level} size={48} /> : <MaletaSprite id={opp.maleta ?? 'classica'} className="block h-12 w-12" />),
-    [opp.face, opp.name, opp.frame, opp.level, opp.maleta],
+    () => (opp.face ? <OnlineAvatar face={opp.face} name={opp.name} frame={opp.frame} size={48} /> : <MaletaSprite id={opp.maleta ?? 'classica'} className="block h-12 w-12" />),
+    [opp.face, opp.name, opp.frame, opp.maleta],
   );
 
   useEffect(

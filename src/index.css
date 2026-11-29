@@ -29951,6 +29951,12 @@ html[data-topview] .emote-pick {
 .ring-lv103 { --of-ring: var(--of-103); }
 .ring-lv104 { --of-ring: var(--of-104); }
 .ring-lv105 { --of-ring: var(--of-105); }
+/* versão 3.4 */
+.ring-lv106 { --of-ring: var(--of-106); }
+.ring-lv107 { --of-ring: var(--of-107); }
+.ring-lv108 { --of-ring: var(--of-108); }
+.ring-lv109 { --of-ring: var(--of-109); }
+.ring-lv110 { --of-ring: var(--of-110); }
 
 /* versão 3.1: as molduras dos desafios */
 .ring-lv201 { --of-ring: var(--of-201); }
@@ -30389,6 +30395,100 @@ html[data-topview] .emote-pick {
   --d: 0.6s;
 }
 
+/* versão 3.4 · Mesa de Sinuca: a bola branca rolando pela tabela de cima e a vermelha pela de baixo */
+.fx-lv106 .of-p,
+.fx-lv106::after {
+  content: '';
+  top: calc(1 * var(--of-px));
+  left: calc(5 * var(--of-px));
+  width: calc(100% - 14 * var(--of-px));
+  height: calc(4 * var(--of-px));
+  animation: of-run 2.8s steps(28) infinite;
+}
+.fx-lv106 .of-p::before,
+.fx-lv106::after {
+  background: none;
+}
+.fx-lv106 .of-p::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(4 * var(--of-px));
+  height: calc(4 * var(--of-px));
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #e8e2d0 60%, #a8a090);
+}
+.fx-lv106::after {
+  top: auto;
+  bottom: calc(1 * var(--of-px));
+  border-left: calc(4 * var(--of-px)) solid #d81c2c;
+  border-radius: 50%;
+  width: calc(100% - 14 * var(--of-px));
+  animation-direction: reverse;
+  animation-delay: 1.4s;
+}
+
+/* Calçadão de Copacabana: o sol batendo na pedra e o brilho do mar */
+.fx-lv107 {
+  --sweep: rgba(255, 236, 170, 0.7);
+  --sweep-t: 3.4s;
+  --star: #fff6c8;
+  --tw: 2s;
+}
+.fx-lv107 .of-star {
+  top: calc(-3 * var(--of-px));
+  right: calc(-3 * var(--of-px));
+}
+
+/* Xilogravura de Cordel: a tinta brilhando fresca e os sóis faiscando */
+.fx-lv108 {
+  --sweep: rgba(255, 250, 230, 0.55);
+  --sweep-t: 4s;
+  --star: #ffe9a8;
+  --tw: 2.4s;
+}
+.fx-lv108 .of-star:nth-of-type(2) {
+  top: calc(-1 * var(--of-px));
+  left: calc(-1 * var(--of-px));
+}
+.fx-lv108 .of-star:nth-of-type(3) {
+  bottom: calc(-1 * var(--of-px));
+  right: calc(-1 * var(--of-px));
+  --d: 1.2s;
+}
+
+/* Pisca-Pisca de Natal: as lâmpadas acendem em três turnos de cor */
+.fx-lv109 .of-p {
+  inset: calc(-1 * var(--of-px));
+  opacity: 0;
+  animation: of-blink 1.5s steps(1) infinite var(--d, 0s);
+}
+.fx-lv109 .of-p:nth-of-type(1) {
+  box-shadow: 0 0 7px 2px rgba(255, 48, 64, 0.85);
+}
+.fx-lv109 .of-p:nth-of-type(2) {
+  box-shadow: 0 0 7px 2px rgba(240, 192, 32, 0.85);
+  --d: 0.5s;
+}
+.fx-lv109 .of-p:nth-of-type(3) {
+  box-shadow: 0 0 7px 2px rgba(48, 208, 96, 0.85);
+  --d: 1s;
+}
+
+/* Vitral de Capela: o sol atravessando os vidros e a luz colorida respirando por dentro */
+.fx-lv110 {
+  --sweep: rgba(255, 255, 240, 0.85);
+  --sweep-t: 3s;
+}
+.fx-lv110 .of-p {
+  inset: calc(6 * var(--of-px));
+  box-shadow:
+    inset 3px 3px 8px rgba(216, 42, 58, 0.45),
+    inset -3px -3px 8px rgba(42, 90, 216, 0.45);
+  animation: of-pulse 2.2s steps(11) infinite alternate;
+}
+
 /* Moldura de Osso: chacoalha de vez em quando (osso batendo em osso) e solta o pó */
 .ring-lv201 {
   animation: of-rattle 3.2s steps(1) infinite;
@@ -30611,6 +30711,15 @@ html[data-topview] .emote-pick {
   90%,
   100% {
     transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@keyframes of-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  33% {
     opacity: 0;
   }
 }
@@ -31099,6 +31208,10 @@ html[data-topview] .emote-pick {
   background: rgba(240, 182, 74, 0.16);
   box-shadow: 0 0 0 2px #f0b64a;
 }
+.op-tile.is-locked .op-tile-show {
+  /* versão 3.4: as Pretas e Prateadas ainda fechadas: só a silhueta */
+  filter: brightness(0) opacity(0.45);
+}
 .op-frame.is-locked {
   cursor: not-allowed;
 }
@@ -31294,6 +31407,13 @@ html[data-topview] .emote-pick {
   background: rgba(0, 0, 0, 0.3);
   box-shadow: 0 0 0 1px rgba(255, 233, 168, 0.35);
 }
+.osh-pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 8px;
+  color: #f4ead2;
+}
 .osh-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -31469,9 +31589,6 @@ html[data-topview] .emote-pick {
   align-items: center;
   gap: 6px;
   height: 52px;
-}
-.op-tile.is-locked .op-tile-show {
-  filter: grayscale(0.6) brightness(0.55);
 }
 .op-hint {
   font-family: var(--font-term);
