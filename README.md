@@ -172,6 +172,18 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 3.4.0: a loja maior, sem nível na partida e as pedras da campanha no perfil
+
+- Loja: mais 5 pedras (Mármore de Balcão, Terracota, Vinho do Porto, Lápis-Lazúli, Gelo de
+  Isopor) e 5 molduras animadas (Mesa de Sinuca, Calçadão de Copacabana, Xilogravura de Cordel,
+  Pisca-Pisca de Natal, Vitral de Capela), de 550 a 1000. A vitrine vai de 5 em 5 (◀ ▶); as
+  pedras do perfil, de 6 em 6.
+- Na partida, o nível dos jogadores saiu do retrato (o tempo da jogada ficava em cima dele);
+  segue na sala de espera.
+- As pedras Marfim/Pretas/Prateadas saíram da sala de espera e das OPÇÕES: agora é no PERFIL →
+  PEDRAS. Marfim todo mundo tem; Pretas abrem ao zerar a campanha; Prateadas ao zerar no difícil
+  (valem na campanha e no online). Quem já usava Pretas/Prateadas nas OPÇÕES segue com elas.
+
 ### 3.3.0: a foto do perfil
 
 - No PERFIL, IMPORTAR FOTO (depois TROCAR FOTO / TIRAR): a foto é recortada no quadrado do meio,
