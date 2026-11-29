@@ -186,6 +186,12 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
   de Fiado), que saiu da COLEÇÃO.
 - COLEÇÃO: entram as abas MOLDURAS e PEDRAS (aparência), com o que falta e como conseguir; as
   pedras de efeito passam a se chamar APRIMORADAS.
+- As vitrines (perfil, coleção, loja e desafios) mostram só a moldura, sem o retrato dentro.
+- Moldura do Criador: ouro com rubis, faíscas douradas subindo e a coroa flutuando. Exclusiva do
+  criador, sai só pelo painel dev (CONTA → MOLDURA DO CRIADOR); fica em `specialFrames`.
+- DESAFIOS refeitos: o quadro dos desafios com o prêmio desenhado e o selo de vencido à esquerda,
+  a ficha do escolhido (regra, prêmio, como liberar, os botões) à direita. Acabaram os cartões
+  cortados entre as páginas.
 
 ### 3.8.0: a foto do perfil na mesa
 
