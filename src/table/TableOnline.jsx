@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { sound } from '../engine/audioSynth.js';
 import NetBadge from '../pvp/NetBadge.jsx';
 import { PvpToast } from '../pvp/PvpScreens.jsx';
@@ -12,21 +12,18 @@ import { TABLE_FACES, tableNote } from './seats.js';
 import { formatTableId, tablePeerId } from './tableProtocol.js';
 import { createRoamingTable } from './tableRoaming.js';
 import { claimMatchReward, myNetProfile, tableFace, updateOnlineProfile } from '../pvp/onlineProfile.js';
-import { getPhoto, setDrawnFace } from '../pvp/profilePhoto.js';
+import { getNetPhoto, setPhotoUse, usePhotoUse, useRawPhoto } from '../pvp/profilePhoto.js';
+import { SeatPhotoContext } from './SeatFace.jsx';
 import { betTableOf } from '../engine/onlineProgression.js';
 
 const FACE_KEY = 'buxaria:mesa:face';
 
 /**
- * Versão 2.51: o rosto vem do perfil online (o NPC escolhido no hub). Versão 3.3: com foto no
- * perfil, é um personagem sorteado (trocar aqui só troca o sorteado).
+ * Versão 2.51: o rosto vem do perfil online (o NPC escolhido no hub). Versão 3.8: sem sorteio;
+ * a foto (se a pessoa escolheu usar) vai junto, à parte.
  */
 const loadFace = () => tableFace();
 function saveFace(face) {
-  if (getPhoto()) {
-    setDrawnFace(face);
-    return;
-  }
   updateOnlineProfile({ selectedNpcId: face });
   try {
     window.localStorage.setItem(FACE_KEY, face);
@@ -148,6 +145,11 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
   }, [session]);
 
   const snap = useSyncExternalStore(session.subscribe, session.getSnapshot, () => null);
+  // versão 3.8: a sua foto (em alta, só para você) e o que está em uso (foto ou personagem)
+  const myPhoto = useRawPhoto();
+  const photoUse = usePhotoUse();
+  const lobbySeats = snap?.lobby?.seats;
+  const photos = useMemo(() => Object.fromEntries((lobbySeats ?? []).filter((s) => s?.photo).map((s) => [s.id, s.photo])), [lobbySeats]);
   // versão 2.13: a roda toca a trilha da sala que o anfitrião escolheu (o PvpApp toca)
   const track = mapOf(snap?.lobby?.config?.map).music;
   useEffect(() => onTrack?.(track), [onTrack, track]);
@@ -230,6 +232,13 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
           slots={seats}
           you={snap.you}
           onFace={cycleFace}
+          myPhoto={myPhoto}
+          photoUse={photoUse}
+          onPhotoUse={(mode) => {
+            tap();
+            setPhotoUse(mode);
+            session.setPhoto(getNetPhoto());
+          }}
           onAddBot={host ? (place) => (tap(), session.addBot(place)) : null}
           onRemoveBot={host ? (id) => (tap(), session.removeBot(id)) : null}
           teams={Boolean(cfg.teams)}
@@ -283,6 +292,7 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
   if (snap.view) {
     return (
       <div className="app-shell h-full">
+        <SeatPhotoContext.Provider value={photos}>
         <TableScreen
           view={snap.view}
           map={snap.lobby?.config?.map}
@@ -311,6 +321,7 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
           muted={muted}
           onToggleMute={onToggleMute}
         />
+        </SeatPhotoContext.Provider>
         {lost}
         <PvpToast notice={snap.notice} />
         {menu && (

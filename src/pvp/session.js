@@ -12,6 +12,7 @@
  *   link   'idle' | 'connecting' | 'waiting' (anfitrião sem ninguém) | 'open' | 'lost' | 'closed'
  */
 
+import { isNetPhoto } from './profilePhoto.js';
 import { proc } from '../engine/effects.js';
 import { gameReducer } from '../engine/gameReducer.js';
 import { generateRandomSeed, seedNumberOf } from '../engine/seedEngine.js';
@@ -392,7 +393,7 @@ export function createSession({ role, code, me, transport, clock = realClock, re
       }
       if (activeConn != null && activeConn !== connId) transport.drop(activeConn);
       const rejoin = Boolean(s.opp);
-      set({ opp: { id: p.id, name: p.name, profile: p.profile ? sanitizePeerProfile(p.profile) : null, face: p.profile?.face ?? null } });
+      set({ opp: { id: p.id, name: p.name, profile: p.profile ? sanitizePeerProfile(p.profile) : null, face: p.profile?.face ?? null, photo: isNetPhoto(p.profile?.photo) ? p.profile.photo : null } });
       linkUp(connId);
       sendHello();
       if (s.stage === 'lobby') set({ stage: 'maletas' });
@@ -414,7 +415,7 @@ export function createSession({ role, code, me, transport, clock = realClock, re
       transport.drop?.(connId);
       return;
     }
-    set({ opp: { id: p.id, name: p.name, profile: p.profile ? sanitizePeerProfile(p.profile) : null, face: p.profile?.face ?? null }, ...(isRoom(p.room) ? { room: p.room } : {}) });
+    set({ opp: { id: p.id, name: p.name, profile: p.profile ? sanitizePeerProfile(p.profile) : null, face: p.profile?.face ?? null, photo: isNetPhoto(p.profile?.photo) ? p.profile.photo : null }, ...(isRoom(p.room) ? { room: p.room } : {}) });
     if (s.stage === 'lobby') set({ stage: 'maletas' });
     if (s.myHandshake) send(MSG.HANDSHAKE, s.myHandshake);
     if (s.myStatus) send(MSG.STATUS, s.myStatus);

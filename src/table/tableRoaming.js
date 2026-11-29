@@ -12,7 +12,7 @@
  */
 import { createTableSession } from './tableSession.js';
 
-const ACTIONS = ['setFace', 'setReady', 'moveTo', 'answerSwap', 'setConfig', 'addBot', 'removeBot', 'startMatch', 'intent', 'emote', 'nextRound', 'rematch', 'leave'];
+const ACTIONS = ['setFace', 'setPhoto', 'setReady', 'moveTo', 'answerSwap', 'setConfig', 'addBot', 'removeBot', 'startMatch', 'intent', 'emote', 'nextRound', 'rematch', 'leave'];
 
 export function createRoamingTable({ role, code, me, config = null, makeTransport, clock, random }) {
   const listeners = new Set();

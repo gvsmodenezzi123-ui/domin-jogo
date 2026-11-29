@@ -7,7 +7,7 @@ import DominoTile from '../components/DominoTile.jsx';
 import { FAR_X, RODA_SIDES, SEAT_RAIL, landCorners, seatBust, seatUnit, sideFigure } from '../components/seatGeometry.js';
 import CoinCount from '../components/CoinCount.jsx';
 import { HeartsBar, PixelHeart } from '../components/PixelHeart.jsx';
-import RivalAvatar from '../components/RivalAvatar.jsx';
+import SeatFace from './SeatFace.jsx';
 import { FrameFx } from '../pvp/OnlineAvatar.jsx';
 import { frameClass } from '../pvp/onlineProfile.js';
 import { TentoCap, TentosBar } from '../components/TentoCap.jsx';
@@ -126,7 +126,7 @@ function SeatCard({ seat, variant, maxHearts, target, turnKey, turnMs, turnLeft,
       <div className="seat-photo-col">
         <div className={`seat-photo avatar-frame ${frameClass(seat.frame)}`} data-seat-photo={seat.id}>
           <span key={hit ?? 0} className={`seat-photo-in block ${hit ? 'seat-hit' : ''}`}>
-            <RivalAvatar rival={{ art: seat.face ?? 'tioZe', name: seat.name }} mood={out ? 'idle' : mood} size={L.photo} smoke={!out} />
+            <SeatFace seat={seat} mood={out ? 'idle' : mood} size={L.photo} smoke={!out} />
           </span>
           {/* versão 2.51: a moldura do perfil online e o nível no canto de cima à esquerda */}
           <FrameFx frame={seat.frame} />

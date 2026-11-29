@@ -134,7 +134,7 @@ const isState = (s) => isObj(s) && isStr(s.phase, 20) && isObj(s.hands) && isObj
 const isProfile = (p) => isObj(p) && isInt(p.hearts) && isInt(p.maxHearts) && isInt(p.coins) && isStrList(p.relics, 8) && isDeck(p.deck ?? {}) && optStr(p.maleta, 20);
 
 /** O perfil online que vem no HELLO (versão 2.51): números pequenos e o id do retrato. */
-const isNetProfile = (x) => Boolean(x) && typeof x === 'object' && isInt(x.level) && isInt(x.frame) && isInt(x.coins) && (x.face == null || isStr(x.face, 24));
+const isNetProfile = (x) => Boolean(x) && typeof x === 'object' && isInt(x.level) && isInt(x.frame) && isInt(x.coins) && (x.face == null || isStr(x.face, 24)) && (x.photo == null || isStr(x.photo, 16000));
 
 const CHECKS = {
   HELLO: (p) => isStr(p.id, 64) && isStr(p.name, 40) && isInt(p.version) && (p.room == null || isRoom(p.room)) && (p.profile == null || isNetProfile(p.profile)),

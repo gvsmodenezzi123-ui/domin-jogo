@@ -1,45 +1,88 @@
 /**
  * Versão 3.3: a foto do perfil. A pessoa importa uma foto do aparelho; ela é recortada no
- * quadrado do meio e reduzida para 64×64 (JPEG pequeno, mostrado em pixel como o resto do
- * jogo) e fica SÓ neste aparelho: nunca vai pela rede. Sem foto, o perfil segue com o retrato do
- * personagem escolhido. Com foto, na mesa online você aparece como um personagem sorteado (um por
- * abertura do jogo), porque a foto não sai do aparelho.
+ * quadrado do meio. Sem foto, o perfil segue com o retrato do personagem escolhido.
+ *
+ * Versão 3.8: a foto ficou com mais qualidade (192×192, sem o efeito de pixel) e passou a ir para
+ * a mesa online: os outros jogadores veem a sua foto (numa cópia menor, 96×96, para a conexão
+ * aguentar). Quem tem foto escolhe o que usar, FOTO ou PERSONAGEM (no perfil e na sala de
+ * espera); acabou o personagem sorteado.
  */
 import { useSyncExternalStore } from 'react';
-import { TABLE_FACES } from '../table/seats.js';
 
 export const PHOTO_KEY = 'buxaria:online:foto';
-export const PHOTO_SIZE = 64;
-const MAX_LEN = 60000; // um data URL de JPEG 64×64 fica bem abaixo disso
+export const NET_PHOTO_KEY = 'buxaria:online:foto-rede';
+export const PHOTO_USE_KEY = 'buxaria:online:foto-uso';
+export const PHOTO_SIZE = 192;
+export const NET_PHOTO_SIZE = 96;
+const MAX_LEN = 160000;
+export const NET_MAX_LEN = 16000;
 
-let current;
 const listeners = new Set();
+let photo;
+let netPhoto;
+let useMode;
 
-const isPhoto = (v) => typeof v === 'string' && v.startsWith('data:image/') && v.length <= MAX_LEN;
+const isPhoto = (v, max = MAX_LEN) => typeof v === 'string' && v.startsWith('data:image/') && v.length <= max;
+/** A foto que chegou pela rede: só JPEG em data URL, pequena. */
+export const isNetPhoto = (v) => typeof v === 'string' && v.startsWith('data:image/jpeg;base64,') && v.length <= NET_MAX_LEN;
 
-function read() {
+function read(key, max) {
   try {
-    const v = globalThis.localStorage?.getItem(PHOTO_KEY);
-    return isPhoto(v) ? v : null;
+    const v = globalThis.localStorage?.getItem(key);
+    return isPhoto(v, max) ? v : null;
   } catch {
     return null;
   }
 }
-
-export function getPhoto() {
-  if (current === undefined) current = read();
-  return current;
-}
-
-function set(next) {
-  current = next;
+function write(key, value) {
   try {
-    if (next) globalThis.localStorage?.setItem(PHOTO_KEY, next);
-    else globalThis.localStorage?.removeItem(PHOTO_KEY);
+    if (value) globalThis.localStorage?.setItem(key, value);
+    else globalThis.localStorage?.removeItem(key);
   } catch {
     /* sem storage: vale até fechar o jogo */
   }
+}
+function load() {
+  if (photo !== undefined) return;
+  photo = read(PHOTO_KEY, MAX_LEN);
+  netPhoto = read(NET_PHOTO_KEY, NET_MAX_LEN);
+  try {
+    useMode = globalThis.localStorage?.getItem(PHOTO_USE_KEY) === 'personagem' ? 'personagem' : 'foto';
+  } catch {
+    useMode = 'foto';
+  }
+}
+const emit = () => {
   for (const fn of listeners) fn();
+};
+
+/** A foto guardada (tenha ou não sido escolhida para usar). */
+export function getRawPhoto() {
+  load();
+  return photo;
+}
+/** O que está em uso: 'foto' ou 'personagem' (sem foto, sempre personagem). */
+export function getPhotoUse() {
+  load();
+  return photo ? useMode : 'personagem';
+}
+/** A foto em uso (null quando escolheu o personagem ou não tem foto). */
+export const getPhoto = () => (getPhotoUse() === 'foto' ? getRawPhoto() : null);
+/** A cópia pequena que vai pela rede (só quando a foto está em uso). */
+export function getNetPhoto() {
+  load();
+  return getPhotoUse() === 'foto' && isNetPhoto(netPhoto) ? netPhoto : null;
+}
+
+export function setPhotoUse(mode) {
+  load();
+  useMode = mode === 'personagem' ? 'personagem' : 'foto';
+  try {
+    globalThis.localStorage?.setItem(PHOTO_USE_KEY, useMode);
+  } catch {
+    /* sem storage */
+  }
+  emit();
 }
 
 export function subscribePhoto(fn) {
@@ -47,18 +90,52 @@ export function subscribePhoto(fn) {
   return () => listeners.delete(fn);
 }
 
+/** A foto em uso (para os retratos do jogador: canto da tela, loja, desafios...). */
 export const usePhoto = () => useSyncExternalStore(subscribePhoto, getPhoto, getPhoto);
+/** A foto guardada, mesmo se estiver usando o personagem (para o perfil e a sala de espera). */
+export const useRawPhoto = () => useSyncExternalStore(subscribePhoto, getRawPhoto, getRawPhoto);
+export const usePhotoUse = () => useSyncExternalStore(subscribePhoto, getPhotoUse, getPhotoUse);
 
-export const clearPhoto = () => set(null);
+export function clearPhoto() {
+  load();
+  photo = null;
+  netPhoto = null;
+  write(PHOTO_KEY, null);
+  write(NET_PHOTO_KEY, null);
+  emit();
+}
 
-/** Guarda uma foto já pronta (data URL); devolve se ela valeu. */
-export function savePhoto(dataUrl) {
+/** Guarda uma foto já pronta (data URLs); devolve se ela valeu. */
+export function savePhoto(dataUrl, netUrl = null) {
   if (!isPhoto(dataUrl)) return false;
-  set(dataUrl);
+  load();
+  photo = dataUrl;
+  netPhoto = isNetPhoto(netUrl) ? netUrl : null;
+  useMode = 'foto';
+  write(PHOTO_KEY, photo);
+  write(NET_PHOTO_KEY, netPhoto);
+  try {
+    globalThis.localStorage?.setItem(PHOTO_USE_KEY, 'foto');
+  } catch {
+    /* sem storage */
+  }
+  emit();
   return true;
 }
 
-/** Abre o arquivo escolhido, recorta o quadrado do meio e reduz para 64×64. */
+function squareTo(img, size, quality) {
+  const side = Math.min(img.naturalWidth, img.naturalHeight);
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+  return canvas.toDataURL('image/jpeg', quality);
+}
+
+/** Abre o arquivo escolhido, recorta o quadrado do meio e faz as duas cópias (192 e 96). */
 export async function importPhoto(file) {
   if (!file || !/^image\//.test(file.type || 'image/')) throw new Error('not-image');
   const url = URL.createObjectURL(file);
@@ -69,30 +146,13 @@ export async function importPhoto(file) {
       el.onerror = () => fail(new Error('decode'));
       el.src = url;
     });
-    const side = Math.min(img.naturalWidth, img.naturalHeight);
-    if (!side) throw new Error('decode');
-    const canvas = document.createElement('canvas');
-    canvas.width = PHOTO_SIZE;
-    canvas.height = PHOTO_SIZE;
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, PHOTO_SIZE, PHOTO_SIZE);
-    const data = canvas.toDataURL('image/jpeg', 0.86);
-    if (!savePhoto(data)) throw new Error('size');
-    return data;
+    if (!Math.min(img.naturalWidth, img.naturalHeight)) throw new Error('decode');
+    const big = squareTo(img, PHOTO_SIZE, 0.9);
+    let small = squareTo(img, NET_PHOTO_SIZE, 0.82);
+    if (!isNetPhoto(small)) small = squareTo(img, NET_PHOTO_SIZE, 0.6);
+    if (!savePhoto(big, small)) throw new Error('size');
+    return big;
   } finally {
     URL.revokeObjectURL(url);
   }
-}
-
-// o personagem sorteado da mesa online (com foto): um por abertura do jogo
-let drawn = null;
-export function drawnFace() {
-  if (!drawn) drawn = TABLE_FACES[Math.floor(Math.random() * TABLE_FACES.length)];
-  return drawn;
-}
-/** Troca o sorteado (o ◀ ▶ da mesa, com foto, não mexe no personagem do perfil). */
-export function setDrawnFace(face) {
-  if (TABLE_FACES.includes(face)) drawn = face;
 }

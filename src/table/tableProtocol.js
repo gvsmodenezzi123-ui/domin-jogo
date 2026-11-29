@@ -33,6 +33,9 @@ import { BET_AMOUNTS } from '../engine/onlineProgression.js';
  * 4 (versão 2.33): a roda de 5 (a 5ª cadeira) e os emotes (T_EMOTE).
  * 5 (versão 2.51): o perfil online no HELLO ({ level, frame, coins }), o nível e a moldura de cada
  * cadeira, a aposta da mesa (`config.bet`) e o FULL 'bet' para quem não tem o saldo.
+ * (versão 3.8, ainda a 5: campos a mais, quem é de antes só ignora) a foto do perfil
+ * (`profile.photo` no HELLO, `photo` no T_SEAT, '' tira) e a `photo` de cada cadeira no saguão
+ * (só no saguão: o espelho da mesa não leva, para não pesar a cada jogada).
  */
 export const TABLE_PROTOCOL = 5;
 
@@ -122,9 +125,9 @@ const isAction = (a) =>
 
 /** O que chega dos convidados é conferido com rigor (o anfitrião é quem manda na mesa). */
 const CHECKS = {
-  T_HELLO: (p) => isStr(p.id, 64) && isStr(p.name, 40) && optStr(p.face, 24) && Number.isInteger(p.version) && (p.profile == null || (isObj(p.profile) && Number.isInteger(p.profile.level) && Number.isInteger(p.profile.frame) && Number.isInteger(p.profile.coins))),
+  T_HELLO: (p) => isStr(p.id, 64) && isStr(p.name, 40) && optStr(p.face, 24) && Number.isInteger(p.version) && (p.profile == null || (isObj(p.profile) && Number.isInteger(p.profile.level) && Number.isInteger(p.profile.frame) && Number.isInteger(p.profile.coins) && optStr(p.profile.photo, 16000))),
   T_LOBBY: (p) => isObj(p.config) && Array.isArray(p.seats) && optStr(p.you, 4),
-  T_SEAT: (p) => optStr(p.face, 24) && (p.ready == null || typeof p.ready === 'boolean') && isPlace(p.place) && isAnswer(p.answer),
+  T_SEAT: (p) => optStr(p.face, 24) && optStr(p.photo, 16000) && (p.ready == null || typeof p.ready === 'boolean') && isPlace(p.place) && isAnswer(p.answer),
   T_STATE: (p) => isObj(p.view) && Array.isArray(p.view.seats) && isObj(p.view.board),
   T_INTENT: (p) => isAction(p.action),
   T_REJECT: (p) => optStr(p.reason, 60),

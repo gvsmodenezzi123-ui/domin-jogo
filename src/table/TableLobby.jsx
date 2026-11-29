@@ -62,6 +62,9 @@ export default function TableLobby({
   onMove = null,
   swaps = [],
   onAnswer = null,
+  myPhoto = null,
+  photoUse = 'personagem',
+  onPhotoUse = null,
 }) {
   const [fitOuter, fitInner, fitStyle] = useFitScale();
   const landscape = useLandscape();
@@ -164,7 +167,14 @@ export default function TableLobby({
           return (
             <div key={spot} className={`lobby-seat at-${spot} ${mine ? 'is-me' : ''} ${seat.lost ? 'is-lost' : ''}`} style={{ '--seat': color }}>
               <span className={`lobby-photo avatar-frame ${frameClass(seat.frame)}`}>
-                <RivalAvatar rival={{ art: seat.face ?? 'tioZe', name: seat.name }} size={44} smoke={false} />
+                {/* versão 3.8: a foto do perfil (a sua, em alta; a dos outros, a que veio pela rede) */}
+                {mine && myPhoto && photoUse === 'foto' ? (
+                  <img className="seat-photo" src={myPhoto} alt="" width={44} height={44} draggable={false} />
+                ) : !mine && seat.photo ? (
+                  <img className="seat-photo" src={seat.photo} alt="" width={44} height={44} draggable={false} />
+                ) : (
+                  <RivalAvatar rival={{ art: seat.face ?? 'tioZe', name: seat.name }} size={44} smoke={false} />
+                )}
                 <FrameFx frame={seat.frame} />
                 {/* versão 2.51: o nível no canto de cima à esquerda da foto (versão 3.7.1: o seu também) */}
                 <LevelBadge level={seat.level ?? (mine ? myLevel : null)} />
@@ -175,6 +185,19 @@ export default function TableLobby({
                 {teamTag}
                 {swap}
               </span>
+              {/* versão 3.8: do lado da sua foto, o outro retrato (foto ou personagem): tocar troca o que
+                  você usa na mesa. Só você vê essa escolha. */}
+              {mine && myPhoto && onPhotoUse && (
+                <button
+                  type="button"
+                  className="lobby-alt"
+                  aria-label={photoUse === 'foto' ? 'Usar o personagem' : 'Usar a sua foto'}
+                  onClick={() => onPhotoUse(photoUse === 'foto' ? 'personagem' : 'foto')}
+                >
+                  {photoUse === 'foto' ? <RivalAvatar rival={{ art: seat.face ?? 'tioZe', name: seat.name }} size={22} smoke={false} /> : <img src={myPhoto} alt="" width={22} height={22} draggable={false} />}
+                  <span className="lobby-alt-tag font-pixel">USAR</span>
+                </button>
+              )}
               <span className="lobby-seat-name font-pixel">{mine ? 'VOCÊ' : plateName(seat.name)}</span>
               {mine && onFace ? (
                 <span className="lobby-face-pick">

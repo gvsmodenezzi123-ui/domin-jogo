@@ -67,3 +67,29 @@ describe('versão 2.51: a recompensa paga uma vez só', () => {
     expect(getOnlineProfile().coins).toBe(90);
   });
 });
+
+describe('versão 3.8: a foto do perfil na roda', () => {
+  const PH = 'data:image/jpeg;base64,FOTO';
+  it('a foto do HELLO vai para a cadeira, e o T_SEAT troca ou tira', () => {
+    const clock = fakeClock();
+    const net = createStarNetwork({ clock });
+    const host = createTableSession({ role: 'host', code: 'ABCDE', me: { id: 'h', name: 'Ana', face: 'marquinhos', profile: { level: 12, frame: 10, coins: 300, photo: PH } }, transport: net.host(), clock, config: { seats: 4 } });
+    host.start();
+    clock.advance(50);
+    const guest = createTableSession({ role: 'guest', code: 'ABCDE', me: { id: 'g', name: 'Bia', face: 'neide', profile: { level: 7, frame: 5, coins: 100, photo: 'https://fora.com/x.jpg' } }, transport: net.guest(), clock });
+    guest.start();
+    clock.advance(200);
+    const seatOf = (s, name) => s.getSnapshot().lobby.seats.filter(Boolean).find((x) => x.name === name);
+    expect(seatOf(guest, 'Ana').photo).toBe(PH);
+    expect(seatOf(host, 'Bia').photo).toBe(null);
+    guest.setPhoto(PH);
+    clock.advance(100);
+    expect(seatOf(host, 'Bia').photo).toBe(PH);
+    guest.setPhoto(null);
+    clock.advance(100);
+    expect(seatOf(host, 'Bia').photo).toBe(null);
+    host.setPhoto(null);
+    clock.advance(100);
+    expect(seatOf(guest, 'Ana').photo).toBe(null);
+  });
+});

@@ -1,24 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { TABLE_FACES } from '../../table/seats.js';
-import { clearPhoto, getPhoto, savePhoto } from '../profilePhoto.js';
+import { clearPhoto, getNetPhoto, getPhoto, getPhotoUse, getRawPhoto, isNetPhoto, savePhoto, setPhotoUse } from '../profilePhoto.js';
 import { getOnlineProfile, myNetProfile, npcFace, tableFace } from '../onlineProfile.js';
 
-describe('Versão 3.3: a foto do perfil', () => {
-  it('só guarda imagem em data URL (e de tamanho pequeno)', () => {
+const BIG = 'data:image/jpeg;base64,BIG';
+const NET = 'data:image/jpeg;base64,NET';
+
+describe('Versão 3.8: a foto do perfil', () => {
+  it('só guarda imagem em data URL (e não gigante); a da rede só JPEG pequeno', () => {
     expect(savePhoto('https://exemplo.com/foto.jpg')).toBe(false);
-    expect(savePhoto(`data:image/jpeg;base64,${'A'.repeat(70000)}`)).toBe(false);
-    expect(savePhoto('data:image/jpeg;base64,AAAA')).toBe(true);
-    expect(getPhoto()).toBe('data:image/jpeg;base64,AAAA');
+    expect(savePhoto(`data:image/jpeg;base64,${'A'.repeat(200000)}`)).toBe(false);
+    expect(isNetPhoto(`data:image/jpeg;base64,${'A'.repeat(20000)}`)).toBe(false);
+    expect(isNetPhoto('data:image/png;base64,AAAA')).toBe(false);
+    expect(savePhoto(BIG, NET)).toBe(true);
+    expect(getPhoto()).toBe(BIG);
   });
 
-  it('com foto, a mesa online recebe um personagem (a foto nunca vai pela rede)', () => {
-    savePhoto('data:image/jpeg;base64,AAAA');
-    const net = myNetProfile();
-    expect(TABLE_FACES).toContain(net.face);
-    expect(JSON.stringify(net)).not.toContain('data:image');
-    expect(tableFace()).toBe(net.face);
-    clearPhoto();
-    expect(getPhoto()).toBe(null);
+  it('com a foto em uso, ela vai pela rede; o personagem não é mais sorteado', () => {
+    savePhoto(BIG, NET);
+    expect(getPhotoUse()).toBe('foto');
+    expect(myNetProfile().photo).toBe(NET);
     expect(tableFace()).toBe(npcFace(getOnlineProfile().selectedNpcId));
+  });
+
+  it('escolhendo o personagem, a foto fica guardada mas não vai', () => {
+    savePhoto(BIG, NET);
+    setPhotoUse('personagem');
+    expect(getPhoto()).toBe(null);
+    expect(getRawPhoto()).toBe(BIG);
+    expect(getNetPhoto()).toBe(null);
+    expect(myNetProfile().photo).toBeUndefined();
+    setPhotoUse('foto');
+    clearPhoto();
+    expect(getPhotoUse()).toBe('personagem');
+    expect(myNetProfile().photo).toBeUndefined();
   });
 });

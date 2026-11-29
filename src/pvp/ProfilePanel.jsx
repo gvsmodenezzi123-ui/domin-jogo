@@ -7,7 +7,7 @@ import { TABLE_FACES } from '../table/seats.js';
 import { RIVALS } from '../data/rivals.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
 import { npcFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
-import { clearPhoto, importPhoto, usePhoto } from './profilePhoto.js';
+import { clearPhoto, importPhoto, setPhotoUse, usePhoto, usePhotoUse, useRawPhoto } from './profilePhoto.js';
 
 const TABS = [
   { id: 'nivel', label: 'MOLDURAS' },
@@ -27,6 +27,8 @@ export default function ProfilePanel({ onClose, onTap }) {
   const p = useOnlineProfile();
   const [tab, setTab] = useState('nivel');
   const photo = usePhoto();
+  const rawPhoto = useRawPhoto();
+  const photoUse = usePhotoUse();
   const fileRef = useRef(null);
   const [photoError, setPhotoError] = useState(false);
   const pickPhoto = async (e) => {
@@ -74,11 +76,31 @@ export default function ProfilePanel({ onClose, onTap }) {
         <div className="op-me">
           <h2 id="perfil-title" className="font-pixel chalk-text">SEU PERFIL</h2>
           <OnlineAvatar face={face} photo={photo} name={faceName(face)} frame={p.equippedFrameLevel} level={p.level} size={92} badge={false} />
-          {/* versão 3.3: a foto do perfil (só neste aparelho); sem foto, o personagem escolhido */}
-          {photo ? (
-            <p className="op-photo-note">Na mesa online você vira um personagem sorteado.</p>
-          ) : (
-            <div className="op-face font-pixel" role="group" aria-label="Rosto">
+          {/* versão 3.8: com foto, escolhe o que usar (a foto vai para a mesa online); o personagem
+              segue escolhível */}
+          {rawPhoto && (
+            <div className="op-use font-pixel" role="radiogroup" aria-label="O que usar">
+              {[
+                ['foto', 'FOTO'],
+                ['personagem', 'PERSONAGEM'],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={photoUse === id}
+                  className={`op-use-btn ${photoUse === id ? 'is-on' : ''}`}
+                  onClick={() => {
+                    onTap?.();
+                    setPhotoUse(id);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="op-face font-pixel" role="group" aria-label="Rosto">
               <button type="button" className="lobby-arrow" aria-label="Rosto anterior" onClick={() => cycle(-1)}>
                 ◀
               </button>
@@ -87,7 +109,6 @@ export default function ProfilePanel({ onClose, onTap }) {
                 ▶
               </button>
             </div>
-          )}
           <div className="op-photo-row">
             <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={pickPhoto} />
             <button

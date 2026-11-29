@@ -29909,11 +29909,12 @@ html[data-topview] .emote-pick {
   place-items: center;
   overflow: hidden;
 }
-/* versão 3.3: a foto do perfil, em pixel como o resto do jogo */
-.online-avatar-photo {
+/* versão 3.3: a foto do perfil (versão 3.8: em alta, lisa, sem o efeito de pixel) */
+.online-avatar-photo,
+.seat-photo {
   display: block;
   object-fit: cover;
-  image-rendering: pixelated;
+  image-rendering: auto;
   background: #120c08;
 }
 
@@ -32167,4 +32168,52 @@ html[data-topview] .emote-pick {
   display: flex;
   justify-content: center;
   gap: 8px;
+}
+
+/* versão 3.8: na sala de espera, do lado do seu retrato, o outro (foto ou personagem) para trocar */
+.lobby-alt {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 32px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: #1a0f06;
+  border: 2px solid #c9a040;
+  box-shadow: 0 2px 0 #000;
+  cursor: pointer;
+}
+.lobby-alt img {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+}
+.lobby-alt-tag {
+  font-size: 5px;
+  line-height: 1;
+  color: #ffe9a8;
+}
+
+/* versão 3.8: no perfil, FOTO ou PERSONAGEM (o que vai para a mesa) */
+.op-use {
+  display: flex;
+  gap: 3px;
+  margin-top: 4px;
+}
+.op-use-btn {
+  padding: 3px 6px;
+  font-size: 6px;
+  color: rgba(232, 236, 223, 0.7);
+  background: none;
+  border: 2px solid rgba(232, 236, 223, 0.3);
+  cursor: pointer;
+}
+.op-use-btn.is-on {
+  color: #1a0f06;
+  background: #ffe9a8;
+  border-color: #ffe9a8;
 }

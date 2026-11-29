@@ -8,6 +8,8 @@ import { useLocalTable } from './useLocalTable.js';
 import { EMOTE_MS, botReactions, emoteReady, pushEmote } from './emotes.js';
 import { botProfile } from '../engine/onlineProgression.js';
 import { getOnlineProfile, npcFace } from '../pvp/onlineProfile.js';
+import { setPhotoUse, usePhoto, usePhotoUse, useRawPhoto } from '../pvp/profilePhoto.js';
+import { SeatPhotoContext } from './SeatFace.jsx';
 
 /** Quem senta nas cadeiras de bot da mesa local (versão 2.51: com nível e moldura, sem prêmio). */
 const BOTS = Object.freeze(
@@ -30,6 +32,9 @@ export function LocalTable({ seats, seed, hearts, rule, teams = false, scoring =
   // versão 2.33: os emotes no treino (os seus e, no fim da rodada, os dos bots de vez em quando)
   const [emotes, setEmotes] = useState({});
   const emoteN = useRef(0);
+  // versão 3.8: a sua foto do perfil na sua cadeira (s0), se você usa foto
+  const myPhoto = usePhoto();
+  const photos = useMemo(() => (myPhoto ? { s0: myPhoto } : null), [myPhoto]);
   const lastSent = useRef(null);
   const showEmote = useCallback((seat, id) => {
     emoteN.current += 1;
@@ -62,6 +67,7 @@ export function LocalTable({ seats, seed, hearts, rule, teams = false, scoring =
     return () => ids.forEach(clearTimeout);
   }, [roundResult, showEmote]);
   return (
+    <SeatPhotoContext.Provider value={photos}>
     <TableScreen
       emotes={emotes}
       onEmote={sendEmote}
@@ -78,6 +84,7 @@ export function LocalTable({ seats, seed, hearts, rule, teams = false, scoring =
       muted={muted}
       onToggleMute={onToggleMute}
     />
+    </SeatPhotoContext.Provider>
   );
 }
 
@@ -91,6 +98,8 @@ export default function TablePreview({ onExit = null, muted: mutedProp, onToggle
   const track = mapOf(config.map).music;
   useEffect(() => onTrack?.(track), [onTrack, track]);
   const [myFace, setMyFace] = useState(() => npcFace(getOnlineProfile().selectedNpcId));
+  const rawPhoto = useRawPhoto();
+  const photoUse = usePhotoUse();
   // versão 2.13: no treino, você escolhe a cadeira (os bots trocam de lugar com você)
   const [myPlace, setMyPlace] = useState(0);
   const [game, setGame] = useState(null);
@@ -150,6 +159,12 @@ export default function TablePreview({ onExit = null, muted: mutedProp, onToggle
       slots={slots}
       you="s0"
       onFace={face}
+      myPhoto={rawPhoto}
+      photoUse={photoUse}
+      onPhotoUse={(mode) => {
+        sound.playClick();
+        setPhotoUse(mode);
+      }}
       onMove={(place) => {
         sound.playClick();
         setMyPlace(place);

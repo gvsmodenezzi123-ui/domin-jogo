@@ -340,7 +340,7 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
   }
 
   // versão 2.51: o retrato, a moldura e o nível do outro (o perfil online que veio no HELLO)
-  const opp = { name: net.opp?.name ?? 'Oponente', maleta: net.oppHandshake?.suitcase ?? net.oppStatus?.maleta ?? 'classica', face: net.opp?.face ?? null, frame: net.opp?.profile?.frame ?? 0, level: net.opp?.profile?.level ?? null };
+  const opp = { name: net.opp?.name ?? 'Oponente', maleta: net.oppHandshake?.suitcase ?? net.oppStatus?.maleta ?? 'classica', face: net.opp?.face ?? null, photo: net.opp?.photo ?? null, frame: net.opp?.profile?.frame ?? 0, level: net.opp?.profile?.level ?? null };
 
   // --- duelo (e a última rodada, antes do fim da noite) ---------------------------------
   const lastRound = net.stage === 'over' && net.over?.reason === 'hearts' && net.duel?.result?.matchOver && endSeen !== net.code;

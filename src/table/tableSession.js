@@ -15,6 +15,7 @@ import { MAX_SEATS, botAction, createTable, tableReducer, viewFor } from './tabl
 import { TABLE_PROTOCOL, TMSG, makeTableMessage, sanitizeTableConfig, validateTableMessage } from './tableProtocol.js';
 import { TABLE_FACES } from './seats.js';
 import { botProfile, sanitizePeerProfile } from '../engine/onlineProgression.js';
+import { isNetPhoto } from '../pvp/profilePhoto.js';
 import { EMOTE_MS, botReactions, emoteReady, pushEmote } from './emotes.js';
 
 /** Quanto uma cadeira caída tem para voltar antes do W.O. (o mesmo do duelo). */
@@ -60,10 +61,12 @@ export const HOST_WAIT_MS = 150000;
  */
 /** Versão 2.51: o nível e a moldura que vão na cadeira (do perfil online que chegou). */
 const peerLevel = (profile) => {
-  if (!profile) return { level: null, frame: 0 };
+  if (!profile) return { level: null, frame: 0, photo: null };
   const p = sanitizePeerProfile(profile);
-  return { level: p.level, frame: p.frame };
+  // versão 3.8: a foto do perfil (a cópia pequena), quando a pessoa escolheu usar
+  return { level: p.level, frame: p.frame, photo: isNetPhoto(profile.photo) ? profile.photo : null };
 };
+const cleanPhoto = (photo) => (isNetPhoto(photo) ? photo : null);
 
 export function createTableSession({ role, code, me, transport, clock = realClock, config = null, random = Math.random, resume = null, onTakeover = null }) {
   const listeners = new Set();
@@ -139,7 +142,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
       resume.seats.slice(0, cfg.seats).forEach((s, i) => {
         if (!s) return;
         const local = s.id === mine;
-        seats[i] = { id: s.id, playerId: s.playerId ?? null, name: s.name, face: s.face, level: s.level ?? null, frame: s.frame ?? 0, bot: Boolean(s.bot), ready: local || Boolean(s.bot) || Boolean(s.ready), host: local, connId: null, lost: !local && !s.bot, lostAt: !local && !s.bot ? clock.now() : null, ping: null };
+        seats[i] = { id: s.id, playerId: s.playerId ?? null, name: s.name, face: s.face, level: s.level ?? null, frame: s.frame ?? 0, photo: cleanPhoto(s.photo), bot: Boolean(s.bot), ready: local || Boolean(s.bot) || Boolean(s.ready), host: local, connId: null, lost: !local && !s.bot, lostAt: !local && !s.bot ? clock.now() : null, ping: null };
       });
     } else {
       seats[0] = { id: 's0', playerId: me.id, name: cleanName(me.name), face: me.face ?? TABLE_FACES[0], ...peerLevel(me.profile), bot: false, ready: true, host: true, connId: null, lost: false, lostAt: null, ping: null };
@@ -205,7 +208,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
     }
     const usedFaces = () => new Set(seats.filter(Boolean).map((s) => s.face));
     const freeFace = (wanted) => (wanted && !usedFaces().has(wanted) ? wanted : (TABLE_FACES.find((f) => !usedFaces().has(f)) ?? TABLE_FACES[0]));
-    const publicSeat = (s) => s && { id: s.id, name: s.name, face: s.face, level: s.level ?? null, frame: s.frame ?? 0, bot: s.bot, ready: s.ready, host: Boolean(s.host), lost: s.lost };
+    const publicSeat = (s) => s && { id: s.id, name: s.name, face: s.face, level: s.level ?? null, frame: s.frame ?? 0, photo: s.photo ?? null, bot: s.bot, ready: s.ready, host: Boolean(s.host), lost: s.lost };
     const humans = () => seats.filter((s) => s && !s.bot && !s.host);
 
     const linksNow = () => {
@@ -227,7 +230,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
     let lastHeir = null;
     const backupOf = (extra = {}) => ({
       cfg: { ...cfg },
-      seats: seats.map((s) => s && { id: s.id, playerId: s.playerId, name: s.name, face: s.face, level: s.level, frame: s.frame, bot: s.bot, ready: s.ready }),
+      seats: seats.map((s) => s && { id: s.id, playerId: s.playerId, name: s.name, face: s.face, level: s.level, frame: s.frame, photo: s.photo ?? null, bot: s.bot, ready: s.ready }),
       engine,
       ready: [...nextReady],
       hostSeat: mine,
@@ -435,6 +438,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
           if (engine) return;
           if (p.face) seat.face = freeFace(p.face) === p.face ? p.face : seat.face;
           if (typeof p.ready === 'boolean') seat.ready = p.ready;
+          if (p.photo != null) seat.photo = cleanPhoto(p.photo);
           if (p.place != null) moveSeat(seat, p.place);
           else if (p.answer) answerSwap(seat, p.answer.from, p.answer.yes);
           else publishLobby();
@@ -510,6 +514,13 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
         const me0 = seatById(mine);
         if (engine || !me0) return;
         me0.face = freeFace(face) === face ? face : me0.face;
+        publishLobby();
+      },
+      /** Versão 3.8: usar a foto (a cópia pequena) ou o personagem (null). */
+      setPhoto(photo) {
+        const me0 = seatById(mine);
+        if (engine || !me0) return;
+        me0.photo = cleanPhoto(photo);
         publishLobby();
       },
       setReady() {},
@@ -623,7 +634,7 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
       return true;
     }
 
-    const hello = () => send(hostConn, TMSG.HELLO, { id: me.id, name: cleanName(me.name), face: me.face ?? null, version: TABLE_PROTOCOL, ...(me.profile ? { profile: { level: me.profile.level, frame: me.profile.frame, coins: me.profile.coins } } : {}) });
+    const hello = () => send(hostConn, TMSG.HELLO, { id: me.id, name: cleanName(me.name), face: me.face ?? null, version: TABLE_PROTOCOL, ...(me.profile ? { profile: { level: me.profile.level, frame: me.profile.frame, coins: me.profile.coins, ...(cleanPhoto(me.profile.photo) ? { photo: me.profile.photo } : {}) } } : {}) });
 
     function retry() {
       if (destroyed || leaving || hostConn != null) return;
@@ -718,6 +729,9 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
       },
       setFace(face) {
         send(hostConn, TMSG.SEAT, { face });
+      },
+      setPhoto(photo) {
+        send(hostConn, TMSG.SEAT, { photo: cleanPhoto(photo) ?? '' });
       },
       setReady(ready) {
         send(hostConn, TMSG.SEAT, { ready });

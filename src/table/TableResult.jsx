@@ -1,6 +1,6 @@
 import DominoTile from '../components/DominoTile.jsx';
 import { HeartsBar } from '../components/PixelHeart.jsx';
-import RivalAvatar from '../components/RivalAvatar.jsx';
+import SeatFace from './SeatFace.jsx';
 import { TentoCap } from '../components/TentoCap.jsx';
 import { useState } from 'react';
 import { colorOf, ordinal, plateName, seatsFrom } from './seats.js';
@@ -81,7 +81,7 @@ function TeamSteps({ view, me, tentos }) {
           <span className="table-duo-photos">
             {duo.map((s) => (
               <span key={s.id} className="table-step-photo avatar-frame">
-                <RivalAvatar rival={{ art: s.face ?? 'tioZe', name: s.name }} mood={k === 0 ? 'smug' : 'idle'} size={k === 0 ? 46 : 38} smoke={false} />
+                <SeatFace seat={s} mood={k === 0 ? 'smug' : 'idle'} size={k === 0 ? 46 : 38} />
               </span>
             ))}
           </span>
@@ -129,7 +129,7 @@ function Podium({ view, me, names, onRematch, onLeave, canRematch, reward = null
             {top.map((s) => (
               <div key={s.id} className={`table-step ${step[s.place] ?? ''} ${s.id === me ? 'is-me' : ''}`} style={{ '--seat': colorOf(view, s.id) }}>
                 <span className={`table-step-photo avatar-frame ${frameClass(s.frame)}`}>
-                  <RivalAvatar rival={{ art: s.face ?? 'tioZe', name: s.name }} mood={s.place === 1 ? 'smug' : 'idle'} size={s.place === 1 ? 56 : 44} smoke={false} />
+                  <SeatFace seat={s} mood={s.place === 1 ? 'smug' : 'idle'} size={s.place === 1 ? 56 : 44} />
                   <FrameFx frame={s.frame} />
                 </span>
                 <span className="table-step-name font-pixel">{s.id === me ? 'VOCÊ' : plateName(s.name)}</span>
@@ -198,7 +198,7 @@ export default function TableResult({ view, me, ready = null, canRematch = true,
             return (
               <li key={s.id} className={`table-res-row ${s.alive ? '' : 'is-out'} ${s.id === me ? 'is-me' : ''}`} style={{ '--seat': colorOf(view, s.id) }}>
                 <span className="table-res-face">
-                  <RivalAvatar rival={{ art: s.face ?? 'tioZe', name: s.name }} mood={dmg ? 'hurt' : r.by === s.id ? 'smug' : 'idle'} size={28} smoke={false} />
+                  <SeatFace seat={s} mood={dmg ? 'hurt' : r.by === s.id ? 'smug' : 'idle'} size={28} />
                 </span>
                 <span className="table-res-who">
                   <b className="font-pixel">{s.id === me ? 'VOCÊ' : plateName(s.name)}</b>
