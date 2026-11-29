@@ -22,6 +22,12 @@ const BOTS = Object.freeze(
   ].map((b) => ({ ...b, ...botProfile(b.name) })),
 );
 
+/** A semente e a chave de uma partida nova (o relógio fica fora do desenho da tela). */
+function newGame() {
+  const now = Date.now();
+  return { seed: (now & 0xffffff) >>> 0, key: now };
+}
+
 /**
  * A mesa local (o motor da roda com bots). Versão 3.0: exportada para a PARTIDA RÁPIDA, que
  * passa `reward` (o pódio paga a conta) e `onMenu` (o menu da mesa volta ao título).
@@ -121,7 +127,7 @@ export default function TablePreview({ onExit = null, muted: mutedProp, onToggle
     sound.init();
     sound.playClick();
     const seats = arrange(config.seats).map((s) => (s.id === 's0' ? { id: 's0', name: 'Você', face: myFace, char: myChar } : s));
-    setGame({ seats, seed: (Date.now() & 0xffffff) >>> 0, key: Date.now() });
+    setGame({ seats, ...newGame() });
   };
   const toggleMute = () => {
     if (toggleProp) {
