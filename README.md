@@ -193,6 +193,11 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 - DESAFIOS refeitos: o quadro dos desafios com o prêmio desenhado e o selo de vencido à esquerda,
   a ficha do escolhido (regra, prêmio, como liberar, os botões) à direita. Acabaram os cartões
   cortados entre as páginas.
+- A queda do Dono da Noite: vencido o chefe secreto, antes da lousa, a cena na própria sala dele.
+  As redomas dos corações racham e estouram, as almas saem, agarram o Dono e o arrastam para o
+  fogo atrás da mesa; depois saem livres pela janela e o relógio parado na meia-noite volta a
+  andar (DonoOutro.jsx, donoOutroPixel.js). Os avisos de conquista esperam a cena acabar.
+- Chuva nova em pixel art (gotas em duas camadas) em todos os menus com chuva.
 
 ### 3.8.0: a foto do perfil na mesa
 
