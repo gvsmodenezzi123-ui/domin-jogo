@@ -266,6 +266,12 @@ export function sanitizeChar(raw) {
 /** Um código que vale? (o que chega da rede passa por aqui) */
 export const isCharCode = (code) => decodeChar(code) !== null;
 
+/**
+ * O código só do que se desenha (a parede do retrato fica de fora: ela é pintada por baixo, na
+ * hora): trocar o fundo não manda desenhar o personagem de novo.
+ */
+export const figureCodeOf = (st) => encodeChar({ ...st, parede: DEFAULT_CHAR.parede, paredeCima: DEFAULT_CHAR.paredeCima, paredeBaixo: DEFAULT_CHAR.paredeBaixo });
+
 /** A chave do personagem no jogo (o mesmo código, a mesma chave, em qualquer aparelho). */
 export function charKeyOf(code) {
   let h = 0x811c9dc5;

@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { castSeated } from '../components/art/castHD.js';
 import { FACE_F, FH, FW, SH, SW, cancel, isCancel, pauseBackground, renderView } from './charRender.js';
-import { encodeChar, specOf } from './charModel.js';
+import { figureCodeOf, specOf } from './charModel.js';
 import { over, patchRegion } from './creatorArt.js';
 
 /** As vistas do lado: o corpo de cima e as pernas (o motor desenha separado). */
@@ -69,7 +69,8 @@ const quiet = (err) => {
  * `stale`: o que está no espelho ainda é do personagem de antes (o novo vem desenhando).
  */
 export function useMirror(st, view, mood) {
-  const code = encodeChar(st);
+  // (o fundo não entra: trocar a parede não desenha o personagem de novo)
+  const code = figureCodeOf(st);
   const [out, setOut] = useState({ code: null, front: null, frontSS: 0, upper: null, legs: null, sideSS: 0, moods: {} });
   // enquanto o provador está aberto, os quadros de fundo (os personagens da mesa) esperam
   useEffect(() => {
@@ -170,7 +171,7 @@ export function useMirror(st, view, mood) {
  * `view` 'front', 'side' ou 'legs') → { [id]: o quadro inteiro com o recorte desenhado, ou null
  * enquanto desenha }.
  */
-const thumbKey = (it) => `${encodeChar(it.st)}@${it.view ?? 'front'}@${it.crop.join(',')}`;
+const thumbKey = (it) => `${figureCodeOf(it.st)}@${it.view ?? 'front'}@${it.crop.join(',')}`;
 export function useThumbs(items) {
   const [, setTick] = useState(0);
   const sig = items.map((it) => `${it.id}=${thumbKey(it)}`).join('|');
