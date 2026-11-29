@@ -172,6 +172,11 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 3.7.1: o seu nível na sala de espera
+
+- Na sala de espera da roda, o seu retrato (VOCÊ) agora também mostra o quadradinho do nível
+  (antes só os outros e os bots mostravam).
+
 ### 3.7.0: o código de resgate
 
 - CONFIGURAÇÕES → CÓDIGO DE RESGATE (pvp/redeemCodes.js; no jogo só o hash do código). Cada um

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import RivalAvatar from '../components/RivalAvatar.jsx';
 import { FrameFx, LevelBadge } from '../pvp/OnlineAvatar.jsx';
-import { frameClass } from '../pvp/onlineProfile.js';
+import { frameClass, useOnlineProfile } from '../pvp/onlineProfile.js';
 import { mapOf, stepMap } from '../data/tableMaps.js';
 import { loadCollection } from '../engine/progress.js';
 import { TentoCap } from '../components/TentoCap.jsx';
@@ -74,6 +74,7 @@ export default function TableLobby({
   const nameOf = (id) => slots.find((s) => s?.id === id)?.name ?? '';
   // quem pediu para trocar de lugar com você (o primeiro pedido aparece no feltro)
   const asked = swaps.find((r) => r.to === you && slots.some((s) => s?.id === r.from));
+  const myLevel = useOnlineProfile().level;
   const mineAsked = new Set(swaps.filter((r) => r.from === you).map((r) => r.to));
   const spots = SPOTS[count] ?? SPOTS[4];
   const head = (
@@ -165,8 +166,8 @@ export default function TableLobby({
               <span className={`lobby-photo avatar-frame ${frameClass(seat.frame)}`}>
                 <RivalAvatar rival={{ art: seat.face ?? 'tioZe', name: seat.name }} size={44} smoke={false} />
                 <FrameFx frame={seat.frame} />
-                {/* versão 2.51: o nível dos outros no canto de cima à esquerda da foto */}
-                {!mine && <LevelBadge level={seat.level} />}
+                {/* versão 2.51: o nível no canto de cima à esquerda da foto (versão 3.7.1: o seu também) */}
+                <LevelBadge level={seat.level ?? (mine ? myLevel : null)} />
                 <span className="lobby-order font-pixel" aria-label={`joga em ${seatIndex(seat.id) + 1}º`}>
                   {index + 1}
                 </span>
