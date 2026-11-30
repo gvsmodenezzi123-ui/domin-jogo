@@ -207,6 +207,12 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 - A primeira vez: quem ainda não tem personagem passa pelo provador antes do menu. O Tio Zé
   recebe no salão, a cortina de veludo abre no provador (sem pular) e sai a carteirinha de sócio,
   com o apelido, a assinatura do Tio Zé e o carimbo de APROVADO (character/CharacterIntro.jsx).
+- O provador rápido: trocar só a cor sai na hora (os tons de cada desenho ficam guardados e são
+  repintados sem raios, num ajudante só para isso: tools/volume/custom.mjs, `recolorImage`);
+  escolher uma amostra já põe o recorte dela no espelho enquanto o resto desenha; o espelho passa
+  na frente das amostras na fila e os quadros de fundo saem do ajudante quando o provador abre.
+- Tela inicial: o seu personagem sentado de lado na ponta da mesa, de olho no jogo (aparece quando
+  o corpo sentado dele já está desenhado).
 - PERFIL: EDITAR PERSONAGEM abre o provador (no lugar da troca de rosto).
 - Mesa online: cada um senta com o seu personagem. O código dele (`char`) vai no perfil da rede
   e em cada cadeira; os bots seguem com o elenco e quem ainda está numa versão antiga continua
