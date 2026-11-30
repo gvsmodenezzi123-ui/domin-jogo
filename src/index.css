@@ -18665,6 +18665,48 @@
   }
 }
 
+/* versão 4.0: você, sentado de lado na ponta da mesa (o corpo do criador: 240 × 328, em 1:1 no
+   palco, abaixo do quadro do perfil), os braços na beirada do feltro */
+.tl-me {
+  position: absolute;
+  left: 788px;
+  top: 80px;
+  width: 240px;
+  height: 328px;
+  pointer-events: none;
+  animation: tl-me-in 0.9s ease-out both;
+}
+.tl-me-fig {
+  position: absolute;
+  inset: 0;
+}
+.tl-me-breath {
+  position: absolute;
+  inset: 0;
+}
+/* (a mesma luz de quem senta do outro lado; no visual novo, um tanto mais longe da lâmpada que ele) */
+.tl-me .seat-bust-px {
+  filter: brightness(0.86) saturate(0.92);
+}
+.title-land.is-novo .tl-me .seat-bust-px {
+  filter: brightness(1.04) saturate(1.16) sepia(0.14);
+}
+@keyframes tl-me-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-me {
+    animation: none;
+  }
+}
+
 /* o rival, cortado na beirada de lá (a altura vem do TITLE_GEO.rail) */
 .tl-rival {
   position: absolute;
@@ -33135,6 +33177,16 @@ html[data-topview] .emote-pick {
   animation: prov-bulb 0.9s steps(2, jump-none) infinite;
   animation-delay: var(--d);
 }
+/* afinando (o personagem já está no espelho, o desenho fino vem chegando): as lâmpadas só tremem */
+.prov-frame.is-refining .prov-bulb {
+  animation: prov-bulb-soft 1.4s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes prov-bulb-soft {
+  50% {
+    filter: brightness(0.8);
+  }
+}
 @keyframes prov-bulb {
   0% {
     filter: brightness(0.55) saturate(0.6);
@@ -33558,6 +33610,7 @@ html[data-topview] .emote-pick {
 @media (prefers-reduced-motion: reduce) {
   .prov-plank.is-done,
   .prov-frame.is-busy .prov-bulb,
+  .prov-frame.is-refining .prov-bulb,
   .prov-frame.is-busy .prov-glass::after,
   .prov-tile.is-wait .prov-tile-pic {
     animation: none;

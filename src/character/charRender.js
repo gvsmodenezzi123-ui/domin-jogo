@@ -9,7 +9,7 @@
 import RenderWorker from './renderWorker.js?worker';
 import { castFront, castSeated, hasCastData, putCastData, registerCastSpec } from '../components/art/castHD.js';
 import { PORTRAIT_EMBER, PORTRAITS } from '../components/art/portraitSpecs.js';
-import { charKeyOf, decodeChar, specOf } from './charModel.js';
+import { charKeyOf, decodeChar, shapeKeyOf, specOf } from './charModel.js';
 import { loadCharFrames, saveCharFrames } from './charCache.js';
 
 import { CHAR_ENGINE, FACE_F, FACE_S, FH, FW, GESTURE_BASE, GESTURE_N, GEST_S, SH, SW } from './charConst.js';
@@ -25,10 +25,39 @@ const SLOTS = Math.max(1, Math.min(4, cores - 1));
 /** Os pedidos de fundo (prioridade abaixo de 4) nunca ocupam todos os ajudantes. */
 const BG_MAX = Math.max(1, SLOTS - 1);
 let bgPaused = false;
-/** Com o criador aberto, os quadros de fundo esperam (o espelho e as amostras vão antes). */
+/**
+ * Com o criador aberto, os quadros de fundo esperam (o espelho e as amostras vão antes): os que já
+ * estavam desenhando saem do ajudante (que é trocado por um novo) e voltam para a fila.
+ */
 export function pauseBackground(on) {
   bgPaused = Boolean(on);
-  if (!bgPaused) pump();
+  if (bgPaused) {
+    startWorkers();
+    startFast();
+    preemptBackground();
+  }
+  pump();
+}
+function preemptBackground() {
+  if (!workers) return;
+  workers = workers.map((w) => {
+    const j = w.job;
+    // (só o que foi sem transferir nada: o pedido volta inteiro para a fila)
+    if (!j || j.prio >= 4 || j.transfer?.length) return w;
+    w.onmessage = null;
+    w.job = null;
+    w.terminate();
+    bgRunning -= 1;
+    pending.delete(j.seq);
+    queue.push(j);
+    try {
+      return spawn();
+    } catch {
+      return null;
+    }
+  });
+  workers = workers.filter(Boolean);
+  if (!workers.length) fallBack();
 }
 const queue = [];
 const pending = new Map();
@@ -37,23 +66,72 @@ let mainThread = null;
 let seq = 0;
 let bgRunning = 0;
 
+/** As referências dos emotes em uso (`ctx`): um ajudante novo recebe as que valem agora. */
+const liveCtx = new Map();
+function spawn() {
+  const w = new RenderWorker();
+  w.job = null;
+  w.onmessage = (e) => finished(w, e.data);
+  w.onerror = (ev) => {
+    ev?.preventDefault?.();
+    fallBack();
+  };
+  for (const job of liveCtx.values()) w.postMessage({ id: null, type: 'ctx', job });
+  return w;
+}
 function startWorkers() {
   if (workers || mainThread) return;
   workers = [];
   try {
-    for (let i = 0; i < SLOTS; i += 1) {
-      const w = new RenderWorker();
-      w.job = null;
-      w.onmessage = (e) => finished(w, e.data);
-      w.onerror = (ev) => {
-        ev?.preventDefault?.();
-        fallBack();
-      };
-      workers.push(w);
-    }
+    for (let i = 0; i < SLOTS; i += 1) workers.push(spawn());
   } catch {
     fallBack();
   }
+}
+
+/**
+ * O ajudante das repinturas (trocou só a cor: milissegundos). Fica fora da fila dos raios, para
+ * nunca esperar atrás de um desenho comprido. Se não abrir, as repinturas vão para a fila de todos.
+ */
+let fast = null;
+const fastQueue = [];
+function startFast() {
+  if (fast !== null || mainThread) return;
+  try {
+    fast = new RenderWorker();
+    fast.job = null;
+    fast.onmessage = (e) => fastDone(e.data);
+    fast.onerror = (ev) => {
+      ev?.preventDefault?.();
+      dropFast();
+      pump();
+    };
+  } catch {
+    fast = false;
+  }
+}
+function dropFast() {
+  const lost = fast?.job ? [fast.job] : [];
+  fast?.terminate?.();
+  fast = false;
+  for (const j of [...lost, ...fastQueue.splice(0)]) queue.push(j);
+}
+function pumpFast() {
+  if (!fast || fast.job || !fastQueue.length) return;
+  let best = 0;
+  for (let i = 1; i < fastQueue.length; i += 1) if (fastQueue[i].prio > fastQueue[best].prio || (fastQueue[i].prio === fastQueue[best].prio && fastQueue[i].seq < fastQueue[best].seq)) best = i;
+  const [j] = fastQueue.splice(best, 1);
+  fast.job = j;
+  fast.postMessage({ id: j.seq, type: j.type, job: j.job }, j.transfer);
+}
+function fastDone(data) {
+  const j = fast.job;
+  fast.job = null;
+  if (j) {
+    if (data.error) j.reject(new Error(data.error));
+    else j.resolve(data.out);
+  }
+  pumpFast();
 }
 
 /** Sem ajudante (o aparelho recusou): a página desenha sozinha, um pedido por vez, sem travar a tela. */
@@ -62,6 +140,8 @@ function fallBack() {
   const lost = (workers ?? []).map((w) => w.job).filter(Boolean);
   for (const w of workers ?? []) w.terminate?.();
   workers = null;
+  if (fast) dropFast();
+  fast = false;
   mainThread = { busy: false, handle: null };
   for (const j of lost) queue.push(j);
   bgRunning = 0;
@@ -111,6 +191,21 @@ function pump() {
   }
 }
 
+/**
+ * A fila anda depois que as respostas já chegaram a quem pediu: quem espera várias faixas pede o
+ * acabamento na hora, e ele passa na frente das amostras (que, de outro modo, pegariam o ajudante).
+ * Os pedidos feitos juntos (o espelho e as amostras de uma vez) também entram juntos.
+ */
+let pumpSoon = false;
+function schedulePump() {
+  if (pumpSoon) return;
+  pumpSoon = true;
+  setTimeout(() => {
+    pumpSoon = false;
+    pump();
+  }, 0);
+}
+
 function finished(w, data) {
   const j = w.job;
   w.job = null;
@@ -120,7 +215,7 @@ function finished(w, data) {
     if (data.error) j.reject(new Error(data.error));
     else j.resolve(data.out);
   }
-  pump();
+  schedulePump();
 }
 
 const CANCELLED = 'cancelado';
@@ -130,24 +225,38 @@ const CANCELLED = 'cancelado';
  */
 export function run(type, job, { prio = 0, owner = null, transfer = [] } = {}) {
   startWorkers();
+  if (type === 'recolor') startFast();
   return new Promise((resolve, reject) => {
     seq += 1;
-    queue.push({ seq, type, job, prio, owner, transfer, resolve, reject });
-    pump();
+    const j = { seq, type, job, prio, owner, transfer, resolve, reject };
+    // a repintura vai para o ajudante dela (na hora)
+    if (type === 'recolor' && fast) {
+      fastQueue.push(j);
+      pumpFast();
+      return;
+    }
+    queue.push(j);
+    schedulePump();
   });
 }
 /** Tira da fila o que `owner` pediu e ainda não começou (a promessa falha com "cancelado"). */
 export function cancel(owner) {
-  for (let i = queue.length - 1; i >= 0; i -= 1) {
-    if (queue[i].owner !== owner) continue;
-    const [j] = queue.splice(i, 1);
-    j.reject(new Error(CANCELLED));
+  for (const q of [queue, fastQueue]) {
+    for (let i = q.length - 1; i >= 0; i -= 1) {
+      if (q[i].owner !== owner) continue;
+      const [j] = q.splice(i, 1);
+      j.reject(new Error(CANCELLED));
+    }
   }
 }
 export const isCancel = (err) => err?.message === CANCELLED;
 /** Manda para todos os ajudantes (as referências dos emotes de um personagem). */
 function broadcast(type, job) {
   startWorkers();
+  if (type === 'ctx') {
+    if (job.images) liveCtx.set(job.cid, job);
+    else liveCtx.delete(job.cid);
+  }
   if (mainThread) {
     const go = () => (mainThread.handle ? mainThread.handle(type, job) : setTimeout(go, 50));
     go();
@@ -156,27 +265,76 @@ function broadcast(type, job) {
   for (const w of workers) w.postMessage({ id: null, type, job });
 }
 
+// ------------------------------------------------------------------ trocar só a cor (sem raios)
+/**
+ * Os tons e os materiais de cada desenho já feito (recortados no que tem desenho), pela forma da
+ * ficha (sem as cores), a vista, a cara, a finura, o recorte e o gesto. Trocou só a cor, o desenho
+ * sai destes tons em milissegundos, igualzinho ao de raios (tools/volume/custom.mjs: recolorImage).
+ */
+const PX = new Map();
+const PX_MAX = 24 * 1024 * 1024;
+let pxBytes = 0;
+const pxSize = (px) => px.mat.byteLength + px.tone.byteLength + px.z.byteLength;
+const pxKey = (spec, view, mood, ss, region, gesture) => `${shapeKeyOf(spec)}|${view}|${mood}|${ss}|${region ? region.join(',') : '-'}|${gesture ? `${gesture.id}:${gesture.f ?? ''}:${gesture.raise ?? ''}` : '-'}`;
+function keepPx(key, px) {
+  if (!px) return;
+  const old = PX.get(key);
+  if (old) {
+    pxBytes -= pxSize(old);
+    PX.delete(key);
+  }
+  PX.set(key, px);
+  pxBytes += pxSize(px);
+  while (pxBytes > PX_MAX && PX.size > 1) {
+    const [k, v] = PX.entries().next().value;
+    PX.delete(k);
+    pxBytes -= pxSize(v);
+  }
+}
+function pxOf(key) {
+  const px = PX.get(key);
+  if (!px) return null;
+  // (o último usado vai para o fim da fila de saída)
+  PX.delete(key);
+  PX.set(key, px);
+  return px;
+}
+
 /**
  * Desenha uma vista e devolve o RGBA dela (W × H; fora da `region`, vazio). Com `split`, os raios
- * vão em faixas para todos os ajudantes ao mesmo tempo (o espelho do criador: chega antes).
+ * vão em faixas para todos os ajudantes ao mesmo tempo (o espelho do criador: chega antes). Se a
+ * mesma forma já foi desenhada (só a cor mudou), só repinta: na frente da fila e num instante.
  */
-export async function renderView({ spec, view = 'front', mood = 'idle', ss = 1, region = null, gesture = null }, { split = false, prio = 8, owner = null } = {}) {
-  if (!split) return run('image', { spec, view, mood, ss, region, gesture }, { prio, owner });
+export async function renderView({ spec, view = 'front', mood = 'idle', ss = 1, region = null, gesture = null }, { split = false, rows: bandRows = 0, prio = 8, owner = null } = {}) {
+  const key = pxKey(spec, view, mood, ss, region, gesture);
+  const px = pxOf(key);
+  if (px) return run('recolor', { spec, view, mood, gesture, px }, { prio: prio + 2, owner });
+  if (!split) {
+    const res = await run('image', { spec, view, mood, ss, region, gesture, keepPx: true }, { prio, owner });
+    keepPx(key, res.px);
+    return res.img;
+  }
   const [W, H] = dims(view);
   const [rx0, ry0, rx1, ry1] = region ?? [0, 0, W, H];
   const x0 = Math.max(0, rx0 - 3);
   const y0 = Math.max(0, ry0 - 3);
   const x1 = Math.min(W, rx1 + 3);
   const y1 = Math.min(H, ry1 + 3);
-  const rows = ss === 1 ? 10 : 5;
+  // (as faixas: finas no espelho, que chega em pedaços por todos os ajudantes; grossas nas amostras)
+  const rows = bandRows || (ss === 1 ? 10 : 5);
   const parts = [];
   for (let y = y0; y < y1; y += rows) {
     const b = { i0: x0 * ss, i1: x1 * ss, j0: y * ss, j1: Math.min(y + rows, y1) * ss };
     parts.push(run('bands', { spec, view, mood, ss, gesture, ...b }, { prio, owner }).then((out) => ({ ...out, ...b })));
   }
   const bands = await Promise.all(parts);
-  return run('finish', { spec, view, mood, ss, gesture, bands }, { prio: prio + 0.5, owner, transfer: bands.flatMap((b) => [b.mat.buffer, b.lit.buffer, b.z.buffer, b.spec.buffer]) });
+  const res = await run('finish', { spec, view, mood, ss, gesture, bands, keepPx: true }, { prio: prio + 0.5, owner, transfer: bands.flatMap((b) => [b.mat.buffer, b.lit.buffer, b.z.buffer, b.spec.buffer]) });
+  keepPx(key, res.px);
+  return res.img;
 }
+
+/** A mesma forma já foi desenhada assim (trocar a cor sai na hora)? */
+export const hasShape = ({ spec, view = 'front', mood = 'idle', ss = 1, region = null, gesture = null }) => PX.has(pxKey(spec, view, mood, ss, region, gesture));
 
 // ------------------------------------------------------------------ o registro dos personagens
 const REG = new Map();

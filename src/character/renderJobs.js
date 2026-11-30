@@ -3,12 +3,14 @@
  * (renderWorker.js) e, num aparelho que não abre ajudante, a própria página (charRender.js).
  * Cada pedido devolve { out, transfer } (o que vai de volta e o que pode ir sem cópia).
  */
-import { FH, FW, GESTURE_FACE, SH, SW, customParams, deltaFrame, finishBands, fullFrame, maskFrame, patchImage, renderImage, renderRows, spotsOf, viewCfg } from '../../tools/volume/custom.mjs';
+import { FH, FW, GESTURE_FACE, SH, SW, customParams, deltaFrame, finishBands, fullFrame, maskFrame, patchImage, recolorImage, renderImage, renderRows, spotsOf, viewCfg } from '../../tools/volume/custom.mjs';
 import { frontGesture, frontRaise } from '../../tools/volume/gestures.mjs';
 
 /** As imagens de referência de um personagem (para os emotes), guardadas entre um pedido e outro. */
 const CTX = new Map();
 const dims = (view) => (view === 'front' ? [FW, FH] : [SW, SH]);
+/** O que vai de volta sem cópia: a imagem e, com `keepPx`, os tons guardados. */
+const sendable = (res) => (res.px ? [res.img.buffer, res.px.mat.buffer, res.px.tone.buffer, res.px.z.buffer] : [res.buffer]);
 
 /** O recorte do emote de frente: de uma mão só, a metade de cá basta (a risada leva o rosto junto). */
 function frontRegion(g) {
@@ -48,11 +50,16 @@ export function handle(type, job) {
     return { out, transfer: [out.mat.buffer, out.lit.buffer, out.z.buffer, out.spec.buffer] };
   }
   if (type === 'finish') {
-    const img = finishBands(job.spec, job.view, job.mood, job.ss, job.bands, job.gesture);
-    return { out: img, transfer: [img.buffer] };
+    const out = finishBands(job.spec, job.view, job.mood, job.ss, job.bands, job.gesture, Boolean(job.keepPx));
+    return { out, transfer: sendable(out) };
   }
   if (type === 'image') {
-    const img = renderImage(job.spec, job.view, job.mood, job.ss, job.region, job.gesture);
+    const out = renderImage(job.spec, job.view, job.mood, job.ss, job.region, job.gesture, Boolean(job.keepPx));
+    return { out, transfer: sendable(out) };
+  }
+  // só a cor mudou: pinta de novo os tons guardados, sem raios
+  if (type === 'recolor') {
+    const img = recolorImage(job.spec, job.view, job.mood, job.gesture, job.px);
     return { out: img, transfer: [img.buffer] };
   }
   if (type === 'frame') {

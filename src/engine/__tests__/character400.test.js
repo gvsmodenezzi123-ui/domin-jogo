@@ -145,3 +145,32 @@ describe('Versão 4.0: o personagem na mesa online', () => {
     expect(t.seats.map((s) => s.face)).toEqual(['tioZe', 'neide', 'zeca']);
   });
 });
+
+describe('Versão 4.0: trocar só a cor no provador sai sem raios', () => {
+  it('a forma de uma ficha ignora as cores, mas não o que aparece ou some', async () => {
+    const { lookKeyOf, shapeKeyOf } = await import('../../character/charModel.js');
+    const st = { ...DEFAULT_CHAR };
+    const recolor = applyPatch(st, { pele: PALETTES.pele[2], cabeloCor: PALETTES.cabelo[5], roupaCor: PALETTES.roupa[7] });
+    expect(shapeKeyOf(specOf(recolor))).toBe(shapeKeyOf(specOf(st)));
+    expect(lookKeyOf(specOf(recolor))).not.toBe(lookKeyOf(specOf(st)));
+    // a parede não entra em nenhuma das duas
+    expect(lookKeyOf(specOf(applyPatch(st, { parede: 'brick', paredeCima: PALETTES.parede[3] })))).toBe(lookKeyOf(specOf(st)));
+    // trocar a peça, ou pôr um batom onde não tinha, muda a forma
+    expect(shapeKeyOf(specOf(applyPatch(st, { roupa: 'suit' })))).not.toBe(shapeKeyOf(specOf(st)));
+    expect(shapeKeyOf(specOf(applyPatch(st, { labios: PALETTES.batom[0] })))).not.toBe(shapeKeyOf(specOf(applyPatch(st, { labios: null }))));
+  });
+
+  it('a repintura sai igualzinha ao desenho de raios com a cor nova', async () => {
+    const { renderImage, recolorImage } = await import('../../../tools/volume/custom.mjs');
+    const region = [56, 40, 120, 104];
+    const st = { ...DEFAULT_CHAR };
+    const { px } = renderImage(specOf(st), 'front', 'idle', 1, region, null, true);
+    const next = applyPatch(st, { pele: PALETTES.pele[3], cabeloCor: PALETTES.cabelo[2], iris: PALETTES.iris[1] });
+    const direct = renderImage(specOf(next), 'front', 'idle', 1, region);
+    const again = recolorImage(specOf(next), 'front', 'idle', null, px);
+    expect(again.length).toBe(direct.length);
+    let diff = 0;
+    for (let i = 0; i < direct.length; i += 1) if (direct[i] !== again[i]) diff += 1;
+    expect(diff).toBe(0);
+  });
+});

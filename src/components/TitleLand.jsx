@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import BuxariaLogo from './BuxariaLogo.jsx';
 import LampRig from './LampRig.jsx';
 import LandStage from './LandStage.jsx';
@@ -9,6 +9,9 @@ import RivalBust from './RivalBust.jsx';
 import { BookIcon, GearIcon, LedgerIcon } from './art/SceneArt.jsx';
 import { TITLE_GEO, TITLE_H, TITLE_PAD, TITLE_W, paintTitleBack, paintTitleFront } from './art/landTitle.js';
 import { useNovoBack } from './novo/useNovoBack.js';
+import { castOf, castVersion, subscribeCast } from './art/castHD.js';
+import { PORTRAITS } from './art/portraitSpecs.js';
+import { myFace, useOnlineProfile } from '../pvp/onlineProfile.js';
 
 const PUFFS = [0, 0.8, 1.6];
 
@@ -156,6 +159,28 @@ function DominoMenu({ save, summary, onNewGame, onContinue, onChallenges, hasCha
 }
 
 /**
+ * Versão 4.0: o seu personagem do criador, sentado de lado na ponta da mesa, de olho no jogo do
+ * Tio Zé. Só aparece com o corpo sentado já desenhado (os quadros chegam dos ajudantes; até lá, a
+ * ponta da mesa fica vazia, sem o desenho antigo no lugar).
+ */
+function MeAtTable() {
+  const profile = useOnlineProfile();
+  useSyncExternalStore(subscribeCast, castVersion, castVersion);
+  const key = profile.char ? myFace() : null;
+  const side = key ? castOf(PORTRAITS[key])?.side : null;
+  if (!side?.idle || !side.legs) return null;
+  return (
+    <div className="tl-me" aria-hidden="true">
+      <div className="tl-me-fig">
+        <div className="seat-breath tl-me-breath">
+          <RivalBust rival={{ art: key, name: 'Você' }} profile="left" seated="madeira" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Versão 2.11: a tela inicial deitada, desenhada do zero para o palco 16:9 (LandStage). Meia-noite
  * no boteco: o letreiro do BUXARIA na parede, iluminado; a mesa de dominó sob a lâmpada, com o
  * jogo correndo, e o rival sentado do outro lado esperando você (o da run salva, ou o Tio Zé);
@@ -185,6 +210,9 @@ export default function TitleLand({ save, summary, rival, onNewGame, onContinue,
             </div>
           </div>
         </div>
+
+        {/* versão 4.0: você, na ponta da mesa (atrás da beirada e do copo da frente) */}
+        <MeAtTable />
 
         {/* a mesa, por cima do busto */}
         {vol ? (

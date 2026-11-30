@@ -142,8 +142,11 @@ export function renderRows(cfg, ss, i0, i1, j0, j1) {
   return out;
 }
 
-/** O acabamento: junta as faixas ({ i0, i1, j0, j1, mat, lit, z, spec }) e devolve o RGBA do quadro. */
-export function finishBands(spec, view, mood, ss, bands, gesture = null) {
+/**
+ * O acabamento: junta as faixas ({ i0, i1, j0, j1, mat, lit, z, spec }) e devolve o RGBA do quadro.
+ * Com `keepPx`, devolve { img, px }: os tons e materiais guardados (`px`) para trocar a cor depois.
+ */
+export function finishBands(spec, view, mood, ss, bands, gesture = null, keepPx = false) {
   const P = customParams(spec);
   const { cfg, W, H } = viewCfg(P, view, mood, gesture);
   const n = W * H * ss * ss;
@@ -160,24 +163,85 @@ export function finishBands(spec, view, mood, ss, bands, gesture = null) {
       R.spec.set(b.spec.subarray(src, src + bw), dst);
     }
   }
-  return polish(cfg, P, view, mood, R);
+  const Px = pixelStage(cfg, R);
+  const img = paintStage(cfg, P, view, mood, Px);
+  return keepPx ? { img, px: cropPx(Px, W, H) } : img;
 }
 
-function polish(cfg, P, view, mood, R) {
+/** Os tons e os materiais de cada pixel (o que sai dos raios: a parte cara, que não depende da cor). */
+function pixelStage(cfg, R) {
   const Px = pixelize(cfg, R);
   cleanup(cfg, Px);
+  return Px;
+}
+
+/** A pintura: as rampas de cor, os contornos e os detalhes à mão (barata: trocar a cor só refaz isto). */
+function paintStage(cfg, P, view, mood, Px) {
   const img = compose(cfg, Px);
   if (view === 'front') frontDecals(img, Px, P, cfg.ramps, mood, 7);
   else sideDecals(img, Px, P, cfg.ramps, mood, view, 11);
   return img;
 }
 
-/** Um quadro inteiro (ou só a `region`, com a margem de 3 do motor) num trabalhador só. */
-export function renderImage(spec, view, mood = 'idle', ss = 2, region = null, gesture = null) {
+/** Só o retângulo que tem desenho (os materiais, os tons e a profundidade), para guardar pouco. */
+export function cropPx(Px, W, H) {
+  let x0 = W;
+  let y0 = H;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = 0; y < H; y += 1)
+    for (let x = 0; x < W; x += 1) {
+      if (!Px.mat[y * W + x]) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  if (x1 < 0) return { x: 0, y: 0, w: 0, h: 0, mat: new Uint8Array(0), tone: new Int8Array(0), z: new Float32Array(0) };
+  const w = x1 - x0 + 1;
+  const h = y1 - y0 + 1;
+  const out = { x: x0, y: y0, w, h, mat: new Uint8Array(w * h), tone: new Int8Array(w * h), z: new Float32Array(w * h) };
+  for (let y = 0; y < h; y += 1) {
+    const a = (y + y0) * W + x0;
+    out.mat.set(Px.mat.subarray(a, a + w), y * w);
+    out.tone.set(Px.tone.subarray(a, a + w), y * w);
+    out.z.set(Px.z.subarray(a, a + w), y * w);
+  }
+  return out;
+}
+
+/** O quadro inteiro de volta a partir do recorte guardado. */
+export function expandPx(px, W, H) {
+  const mat = new Uint8Array(W * H);
+  const tone = new Int8Array(W * H).fill(-1);
+  const z = new Float32Array(W * H).fill(-1e9);
+  for (let y = 0; y < px.h; y += 1) {
+    const a = (y + px.y) * W + px.x;
+    mat.set(px.mat.subarray(y * px.w, (y + 1) * px.w), a);
+    tone.set(px.tone.subarray(y * px.w, (y + 1) * px.w), a);
+    z.set(px.z.subarray(y * px.w, (y + 1) * px.w), a);
+  }
+  return { mat, tone, z };
+}
+
+/** Um quadro inteiro (ou só a `region`, com a margem de 3 do motor) num trabalhador só (`keepPx`: { img, px }). */
+export function renderImage(spec, view, mood = 'idle', ss = 2, region = null, gesture = null, keepPx = false) {
   const P = customParams(spec);
-  const { cfg } = viewCfg(P, view, mood, gesture);
+  const { cfg, W, H } = viewCfg(P, view, mood, gesture);
   const R = render(region ? { ...cfg, region } : cfg, ss);
-  return polish(cfg, P, view, mood, R);
+  const Px = pixelStage(cfg, R);
+  const img = paintStage(cfg, P, view, mood, Px);
+  return keepPx ? { img, px: cropPx(Px, W, H) } : img;
+}
+
+/**
+ * Trocou só a cor: o mesmo desenho (`px`, de `renderImage`/`finishBands` com `keepPx` de uma ficha
+ * com a mesma forma) pintado com as cores de `spec`, sem nenhum raio.
+ */
+export function recolorImage(spec, view, mood, gesture, px) {
+  const P = customParams(spec);
+  const { cfg, W, H } = viewCfg(P, view, mood, gesture);
+  return paintStage(cfg, P, view, mood, expandPx(px, W, H));
 }
 
 // ------------------------------------------------------------------ os quadros no formato do elenco

@@ -266,11 +266,18 @@ export function sanitizeChar(raw) {
 /** Um código que vale? (o que chega da rede passa por aqui) */
 export const isCharCode = (code) => decodeChar(code) !== null;
 
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+const noWall = (k, v) => (k === 'bg' || k === 'bgPattern' ? undefined : v);
 /**
- * O código só do que se desenha (a parede do retrato fica de fora: ela é pintada por baixo, na
- * hora): trocar o fundo não manda desenhar o personagem de novo.
+ * O que aparece no desenho de uma ficha (`specOf`), sem a parede: duas fichas com a mesma chave
+ * saem iguais (a cor do chapéu de quem está sem chapéu, por exemplo, não muda nada).
  */
-export const figureCodeOf = (st) => encodeChar({ ...st, parede: DEFAULT_CHAR.parede, paredeCima: DEFAULT_CHAR.paredeCima, paredeBaixo: DEFAULT_CHAR.paredeBaixo });
+export const lookKeyOf = (spec) => JSON.stringify(spec, noWall);
+/**
+ * A forma de uma ficha: o que sobra tirando as cores (e a parede). Duas fichas com a mesma forma
+ * têm os mesmos tons e materiais pixel a pixel; só a pintura muda (tools/volume/custom.mjs).
+ */
+export const shapeKeyOf = (spec) => JSON.stringify(spec, (k, v) => (k === 'bg' || k === 'bgPattern' ? undefined : typeof v === 'string' && HEX6.test(v) ? '#' : v));
 
 /** A chave do personagem no jogo (o mesmo código, a mesma chave, em qualquer aparelho). */
 export function charKeyOf(code) {

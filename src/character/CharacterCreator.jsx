@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import LandStage from '../components/LandStage.jsx';
 import RivalAvatar from '../components/RivalAvatar.jsx';
 import { PROV_PAD, paintProvadorBack } from './provadorBack.js';
-import { OPT, PALETTES, DEFAULT_CHAR, applyPatch, decodeChar, encodeChar, randomChar, sanitizeChar } from './charModel.js';
+import { OPT, PALETTES, DEFAULT_CHAR, applyPatch, decodeChar, encodeChar, lookKeyOf, randomChar, sanitizeChar, specOf } from './charModel.js';
 import { CAST_PRESETS } from './castPresets.js';
 import { CATS, CROP, CROP_VIEW, PER_PAGE } from './creatorParts.js';
 import { ICONS, ICON_INK, cropOnWall, onWall, portraitOf } from './creatorArt.js';
@@ -63,9 +63,11 @@ function Mirror({ st, view, mood, mirror, side, onPoke }) {
   const W = view === 'front' ? 192 : 376;
   const H = view === 'front' ? 172 : 336;
   const img = useMemo(() => (view === 'front' ? onWall(st, front, FW, FH, W, H, 8, 4, 48, 30) : onWall(st, side, SW, SH, W, H, 68, 4, 96, 34)), [st, front, side, view, W, H]);
-  const busy = mirror.stale || (view === 'front' ? mirror.frontSS < 2 : mirror.sideSS < 2);
+  // revelando: o espelho ainda não tem o personagem de agora; afinando: já tem, o fino vem chegando
+  const busy = mirror.stale || (view === 'front' ? !mirror.front : !mirror.sideSS && !mirror.sideHint);
+  const fine = view === 'front' ? mirror.frontSS >= 2 : mirror.sideSS >= 2;
   return (
-    <div className={`prov-frame ${busy ? 'is-busy' : 'is-lit'}`}>
+    <div className={`prov-frame ${busy ? 'is-busy' : fine ? 'is-lit' : 'is-refining'}`}>
       {BULBS.map((b, i) => (
         <i key={i} className="prov-bulb" style={{ left: `${b.x * 100}%`, top: `${b.y * 100}%`, '--d': `${(i * 0.13).toFixed(2)}s` }} />
       ))}
@@ -132,13 +134,15 @@ function Tiles({ part, st, front, side, page, onPick }) {
   const shown = list.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
   // o corte do cabelo aparece sem o chapéu
   const bare = part.bare && st.chapeu !== 'none';
-  const items = shown.map(([v]) => ({ id: v, st: applyPatch(st, bare ? { [key]: v, chapeu: 'none' } : { [key]: v }), crop, view }));
+  const items = shown.map(([v]) => ({ id: v, group: key, st: applyPatch(st, bare ? { [key]: v, chapeu: 'none' } : { [key]: v }), crop, view }));
   const thumbs = useThumbs(items);
+  // a amostra escolhida vai junto (se já é a deste personagem): o espelho já mostra o recorte dela
+  const pick = (v, i) => onPick({ [key]: v }, thumbs.exact[v] ? { st: items[i].st, img: thumbs.img[v], crop, view } : null);
   const one = list.length <= 4;
   return (
     <div className={`prov-tiles ${one ? 'is-one' : ''}`} role="radiogroup" style={one ? { '--n': list.length } : undefined}>
-      {shown.map(([v, name]) => (
-        <Tile key={v} label={name} img={thumbs[v]} fallback={wide ? side : front} crop={crop} W={wide ? SW : FW} H={wide ? SH : FH} st={st} on={nearestOf(key, st[key]) === v} onPick={() => onPick({ [key]: v })} />
+      {shown.map(([v, name], i) => (
+        <Tile key={v} label={name} img={thumbs.img[v]} fallback={wide ? side : front} crop={crop} W={wide ? SW : FW} H={wide ? SH : FH} st={st} on={nearestOf(key, st[key]) === v} onPick={() => pick(v, i)} />
       ))}
     </div>
   );
@@ -255,7 +259,7 @@ export default function CharacterCreator({ initial = null, firstTime = false, on
   const [mood, setMood] = useState('idle');
   const [blink, setBlink] = useState(false);
   const mirror = useMirror(st, view, blink && mood === 'idle' ? 'blink' : mood);
-  const side = useMemo(() => (mirror.upper || mirror.legs ? sideFigure(mirror.legs, mirror.upper) : null), [mirror.upper, mirror.legs]);
+  const side = useMemo(() => mirror.sideHint ?? (mirror.upper || mirror.legs ? sideFigure(mirror.legs, mirror.upper) : null), [mirror.sideHint, mirror.upper, mirror.legs]);
   const catDef = CATS.find((c) => c.id === cat) ?? CATS[0];
   const part = catDef.parts.find((p) => p.id === partId) ?? catDef.parts[0];
   const pageCount = pagesOf(part);
@@ -276,10 +280,16 @@ export default function CharacterCreator({ initial = null, firstTime = false, on
     return () => clearTimeout(t);
   }, [mood]);
 
-  const change = (patch) => {
+  const change = (patch, hint = null) => {
     onTap();
+    const next = sanitizeChar(applyPatch(st, patch));
     setHistory((h) => [...h.slice(-39), st]);
-    setSt((s) => sanitizeChar(applyPatch(s, patch)));
+    setSt(next);
+    // escolheu uma amostra: o recorte dela vai para o espelho na hora (se é o mesmo personagem)
+    if (hint?.img && lookKeyOf(specOf(hint.st)) === lookKeyOf(specOf(next))) {
+      if (hint.view === 'front') mirror.hint(next, hint.img, hint.crop);
+      else if (side) mirror.hint(next, hint.img, hint.crop, side);
+    }
   };
   const undo = () => {
     onTap();
