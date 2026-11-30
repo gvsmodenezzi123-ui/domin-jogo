@@ -211,8 +211,8 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
   repintados sem raios, num ajudante só para isso: tools/volume/custom.mjs, `recolorImage`);
   escolher uma amostra já põe o recorte dela no espelho enquanto o resto desenha; o espelho passa
   na frente das amostras na fila e os quadros de fundo saem do ajudante quando o provador abre.
-- Tela inicial: o seu personagem sentado de lado na ponta da mesa, de olho no jogo (aparece quando
-  o corpo sentado dele já está desenhado).
+- Tela inicial: o seu personagem senta do outro lado da mesa, no lugar do Tio Zé (e do rival da
+  run salva), assim que o busto dele está desenhado.
 - PERFIL: EDITAR PERSONAGEM abre o provador (no lugar da troca de rosto).
 - Mesa online: cada um senta com o seu personagem. O código dele (`char`) vai no perfil da rede
   e em cada cadeira; os bots seguem com o elenco e quem ainda está numa versão antiga continua
