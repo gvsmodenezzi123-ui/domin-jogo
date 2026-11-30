@@ -190,6 +190,11 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 - Moldura do Criador: ouro com rubis, faíscas douradas subindo e a coroa flutuando. Exclusiva do
   criador, sai só pelo painel dev (CONTA → MOLDURA DO CRIADOR); fica em `specialFrames`; passa pela
   rede (sanitizePeerProfile) e aparece na sala de espera e na mesa.
+- Pedra do Criador: o negativo vivo da de marfim (face de anil, pintas brancas, contorno claro);
+  uma faixa em diferença cruza a pedra e revela o positivo, com franja ciano e magenta, um cometa
+  corre por dentro do contorno e o halo de prisma gira em volta. Viva também em repouso na mão
+  (cada uma num ponto da volta); parada na mesa. Exclusiva, sai só pelo painel dev
+  (CONTA → PEDRA DO CRIADOR); fica em `specialSkins` e só aparece no perfil e no álbum para quem tem.
 - DESAFIOS refeitos: o quadro dos desafios com o prêmio desenhado e o selo de vencido à esquerda,
   a ficha do escolhido (regra, prêmio, como liberar, os botões) à direita. Acabaram os cartões
   cortados entre as páginas.
