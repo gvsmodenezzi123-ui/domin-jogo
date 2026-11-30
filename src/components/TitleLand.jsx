@@ -159,25 +159,15 @@ function DominoMenu({ save, summary, onNewGame, onContinue, onChallenges, hasCha
 }
 
 /**
- * Versão 4.0: o seu personagem do criador, sentado de lado na ponta da mesa, de olho no jogo do
- * Tio Zé. Só aparece com o corpo sentado já desenhado (os quadros chegam dos ajudantes; até lá, a
- * ponta da mesa fica vazia, sem o desenho antigo no lugar).
+ * Versão 4.0: quem senta do outro lado da mesa é você (o seu personagem do criador), assim que o
+ * busto dele está desenhado (os quadros guardados no aparelho chegam antes da tela abrir); sem
+ * personagem, ou até lá, fica quem já sentava (o rival da run salva, ou o Tio Zé).
  */
-function MeAtTable() {
+function useTableSeat(rival) {
   const profile = useOnlineProfile();
   useSyncExternalStore(subscribeCast, castVersion, castVersion);
   const key = profile.char ? myFace() : null;
-  const side = key ? castOf(PORTRAITS[key])?.side : null;
-  if (!side?.idle || !side.legs) return null;
-  return (
-    <div className="tl-me" aria-hidden="true">
-      <div className="tl-me-fig">
-        <div className="seat-breath tl-me-breath">
-          <RivalBust rival={{ art: key, name: 'Você' }} profile="left" seated="madeira" />
-        </div>
-      </div>
-    </div>
-  );
+  return key && castOf(PORTRAITS[key])?.front?.idle ? { art: key, name: 'Você' } : rival;
 }
 
 /**
@@ -195,6 +185,7 @@ export default function TitleLand({ save, summary, rival, onNewGame, onContinue,
   const back = useNovoBack(novo ? 'title' : null);
   const front = useNovoBack(novo ? 'titleFront' : null);
   const vol = Boolean(back && front);
+  const seat = useTableSeat(rival);
   return (
     <main className={`title-screen title-land${novo ? ' is-novo' : ''}${vol ? ' q-vol' : ''}`}>
       <LandStage paint={() => paintTitleBack()} image={vol ? back : null} cacheKey="land-salao-fundo" pad={TITLE_PAD} bleed="#060508" label="Buxaria">
@@ -202,17 +193,14 @@ export default function TitleLand({ save, summary, rival, onNewGame, onContinue,
         <span aria-hidden="true" className="tl-tv" />
         <span aria-hidden="true" className="tl-neon" />
 
-        {/* quem te espera do outro lado da mesa (cortado na beirada de lá) */}
+        {/* quem senta do outro lado da mesa (cortado na beirada de lá): versão 4.0, o seu personagem */}
         <div className="tl-rival" aria-hidden="true" style={{ height: TITLE_GEO.rail * 2 }}>
           <div className="tl-rival-bust">
-            <div className="seat-breath">
-              <RivalBust rival={rival} />
+            <div className="seat-breath" key={seat.art}>
+              <RivalBust rival={seat} />
             </div>
           </div>
         </div>
-
-        {/* versão 4.0: você, na ponta da mesa (atrás da beirada e do copo da frente) */}
-        <MeAtTable />
 
         {/* a mesa, por cima do busto */}
         {vol ? (
