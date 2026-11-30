@@ -2,7 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../engine/meta.js';
 import DominoTile from '../components/DominoTile.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
-import { CHALLENGE_SKINS, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
+import { CHALLENGE_SKINS, CREATOR_SKINS, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
 import { myFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
 import { openCreator } from '../character/creatorStore.js';
@@ -84,6 +84,8 @@ export default function ProfilePanel({ onClose, onTap }) {
     // versão 4.0: as dos desafios (a que falta é só a silhueta)
     ...CHALLENGE_SKINS.map((t) => ({ ...t, locked: !(p.challengeSkins ?? []).includes(t.id), hint: 'DESAFIO' })),
     ...TILE_SKINS.filter((t) => p.ownedItems.includes(`pedra:${t.id}`)),
+    // versão 4.1: a do criador só aparece para quem tem
+    ...CREATOR_SKINS.filter((t) => (p.specialSkins ?? []).includes(t.id)),
   ];
   const tilePages = Math.max(1, Math.ceil(tileList.length / 6));
   const tileP = Math.min(tileAt, tilePages - 1);

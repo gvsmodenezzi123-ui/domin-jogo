@@ -17,7 +17,7 @@ import { useLandscape } from './useLandscape.js';
 import { BOOK_PAD, paintAlbumSpread } from './art/landBook.js';
 import { sound } from '../engine/audioSynth.js';
 import { rivalBlurb } from '../engine/rivalInfo.js';
-import { CHALLENGE_SKINS, TILE_SKINS } from '../engine/playerProgression.js';
+import { CHALLENGE_SKINS, CREATOR_SKINS, TILE_SKINS } from '../engine/playerProgression.js';
 import { challengeOf } from '../data/meta.js';
 import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../engine/meta.js';
 import { OnlineAvatar } from '../pvp/OnlineAvatar.jsx';
@@ -31,6 +31,7 @@ const SKIN_LIST = Object.freeze([
   { id: 'silver', name: 'Peças Prateadas', note: 'Prata escovada, pintas de grafite.', source: 'silver' },
   ...CHALLENGE_SKINS.map((t) => ({ ...t, source: 'desafio' })),
   ...TILE_SKINS.map((t) => ({ ...t, source: 'loja' })),
+  ...CREATOR_SKINS.map((t) => ({ ...t, source: 'criador', hidden: true })),
 ]);
 const SKIN_BY_ID = Object.fromEntries(SKIN_LIST.map((t) => [t.id, t]));
 const FRAME_BY_ID = Object.fromEntries(ALL_FRAME_LIST.map((f) => [f.level, f]));
@@ -39,6 +40,7 @@ function skinHow(t, owned) {
   if (t.source === 'base') return 'Todo mundo começa com elas.';
   if (t.source === 'black') return owned ? 'Liberadas ao zerar a campanha.' : 'Zere a campanha.';
   if (t.source === 'silver') return owned ? 'Liberadas ao zerar a campanha no difícil.' : 'Zere a campanha no difícil.';
+  if (t.source === 'criador') return 'Feita pelo criador do jogo. Só existe uma.';
   if (t.source === 'loja') return owned ? `Comprada na loja do online por ${t.price} moedas.` : 'À venda na loja do online.';
   const name = challengeOf(t.challenge)?.name ?? 'um desafio';
   return owned ? `Prêmio do desafio ${name}.` : `Vença o desafio ${name}.`;
@@ -51,7 +53,7 @@ const TABS = [
   { id: 'tiles', label: 'APRIMORADAS', one: 'APRIMORADA', ids: ENHANCEMENT_IDS },
   { id: 'rivals', label: 'RIVAIS', one: 'RIVAL', ids: RIVAL_IDS },
   { id: 'frames', label: 'MOLDURAS', one: 'MOLDURA', ids: ALL_FRAME_LIST.filter((f) => !f.hidden).map((f) => f.level) },
-  { id: 'skins', label: 'PEDRAS', one: 'PEDRA', ids: SKIN_LIST.map((t) => t.id) },
+  { id: 'skins', label: 'PEDRAS', one: 'PEDRA', ids: SKIN_LIST.filter((t) => !t.hidden).map((t) => t.id) },
 ];
 
 function Rarity({ id }) {
@@ -229,7 +231,11 @@ function useAlbum(collection, sizes, perPage = PER_PAGE) {
   const tabDef = TABS.find((t) => t.id === tab);
   // versão 4.1: a moldura do criador entra no álbum só para quem tem
   const current =
-    tab === 'frames' ? { ...tabDef, ids: [...tabDef.ids, ...ALL_FRAME_LIST.filter((f) => f.hidden && ownsFrame(profile, f)).map((f) => f.level)] } : tabDef;
+    tab === 'frames'
+      ? { ...tabDef, ids: [...tabDef.ids, ...ALL_FRAME_LIST.filter((f) => f.hidden && ownsFrame(profile, f)).map((f) => f.level)] }
+      : tab === 'skins'
+        ? { ...tabDef, ids: [...tabDef.ids, ...CREATOR_SKINS.filter((t) => (profile.specialSkins ?? []).includes(t.id)).map((t) => t.id)] }
+        : tabDef;
   const seen = new Set(collection[tab] ?? []);
   const ownsSkin = (id) => {
     const t = SKIN_BY_ID[id];
@@ -237,6 +243,7 @@ function useAlbum(collection, sizes, perPage = PER_PAGE) {
     if (t.source === 'black') return black;
     if (t.source === 'silver') return silver;
     if (t.source === 'desafio') return (profile.challengeSkins ?? []).includes(id);
+    if (t.source === 'criador') return (profile.specialSkins ?? []).includes(id);
     return (profile.ownedItems ?? []).includes(`pedra:${id}`);
   };
   const unlockedRelic = (id) => {

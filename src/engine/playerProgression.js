@@ -102,6 +102,9 @@ export const framesForChallenges = (done) => CHALLENGE_FRAMES.filter((f) => (don
 export const CREATOR_FRAMES = Object.freeze([{ level: 301, id: 'criador', name: 'Moldura do Criador', dynamic: true }]);
 export const CREATOR_FRAME_IDS = Object.freeze(CREATOR_FRAMES.map((f) => f.level));
 const ALL_FRAMES = Object.freeze([...FRAMES, ...SHOP_FRAMES, ...CHALLENGE_FRAMES, ...CREATOR_FRAMES]);
+/** Versão 4.0: as pedras do criador (como a moldura dele: só pelo painel dev, em `specialSkins`). */
+export const CREATOR_SKINS = Object.freeze([{ id: 'criador', name: 'Pedra do Criador', note: 'Laca preta com veios de ouro, faíscas e a coroa' }]);
+export const CREATOR_SKIN_IDS = Object.freeze(CREATOR_SKINS.map((t) => t.id));
 
 /** A moldura de um nível (ou da vendinha, 101 a 105); 0 = sem moldura. */
 export const frameOf = (level) => ALL_FRAMES.find((f) => f.level === level) ?? null;
@@ -182,12 +185,13 @@ export function sanitizeOnlineProfile(raw) {
   // o pvp/OnlineSkin.jsx, que lê a campanha)
   // versão 4.0: as pedras dos desafios vencidos
   const challengeSkins = Array.isArray(p.challengeSkins) ? CHALLENGE_SKIN_IDS.filter((t) => p.challengeSkins.includes(t)) : [];
+  const specialSkins = Array.isArray(p.specialSkins) ? CREATOR_SKIN_IDS.filter((t) => p.specialSkins.includes(t)) : [];
   const skin =
-    BASE_SKINS.includes(p.equippedTileSkin) || (TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`)) || challengeSkins.includes(p.equippedTileSkin) ? p.equippedTileSkin : null;
+    BASE_SKINS.includes(p.equippedTileSkin) || (TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`)) || challengeSkins.includes(p.equippedTileSkin) || specialSkins.includes(p.equippedTileSkin) ? p.equippedTileSkin : null;
   const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
   // versão 4.0: o personagem do criador (o código curto; sem ele, o jogo pede para criar)
   const char = isCharCode(p.char) ? p.char : null;
-  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames, challengeSkins, specialFrames, char };
+  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames, challengeSkins, specialFrames, specialSkins, char };
 }
 
 export function loadOnlineProfile() {

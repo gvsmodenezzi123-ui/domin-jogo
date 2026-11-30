@@ -1,4 +1,4 @@
-import { CREATOR_FRAME_IDS, MAX_LEVEL } from '../engine/playerProgression.js';
+import { CREATOR_FRAME_IDS, CREATOR_SKIN_IDS, MAX_LEVEL } from '../engine/playerProgression.js';
 import { updateOnlineProfile, useOnlineProfile } from '../pvp/onlineProfile.js';
 import { useState } from 'react';
 import { ENHANCEMENTS, ENHANCEMENT_IDS } from '../data/enhancedTiles.js';
@@ -62,6 +62,13 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
       creatorOwned
         ? { specialFrames: [], equippedFrameLevel: account.equippedFrameLevel === CREATOR_FRAME_IDS[0] ? 0 : account.equippedFrameLevel }
         : { specialFrames: [...CREATOR_FRAME_IDS], equippedFrameLevel: CREATOR_FRAME_IDS[0] },
+    );
+  const creatorSkinOwned = (account.specialSkins ?? []).includes(CREATOR_SKIN_IDS[0]);
+  const toggleCreatorSkin = () =>
+    updateOnlineProfile(
+      creatorSkinOwned
+        ? { specialSkins: [], equippedTileSkin: account.equippedTileSkin === CREATOR_SKIN_IDS[0] ? null : account.equippedTileSkin }
+        : { specialSkins: [...CREATOR_SKIN_IDS], equippedTileSkin: CREATOR_SKIN_IDS[0] },
     );
   const setCoins = (n) => {
     const coins = Math.min(9999999, Math.max(0, Math.floor(Number.isFinite(n) ? n : account.coins)));
@@ -317,6 +324,13 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
             <div className="dev-stepper">
               <button type="button" className="btn-pixel btn-mini" aria-pressed={creatorOwned} onClick={toggleCreator}>
                 {creatorOwned ? 'TIRAR DA CONTA' : 'DAR E EQUIPAR'}
+              </button>
+            </div>
+            {/* versão 4.1: a Pedra do Criador também */}
+            <span className="dev-label mt-2 block">PEDRA DO CRIADOR</span>
+            <div className="dev-stepper">
+              <button type="button" className="btn-pixel btn-mini" aria-pressed={creatorSkinOwned} onClick={toggleCreatorSkin}>
+                {creatorSkinOwned ? 'TIRAR DA CONTA' : 'DAR E EQUIPAR'}
               </button>
             </div>
           </div>

@@ -21,13 +21,37 @@ export const TILE_FX = Object.freeze({
   brasa: { layer: 'ember', halo: null },
   lua: { layer: 'glint', glint: [214, 228, 255], sparkle: [255, 255, 255], halo: null },
   rio: { layer: 'wave', halo: null },
+  // versão 4.1: a do criador, o negativo vivo: `invert` é a camada em diferença (a luz que revela
+  // o positivo), `layer` o brilho por cima e o halo é o prisma que gira em volta
+  criador: { layer: 'prisma', invert: 'revela', halo: 'prisma', pulse: 'breath', live: true, liveMs: 48 * 60 },
 });
 
 /** O reflexo da pedra selecionada (as comuns também): a faixa branca de escada. */
 const PLAIN_GLINT = [255, 255, 255];
 
 /** ms por quadro de cada efeito. */
-const FRAME_MS = { glint: 45, holo: 150, wisp: 140, beat: 120, breath: 140, slow: 170, ember: 110, wave: 130 };
+const FRAME_MS = { glint: 45, holo: 150, wisp: 140, beat: 120, breath: 140, slow: 170, ember: 110, wave: 130, nega: 60, revela: 60, prisma: 60 };
+
+/** Versão 4.1: as duas camadas e o halo da do criador andam juntos (a mesma volta). */
+const NEGA_PERIOD = 48;
+
+/** Versão 4.1: a faixa que revela o positivo da do criador (largura e onde anda em cada quadro). */
+function negaBand(shape, w, h) {
+  const width = Math.max(3, Math.round(shape.hw * 0.42));
+  const span = w + Math.ceil(h / 2) + width + 8;
+  const sweep = 24;
+  return { width, at: (f) => (f >= 2 && f < 2 + sweep ? Math.round(((f - 2) / (sweep - 1)) * span) - width - 4 : null) };
+}
+
+/** Versão 4.1: as cores do prisma do halo da do criador (filme: ciano, anil, violeta, magenta, e o branco). */
+const PRISM = [
+  [120, 240, 255],
+  [110, 160, 255],
+  [176, 120, 255],
+  [255, 110, 220],
+  [255, 236, 250],
+  [120, 240, 255],
+];
 
 const RAINBOW = [
   [255, 110, 200],
@@ -129,6 +153,87 @@ export function paintFxStrip({ kind, w, h, horizontal = false, depth = 1, mat = 
         ])
           if (shape.onFace(xx, yy + dy)) plot(data, W, x0 + xx, yy + dy, c, a);
       });
+    };
+  } else if (kind === 'revela') {
+    // versão 4.1, criador (por baixo, em DIFERENÇA): o branco aqui vira a pedra do avesso. A pedra
+    // é o negativo da de marfim, então a faixa que cruza REVELA o positivo (a franja colorida das
+    // beiradas vem na camada de cima, em 'prisma')
+    frames = NEGA_PERIOD;
+    const band = negaBand(shape, w, h);
+    draw = (data, W, f, x0) => {
+      const p = band.at(f);
+      if (p === null) return;
+      for (let y = 0; y < h; y += 1)
+        for (let x = 0; x < w; x += 1) {
+          if (!shape.inside(x, y)) continue;
+          const t = x + Math.floor(y / 2) - p;
+          if (t >= 0 && t < band.width) plot(data, W, x0 + x, y, [255, 255, 255], 1);
+          // as beiradas em xadrez: meio revelado, meio negativo
+          else if ((t === -1 || t === band.width) && (x + y) % 2 === 0) plot(data, W, x0 + x, y, [255, 255, 255], 1);
+        }
+    };
+  } else if (kind === 'prisma') {
+    // versão 4.1, criador (por cima, normal): o cometa de luz correndo pelo contorno (branco, ciano
+    // e violeta no rastro), as estrelinhas que acendem no rastro da faixa e o clarão no pino
+    frames = NEGA_PERIOD;
+    const cx = (w - 1) / 2;
+    const cy = (h - 1) / 2;
+    const rim = [];
+    // o cometa corre por dentro do contorno (na primeira volta de pixels da face)
+    const inner = (x, y) => shape.onFace(x, y) && (!shape.onFace(x - 1, y) || !shape.onFace(x + 1, y) || !shape.onFace(x, y - 1) || !shape.onFace(x, y + 1));
+    for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (inner(x, y)) rim.push([x, y, Math.atan2(y - cy, x - cx)]);
+    const band = negaBand(shape, w, h);
+    rim.sort((p, q) => p[2] - q[2]);
+    const tail = [
+      [255, 255, 255, 1],
+      [236, 255, 255, 1],
+      [150, 245, 255, 0.95],
+      [100, 225, 255, 0.9],
+      [110, 190, 255, 0.85],
+      [140, 150, 255, 0.78],
+      [175, 125, 255, 0.7],
+      [205, 110, 245, 0.6],
+      [235, 100, 225, 0.5],
+      [245, 100, 210, 0.38],
+      [245, 100, 210, 0.26],
+      [245, 100, 210, 0.14],
+    ];
+    // as estrelinhas: onde ficam (fração da pedra) e quando acendem (logo depois da faixa passar)
+    const stars = [
+      [0.26, 0.2, 9],
+      [0.74, 0.36, 14],
+      [0.3, 0.64, 19],
+      [0.7, 0.84, 24],
+    ];
+    const twinkle = [1, 2, 3, 3, 2, 1];
+    draw = (data, W, f, x0) => {
+      // a franja de filme nas beiradas da faixa: ciano na frente, magenta atrás
+      const p = band.at(f);
+      if (p !== null)
+        for (let y = 0; y < h; y += 1)
+          for (let x = 0; x < w; x += 1) {
+            if (!shape.inside(x, y)) continue;
+            const t = x + Math.floor(y / 2) - p;
+            if (t === band.width + 1) plot(data, W, x0 + x, y, [90, 236, 255], 0.9);
+            else if (t === band.width + 2) plot(data, W, x0 + x, y, [90, 236, 255], 0.4);
+            else if (t === -2) plot(data, W, x0 + x, y, [255, 90, 220], 0.9);
+            else if (t === -3) plot(data, W, x0 + x, y, [255, 90, 220], 0.4);
+          }
+      const n = rim.length;
+      const head = Math.floor((f / NEGA_PERIOD) * n);
+      tail.forEach(([r, g, b, a], k) => {
+        const i = (((head - k) % n) + n) % n;
+        plot(data, W, x0 + rim[i][0], rim[i][1], [r, g, b], a);
+      });
+      // a cabeça do cometa é uma estrelinha
+      sparkle(data, W, shape, x0, rim[head % n][0], rim[head % n][1], f % 2 ? 2 : 1, [255, 255, 255]);
+      for (const [fx0, fy0, at] of stars) {
+        const k = f - at;
+        if (k < 0 || k >= twinkle.length) continue;
+        const sx = horizontal ? Math.round(fy0 * (w - 1)) : Math.round(fx0 * (w - 1));
+        const sy = horizontal ? Math.round(fx0 * (h - 1)) : Math.round(fy0 * (h - 1));
+        sparkle(data, W, shape, x0, sx, sy, twinkle[k], k % 2 ? [190, 245, 255] : [255, 255, 255]);
+      }
     };
   } else if (kind === 'wave') {
     // versão 4.0, rio: as faixas de água clara andando de lado, em escada (a correnteza)
@@ -262,8 +367,39 @@ function paintRings(shape, w, h, frames, rgb) {
  */
 export function paintHaloStrip({ mat, w, h, horizontal = false, depth = 1 }) {
   const fx = TILE_FX[mat];
+  if (fx.halo === 'prisma') return paintPrismHalo({ w, h, horizontal, depth });
   const img = paintRings(tileShape(w, h, horizontal, depth), w, h, pulseFrames(fx.pulse), fx.halo);
   return { ...img, ms: img.frames * FRAME_MS[fx.pulse === 'steady' ? 'breath' : fx.pulse] };
+}
+
+/**
+ * Versão 4.1: o halo da do criador. Cada pixel de fora pega a cor do prisma pelo ângulo em volta
+ * da pedra, e o prisma gira uma volta inteira por ciclo; o brilho respira junto (2 respiros).
+ */
+function paintPrismHalo({ w, h, horizontal, depth }) {
+  const shape = tileShape(w, h, horizontal, depth);
+  const { ring, hw, hh } = ringMap(shape, w, h);
+  const n = NEGA_PERIOD;
+  const W = hw * n;
+  const data = blank(W, hh);
+  const cx = (hw - 1) / 2;
+  const cy = (hh - 1) / 2;
+  for (let f = 0; f < n; f += 1) {
+    const breath = 0.78 + 0.22 * Math.cos((f / n) * Math.PI * 4);
+    for (let y = 0; y < hh; y += 1)
+      for (let x = 0; x < hw; x += 1) {
+        const r = ring[y * hw + x];
+        if (!r) continue;
+        const turn = (Math.atan2(y - cy, x - cx) / (Math.PI * 2) + 1 + f / n) % 1;
+        const at = turn * (PRISM.length - 1);
+        const i = Math.floor(at);
+        const t = at - i;
+        const c = PRISM[i].map((v, k) => Math.round(v + (PRISM[i + 1][k] - v) * t));
+        const a = [0.85, 0.42, 0.14][r - 1] * breath;
+        plot(data, W, f * hw + x, y, c, a);
+      }
+  }
+  return { w: W, h: hh, data, frames: n, ms: n * FRAME_MS.nega };
 }
 
 /**

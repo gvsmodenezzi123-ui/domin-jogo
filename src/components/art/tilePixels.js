@@ -71,6 +71,10 @@ export const PX_MATERIALS = Object.freeze({
   // versão 4.0: as pedras dos desafios (o efeito animado vem de tileFx.js)
   brasa: { line: '#000000', face: ['#3a2a26', '#2a1e1c', '#221816', '#1a1210', '#120c0a'], hi: '#5a4038', lo: '#060302', side: ['#241816', '#060302'], pip: '#ff6a1e', pipLip: '#ffd040', divider: '#ff4a1e' },
   lua: { line: '#1a2240', face: ['#f4f8ff', '#dce6f8', '#c8d6f0', '#b4c6e8', '#a0b4dc'], hi: '#ffffff', lo: '#5a6a9a', side: ['#94a6d0', '#3a4870'], pip: '#3a4a8a', pipLip: '#9ab0f0', divider: '#7a8ac8' },
+  // versão 4.1: a do criador é o NEGATIVO exato da de marfim (cada cor virada do avesso: o
+  // contorno claro, a face de anil, as pintas brancas e até o pino); a luz que passa (art/tileFx.js)
+  // vira a pedra de volta e revela o positivo
+  criador: { line: '#e5eef7', face: ['#07133b', '#0f2057', '#152b65', '#1d3675', '#264283'], hi: '#000723', lo: '#36569b', side: ['#3b5ea1', '#7395cd'], pip: '#ecf3fa', pipLip: '#4768a5', divider: '#e3ecf6', rivet: ['#2757c5', '#000f57', '#75a1eb'] },
   rio: { line: '#06302a', face: ['#7ad8c8', '#5ac0b0', '#40a898', '#30907e', '#227868'], hi: '#b8f4ea', lo: '#0e4a40', side: ['#2a8070', '#0a3a32'], pip: '#f4fffa', pipLip: '#a8e8dc', divider: '#e8fff8' },
   marmore: { line: '#2a2c30', face: ['#ffffff', '#f2f2f0', '#e2e4e6', '#d4d6da', '#c4c6cc'], hi: '#ffffff', lo: '#8a8e96', side: ['#b8bcc2', '#5a5e66'], pip: '#3a3e48', pipLip: '#9aa0aa', divider: '#7a7e88' },
   terracota: { line: '#2a0e04', face: ['#f0a070', '#d8784a', '#c8663a', '#b0542e', '#924222'], hi: '#ffc8a0', lo: '#5a2008', side: ['#a04a24', '#40160a'], pip: '#fbecd2', pipLip: '#c89a70', divider: '#5a2008' },
@@ -280,7 +284,7 @@ export function paintTileArt({ w, h, horizontal = false, values = [0, 0], mat = 
 
   // o friso do meio, de ponta a ponta (com folga de 1 pixel da quina de luz), e o pino
   const div = hexRgba(M.divider);
-  const gold = [hexRgba('#d8a83a'), hexRgba('#fff0a8'), hexRgba('#8a5e14')];
+  const gold = (M.rivet ?? ['#d8a83a', '#fff0a8', '#8a5e14']).map(hexRgba);
   const rivet = hw >= 24 ? 3 : hw >= 12 ? 2 : 1;
   const thick = hw >= 26 ? 2 : 1;
   let halves;

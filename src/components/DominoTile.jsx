@@ -110,11 +110,17 @@ function DominoTile({
   const skinFx = !enh && ANIMATED_SKINS.has(skin) ? skin : null;
   const fx = enh ? TILE_FX[enh.id] : skinFx ? TILE_FX[skinFx] : null;
   const kind = fx?.layer ?? (shimmer ? 'glint' : null);
-  const animate = !still && !dimmed;
+  // versão 4.1: a do criador fica viva também em repouso na mão (na mesa não: são muitas), cada
+  // uma num ponto da volta (pelos números), para a mão não piscar toda junta
+  const live = fx?.live && !onBoard;
+  const animate = !dimmed && (!still || live);
+  const liveDelay = live ? `${-(((values[0] * 7 + values[1] * 3) % 12) / 12) * (fx.liveMs ?? 0)}ms` : undefined;
   const layer = kind && (animate || kind !== 'glint') ? fxStrip({ kind, mat: enh ? enh.id : skinFx, w: artW, h: artH, horizontal, depth }) : null;
+  // versão 4.1: a do criador tem mais uma camada, por baixo do brilho, em diferença (o negativo)
+  const invert = fx?.invert && animate ? fxStrip({ kind: fx.invert, mat: skinFx, w: artW, h: artH, horizontal, depth }) : null;
   const ringKind = selected ? (power ? 'power' : 'selected') : playable ? 'playable' : openEnd ? 'open' : null;
   const ring = ringKind ? fxStrip({ ring: ringKind, w: artW, h: artH, horizontal, depth }) : null;
-  const halo = fx?.halo && !dimmed ? fxStrip({ halo: true, mat: enh.id, w: artW, h: artH, horizontal, depth }) : null;
+  const halo = fx?.halo && !dimmed ? fxStrip({ halo: true, mat: enh ? enh.id : skinFx, w: artW, h: artH, horizontal, depth }) : null;
 
   return (
     <Tag
@@ -127,15 +133,20 @@ function DominoTile({
       style={shared}
     >
       {halo && (
-        <span aria-hidden="true" className={`tile-halo ${still ? 'is-still' : ''}`} style={{ left: -HALO_M * s, top: -HALO_M * s, width: width + HALO_M * 2 * s, height: height + HALO_M * 2 * s }}>
-          <span className="tile-fx-strip" style={stripStyle(halo)} />
+        <span aria-hidden="true" className={`tile-halo ${still && !live ? 'is-still' : ''}`} style={{ left: -HALO_M * s, top: -HALO_M * s, width: width + HALO_M * 2 * s, height: height + HALO_M * 2 * s }}>
+          <span className="tile-fx-strip" style={{ ...stripStyle(halo), animationDelay: liveDelay }} />
         </span>
       )}
       <span className={`tile-body ${enhClass} ${horizontal ? 'flex-row' : 'flex-col'}`} style={{ clipPath: clip, backgroundImage: sprite ?? undefined }}>
         {/* versão 2.15.2: o brilho de dentro, quadro a quadro na grade da pedra (art/tileFx.js) */}
+        {invert && (
+          <span aria-hidden="true" className="tile-fx is-invert">
+            <span className="tile-fx-strip" style={{ ...stripStyle(invert), animationDelay: liveDelay }} />
+          </span>
+        )}
         {layer && (
           <span aria-hidden="true" className={`tile-fx ${animate ? '' : 'is-still'}`}>
-            <span className="tile-fx-strip" style={{ ...stripStyle(layer), animationDelay: shimmerDelay ? `${shimmerDelay}s` : undefined }} />
+            <span className="tile-fx-strip" style={{ ...stripStyle(layer), animationDelay: liveDelay ?? (shimmerDelay ? `${shimmerDelay}s` : undefined) }} />
           </span>
         )}
         {/* luz da lâmpada na pedra: brilho do lado virado para ela, escuro longe dela */}

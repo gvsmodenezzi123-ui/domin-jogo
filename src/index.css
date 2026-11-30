@@ -24223,6 +24223,11 @@
   overflow: hidden;
   pointer-events: none;
 }
+/* versão 4.1: a camada da do criador que vira a pedra do avesso (o branco revela o positivo) */
+.tile-fx.is-invert {
+  z-index: 2;
+  mix-blend-mode: difference;
+}
 .tile-fx-strip {
   position: absolute;
   top: 0;
