@@ -20,8 +20,11 @@ import { getOnlineProfile, updateOnlineProfile, watchChallengeFrames } from './p
 import { loadNovoBack } from './components/art/novoBacks.js';
 import { preloadCast } from './components/art/castHD.js';
 import { prepareChar, setOwnChar } from './character/charRender.js';
+import { startCloud } from './cloud/cloudSync.js';
 
 installTouchGuards();
+// versão 4.1: o save na nuvem (junta com a conta ao abrir e grava o que mudar)
+startCloud();
 installViewportFit();
 installBoneGrain();
 installPixelSkins();

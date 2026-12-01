@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PRIVACY, PRIVACY_EMAIL, PRIVACY_URL } from '../data/privacy.js';
 import PagedBlocks from './PagedBlocks.jsx';
 import RedeemPrompt from './RedeemPrompt.jsx';
+import CloudAccount from './CloudAccount.jsx';
 import MenuModal from './MenuModal.jsx';
 import { NovoLogo, NovoStage, SaloonBack } from './novo/NovoKit.jsx';
 
@@ -102,6 +103,7 @@ export default function OptionsPanel({ settings, onChange, onResetProgress, onTu
   const [done, setDone] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [redeem, setRedeem] = useState(false);
+  const [cloud, setCloud] = useState(false);
   const set = (patch) => onChange({ ...settings, ...patch });
   if (privacy) return <PrivacyPolicy onBack={() => setPrivacy(false)} />;
   return (
@@ -136,6 +138,14 @@ export default function OptionsPanel({ settings, onChange, onResetProgress, onTu
       >
         VISUAL: {settings.visual === 'classico' ? 'CLÁSSICO' : 'NOVO'}
       </button>
+      {/* versão 4.1: a conta na nuvem (só na tela inicial: baixar o save no meio da run não pode) */}
+      {onResetProgress && (
+        <button type="button" className="btn-pixel w-full" data-tone="play" onClick={() => setCloud(true)}>
+          <i className="px-cloud mr-2" aria-hidden="true" />
+          CONTA NA NUVEM
+        </button>
+      )}
+      {cloud && <CloudAccount onClose={() => setCloud(false)} />}
       {/* versão 3.7: o código de resgate */}
       <button type="button" className="btn-pixel w-full" onClick={() => setRedeem(true)}>
         CÓDIGO DE RESGATE
@@ -224,6 +234,7 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
   const [done, setDone] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [redeem, setRedeem] = useState(false);
+  const [cloud, setCloud] = useState(false);
   const set = (patch) => onChange({ ...settings, ...patch });
   return (
     <>
@@ -259,6 +270,15 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
                   ?
                 </span>
                 REVER O TREINO (VÔ JUCA)
+              </button>
+            )}
+            {/* versão 4.1: a conta na nuvem */}
+            {onResetProgress && (
+              <button type="button" className="q-wood q-dark q-rowbtn" onClick={() => setCloud(true)}>
+                <span className="q-rowico" aria-hidden="true">
+                  <i className="px-cloud" />
+                </span>
+                CONTA NA NUVEM
               </button>
             )}
             {/* versão 3.7: o código de resgate */}
@@ -311,6 +331,7 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
         <p className="q-ver">v{version} · Criador: Gabriel Modenezzi</p>
       </NovoStage>
       {redeem && <RedeemPrompt onClose={() => setRedeem(false)} />}
+      {cloud && <CloudAccount onClose={() => setCloud(false)} />}
       {privacy && (
         <MenuModal id="privacy-title" title="PRIVACIDADE" onClose={() => setPrivacy(false)}>
           <PrivacyPolicy onBack={() => setPrivacy(false)} />

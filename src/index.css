@@ -32295,6 +32295,151 @@ html[data-topview] .emote-pick {
   gap: 8px;
 }
 
+/* versão 4.1: a nuvenzinha de pixel (a fonte não tem ☁) */
+.px-cloud {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+  vertical-align: middle;
+}
+.px-cloud::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  box-shadow: 4px 0px currentColor, 6px 0px currentColor, 8px 0px currentColor, 2px 2px currentColor, 4px 2px currentColor, 6px 2px currentColor, 8px 2px currentColor, 10px 2px currentColor, 2px 4px currentColor, 4px 4px currentColor, 6px 4px currentColor, 8px 4px currentColor, 10px 4px currentColor, 12px 4px currentColor, 14px 4px currentColor, 0px 6px currentColor, 2px 6px currentColor, 4px 6px currentColor, 6px 6px currentColor, 8px 6px currentColor, 10px 6px currentColor, 12px 6px currentColor, 14px 6px currentColor, 2px 8px currentColor, 4px 8px currentColor, 6px 8px currentColor, 8px 8px currentColor, 10px 8px currentColor, 12px 8px currentColor;
+}
+
+/* versão 4.1: a lousa da CONTA NA NUVEM (sem scroll: no conflito ela alarga e os dois saves ficam lado a lado) */
+.cloud-card {
+  width: min(380px, 100%);
+  max-height: calc(100dvh - 16px);
+}
+.cloud-card.is-wide {
+  width: min(560px, 100%);
+}
+.cloud-text {
+  font-family: var(--font-term);
+  font-size: 17px;
+  line-height: 1.05;
+  text-align: center;
+  color: rgba(232, 236, 223, 0.86);
+}
+.cloud-text b {
+  color: #ffe9a8;
+  font-weight: normal;
+}
+.cloud-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.redeem-card .pvp-input.cloud-email {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.redeem-card .pvp-input.cloud-code {
+  font-size: 22px;
+  letter-spacing: 0.4em;
+}
+.cloud-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 8px;
+  color: #ffe9a8;
+}
+.cloud-links .text-action:disabled {
+  color: rgba(232, 236, 223, 0.4);
+  cursor: default;
+}
+.cloud-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2px dashed rgba(232, 236, 223, 0.25);
+}
+.cloud-who .cloud-text {
+  text-align: left;
+}
+.cloud-who-mail {
+  font-size: 9px;
+  color: #ffe9a8;
+  margin-bottom: 4px;
+  word-break: break-all;
+}
+.cloud-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: #6fe08a;
+  box-shadow: 0 0 0 2px #0c1a10, 0 0 8px #6fe08a;
+}
+.cloud-dot[data-state='error'] {
+  background: #ff8a7a;
+  box-shadow: 0 0 0 2px #1a0c0c, 0 0 8px #ff8a7a;
+}
+.cloud-delete {
+  align-self: center;
+  font-size: 7px;
+  color: #ff9a8a;
+  opacity: 0.85;
+}
+.cloud-danger {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 2px solid rgba(255, 120, 100, 0.45);
+}
+.cloud-saves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cloud-save {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 2px solid rgba(232, 236, 223, 0.28);
+  background: rgba(0, 0, 0, 0.18);
+}
+.cloud-save-title {
+  font-size: 8px;
+  color: #ffe9a8;
+  text-align: center;
+}
+.cloud-save-when {
+  font-family: var(--font-term);
+  font-size: 15px;
+  text-align: center;
+  color: rgba(232, 236, 223, 0.6);
+}
+.cloud-save-list {
+  flex: 1;
+  margin-bottom: 4px;
+  font-family: var(--font-term);
+  font-size: 16px;
+  line-height: 1.05;
+  color: rgba(232, 236, 223, 0.86);
+}
+.cloud-save-list b {
+  color: #fff;
+  font-weight: normal;
+}
+.cloud-close {
+  align-self: center;
+}
+.cloud-card h2 .px-cloud {
+  margin-right: 8px;
+  margin-top: -3px;
+}
+
 /* versão 3.8: na sala de espera, do lado do seu retrato, o outro (foto ou personagem) para trocar */
 .lobby-alt {
   position: absolute;
