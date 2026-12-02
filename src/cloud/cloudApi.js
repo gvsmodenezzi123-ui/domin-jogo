@@ -18,7 +18,8 @@ class CloudError extends Error {
 
 async function call(path, { method = 'GET', token, body, prefer } = {}) {
   const headers = { apikey: CLOUD_KEY, 'Content-Type': 'application/json' };
-  headers.Authorization = `Bearer ${token || CLOUD_KEY}`;
+  // a chave publishable (sb_publishable_…) vai só no apikey; o Bearer é o crachá do jogador logado
+  if (token) headers.Authorization = `Bearer ${token}`;
   if (prefer) headers.Prefer = prefer;
   let res;
   try {

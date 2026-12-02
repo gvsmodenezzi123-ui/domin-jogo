@@ -3,6 +3,7 @@ import { PRIVACY, PRIVACY_EMAIL, PRIVACY_URL } from '../data/privacy.js';
 import PagedBlocks from './PagedBlocks.jsx';
 import RedeemPrompt from './RedeemPrompt.jsx';
 import CloudAccount from './CloudAccount.jsx';
+import { cloudVisible } from '../cloud/cloudConfig.js';
 import MenuModal from './MenuModal.jsx';
 import { NovoLogo, NovoStage, SaloonBack } from './novo/NovoKit.jsx';
 
@@ -139,7 +140,7 @@ export default function OptionsPanel({ settings, onChange, onResetProgress, onTu
         VISUAL: {settings.visual === 'classico' ? 'CLÁSSICO' : 'NOVO'}
       </button>
       {/* versão 4.1: a conta na nuvem (só na tela inicial: baixar o save no meio da run não pode) */}
-      {onResetProgress && (
+      {onResetProgress && cloudVisible() && (
         <button type="button" className="btn-pixel w-full" data-tone="play" onClick={() => setCloud(true)}>
           <i className="px-cloud mr-2" aria-hidden="true" />
           CONTA NA NUVEM
@@ -273,7 +274,7 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
               </button>
             )}
             {/* versão 4.1: a conta na nuvem */}
-            {onResetProgress && (
+            {onResetProgress && cloudVisible() && (
               <button type="button" className="q-wood q-dark q-rowbtn" onClick={() => setCloud(true)}>
                 <span className="q-rowico" aria-hidden="true">
                   <i className="px-cloud" />
