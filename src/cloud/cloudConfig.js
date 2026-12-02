@@ -6,11 +6,8 @@
 export const CLOUD_URL = 'https://umyqyltlzwazxsxpmvjk.supabase.co';
 export const CLOUD_KEY = 'sb_publishable_eOAmSiS1BxM5InP4_PnxkQ_buvzwubz';
 
-/**
- * Enquanto o e-mail do Supabase for o de teste (só manda para a equipe do projeto, 2 por hora), o
- * botão só aparece com o modo dev ligado. Depois do SMTP próprio (Brevo), vira true para todos.
- */
-export const CLOUD_PUBLIC = false;
+/** O botão para todos (true desde o SMTP do Brevo); false = só com o modo dev ligado. */
+export const CLOUD_PUBLIC = true;
 
 /** Os testes e as prévias trocam o servidor por um de mentira (globalThis.__BUX_CLOUD__). */
 export function cloudApiOverride() {

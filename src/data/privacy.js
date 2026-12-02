@@ -14,7 +14,7 @@ export const PRIVACY_EMAIL = 'gabrielmodenezzi10@gmail.com';
 
 export const PRIVACY = Object.freeze({
   title: 'Política de Privacidade — Buxaria',
-  updated: 'Última atualização: Outubro de 2026',
+  updated: 'Última atualização: Dezembro de 2026',
   intro: ['Esta Política de Privacidade descreve de forma clara e transparente como o aplicativo ', { b: 'Buxaria' }, ' lida com as informações dos usuários.'],
   sections: [
     {
@@ -23,21 +23,35 @@ export const PRIVACY = Object.freeze({
         [
           'O jogo ',
           { b: 'Buxaria' },
-          ' NÃO coleta, não armazena e não compartilha nenhum dado pessoal identificável dos seus usuários (como nome, endereço, e-mail, telefone, localização geográfica, fotos ou contatos). O único conteúdo que sai do aparelho é o que o próprio jogador envia ao outro jogador na mesa online, opcional, descrita no item 3.',
+          ' não coleta, não armazena e não compartilha dados pessoais identificáveis dos seus usuários (como nome, endereço, telefone, localização geográfica, fotos ou contatos). As únicas exceções são opcionais e dependem de uma escolha do jogador: o e-mail de quem usar a Conta na Nuvem (item 2) e o que o próprio jogador envia ao outro jogador na mesa online (item 3).',
         ],
       ],
     },
     {
-      title: '2. Armazenamento Local de Dados (Local Storage / Cache)',
-      paragraphs: [['Fora da mesa online (item 3), o jogo funciona inteiramente de forma local e offline no dispositivo do usuário:']],
+      title: '2. Armazenamento de Dados e Conta na Nuvem (opcional)',
+      paragraphs: [['Por padrão, o jogo funciona de forma local e offline no dispositivo do usuário:']],
       items: [
         [
-          'Informações de progresso de jogo, conquistas, maletas desbloqueadas, moedas, talismãs, estatísticas de carreira e opções de configuração são salvas exclusivamente na memória local do seu aparelho (',
+          'Informações de progresso de jogo, conquistas, maletas desbloqueadas, moedas, talismãs, estatísticas de carreira e opções de configuração são salvas na memória local do seu aparelho (',
           { code: 'localStorage' },
           ' ou arquivos locais do aplicativo).',
         ],
         [
-          'Esses dados pertencem unicamente ao jogador e não são enviados para nenhum servidor externo. Ao desinstalar o jogo ou limpar o cache do aplicativo, esses dados locais podem ser permanentemente excluídos.',
+          'Sem a Conta na Nuvem, esses dados não são enviados para nenhum servidor. Ao desinstalar o jogo ou limpar o cache do aplicativo, esses dados locais podem ser permanentemente excluídos.',
+        ],
+        [
+          { b: 'Conta na Nuvem (opcional):' },
+          ' se o jogador entrar com o seu e-mail, o jogo envia um código de acesso para esse e-mail e guarda uma cópia do progresso (o mesmo conteúdo descrito acima, sem as opções de som e configuração) para que ele possa continuar em outro aparelho. Esses dados ficam no ',
+          { b: 'Supabase' },
+          ' (servidores em São Paulo, Brasil), e o e-mail com o código é enviado pelo ',
+          { b: 'Brevo' },
+          '.',
+        ],
+        [
+          'Cada conta só tem acesso ao próprio progresso. O e-mail é usado apenas para o login: não é usado para publicidade, não é vendido e não é compartilhado com terceiros além desses dois serviços.',
+        ],
+        [
+          'O jogador pode sair da conta ou apagá-la a qualquer momento em Configurações → Conta na Nuvem → Apagar conta, o que exclui o e-mail e o progresso guardados na nuvem. Também é possível pedir a exclusão pelo e-mail do item 7.',
         ],
       ],
     },
@@ -67,7 +81,7 @@ export const PRIVACY = Object.freeze({
         [
           'O aplicativo ',
           { b: 'Buxaria' },
-          ' não solicita acesso a permissões invasivas do sistema operacional, como câmera, microfone, agenda de contatos ou localização em segundo plano. Ele utiliza apenas recursos operacionais básicos para execução local de áudio, renderização gráfica e resposta tátil/vibração, além do acesso à internet, usado somente pela mesa online.',
+          ' não solicita acesso a permissões invasivas do sistema operacional, como câmera, microfone, agenda de contatos ou localização em segundo plano. Ele utiliza apenas recursos operacionais básicos para execução local de áudio, renderização gráfica e resposta tátil/vibração, além do acesso à internet, usado somente pela mesa online e pela Conta na Nuvem.',
         ],
       ],
     },
@@ -77,7 +91,7 @@ export const PRIVACY = Object.freeze({
       items: [
         ['Não contém redes de anúncios de terceiros (sem AdMob, Unity Ads ou similares).'],
         ['Não utiliza ferramentas externas de rastreamento de comportamento, analytics ou telemetria invasiva.'],
-        ['O único serviço de terceiros é o servidor de conexão do PeerJS, usado só pela mesa online (item 3).'],
+        ['Os únicos serviços de terceiros são o servidor de conexão do PeerJS, usado só pela mesa online (item 3), e o Supabase e o Brevo, usados só pela Conta na Nuvem (item 2).'],
         [
           'As transações financeiras de aquisição do jogo são processadas de forma exclusiva e direta pelos serviços de pagamento da própria Google Play Store, sob os termos de segurança da Google. O desenvolvedor não tem acesso aos seus dados de cartão de crédito ou dados bancários.',
         ],

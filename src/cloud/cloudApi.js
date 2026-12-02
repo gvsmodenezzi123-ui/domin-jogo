@@ -16,6 +16,14 @@ class CloudError extends Error {
   }
 }
 
+function parseJson(text) {
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function call(path, { method = 'GET', token, body, prefer } = {}) {
   const headers = { apikey: CLOUD_KEY, 'Content-Type': 'application/json' };
   // a chave publishable (sb_publishable_…) vai só no apikey; o Bearer é o crachá do jogador logado
@@ -28,12 +36,7 @@ async function call(path, { method = 'GET', token, body, prefer } = {}) {
     throw new CloudError('offline');
   }
   const text = await res.text();
-  let data = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = null;
-  }
+  const data = parseJson(text);
   if (res.ok) return data;
   const msg = String(data?.msg ?? data?.message ?? data?.error_description ?? data?.error ?? '');
   if (res.status === 429 || /only request this after|rate limit/i.test(msg)) {
