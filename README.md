@@ -195,6 +195,12 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
   corre por dentro do contorno e o halo de prisma gira em volta. Viva também em repouso na mão
   (cada uma num ponto da volta); parada na mesa. Exclusiva, sai só pelo painel dev
   (CONTA → PEDRA DO CRIADOR); fica em `specialSkins` e só aparece no perfil e no álbum para quem tem.
+- Conta na Nuvem (em teste, só com o modo dev): login por e-mail com código (Supabase + SMTP do
+  Brevo, sem biblioteca, só fetch), o save inteiro do aparelho (`buxaria…`, menos opções, som, sala
+  e dev) vai para a nuvem quando muda (a cada 20 s e ao sair) com `rev` contra sobrescrita; aparelho
+  em branco baixa sozinho, os dois mudados viram a pergunta com o resumo de cada lado; SAIR e
+  APAGAR CONTA (exigência da Play). Tabela e regras em `supabase/schema.sql`; `CLOUD_PUBLIC` em
+  `src/cloud/cloudConfig.js` libera o botão para todos.
 - DESAFIOS refeitos: o quadro dos desafios com o prêmio desenhado e o selo de vencido à esquerda,
   a ficha do escolhido (regra, prêmio, como liberar, os botões) à direita. Acabaram os cartões
   cortados entre as páginas.
