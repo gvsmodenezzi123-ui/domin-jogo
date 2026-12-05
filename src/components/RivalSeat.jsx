@@ -122,8 +122,9 @@ function RivalSeat({
               </span>
             </span>
             <div className="nv-sign-text">
+              {/* versão 4.1: o nome inteiro ("BAIANO DA SINUCA"), em até duas linhas, sem cortar */}
               <h2 className="rival-name nv-sign-name font-pixel" aria-label={rival.name}>
-                {shortRivalName(rival.name)}
+                {String(rival.name ?? '').toUpperCase()}
               </h2>
               <div className="nv-sign-stats">
                 <HeartsBar current={hearts} max={maxHearts} size={13} label={`${rival.name}: ${hearts} de ${maxHearts} corações`} />
@@ -188,6 +189,7 @@ function RivalSeat({
           voice={rival.id}
           onMouth={setMouthOpen}
           tail="left"
+          hideAfter={3500}
           onFinish={finishTalk}
           className="speech-rival speech-seat z-40"
         />

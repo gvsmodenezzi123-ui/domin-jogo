@@ -34,7 +34,7 @@ function useTableReward(view, me, reward, winners) {
   return summary;
 }
 
-const KIND_TITLE = { normal: 'BATIDA!', bucha: 'BATIDA DE BUCHA!', duasPontas: 'NAS DUAS PONTAS!', cruzada: 'CRUZADA!' };
+const KIND_TITLE = { normal: 'BATEU!', bucha: 'BUCHA NA MESA!', duasPontas: 'NAS DUAS PONTAS!', cruzada: 'CARRETÃO!' };
 const TRANCA_REASON = {
   fechada: 'Mesa fechada: as sete pedras do número estão na mesa.',
   passes: 'Todo mundo passou seguido.',
@@ -186,7 +186,7 @@ export default function TableResult({ view, me, ready = null, canRematch = true,
       <div className={`${mine ? 'chalkboard' : 'overlay-card'} round-card table-round w-full max-w-[360px] overflow-hidden px-4 py-5 text-center`}>
         <p className={`font-pixel text-[9px] ${mine ? 'chalk-dim' : 'text-bone-400'}`}>{`MESA DE ${view.seats.length} · RODADA ${view.round}`}</p>
         <h2 id="table-round-title" className={`mt-2 font-pixel text-[18px] leading-snug text-shadow-pixel ${mine ? 'chalk-text' : 'text-bone-100'}`}>
-          {r.kind === 'batida' ? KIND_TITLE[r.batida] : 'TRANCA!'}
+          {r.kind === 'batida' ? KIND_TITLE[r.batida] : 'TRANCOU!'}
         </h2>
         <p className={`mt-1 font-term text-xl ${mine ? 'chalk-text' : 'text-bone-100'}`}>{sub}</p>
         {r.kind === 'tranca' && <p className="font-term text-base text-bone-300">{TRANCA_REASON[r.reason]}</p>}

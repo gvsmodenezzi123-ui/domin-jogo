@@ -5,7 +5,12 @@
  */
 import { boardTilesInOrder } from '../engine/dominoLogic.js';
 
-export const FINALE_TITLE = { normal: 'BATEU!', bucha: 'BATIDA DE BUCHA!', duasPontas: 'NAS DUAS PONTAS!', cruzada: 'CRUZADA!', tranca: 'TRANCOU!', nocaute: 'NOCAUTE!', testamento: 'TESTAMENTO!' };
+// versão 4.1: os gritos padronizados: BATEU!, BUCHA NA MESA!, CARRETÃO! (a batida cruzada, que
+// casa as duas pontas de uma vez) e TRANCOU!
+export const FINALE_TITLE = { normal: 'BATEU!', bucha: 'BUCHA NA MESA!', duasPontas: 'NAS DUAS PONTAS!', cruzada: 'CARRETÃO!', tranca: 'TRANCOU!', nocaute: 'NOCAUTE!', testamento: 'TESTAMENTO!' };
+
+/** Versão 4.1: a batida pesada (bucha ou carretão): a pedra cai com tudo e bagunça a mesa. */
+export const isSlamFinale = (result) => Boolean(result?.winner) && (result.kind === 'bucha' || result.kind === 'cruzada');
 
 /** O primeiro nome, em caixa alta (cabe no grito). */
 export function shortName(name) {

@@ -29,7 +29,7 @@ import AccessGate from './opening/AccessGate.jsx';
 import SplashScene from './opening/SplashScene.jsx';
 import DangerFx from './components/DangerFx.jsx';
 import { cancelSweep, dealRivalsFromDorme, sweepToDorme } from './components/tableSweep.js';
-import { FINALE_TITLE, finaleLines, lastPlacedOf, leavingTileOf } from './components/finale.js';
+import { FINALE_TITLE, finaleLines, isSlamFinale, lastPlacedOf, leavingTileOf } from './components/finale.js';
 import { dangerOf } from './engine/danger.js';
 import { parseRoomInput } from './pvp/protocol.js';
 import { parseTableInput } from './table/tableProtocol.js';
@@ -1806,6 +1806,7 @@ export default function App() {
         incoming={incoming}
         finaleId={finaleHold && lastPlaced ? lastPlaced.tileId : null}
         finaleTone={state.roundResult?.winner === 'player' ? 'player' : 'enemy'}
+        finaleSlam={finaleHold && isSlamFinale(state.roundResult)}
         light={state.roundResult ? (state.roundResult.winner === 'player' ? 'vitoria' : state.roundResult.winner ? 'derrota' : null) : playing ? (state.turn === 'player' ? 'vez' : 'rival') : null}
         noMoves={forcedPass && !menuOpen && !devOpen}
         boneyardCount={state.boneyard.length}
@@ -1823,7 +1824,7 @@ export default function App() {
       />
       {/* versão 2.6: a hora da batida: o grito do golpe na mesa enquanto a última pedra brilha */}
       {finaleHold && state.roundResult && (
-        <p key={finaleKey} className={`finale-callout font-pixel is-${state.roundResult.winner === 'player' ? 'player' : state.roundResult.winner ? 'enemy' : 'tie'}`} aria-live="polite">
+        <p key={finaleKey} className={`finale-callout font-pixel is-${state.roundResult.winner === 'player' ? 'player' : state.roundResult.winner ? 'enemy' : 'tie'}${isSlamFinale(state.roundResult) ? ' is-slam' : ''}`} aria-live="polite">
           {state.roundResult.winner ? (FINALE_TITLE[state.roundResult.kind] ?? 'BATEU!') : 'EMPATE!'}
           {state.phase === 'matchWon' || state.phase === 'runWon' || state.phase === 'secretReveal' ? (
             <span className="finale-sub">{rival.name.toUpperCase()} CAIU!</span>

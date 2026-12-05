@@ -16,6 +16,7 @@ import { BoneyardPile, EndsSum } from './BoneyardPile.jsx';
 import PixelCanvas from './PixelCanvas.jsx';
 import { LupaGlyph } from './UiGlyphs.jsx';
 import { sound } from '../engine/audioSynth.js';
+import { haptic } from '../engine/progress.js';
 import { LAND, landSpanFor, landTable } from './seatGeometry.js';
 import {
   APRON_H,
@@ -34,6 +35,58 @@ import {
 const BOARD_PADDING = Math.round(RAIL_WOOD_W * TABLE_PX) + 2;
 /** O tamanho da pintura da mesa anda de 8 em 8 pixels (a barra do Safari não repinta a mesa). */
 const PLANE_STEP = 8;
+/** Versão 4.1: a última pedra da batida pesada cai em 240 ms (a pancada é no fim da queda). */
+const SLAM_FALL_MS = 240;
+/** Quanto cada pedra pula com a pancada (px da tela): o deslocamento e o giro máximos. */
+const SCATTER = Object.freeze({ x: 14, y: 10, r: 16 });
+/** As faíscas da pancada: para onde cada uma voa (px da tela, a partir do meio da pedra). */
+const SPARKS = Object.freeze([
+  [-46, -30],
+  [-58, 4],
+  [-40, 30],
+  [-14, -44],
+  [12, -48],
+  [40, -32],
+  [56, -2],
+  [44, 28],
+  [16, 40],
+  [-18, 42],
+  [-30, -10],
+  [30, 12],
+]);
+/** Um número de 0 a 1 que não muda para a mesma pedra (o pulo é o mesmo a cada desenho). */
+function hash01(id, salt) {
+  let h = 2166136261 ^ salt;
+  const str = String(id);
+  for (let i = 0; i < str.length; i += 1) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0x5bd1e995);
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+}
+/**
+ * O pulo de cada pedra (menos a que bateu): aleatório, mais forte perto da pancada. Valores em px
+ * do mundo da mesa (`k`: px da tela por px do mundo).
+ */
+function scatterOf(tiles, hitId, k, boxOf) {
+  const hit = tiles.find((t) => t.id === hitId);
+  if (!hit) return null;
+  const hb = boxOf(hit);
+  const cx = hb.left + hb.width / 2;
+  const cy = hb.top + hb.height / 2;
+  const pts = tiles.map((t) => {
+    const b = boxOf(t);
+    return [t.id, Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy)];
+  });
+  const far = Math.max(1, ...pts.map(([, d]) => d));
+  const out = new Map();
+  for (const [id, d] of pts) {
+    if (id === hitId) continue;
+    const near = 1 - 0.65 * (d / far);
+    const s = (n) => (hash01(id, n) * 2 - 1) * near;
+    out.set(id, { translate: `${((s(1) * SCATTER.x) / k).toFixed(1)}px ${((s(2) * SCATTER.y) / k).toFixed(1)}px`, rotate: `${(s(3) * SCATTER.r).toFixed(1)}deg` });
+  }
+  return out;
+}
 const planePixels = (px) => Math.max(PLANE_STEP * 4, Math.round(px / TABLE_PX / PLANE_STEP) * PLANE_STEP);
 /** A frente da mesa (a saia de madeira embaixo do aro de perto), em px de CSS. */
 const APRON_PX = APRON_H * TABLE_PX;
@@ -255,6 +308,9 @@ function TableBoard({
   // versão 2.6: a hora da batida: a última pedra brilha na cor de quem venceu
   finaleId = null,
   finaleTone = 'player',
+  // versão 4.1: bateu de bucha ou de carretão: a última pedra sobe e desce com tudo, a mesa treme
+  // e as outras pedras pulam e ficam tortas no pano
+  finaleSlam = false,
   // versão 2.9: a mesa deitada, com o rival sentado do outro lado (RivalSeat)
   landscape = false,
   // versão 2.13: 'lamp' (a lâmpada pendurada) ou 'candles' (as 4 velas do Dono da Noite)
@@ -335,6 +391,18 @@ function TableBoard({
   // a lâmpada ilumina as pedras (mesa e mão) enquanto a mesa estiver na tela
   const feltRef = useRef(null);
   useEffect(() => startTileLighting(feltRef.current), []);
+  // versão 4.1: a pancada da batida de bucha/carretão (o id da pedra, quando ela toca o feltro)
+  const [slamHit, setSlamHit] = useState(null);
+  const slamId = finaleSlam ? finaleId : null;
+  useEffect(() => {
+    if (slamId == null) return undefined;
+    const t = setTimeout(() => {
+      setSlamHit(slamId);
+      sound.playFinalSlam?.();
+      haptic([38, 30, 18]);
+    }, SLAM_FALL_MS);
+    return () => clearTimeout(t);
+  }, [slamId]);
   const setFelt = useCallback(
     (el) => {
       feltRef.current = el;
@@ -415,6 +483,13 @@ function TableBoard({
     const dy = (vh - keep) / 2 - rect.top - land.yNear + (k * H) / 2;
     riseVars = { '--rise-persp': `${LAND.persp}px`, '--rise-tilt': `${LAND.tilt}deg`, '--rise-dx': `${Math.round(dx)}px`, '--rise-dy': `${Math.round(dy)}px`, '--rise-k': k.toFixed(3) };
   }
+  // versão 4.1: depois da pancada, as outras pedras ficam tortas no pano (até a mesa limpar)
+  const scatter = useMemo(
+    () => (slamHit != null && layout.tiles.some((t) => t.id === slamHit) ? scatterOf(layout.tiles, slamHit, camera.scale || 1, (t) => tileBox(t, t.orientation, unit)) : null),
+    [slamHit, layout.tiles, camera.scale, unit],
+  );
+  const slamming = slamId != null && slamHit !== slamId;
+  const shaking = slamId != null && slamHit === slamId;
   const setSection = (el) => {
     setFelt(el);
     sectionRef.current = el;
@@ -454,7 +529,7 @@ function TableBoard({
 
       {/* o plano da mesa, inclinado: feltro, aro de madeira e as pedras, tudo em perspectiva */}
       <div
-        className={`table-plane absolute ${rise ? `is-rise-${rise}` : ''}`}
+        className={`table-plane absolute ${rise ? `is-rise-${rise}` : ''} ${shaking ? 'table-slam-shake' : ''}`}
         onAnimationEnd={(e) => e.target === e.currentTarget && e.animationName === 'rise-plane-down' && setRise(null)}
         style={
           land
@@ -509,8 +584,8 @@ function TableBoard({
                 <span
                   key={`s-${tile.id}`}
                   aria-hidden="true"
-                  className={`board-tile-shadow pointer-events-none absolute ${tile.isDouble ? 'is-double' : ''}`}
-                  style={flying ? { ...box, visibility: 'hidden' } : box}
+                  className={`board-tile-shadow pointer-events-none absolute ${tile.isDouble ? 'is-double' : ''} ${scatter ? 'is-scattered' : ''}`}
+                  style={flying ? { ...box, visibility: 'hidden' } : { ...box, ...scatter?.get(tile.id) }}
                 />
               );
             })}
@@ -522,15 +597,16 @@ function TableBoard({
               const landed = arriving && incoming.stage === 'landed';
               const entry = arriving ? '' : tile.isDouble ? 'animate-tile-slam' : 'animate-tile-drop';
               const fin = finaleId === tile.id;
+              const slam = fin && slamId === tile.id;
               return (
                 <div
                   key={tile.id}
                   data-tile-id={tile.id}
-                  className={`board-tile absolute ${spot || fin ? 'z-20' : tile.isOpenEnd ? 'z-10 scale-110' : 'z-0'}`}
+                  className={`board-tile absolute ${spot || fin ? 'z-20' : tile.isOpenEnd ? 'z-10 scale-110' : 'z-0'} ${scatter ? 'is-scattered' : ''}`}
                   // voando: a pedra real espera escondida; a cópia (tileFlight.js) chega aqui
-                  style={flying ? { ...box, visibility: 'hidden' } : box}
+                  style={flying ? { ...box, visibility: 'hidden' } : { ...box, ...scatter?.get(tile.id) }}
                 >
-                  <div className={`relative ${entry} ${spot ? 'ai-spotlight' : ''}`}>
+                  <div className={`relative ${slam ? 'tile-final-slam' : entry} ${spot ? 'ai-spotlight' : ''}`}>
                     <DominoTile
                       values={tile.values}
                       orientation={tile.lineAxis}
@@ -545,6 +621,15 @@ function TableBoard({
                     {tile.isDouble && (!arriving || landed) && <span aria-hidden="true" className="impact-ring pointer-events-none absolute" />}
                     {spot && <span aria-hidden="true" className="ai-spot-ring pointer-events-none absolute" />}
                     {fin && <span aria-hidden="true" className={`finale-ring is-${finaleTone} pointer-events-none absolute`} />}
+                    {/* a pancada: o clarão e as faíscas de pixel saindo do ponto da batida */}
+                    {slam && !slamming && (
+                      <span aria-hidden="true" className="slam-burst pointer-events-none absolute" style={{ '--k': 1 / (camera.scale || 1) }}>
+                        <span className="slam-flash" />
+                        {SPARKS.map(([x, y], i) => (
+                          <span key={i} className="slam-spark" style={{ '--x': `${x}px`, '--y': `${y}px`, animationDelay: `${(i % 3) * 18}ms` }} />
+                        ))}
+                      </span>
+                    )}
                   </div>
                 </div>
               );

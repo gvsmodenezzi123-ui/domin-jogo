@@ -235,7 +235,7 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
       }
       if (ev.type === 'roundOver') {
         const r = ev.result;
-        const text = r.kind === 'batida' ? (r.batida === 'cruzada' ? 'CRUZADA!' : r.batida === 'bucha' ? 'BATEU DE BUCHA!' : r.batida === 'duasPontas' ? 'NAS DUAS PONTAS!' : 'BATEU!') : 'TRANCOU!';
+        const text = r.kind === 'batida' ? (r.batida === 'cruzada' ? 'CARRETÃO!' : r.batida === 'bucha' ? 'BUCHA NA MESA!' : r.batida === 'duasPontas' ? 'NAS DUAS PONTAS!' : 'BATEU!') : 'TRANCOU!';
         later(() => {
           sound[r.kind === 'tranca' ? 'playLock' : 'playTileSlam'](true);
           setCallout({ key: view.seq, text, by: r.kind === 'batida' ? r.by : null, sub: lineFor(r) });
@@ -460,6 +460,7 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
           incoming={flying}
           finaleId={finaleHold && playEv ? playEv.tileId : null}
           finaleTone={view.result?.kind === 'batida' && view.result.by === me ? 'player' : 'enemy'}
+          finaleSlam={finaleHold && view.result?.kind === 'batida' && (view.result.batida === 'bucha' || view.result.batida === 'cruzada')}
           light={view.result ? (view.result.by === me ? 'vitoria' : view.result.by ? 'derrota' : null) : playing ? (myTurn ? 'vez' : 'rival') : null}
           noMoves={exhausted}
           boneyardCount={view.boneyardCount}

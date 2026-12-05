@@ -4,11 +4,11 @@ import { getRelic } from '../data/relics.js';
 import { DAMAGE, handSum } from '../engine/dominoLogic.js';
 
 const KIND_TITLE = {
-  normal: 'BATIDA!',
-  bucha: 'BATIDA DE BUCHA!',
+  normal: 'BATEU!',
+  bucha: 'BUCHA NA MESA!',
   duasPontas: 'NAS DUAS PONTAS!',
-  cruzada: 'CRUZADA!',
-  tranca: 'TRANCA!',
+  cruzada: 'CARRETÃO!',
+  tranca: 'TRANCOU!',
   nocaute: 'NOCAUTE!',
   testamento: 'TESTAMENTO RASGADO!',
 };

@@ -62,11 +62,11 @@ const FINAL_LINES = {
 };
 
 const KIND_TITLE = {
-  normal: 'BATIDA!',
-  bucha: 'BATIDA DE BUCHA!',
+  normal: 'BATEU!',
+  bucha: 'BUCHA NA MESA!',
   duasPontas: 'NAS DUAS PONTAS!',
-  cruzada: 'CRUZADA!',
-  tranca: 'TRANCA!',
+  cruzada: 'CARRETÃO!',
+  tranca: 'TRANCOU!',
   nocaute: 'NOCAUTE!',
   testamento: 'TESTAMENTO RASGADO!',
 };

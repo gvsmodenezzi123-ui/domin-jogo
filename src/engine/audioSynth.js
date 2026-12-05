@@ -1367,6 +1367,23 @@ export class SoundEngine {
     this.noise({ freq: 950 * j, q: 2.5, peak: 0.13 * weight, dur: 0.04 });
   }
 
+  /**
+   * Versão 4.1: a pancada da batida de bucha ou de carretão: a pedra batida com força no tampo,
+   * um baque grave de madeira (bem mais alto que a pedra comum), o estalo do osso e as outras
+   * pedras chacoalhando no pano logo depois.
+   */
+  playFinalSlam() {
+    if (this.isMuted || !this.ready()) return;
+    this.duck();
+    this.playTileSlam(true);
+    this.tone({ type: 'triangle', freq: 82, freqEnd: 26, peak: 1.1, dur: 0.24, attack: 0.001 });
+    this.tone({ type: 'sine', freq: 52, freqEnd: 30, peak: 0.9, dur: 0.3, attack: 0.002 });
+    this.noise({ freq: 420, filter: 'lowpass', q: 0.8, peak: 0.7, dur: 0.12, attack: 0.001 });
+    this.noise({ freq: 2400, q: 2, peak: 0.32, dur: 0.025, attack: 0.001 });
+    // as pedras pulando no pano
+    [0.07, 0.11, 0.16, 0.22].forEach((delay, i) => this.noise({ freq: 1700 + i * 260, q: 3, peak: 0.12 - i * 0.02, dur: 0.018, delay }));
+  }
+
   /** Pedra assentando na mesa (sua ou do rival). */
   playBoneSlam(isDouble = false, enhancement = null) {
     this.playTileSlam(isDouble, enhancement);

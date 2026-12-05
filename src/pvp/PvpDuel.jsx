@@ -28,7 +28,7 @@ import NetBadge from './NetBadge.jsx';
 import DangerFx from '../components/DangerFx.jsx';
 import { dangerOf } from '../engine/danger.js';
 import PvpRoundResult from './PvpRoundResult.jsx';
-import { FINALE_TITLE, finaleLines, lastPlacedOf, leavingTileOf, shortName } from '../components/finale.js';
+import { FINALE_TITLE, finaleLines, isSlamFinale, lastPlacedOf, leavingTileOf, shortName } from '../components/finale.js';
 import { cancelSweep, dealRivalsFromDorme, sweepToDorme } from '../components/tableSweep.js';
 import { useSecondsLeft } from './useNow.js';
 import { useLandscape } from '../components/useLandscape.js';
@@ -437,6 +437,7 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
           room={sala.room}
           incoming={incoming}
           finaleId={finaleHold && lastPlaced ? lastPlaced.tileId : null}
+          finaleSlam={finaleHold && isSlamFinale(rr)}
           finaleTone={rr?.winner === 'player' ? 'player' : 'enemy'}
           noMoves={forcedMine}
           boneyardCount={view.boneyard.length}
@@ -504,7 +505,7 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
         dealKey={roundKey}
       />
       {finaleHold && rr && (
-        <p key={finaleKey} className={`finale-callout font-pixel is-${rr.winner === 'player' ? 'player' : rr.winner ? 'enemy' : 'tie'}`} aria-live="polite">
+        <p key={finaleKey} className={`finale-callout font-pixel is-${rr.winner === 'player' ? 'player' : rr.winner ? 'enemy' : 'tie'}${isSlamFinale(rr) ? ' is-slam' : ''}`} aria-live="polite">
           {rr.winner ? (FINALE_TITLE[rr.kind] ?? 'BATEU!') : 'EMPATE!'}
           {duel.result.matchOver ? (
             <span className="finale-sub">{rr.winner === 'player' ? `${opp.name.toUpperCase()} CAIU!` : 'VOCÊ CAIU...'}</span>

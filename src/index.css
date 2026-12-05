@@ -35465,3 +35465,378 @@ html[data-topview] .emote-pick {
 .reduce-motion .lamp-rig {
   animation: none;
 }
+
+/* --- versão 4.1: os cenários que passam atrás do menu (TitleLand) ------------------------- */
+.mb-scenes {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #060508;
+  pointer-events: none;
+}
+.mb-scene {
+  position: absolute;
+  inset: 0;
+}
+.mb-scene.is-out {
+  animation: mb-out 1.2s ease forwards;
+}
+@keyframes mb-out {
+  to {
+    opacity: 0;
+  }
+}
+/* a sombra atrás do logo e das tábuas: o menu se lê igual em qualquer fundo */
+.mb-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 5, 2, 0.7) 0%, rgba(8, 5, 2, 0.55) 24%, rgba(8, 5, 2, 0.22) 40%, rgba(8, 5, 2, 0) 54%),
+    linear-gradient(180deg, rgba(8, 5, 2, 0.28) 0%, rgba(8, 5, 2, 0) 26%);
+}
+.mb-switch {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #8a5026 0%, #5e3216 100%);
+  box-shadow:
+    0 0 0 2px #1c0d05,
+    inset 0 2px 0 rgba(255, 210, 150, 0.25),
+    0 4px 0 rgba(0, 0, 0, 0.45);
+  opacity: 0.82;
+  cursor: pointer;
+}
+.mb-switch:hover,
+.mb-switch:focus-visible {
+  opacity: 1;
+}
+.mb-switch:active {
+  translate: 0 2px;
+}
+.mb-switch .nv-ico {
+  width: 22px;
+  height: 22px;
+}
+/* a mesa de cada cenário atrás do menu (MenuTable): o tampo da partida, em perspectiva */
+.mt-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mt-plane {
+  position: absolute;
+  transform-origin: 50% 100%;
+}
+.mt-surface {
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+}
+.mt-chain {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 0;
+  height: 0;
+}
+.mt-chain .mt-tile {
+  position: absolute;
+  top: 0;
+  translate: -50% -50%;
+}
+.title-land.is-novo .mb-stage .tl-rival,
+.title-land.is-novo .mb-stage .tl-rival .seat-bust-px {
+  filter: brightness(1.08) saturate(1.15);
+}
+.mt-hand {
+  position: absolute;
+  display: flex;
+  gap: 2px;
+  translate: -50% -100%;
+}
+
+/* --- versão 4.1: a placa do rival com o nome inteiro (até duas linhas, sem reticências) ---- */
+.app-shell .nv-sign {
+  min-width: 190px;
+  max-width: 240px;
+}
+.app-shell .nv-sign-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.app-shell .nv-sign-name.rival-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: clamp(10px, 1.3vw, 13px);
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+/* --- versão 4.1: o balão do rival menor, creme envelhecido, rente ao rosto, e some sozinho --- */
+.app-shell .speech-balloon.speech-rival.speech-seat {
+  --speech-bg: rgba(244, 237, 211, 0.94);
+  --speech-solid: #f4edd3;
+  --speech-edge: #2b180d;
+  left: calc(50% + var(--bust-w) * 0.3);
+  top: max(6px, calc(var(--mouth-y) - 14px));
+  --tail-y: calc(var(--mouth-y) - max(6px, calc(var(--mouth-y) - 14px)));
+  max-width: min(185px, calc(50% - var(--bust-w) * 0.3 - 150px));
+  padding: 6px 10px;
+  font-size: 15px;
+  line-height: 1.25;
+  color: #2b180d;
+  background: rgba(244, 237, 211, 0.94);
+  border: 1px solid #2b180d;
+  border-radius: 3px;
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.35),
+    0 6px 10px rgba(0, 0, 0, 0.25);
+}
+.app-shell .speech-balloon.speech-rival.speech-seat.speech-leaving {
+  animation: speech-fade 400ms ease forwards;
+}
+@keyframes speech-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* --- versão 4.1: a batida de bucha / carretão ------------------------------------------- */
+/* a mesa treme (translate/rotate: o tampo já tem o transform da perspectiva) */
+@keyframes tableHeavyShake {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  15% {
+    translate: -8px 6px;
+    rotate: -0.8deg;
+  }
+  30% {
+    translate: 8px -5px;
+    rotate: 0.8deg;
+  }
+  45% {
+    translate: -6px 4px;
+    rotate: -0.5deg;
+  }
+  60% {
+    translate: 5px -3px;
+    rotate: 0.4deg;
+  }
+  75% {
+    translate: -3px 2px;
+    rotate: -0.2deg;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+.table-slam-shake {
+  animation: tableHeavyShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+/* a última pedra sobe alto e desce com tudo */
+@keyframes finalBuchaSlam {
+  0% {
+    transform: scale(1.5) translateY(-42px);
+    filter: drop-shadow(0 28px 18px rgba(0, 0, 0, 0.65));
+  }
+  75% {
+    transform: scale(0.92) translateY(3px);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+  }
+  100% {
+    transform: scale(1.04) translateY(0);
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7));
+  }
+}
+.tile-final-slam {
+  z-index: 30;
+  animation: finalBuchaSlam 0.24s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+}
+/* as outras pedras escorregam e ficam tortas */
+.board-tile.is-scattered,
+.board-tile-shadow.is-scattered {
+  transition:
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* o clarão e as faíscas no ponto da batida (tamanhos em px da tela: --k desfaz o zoom da mesa) */
+.slam-burst {
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 40;
+}
+.slam-flash {
+  position: absolute;
+  left: calc(-60px * var(--k));
+  top: calc(-60px * var(--k));
+  width: calc(120px * var(--k));
+  height: calc(120px * var(--k));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 220, 0.95) 0%, rgba(255, 214, 120, 0.6) 30%, rgba(255, 170, 60, 0) 68%);
+  mix-blend-mode: screen;
+  animation: slam-flash 260ms ease-out forwards;
+}
+@keyframes slam-flash {
+  0% {
+    opacity: 1;
+    scale: 0.4;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.4;
+  }
+}
+.slam-spark {
+  position: absolute;
+  left: calc(-2px * var(--k));
+  top: calc(-2px * var(--k));
+  width: calc(4px * var(--k));
+  height: calc(4px * var(--k));
+  background: #fff1b0;
+  box-shadow: 0 0 0 calc(1px * var(--k)) #ff9a2a;
+  image-rendering: pixelated;
+  animation: slam-spark 420ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+@keyframes slam-spark {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--x) * var(--k)) calc(var(--y) * var(--k));
+  }
+}
+.reduce-motion .table-slam-shake,
+.reduce-motion .tile-final-slam,
+.reduce-motion .slam-spark {
+  animation: none;
+}
+.reduce-motion .slam-spark {
+  opacity: 0;
+}
+
+/* --- versão 4.1: o grito da batida no meio da mesa, grande, com contorno preto grosso em pixel e
+   entrada elástica; fica entre a placa do rival e as caixas de baixo (não encosta no HUD) --- */
+.app-shell .finale-callout {
+  top: 46%;
+  font-size: 30px;
+  letter-spacing: 0.02em;
+  text-shadow:
+    3px 0 0 #0b0503,
+    -3px 0 0 #0b0503,
+    0 3px 0 #0b0503,
+    0 -3px 0 #0b0503,
+    3px 3px 0 #0b0503,
+    -3px 3px 0 #0b0503,
+    3px -3px 0 #0b0503,
+    -3px -3px 0 #0b0503,
+    0 6px 0 #0b0503;
+  animation: gritoElastic 1300ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.app-shell .finale-callout .finale-sub {
+  font-size: 11px;
+  text-shadow:
+    2px 0 0 #0b0503,
+    -2px 0 0 #0b0503,
+    0 2px 0 #0b0503,
+    0 -2px 0 #0b0503,
+    0 3px 0 #0b0503;
+}
+@keyframes gritoElastic {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  10% {
+    opacity: 1;
+    transform: scale(1.28);
+  }
+  17% {
+    transform: scale(0.88);
+  }
+  24% {
+    transform: scale(1.08);
+  }
+  31% {
+    transform: scale(0.97);
+  }
+  38%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.reduce-motion .app-shell .finale-callout {
+  animation: none;
+}
+/* na batida pesada, o grito entra junto da pancada (a pedra cai em 240 ms) */
+.app-shell .finale-callout.is-slam {
+  animation-delay: 240ms;
+}
+.app-shell .finale-callout.is-slam::before {
+  background:
+    linear-gradient(90deg, transparent, var(--fio) 26%, var(--fio) 74%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--fio) 26%, var(--fio) 74%, transparent) bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgba(10, 6, 4, 0.5) 22%, rgba(10, 6, 4, 0.5) 78%, transparent);
+}
+
+/* --- versão 4.1: o aviso da vez numa faixa discreta presa no aro de perto da mesa (não flutua
+   no meio do feltro em cima das pedras) ------------------------------------------------- */
+.player-zone.is-landscape .player-hint {
+  width: max-content;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0 auto 2px;
+  padding: 1px 12px 2px;
+  font-size: 14px;
+  line-height: 1.1;
+  color: #f3dfae;
+  text-shadow: 0 1px 0 #1a0a02;
+  background: linear-gradient(180deg, rgba(42, 22, 10, 0.86), rgba(24, 12, 5, 0.86));
+  border-top: 1px solid rgba(217, 181, 106, 0.5);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.player-zone.is-landscape .player-hint:empty {
+  display: none;
+}
+html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
+  color: #f3dfae;
+  text-shadow: 0 1px 0 #1a0a02;
+}
+/* presa na borda de cima da moldura (a beirada de lá, logo abaixo das pedras de pé do rival) */
+.player-zone.is-landscape .hand-band .player-hint {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 61.2dvh);
+  translate: -50% 0;
+  margin: 0;
+  z-index: 3;
+  pointer-events: none;
+}
