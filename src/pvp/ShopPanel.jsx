@@ -147,7 +147,7 @@ export default function ShopPanel({ onClose, onTap }) {
     updateOnlineProfile(res.profile);
     sound.playPurchase?.();
     haptic([10, 30, 10]);
-    setSpin({ chest, prize: res.prize, duplicate: res.duplicate, refund: res.refund, key: Date.now() });
+    setSpin((prev) => ({ chest, prize: res.prize, duplicate: res.duplicate, refund: res.refund, key: (prev?.key ?? 0) + 1 }));
   };
 
   return (

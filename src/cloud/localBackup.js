@@ -84,7 +84,7 @@ export async function startLocalBackup({ reload = () => globalThis.location?.rel
   if (!db) return false;
   const saved = await read(db);
   const local = takeSnapshot();
-  let restored = false;
+  let restored;
   try {
     restored = globalThis.sessionStorage?.getItem(RESTORED) === '1';
   } catch {
