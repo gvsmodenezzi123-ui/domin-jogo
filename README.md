@@ -245,7 +245,9 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
   e o reboco das fachadas (manchas, umidade, escorrido e trincas; as casas da feira com cimalha,
   janelas fundas, folhas abertas e sacadinha; cena/facade.mjs). As salas de fora mexem de verdade: renderizadas sem o
   que se mexe (cena/runroom.mjs, HOLE=1) e com as peças soltas por cima (art/roomSway.js): as copas,
-  as palmas e as plantas no vento, as bandeirinhas, a roupa no varal, as lonas, as redes e o fogo. A luz da sala acompanha a partida: apaga um
+  as palmas e as plantas no vento, as bandeirinhas, a roupa no varal, as lonas, as redes e o fogo. As salas de dentro e as telas
+  também: a lâmpada da mesa balança no fio, os lampiões, a lousa do fiado, a flâmula, os cartazes e o
+  toldo balançam, e o neon, a TV e as lâmpadas piscam (StageSway.jsx). A luz da sala acompanha a partida: apaga um
   pouco na vez do rival, clareia na sua, fica dourada quando você ganha a rodada e esfria quando perde.
 - As LENDÁRIAS: cinco pedras (Fênix, Via Láctea, Tempestade, Baile e Abismo) no nível da do criador,
   vivas também na mão, com o efeito de dentro e o halo próprio de cada uma (art/tileFx.js), e as cinco
