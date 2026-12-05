@@ -179,7 +179,8 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
   botão de paisagem no canto troca na hora. Cada cenário vem com a mesa da partida de lá (o feltro
   das salas de dentro e as mesas de plástico, tábua, concreto, caixote, crochê, compensado, fórmica
   e chita), e uma sombra atrás do logo e das tábuas deixa o menu legível em qualquer fundo
-  (TitleLand: MENU_SCENES, MenuTable).
+  (TitleLand: MENU_SCENES, MenuTable). As pedras dessa mesa são vivas como na partida (a skin
+  animada anima e as duas pontas brilham).
 - A placa do rival mostra o nome inteiro ("BAIANO DA SINUCA"), em até duas linhas, sem reticências.
 - O balão de fala do rival ficou menor (até 185 px), creme envelhecido com borda fina, rente ao
   rosto, e some suave 3,5 s depois de aparecer (RivalSpeech `hideAfter`).
