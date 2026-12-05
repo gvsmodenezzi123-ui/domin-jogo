@@ -18,19 +18,44 @@ export const OPT = {
   cabelo: [['none', 'Raspado'], ['bald', 'Careca'], ['thin', 'Ralo'], ['crew', 'Escovinha'], ['short', 'Curto'], ['slick', 'Gomalina'], ['side', 'Repartido'], ['bun', 'Coque'], ['volume', 'Armado'], ['curly', 'Cacheado'], ['long', 'Comprido'], ['bob', 'Chanel']],
   bigode: [['none', 'Nenhum'], ['thin', 'Fino'], ['big', 'Grosso'], ['handlebar', 'Guidão'], ['gold', 'De ouro']],
   barba: [['none', 'Nenhuma'], ['full', 'Cheia'], ['long', 'Comprida']],
-  chapeu: [['none', 'Nenhum'], ['fedora', 'Feltro'], ['panama', 'Panamá'], ['straw', 'Palha'], ['wide', 'Aba larga'], ['cap', 'Boné'], ['flatcap', 'Boina'], ['beanie', 'Gorro'], ['police', 'Quepe'], ['safari', 'Safári'], ['helmet', 'Capacete'], ['turban', 'Turbante'], ['hood', 'Capuz'], ['headband', 'Faixa'], ['goggles', 'Aviador'], ['crown', 'Coroa']],
-  roupa: [['shirt', 'Camisa aberta'], ['shirtClosed', 'Camisa fechada'], ['jersey', 'Camisa de time'], ['tank', 'Regata'], ['uniform', 'Uniforme'], ['cardigan', 'Cardigã'], ['jacket', 'Jaqueta'], ['suit', 'Terno'], ['coat', 'Sobretudo'], ['apron', 'Avental'], ['robe', 'Túnica']],
+  chapeu: [['none', 'Nenhum'], ['fedora', 'Feltro'], ['panama', 'Panamá'], ['straw', 'Palha'], ['wide', 'Aba larga'], ['cap', 'Boné'], ['flatcap', 'Boina'], ['beanie', 'Gorro'], ['police', 'Quepe'], ['safari', 'Safári'], ['helmet', 'Capacete'], ['turban', 'Turbante'], ['hood', 'Capuz'], ['headband', 'Faixa'], ['goggles', 'Aviador'], ['crown', 'Coroa'], ['cowboy', 'Vaqueiro'], ['bucket', 'Pescador'], ['rainhat', 'De chuva'], ['tophat', 'Cartola'], ['pirate', 'Pirata']],
+  roupa: [['shirt', 'Camisa aberta'], ['shirtClosed', 'Camisa fechada'], ['jersey', 'Camisa de time'], ['tank', 'Regata'], ['uniform', 'Uniforme'], ['cardigan', 'Cardigã'], ['jacket', 'Jaqueta'], ['suit', 'Terno'], ['coat', 'Sobretudo'], ['apron', 'Avental'], ['robe', 'Túnica'], ['leather', 'Jaqueta de couro'], ['hawaii', 'Camisa florida'], ['track', 'Agasalho'], ['cosmic', 'Camisa estrelada'], ['raincoat', 'Capa de chuva'], ['sequin', 'Blazer de lantejoula'], ['scales', 'Jaqueta de escamas']],
   gravata: [['none', 'Sem'], ['tie', 'Gravata'], ['bow', 'Borboleta']],
   estampa: [['none', 'Lisa'], ['stripes', 'Listras'], ['plaid', 'Xadrez'], ['patch', 'Remendo']],
-  pescoco: [['none', 'Nada'], ['chain', 'Corrente'], ['medal', 'Medalha'], ['pearls', 'Pérolas'], ['scarf', 'Cachecol'], ['boa', 'Boá'], ['jabot', 'Jabô']],
-  oculos: [['none', 'Sem'], ['round', 'Redondos'], ['square', 'Quadrados'], ['gold', 'Dourados'], ['monocle', 'Monóculo']],
-  brincos: [['none', 'Sem'], ['pearl', 'Pérola'], ['hoop', 'Argola']],
-  fumo: [['none', 'Nada'], ['cigarette', 'Cigarro'], ['cigar', 'Charuto']],
+  pescoco: [['none', 'Nada'], ['chain', 'Corrente'], ['medal', 'Medalha'], ['pearls', 'Pérolas'], ['scarf', 'Cachecol'], ['boa', 'Boá'], ['jabot', 'Jabô'], ['cordao', 'Cordão de ouro'], ['moon', 'Colar de lua'], ['tooth', 'Dente de tubarão']],
+  oculos: [['none', 'Sem'], ['round', 'Redondos'], ['square', 'Quadrados'], ['gold', 'Dourados'], ['monocle', 'Monóculo'], ['shades', 'Escuros'], ['star', 'De estrela'], ['mask', 'Máscara de baile']],
+  brincos: [['none', 'Sem'], ['pearl', 'Pérola'], ['hoop', 'Argola'], ['bolt', 'Raio']],
+  fumo: [['none', 'Nada'], ['cigarette', 'Cigarro'], ['cigar', 'Charuto'], ['toothpick', 'Palito']],
   parede: [['plain', 'Lisa'], ['tiles', 'Azulejo'], ['wood', 'Madeira'], ['brick', 'Tijolo'], ['stripes', 'Listrada'], ['curtain', 'Cortina'], ['stars', 'Estrelas'], ['frame', 'Quadro'], ['neon', 'Neon']],
   barriga: [['0', 'Nenhuma'], ['1.2', 'Pouca'], ['2.4', 'Média'], ['3.5', 'Grande']],
   mangas: [['compridas', 'Compridas'], ['arregacadas', 'Arregaçadas']],
   calcado: [['sapato', 'Sapato'], ['bota', 'Bota']],
 };
+/**
+ * Versão 4.1: as peças que se compram na LOJA (ou saem do baú): só aparecem liberadas no provador
+ * para quem tem (engine/playerProgression.js, WEARABLES). O sorteio e o elenco nunca usam.
+ */
+export const PAID = Object.freeze({
+  roupa: Object.freeze(['leather', 'hawaii', 'track', 'cosmic', 'raincoat', 'sequin', 'scales']),
+  chapeu: Object.freeze(['cowboy', 'bucket', 'rainhat', 'tophat', 'pirate']),
+  oculos: Object.freeze(['shades', 'star', 'mask']),
+  pescoco: Object.freeze(['cordao', 'moon', 'tooth']),
+  brincos: Object.freeze(['bolt']),
+  fumo: Object.freeze(['toothpick']),
+});
+/** O id da peça paga na conta (`veste:<campo>:<opção>`), ou null se a opção é de graça. */
+export const paidIdOf = (field, value) => (PAID[field]?.includes(value) ? `veste:${field}:${value}` : null);
+/** O que fica no lugar de uma peça paga que a conta não tem. */
+const FREE_OF = { roupa: 'shirt', chapeu: 'none', oculos: 'none', pescoco: 'none', brincos: 'none', fumo: 'none' };
+/** O estado sem as peças pagas que `owned` (os ids da conta) não tem. */
+export function withoutLocked(st, owned = []) {
+  let out = st;
+  for (const field of Object.keys(PAID)) {
+    const id = paidIdOf(field, st[field]);
+    if (id && !owned.includes(id)) out = { ...out, [field]: FREE_OF[field] };
+  }
+  return out;
+}
 export const LABEL = Object.fromEntries(Object.entries(OPT).map(([k, list]) => [k, Object.fromEntries(list)]));
 
 // ------------------------------------------------------------------ as cores de cada coisa
@@ -98,8 +123,21 @@ export function specOf(st) {
   if (st.oculos !== 'none') s.glasses = { type: st.oculos, color: st.oculosCor };
   if (st.brincos !== 'none') s.earrings = st.brincos;
   if (st.fumo !== 'none') s.smokes = st.fumo;
-  const o = { type: st.roupa === 'shirtClosed' ? 'shirt' : st.roupa, color: st.roupaCor, collar: st.roupaGola, accent: st.roupaDetalhe, shirt: st.roupaCamisa };
+  // versão 4.1: as roupas da loja são feitas em cima das de sempre (a jaqueta, a camisa aberta)
+  const base = { shirtClosed: 'shirt', leather: 'jacket', track: 'jacket', hawaii: 'shirt', cosmic: 'shirt', raincoat: 'coat', sequin: 'suit', scales: 'jacket' }[st.roupa] ?? st.roupa;
+  const o = { type: base, color: st.roupaCor, collar: st.roupaGola, accent: st.roupaDetalhe, shirt: st.roupaCamisa };
   if (st.roupa === 'shirtClosed') o.buttons = true;
+  if (st.roupa === 'leather') {
+    o.leather = true;
+    // (a gola alta é do próprio couro)
+    o.accent = st.roupaCor;
+  }
+  if (st.roupa === 'track') o.track = st.roupaDetalhe;
+  if (st.roupa === 'hawaii') o.flowers = st.roupaDetalhe;
+  if (st.roupa === 'cosmic') o.stars = st.roupaDetalhe;
+  if (st.roupa === 'raincoat') o.rain = true;
+  if (st.roupa === 'sequin') o.sequins = st.roupaDetalhe;
+  if (st.roupa === 'scales') o.scales = st.roupaDetalhe;
   if (s.fem) o.skirt = st.calca;
   else o.pants = st.calca;
   if (st.gravata === 'tie') o.tie = st.gravataCor;
@@ -110,6 +148,9 @@ export function specOf(st) {
   if (st.distintivo) o.badge = true;
   if (st.roupa === 'jersey') o.number = String(st.numero || '0');
   if (st.pescoco === 'chain' || st.pescoco === 'medal') o.chain = true;
+  if (st.pescoco === 'cordao') o.cordao = true;
+  if (st.pescoco === 'moon') o.moon = true;
+  if (st.pescoco === 'tooth') o.tooth = true;
   if (st.pescoco === 'medal') o.medal = true;
   if (st.pescoco === 'pearls') o.pearls = true;
   if (st.pescoco === 'scarf') o.scarf = st.enfeiteCor;
@@ -294,7 +335,8 @@ export const isCharKey = (key) => typeof key === 'string' && /^cz[0-9a-z]{1,8}$/
 /** Um personagem ao acaso (que faça sentido: mulher sem bigode, coroa com mais chance de ruga...). */
 export function randomChar(rand = Math.random) {
   const pick = (a) => a[Math.floor(rand() * a.length)];
-  const ids = (k) => OPT[k].map(([v]) => v);
+  // (versão 4.1: o sorteio nunca dá uma peça da loja)
+  const ids = (k) => OPT[k].map(([v]) => v).filter((v) => !PAID[k]?.includes(v));
   const fem = rand() < 0.45;
   const P = PALETTES;
   const hairC = rand() < 0.85 ? pick(P.cabelo.slice(0, 10)) : pick(P.cabelo);

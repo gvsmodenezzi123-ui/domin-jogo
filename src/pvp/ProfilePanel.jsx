@@ -2,7 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../engine/meta.js';
 import DominoTile from '../components/DominoTile.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
-import { CHALLENGE_SKINS, CREATOR_SKINS, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
+import { CHALLENGE_SKINS, CREATOR_SKINS, LEGEND_SKINS, TILE_SKINS, getXpForNextLevel, MAX_LEVEL } from '../engine/onlineProgression.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
 import { myFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
 import { openCreator } from '../character/creatorStore.js';
@@ -86,13 +86,15 @@ export default function ProfilePanel({ onClose, onTap }) {
     ...TILE_SKINS.filter((t) => p.ownedItems.includes(`pedra:${t.id}`)),
     // versão 4.1: a do criador só aparece para quem tem
     ...CREATOR_SKINS.filter((t) => (p.specialSkins ?? []).includes(t.id)),
+    // versão 4.1: as lendárias que saíram do baú
+    ...LEGEND_SKINS.filter((t) => p.ownedItems.includes(`pedra:${t.id}`)),
   ];
   const tilePages = Math.max(1, Math.ceil(tileList.length / 6));
   const tileP = Math.min(tileAt, tilePages - 1);
   const tilePage = tileList.slice(tileP * 6, tileP * 6 + 6);
   // versão 4.0: nível, loja e desafio juntos; da loja só as compradas (sem spoiler da vitrine)
   const [frameAt, setFrameAt] = useState(0);
-  const frameList = ALL_FRAME_LIST.filter((f) => (f.source !== 'loja' && !f.hidden) || ownsFrame(p, f));
+  const frameList = ALL_FRAME_LIST.filter((f) => (f.source !== 'loja' && f.source !== 'bau' && !f.hidden) || ownsFrame(p, f));
   const framePages = Math.max(1, Math.ceil(frameList.length / FRAMES_PER_PAGE));
   const frameP = Math.min(frameAt, framePages - 1);
   const framePage = frameList.slice(frameP * FRAMES_PER_PAGE, frameP * FRAMES_PER_PAGE + FRAMES_PER_PAGE);

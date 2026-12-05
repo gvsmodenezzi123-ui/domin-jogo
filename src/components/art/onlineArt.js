@@ -1,4 +1,4 @@
-import { BADGE_PX, CHIP_PX, COIN_PX, CREATOR_PX, FRAME_PX } from './onlinePx.js';
+import { BADGE_PX, CHIP_PX, COIN_PX, CREATOR_PX, FRAME_PX, LEGEND_PX } from './onlinePx.js';
 
 /**
  * Versão 2.51: as peças do perfil online (tools/online/onlinekit.py) viram variáveis de CSS na
@@ -12,6 +12,8 @@ export function installOnlineArt() {
   for (const [id, url] of Object.entries(CHIP_PX)) root.setProperty(`--chip-${id}`, `url(${url})`);
   // versão 4.1: as peças do efeito da Moldura do Criador
   for (const [id, url] of Object.entries(CREATOR_PX)) root.setProperty(`--of-301-${id}`, `url(${url})`);
+  // versão 4.1: as peças vivas das molduras lendárias
+  for (const [id, url] of Object.entries(LEGEND_PX)) root.setProperty(`--of-lg-${id}`, `url(${url})`);
   root.setProperty('--ol-coin', `url(${COIN_PX})`);
   root.setProperty('--ol-badge', `url(${BADGE_PX})`);
 }

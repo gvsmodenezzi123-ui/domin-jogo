@@ -17,11 +17,12 @@ import { useLandscape } from './useLandscape.js';
 import { BOOK_PAD, paintAlbumSpread } from './art/landBook.js';
 import { sound } from '../engine/audioSynth.js';
 import { rivalBlurb } from '../engine/rivalInfo.js';
-import { CHALLENGE_SKINS, CREATOR_SKINS, TILE_SKINS } from '../engine/playerProgression.js';
+import { CHALLENGE_SKINS, CREATOR_SKINS, LEGEND_SKINS, TILE_SKINS, frameRarity, skinRarity } from '../engine/playerProgression.js';
+import RarityTag from './RarityTag.jsx';
 import { challengeOf } from '../data/meta.js';
 import { isBlackTilesUnlocked, isSilverTilesUnlocked, subscribeMeta } from '../engine/meta.js';
 import { OnlineAvatar } from '../pvp/OnlineAvatar.jsx';
-import { ALL_FRAME_LIST, frameCaption, frameHow, ownsFrame } from '../pvp/frameCatalog.js';
+import { ALL_FRAME_LIST, LEGEND_CHEST, frameCaption, frameHow, ownsFrame } from '../pvp/frameCatalog.js';
 import { useOnlineProfile } from '../pvp/onlineProfile.js';
 
 /** Versão 4.0: as pedras de aparência (as de base, as dos desafios e as da loja) no álbum. */
@@ -32,6 +33,8 @@ const SKIN_LIST = Object.freeze([
   ...CHALLENGE_SKINS.map((t) => ({ ...t, source: 'desafio' })),
   ...TILE_SKINS.map((t) => ({ ...t, source: 'loja' })),
   ...CREATOR_SKINS.map((t) => ({ ...t, source: 'criador', hidden: true })),
+  // versão 4.1: as lendárias (saem dos baús da loja)
+  ...LEGEND_SKINS.map((t) => ({ ...t, source: 'bau' })),
 ]);
 const SKIN_BY_ID = Object.fromEntries(SKIN_LIST.map((t) => [t.id, t]));
 const FRAME_BY_ID = Object.fromEntries(ALL_FRAME_LIST.map((f) => [f.level, f]));
@@ -41,6 +44,7 @@ function skinHow(t, owned) {
   if (t.source === 'black') return owned ? 'Liberadas ao zerar a campanha.' : 'Zere a campanha.';
   if (t.source === 'silver') return owned ? 'Liberadas ao zerar a campanha no difícil.' : 'Zere a campanha no difícil.';
   if (t.source === 'criador') return 'Feita pelo criador do jogo. Só existe uma.';
+  if (t.source === 'bau') return owned ? `Saiu no ${LEGEND_CHEST[t.id] ?? 'baú'}.` : LEGEND_CHEST[t.id] ? `Sai no ${LEGEND_CHEST[t.id]}, na loja.` : 'Lendária: vem num próximo baú da loja.';
   if (t.source === 'loja') return owned ? `Comprada na loja do online por ${t.price} moedas.` : 'À venda na loja do online.';
   const name = challengeOf(t.challenge)?.name ?? 'um desafio';
   return owned ? `Prêmio do desafio ${name}.` : `Vença o desafio ${name}.`;
@@ -97,6 +101,7 @@ function entryOf(kind, id, { known, unlocked, achievement, progress }, sizes = S
       rarity: null,
       text: frameHow(f, known),
       source: frameCaption(f),
+      cosmetic: frameRarity(f.level),
       goal: known ? null : frameHow(f, false),
       locked: !known,
       known,
@@ -115,6 +120,7 @@ function entryOf(kind, id, { known, unlocked, achievement, progress }, sizes = S
       name: known ? t.name : '???',
       rarity: null,
       text: known ? `${t.note}. ${skinHow(t, true)}`.replace('..', '.') : skinHow(t, false),
+      cosmetic: skinRarity(t.id),
       goal: known ? null : skinHow(t, false),
       locked: !known,
       known,
@@ -195,6 +201,7 @@ function DetailSheet({ entry, onClose }) {
       <div className="min-w-0 flex-1">
         <p className="album-sheet-name font-pixel">{entry.name.toUpperCase()}</p>
         {entry.rarity && <Rarity id={entry.rarity} />}
+        {entry.cosmetic && <RarityTag rarity={entry.cosmetic} />}
         {entry.locked ? (
           <div className="book-unlock-goal mt-1">
             <p className="font-pixel text-[7px] leading-snug text-amber-300">[?] COMO DESBLOQUEAR:</p>
@@ -244,6 +251,7 @@ function useAlbum(collection, sizes, perPage = PER_PAGE) {
     if (t.source === 'silver') return silver;
     if (t.source === 'desafio') return (profile.challengeSkins ?? []).includes(id);
     if (t.source === 'criador') return (profile.specialSkins ?? []).includes(id);
+    if (t.source === 'bau') return (profile.ownedItems ?? []).includes(`pedra:${id}`);
     return (profile.ownedItems ?? []).includes(`pedra:${id}`);
   };
   const unlockedRelic = (id) => {
@@ -408,6 +416,8 @@ function Ficha({ entry, kind, label }) {
         <div className="lb-ficha-id">
           <h3 className="lb-name">{entry.name.toUpperCase()}</h3>
           {entry.rarity && <Rarity id={entry.rarity} />}
+          {entry.cosmetic && <RarityTag rarity={entry.cosmetic} />}
+        {entry.cosmetic && <RarityTag rarity={entry.cosmetic} />}
           {kind === 'rivals' && entry.known && <p className="lb-sub">{entry.text}</p>}
           {entry.badge && <p className="lb-badge">✓ CONQUISTA · {entry.badge.toUpperCase()}</p>}
         </div>

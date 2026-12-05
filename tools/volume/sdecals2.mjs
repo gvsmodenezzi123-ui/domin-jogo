@@ -1,6 +1,7 @@
 // Os detalhes à mão do perfil sentado, para qualquer personagem (o olho de lado, os fios, a orelha,
 // as rugas, a boca, as costuras, a cinta, a calça, o sapato e o veio da cadeira).
 import { M, hex } from './kit.mjs';
+import { clothDecals } from './cloth41.mjs';
 import { SH as H, SW as W } from './seat.mjs';
 
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -195,6 +196,8 @@ export function sideDecals(img, Px, P, R, mood = 'idle', part = 'all', seed0 = 1
     }
     if (o.stripes && o.type !== 'uniform') for (let y = 100; y < 250; y += 1) for (let x = 20; x < 140; x += 1) if (at(x, y) === M.TOP && x % 4 === 1) put(x, y, hex(o.stripes), 0.6);
     if (o.type === 'cardigan') for (let y = 104; y < 240; y += 2) for (let x = 20; x < 140; x += 3) if (at(x, y) === M.TOP) put(x, y, T[2], 0.45);
+    // versão 4.1: as roupas da loja (flores, listras, couro)
+    clothDecals({ at, put, W, H, R }, P, true);
     // a cava do ombro
     if (o.type !== 'tank') {
       const dx = P.broad ? -2.6 : P.fem ? 3 : 0;

@@ -194,6 +194,20 @@ export function makeSeat(P) {
       const cy = 112 + 16 * (1 - (ax / 15.5) ** 2);
       add(smax(smax(Math.abs(tor - 2.6) - 0.9, Math.abs(y - cy) - 1.1, 0.4), ax - 15.5, 0.4), M.GOLD, 0.3);
     }
+    if (o.moon || o.tooth) {
+      // versão 4.1: o colar de lua (a corrente fina de prata e a lua crescente) e o de dente de
+      // tubarão (o cordão de couro e o dente branco)
+      const ax2 = Math.abs(x - 88);
+      const cy2 = 112 + 18 * (1 - (ax2 / 15) ** 2);
+      add(smax(smax(Math.abs(tor - 2.6) - 0.8, Math.abs(y - cy2) - (o.tooth ? 1.1 : 0.8), 0.4), ax2 - 15, 0.4), o.tooth ? M.P4 : M.SILVER, 0.3);
+      if (o.moon) add(smax(sdSphere(x, y, z, 88, 135, 13.8, 6), -sdSphere(x, y, z, 91.4, 133.2, 15.2, 5.2), 0.3), M.GOLD);
+      else add(sdRoundCone(x, y, z, 88, 131, 14, 88, 141, 14.6, 3.4, 0.6), M.SILVER);
+    }
+    if (o.cordao) {
+      const ax = Math.abs(x - 88);
+      const cy = 112 + 22 * (1 - (ax / 17) ** 2);
+      add(smax(smax(Math.abs(tor - 2.8) - 1.5, Math.abs(y - cy) - 1.7, 0.5), ax - 17, 0.5), M.GOLD, 0.3);
+    }
     if (o.boa) for (let i = 0; i <= 8; i += 1) add(sdSphere(x, y, z, 70 + i * 4, 110 + Math.abs(i - 4) * 1.6, 2 - Math.abs(i - 4) * 2.4, 6) + Math.sin(x * 1.3 + y * 1.7) * 0.7, M.BOA, 2.5);
     if (o.pearls) for (let i = 0; i <= 10; i += 1) {
       const a = -1 + (i / 10) * 2;

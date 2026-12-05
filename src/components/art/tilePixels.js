@@ -75,6 +75,17 @@ export const PX_MATERIALS = Object.freeze({
   // contorno claro, a face de anil, as pintas brancas e até o pino); a luz que passa (art/tileFx.js)
   // vira a pedra de volta e revela o positivo
   criador: { line: '#e5eef7', face: ['#07133b', '#0f2057', '#152b65', '#1d3675', '#264283'], hi: '#000723', lo: '#36569b', side: ['#3b5ea1', '#7395cd'], pip: '#ecf3fa', pipLip: '#4768a5', divider: '#e3ecf6', rivet: ['#2757c5', '#000f57', '#75a1eb'] },
+  // versão 4.1: as cinco LENDÁRIAS (os baús da loja): a face de cada uma e o efeito vivo em tileFx.js
+  // a Fênix: o vermelho de brasa viva descendo para o vinho, as pintas de ouro derretido
+  fenix: { line: '#1a0200', face: ['#ff7a2a', '#e8401c', '#c62216', '#9a0f12', '#6a060e'], hi: '#ffc86a', lo: '#3a0206', side: ['#8a0a0e', '#2a0004'], pip: '#fff0a0', pipLip: '#ffb02a', divider: '#ffd04a', rivet: ['#ffd04a', '#fffbe0', '#a85a08'] },
+  // a Via Láctea: o fundo do céu, do anil ao roxo, pintas de estrela
+  galaxia: { line: '#b8c8ff', face: ['#2a1a6a', '#1e1452', '#170f42', '#120b34', '#0c0726'], hi: '#5a4ab0', lo: '#05031a', side: ['#2a1e6a', '#0a0620'], pip: '#f4f8ff', pipLip: '#9ab0ff', divider: '#8a9aff', rivet: ['#c8d4ff', '#ffffff', '#5a6ab0'] },
+  // a Tempestade: o chumbo de nuvem carregada, pintas de relâmpago
+  raio: { line: '#06101a', face: ['#6a7a92', '#4e5c74', '#3e4a60', '#2e384c', '#20283a'], hi: '#9aaac4', lo: '#0e1420', side: ['#2a3446', '#0a0e16'], pip: '#e8f6ff', pipLip: '#5ad8ff', divider: '#5ad8ff', rivet: ['#5ad8ff', '#ffffff', '#1a5a8a'] },
+  // o Carnaval: o cetim branco de baile, pintas de lantejoula
+  carnaval: { line: '#3a0a4a', face: ['#fff4fc', '#ffe2f4', '#f8d0ee', '#eec0e6', '#e0aee0'], hi: '#ffffff', lo: '#b07ac0', side: ['#d090d8', '#6a2a7a'], pip: '#6a1aa8', pipLip: '#ff5ac8', divider: '#c03ad0', rivet: ['#ffd04a', '#fffbe0', '#a85a08'] },
+  // o Abismo: o breu do fundo do mar, pintas de veneno aceso
+  abismo: { line: '#000000', face: ['#16302a', '#0e221e', '#0a1a17', '#061210', '#030a09'], hi: '#2a5048', lo: '#000302', side: ['#0a1c18', '#000302'], pip: '#7aff9a', pipLip: '#1ac860', divider: '#2aff7a', rivet: ['#2aff7a', '#d8ffe0', '#0a6a2a'] },
   rio: { line: '#06302a', face: ['#7ad8c8', '#5ac0b0', '#40a898', '#30907e', '#227868'], hi: '#b8f4ea', lo: '#0e4a40', side: ['#2a8070', '#0a3a32'], pip: '#f4fffa', pipLip: '#a8e8dc', divider: '#e8fff8' },
   marmore: { line: '#2a2c30', face: ['#ffffff', '#f2f2f0', '#e2e4e6', '#d4d6da', '#c4c6cc'], hi: '#ffffff', lo: '#8a8e96', side: ['#b8bcc2', '#5a5e66'], pip: '#3a3e48', pipLip: '#9aa0aa', divider: '#7a7e88' },
   terracota: { line: '#2a0e04', face: ['#f0a070', '#d8784a', '#c8663a', '#b0542e', '#924222'], hi: '#ffc8a0', lo: '#5a2008', side: ['#a04a24', '#40160a'], pip: '#fbecd2', pipLip: '#c89a70', divider: '#5a2008' },

@@ -348,7 +348,7 @@ export function spotsOf(spec) {
     ],
     sideEye: [+((EYE_Z + 6 + 81) / 2).toFixed(1), +((EYE_Y + 1) / 2).toFixed(1)],
   };
-  if (P.smokes && P.cigFront && P.cigSide) {
+  if (P.smokes && P.smokes !== 'toothpick' && P.cigFront && P.cigSide) {
     const e = P.cigFront.e;
     const s = P.cigSide.e;
     spots.ember = { x: +(e[0] / 2 - 12).toFixed(1), y: +(e[1] / 2).toFixed(1), grid: 64 };

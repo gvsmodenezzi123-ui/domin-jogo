@@ -102,7 +102,8 @@ describe('Versão 2.52: a vendinha do online', () => {
     const { SHOP_ITEMS } = await import('../onlineProgression.js');
     expect(SHOP_ITEMS.filter((i) => i.kind === 'pedra')).toHaveLength(10);
     expect(SHOP_ITEMS.filter((i) => i.kind === 'moldura')).toHaveLength(10);
-    for (const i of SHOP_ITEMS) {
+    // (versão 4.1: as roupas e acessórios do personagem vão de 300 a 1300)
+    for (const i of SHOP_ITEMS.filter((it) => it.kind !== 'veste')) {
       expect(i.price).toBeGreaterThanOrEqual(500);
       expect(i.price).toBeLessThanOrEqual(1000);
     }

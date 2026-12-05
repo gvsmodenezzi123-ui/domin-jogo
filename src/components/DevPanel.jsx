@@ -1,4 +1,4 @@
-import { CREATOR_FRAME_IDS, CREATOR_SKIN_IDS, MAX_LEVEL } from '../engine/playerProgression.js';
+import { CREATOR_FRAME_IDS, CREATOR_SKIN_IDS, LEGEND_FRAME_IDS, LEGEND_SKIN_IDS, MAX_LEVEL, WEARABLE_IDS } from '../engine/playerProgression.js';
 import { updateOnlineProfile, useOnlineProfile } from '../pvp/onlineProfile.js';
 import { useState } from 'react';
 import { ENHANCEMENTS, ENHANCEMENT_IDS } from '../data/enhancedTiles.js';
@@ -70,6 +70,11 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
         ? { specialSkins: [], equippedTileSkin: account.equippedTileSkin === CREATOR_SKIN_IDS[0] ? null : account.equippedTileSkin }
         : { specialSkins: [...CREATOR_SKIN_IDS], equippedTileSkin: CREATOR_SKIN_IDS[0] },
     );
+  // versão 4.1: as lendárias e as roupas da loja (para conferir sem abrir baú)
+  const LEGEND_ALL = [...LEGEND_SKIN_IDS.map((t) => `pedra:${t}`), ...LEGEND_FRAME_IDS.map((l) => `moldura:${l}`), ...WEARABLE_IDS];
+  const legendOwned = LEGEND_ALL.every((id) => account.ownedItems.includes(id));
+  const toggleLegend = () =>
+    updateOnlineProfile({ ownedItems: legendOwned ? account.ownedItems.filter((id) => !LEGEND_ALL.includes(id)) : [...new Set([...account.ownedItems, ...LEGEND_ALL])] });
   const setCoins = (n) => {
     const coins = Math.min(9999999, Math.max(0, Math.floor(Number.isFinite(n) ? n : account.coins)));
     updateOnlineProfile({ coins });
@@ -331,6 +336,12 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
             <div className="dev-stepper">
               <button type="button" className="btn-pixel btn-mini" aria-pressed={creatorSkinOwned} onClick={toggleCreatorSkin}>
                 {creatorSkinOwned ? 'TIRAR DA CONTA' : 'DAR E EQUIPAR'}
+              </button>
+            </div>
+            <span className="dev-label mt-2 block">LENDÁRIAS E ROUPAS DA LOJA</span>
+            <div className="dev-stepper">
+              <button type="button" className="btn-pixel btn-mini" aria-pressed={legendOwned} onClick={toggleLegend}>
+                {legendOwned ? 'TIRAR DA CONTA' : 'DAR TUDO'}
               </button>
             </div>
           </div>

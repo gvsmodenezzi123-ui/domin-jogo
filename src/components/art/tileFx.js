@@ -24,13 +24,23 @@ export const TILE_FX = Object.freeze({
   // versão 4.1: a do criador, o negativo vivo: `invert` é a camada em diferença (a luz que revela
   // o positivo), `layer` o brilho por cima e o halo é o prisma que gira em volta
   criador: { layer: 'prisma', invert: 'revela', halo: 'prisma', pulse: 'breath', live: true, liveMs: 48 * 60 },
+  // versão 4.1: as cinco LENDÁRIAS (os baús da loja), no nível da do criador: vivas também na mão,
+  // com o efeito de dentro e o halo próprio de cada uma (art/tileFx.js, LEGEND_*)
+  fenix: { layer: 'chama', halo: 'fenix', live: true, liveMs: 48 * 60 },
+  galaxia: { layer: 'cosmos', halo: 'galaxia', live: true, liveMs: 48 * 60 },
+  raio: { layer: 'tempestade', halo: 'raio', live: true, liveMs: 48 * 60 },
+  carnaval: { layer: 'folia', halo: 'carnaval', live: true, liveMs: 48 * 60 },
+  abismo: { layer: 'vortice', halo: 'abismo', live: true, liveMs: 48 * 60 },
 });
+
+/** Versão 4.1: as pedras lendárias (os ids das skins). */
+export const LEGEND_SKIN_IDS = Object.freeze(['fenix', 'galaxia', 'raio', 'carnaval', 'abismo']);
 
 /** O reflexo da pedra selecionada (as comuns também): a faixa branca de escada. */
 const PLAIN_GLINT = [255, 255, 255];
 
 /** ms por quadro de cada efeito. */
-const FRAME_MS = { glint: 45, holo: 150, wisp: 140, beat: 120, breath: 140, slow: 170, ember: 110, wave: 130, nega: 60, revela: 60, prisma: 60 };
+const FRAME_MS = { glint: 45, holo: 150, wisp: 140, beat: 120, breath: 140, slow: 170, ember: 110, wave: 130, nega: 60, revela: 60, prisma: 60, chama: 60, cosmos: 60, tempestade: 60, folia: 60, vortice: 60 };
 
 /** Versão 4.1: as duas camadas e o halo da do criador andam juntos (a mesma volta). */
 const NEGA_PERIOD = 48;
@@ -235,6 +245,9 @@ export function paintFxStrip({ kind, w, h, horizontal = false, depth = 1, mat = 
         sparkle(data, W, shape, x0, sx, sy, twinkle[k], k % 2 ? [190, 245, 255] : [255, 255, 255]);
       }
     };
+  } else if (LEGEND_LAYERS[kind]) {
+    frames = NEGA_PERIOD;
+    draw = LEGEND_LAYERS[kind](shape, w, h, horizontal);
   } else if (kind === 'wave') {
     // versão 4.0, rio: as faixas de água clara andando de lado, em escada (a correnteza)
     const period = 16;
@@ -275,6 +288,258 @@ export function paintFxStrip({ kind, w, h, horizontal = false, depth = 1, mat = 
   const data = blank(W, h);
   for (let f = 0; f < frames; f += 1) draw(data, W, f, f * w);
   return { w: W, h, data, frames, ms: frames * FRAME_MS[kind] };
+}
+
+
+// ------------------------------------------------------------------ versão 4.1: as lendárias
+/** Um número de 0 a 1 que só depende dos inteiros (estrelas e fagulhas sempre no mesmo lugar). */
+const hash3 = (a, b, c = 0) => {
+  let x = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
+  x = Math.imul(x ^ (x >>> 13), 1274126177);
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+};
+const TAU = Math.PI * 2;
+
+/**
+ * O efeito de dentro de cada lendária: (shape, w, h, horizontal) → draw(data, W, f, x0), 48
+ * quadros por volta (a mesma volta do halo).
+ */
+const LEGEND_LAYERS = {
+  // a Fênix: as labaredas subindo do pé da pedra, a brasa respirando e as fagulhas de ouro
+  chama: (shape, w, h) => {
+    const n = NEGA_PERIOD;
+    const bot = shape.faceBot;
+    const sparks = Array.from({ length: 7 }, (_, i) => ({ x: 0.12 + 0.76 * hash3(i, 3), off: Math.floor(hash3(i, 9) * 48), sway: hash3(i, 5) * TAU }));
+    return (data, W, f, x0) => {
+      const a = (f / n) * TAU;
+      const breath = 0.07 + 0.07 * (0.5 + 0.5 * Math.sin(a * 2));
+      for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (shape.onFace(x, y)) plot(data, W, x0 + x, y, [255, 110, 30], breath);
+      // a altura da labareda em cada coluna, mexendo com duas ondas (volta certinho em 48)
+      for (let x = 0; x < w; x += 1) {
+        const hgt = h * (0.22 + 0.2 * (0.5 + 0.5 * Math.sin(x * 0.9 + a * 3)) + 0.12 * (0.5 + 0.5 * Math.sin(x * 0.37 - a * 2)));
+        for (let k = 0; k < hgt; k += 1) {
+          const y = bot - k;
+          if (!shape.onFace(x, y)) continue;
+          const t = k / hgt;
+          // a ponta da chama se desfaz em xadrez
+          if (t > 0.8 && (x + y + f) % 2) continue;
+          if (t < 0.3) plot(data, W, x0 + x, y, [255, 236, 140], 0.62);
+          else if (t < 0.62) plot(data, W, x0 + x, y, [255, 150, 40], 0.5);
+          else plot(data, W, x0 + x, y, [230, 50, 20], 0.36);
+        }
+      }
+      // as fagulhas de ouro subindo em zigue-zague
+      for (const sp of sparks) {
+        const k = (f + sp.off) % n;
+        const y = Math.round(bot - (k / n) * (h + 4));
+        const x = Math.round(sp.x * (w - 1) + Math.sin(k * 0.5 + sp.sway) * 1.5);
+        if (!shape.onFace(x, y)) continue;
+        plot(data, W, x0 + x, y, k % 6 < 2 ? [255, 255, 230] : [255, 210, 80], 0.95);
+        if (shape.onFace(x, y + 1)) plot(data, W, x0 + x, y + 1, [255, 120, 30], 0.5);
+      }
+      // a estrela de ouro que acende no meio da volta
+      const st = f - 22;
+      if (st >= 0 && st < 6) sparkle(data, W, shape, x0, Math.round(w * 0.3), Math.round(h * 0.18), [1, 2, 3, 3, 2, 1][st], [255, 246, 200]);
+    };
+  },
+  // a Via Láctea: o céu estrelado piscando, a nebulosa passando e a estrela cadente
+  cosmos: (shape, w, h) => {
+    const n = NEGA_PERIOD;
+    const stars = [];
+    for (let i = 0; i < Math.max(8, Math.round((w * h) / 26)); i += 1) {
+      const x = Math.floor(hash3(i, w, 1) * w);
+      const y = Math.floor(hash3(i, h, 2) * h);
+      if (shape.onFace(x, y)) stars.push({ x, y, ph: hash3(i, 7) * TAU, big: hash3(i, 11) > 0.82 });
+    }
+    return (data, W, f, x0) => {
+      const a = (f / n) * TAU;
+      for (let y = 0; y < h; y += 1)
+        for (let x = 0; x < w; x += 1) {
+          if (!shape.onFace(x, y)) continue;
+          const v = Math.sin(x * 0.34 + y * 0.21 + a) + Math.sin(x * 0.13 - y * 0.29 - a * 2) + 0.6 * Math.sin((x + y) * 0.07 + a);
+          if (v > 1.25) plot(data, W, x0 + x, y, [255, 90, 210], v > 1.8 ? 0.34 : 0.2);
+          else if (v < -1.35) plot(data, W, x0 + x, y, [80, 200, 255], v < -1.9 ? 0.3 : 0.18);
+        }
+      for (const s0 of stars) {
+        const b = 0.5 + 0.5 * Math.sin(a * 2 + s0.ph);
+        if (b < 0.25) continue;
+        plot(data, W, x0 + s0.x, s0.y, [255, 255, 255], 0.35 + 0.65 * b);
+        if (s0.big && b > 0.85) sparkle(data, W, shape, x0, s0.x, s0.y, 2, [220, 230, 255]);
+      }
+      // a estrela cadente, uma vez por volta
+      const k = f - 8;
+      if (k >= 0 && k < 14) {
+        const hx0 = Math.round(-2 + (k / 13) * (w + 4));
+        const hy0 = Math.round(h * 0.15 + (k / 13) * h * 0.55);
+        for (let t = 0; t < 6; t += 1) {
+          const x = hx0 - t;
+          const y = hy0 - Math.round(t * 0.5);
+          if (shape.onFace(x, y)) plot(data, W, x0 + x, y, t === 0 ? [255, 255, 255] : [170, 210, 255], 1 - t * 0.16);
+        }
+      }
+    };
+  },
+  // a Tempestade: a chuva fina em diagonal e o relâmpago que estoura (duas vezes) a pedra inteira
+  tempestade: (shape, w, h) => {
+    // o raio: um caminho em zigue-zague de cima a baixo, com um galho
+    const bolt = [];
+    let bx = Math.round(w * 0.62);
+    for (let y = shape.faceTop; y <= shape.faceBot; y += 1) {
+      bolt.push([bx, y]);
+      const r = hash3(y, w, 3);
+      bx += r < 0.38 ? -1 : r > 0.72 ? 1 : 0;
+      if (r < 0.15) bx -= 1;
+      bx = Math.max(2, Math.min(w - 3, bx));
+    }
+    const mid = Math.floor(bolt.length * 0.4);
+    let gx = bolt[mid][0];
+    for (let k = 1; k < Math.round(h * 0.28); k += 1) {
+      gx += k % 2 ? 1 : 0;
+      bolt.push([gx + 1, bolt[mid][1] + k]);
+    }
+    const STRIKE = { 30: [1, 0.55], 31: [1, 0.22], 32: [0.65, 0.08], 35: [0.95, 0.4], 36: [0.5, 0.1] };
+    return (data, W, f, x0) => {
+      for (let y = 0; y < h; y += 1)
+        for (let x = 0; x < w; x += 1) {
+          if (!shape.onFace(x, y)) continue;
+          const t = (((x + y * 2 - f * 5) % 13) + 13) % 13;
+          if (t === 0) plot(data, W, x0 + x, y, [200, 236, 255], 0.42);
+          else if (t === 1) plot(data, W, x0 + x, y, [200, 236, 255], 0.18);
+        }
+      const st = STRIKE[f];
+      if (!st) return;
+      const [boltA, flashA] = st;
+      for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (shape.onFace(x, y)) plot(data, W, x0 + x, y, [220, 244, 255], flashA);
+      for (const [x, y] of bolt) {
+        if (!shape.onFace(x, y)) continue;
+        plot(data, W, x0 + x, y, [255, 255, 255], boltA);
+        for (const dx of [-1, 1]) if (shape.onFace(x + dx, y)) plot(data, W, x0 + x + dx, y, [90, 220, 255], boltA * 0.7);
+      }
+    };
+  },
+  // o Carnaval: as lantejoulas trocando de cor e brilhando, o confete caindo
+  folia: (shape, w, h) => {
+    const n = NEGA_PERIOD;
+    const COLORS = [
+      [255, 60, 170],
+      [255, 210, 40],
+      [60, 220, 255],
+      [120, 255, 120],
+      [190, 90, 255],
+      [255, 130, 40],
+    ];
+    const conf = Array.from({ length: 9 }, (_, i) => ({ x: hash3(i, 21), off: Math.floor(hash3(i, 22) * n), c: COLORS[i % COLORS.length], ph: hash3(i, 23) * TAU }));
+    return (data, W, f, x0) => {
+      for (let y = 0; y < h; y += 1)
+        for (let x = 0; x < w; x += 1) {
+          if (!shape.onFace(x, y) || (x + (Math.floor(y / 3) % 2) * 2) % 4 || y % 3) continue;
+          const k = Math.floor((x * 3 + y * 5) / 4 + f / 2);
+          const c = COLORS[((k % COLORS.length) + COLORS.length) % COLORS.length];
+          const flash = (x * 7 + y * 11 + f) % 16 === 0;
+          plot(data, W, x0 + x, y, flash ? [255, 255, 255] : c, flash ? 0.95 : 0.42);
+        }
+      for (const p of conf) {
+        const k = (f + p.off) % n;
+        const y = Math.round(-2 + (k / n) * (h + 4));
+        const x = Math.round(p.x * (w - 1) + Math.sin(k * 0.4 + p.ph) * 2);
+        const flat = (k + Math.floor(p.ph * 3)) % 4 < 2;
+        for (const [dx, dy] of flat ? [[0, 0], [1, 0]] : [[0, 0], [0, 1]]) if (shape.onFace(x + dx, y + dy)) plot(data, W, x0 + x + dx, y + dy, p.c, 1);
+      }
+    };
+  },
+  // o Abismo: as ondas verdes saindo do meio, a névoa de veneno e o olho que acende
+  vortice: (shape, w, h) => {
+    const n = NEGA_PERIOD;
+    const cx = (w - 1) / 2;
+    const cy = (shape.faceTop + shape.faceBot) / 2;
+    const R = Math.hypot(w, h) * 0.55;
+    return (data, W, f, x0) => {
+      const a = (f / n) * TAU;
+      for (let y = 0; y < h; y += 1)
+        for (let x = 0; x < w; x += 1) {
+          if (!shape.onFace(x, y)) continue;
+          const d = Math.hypot(x - cx, (y - cy) * 0.8);
+          for (let k = 0; k < 2; k += 1) {
+            const r = ((f / n + k / 2) % 1) * R;
+            if (Math.abs(d - r) < 0.75) plot(data, W, x0 + x, y, [70, 255, 150], 0.5 * (1 - r / R));
+          }
+          const v = Math.sin(x * 0.42 + a) + Math.sin(y * 0.36 - a * 2) + Math.sin((x - y) * 0.2 + a);
+          if (v > 1.7) plot(data, W, x0 + x, y, [40, 210, 120], 0.2);
+          // o redemoinho escurecendo o meio
+          if (d < R * 0.2) plot(data, W, x0 + x, y, [0, 0, 0], 0.18);
+        }
+      const k = f - 38;
+      if (k >= 0 && k < 8) sparkle(data, W, shape, x0, Math.round(cx), Math.round(cy), [1, 2, 3, 3, 3, 2, 1, 1][k], k % 2 ? [160, 255, 190] : [230, 255, 235]);
+    };
+  },
+};
+
+/** Os halos das lendárias: (r, turn, f, x, y, hw, hh) → [rgb, alfa] (r: o anel, 1 a 3; turn: 0..1 em volta). */
+const LEGEND_HALOS = {
+  // fogo: amarelo rente à pedra, vermelho por fora, tremendo; mais alto em cima (a chama sobe)
+  fenix: (r, turn, f, x, y, hw, hh) => {
+    const up = y < hh * 0.5 ? 1 : 0.65;
+    const flick = 0.55 + 0.45 * Math.sin(turn * TAU * 9 + (f / NEGA_PERIOD) * TAU * 4 + hash3(x, y) * 2);
+    const c = r === 1 ? [255, 220, 90] : r === 2 ? [255, 120, 30] : [210, 30, 20];
+    return [c, [0.95, 0.7, 0.42][r - 1] * flick * up];
+  },
+  // a galáxia girando (anil, violeta, rosa) com as estrelinhas piscando no halo
+  galaxia: (r, turn, f, x, y) => {
+    const t = (turn + f / NEGA_PERIOD) % 1;
+    const C = [[90, 120, 255], [170, 90, 255], [255, 90, 210], [90, 220, 255], [90, 120, 255]];
+    const at = t * (C.length - 1);
+    const i = Math.floor(at);
+    const c = C[i].map((v, k) => Math.round(v + (C[i + 1][k] - v) * (at - i)));
+    if (r > 1 && hash3(x, y, Math.floor(f / 3)) > 0.93) return [[255, 255, 255], 1];
+    return [c, [0.8, 0.4, 0.14][r - 1]];
+  },
+  // a tempestade: o azul elétrico fraco, o arco que corre em volta e o clarão do relâmpago
+  raio: (r, turn, f) => {
+    const flash = { 30: 1, 31: 0.7, 32: 0.4, 35: 0.95, 36: 0.5 }[f] ?? 0;
+    const head = ((f / NEGA_PERIOD) * 2) % 1;
+    const dist = Math.min(Math.abs(turn - head), 1 - Math.abs(turn - head));
+    const arc = dist < 0.06 ? 1 - dist / 0.06 : 0;
+    const a = Math.max([0.42, 0.2, 0.06][r - 1], arc * [1, 0.6, 0.25][r - 1], flash * [1, 0.75, 0.45][r - 1]);
+    return [flash > 0.6 || arc > 0.5 ? [230, 250, 255] : [70, 200, 255], a];
+  },
+  // o carnaval: o arco-íris de bala girando depressa, respirando
+  carnaval: (r, turn, f) => {
+    const t = (turn * 2 + (f / NEGA_PERIOD) * 2) % 1;
+    const C = [[255, 60, 170], [255, 210, 40], [120, 255, 120], [60, 220, 255], [190, 90, 255], [255, 60, 170]];
+    const at = t * (C.length - 1);
+    const i = Math.floor(at);
+    const c = C[i].map((v, k) => Math.round(v + (C[i + 1][k] - v) * (at - i)));
+    const breath = 0.8 + 0.2 * Math.cos((f / NEGA_PERIOD) * TAU * 3);
+    return [c, [0.9, 0.5, 0.18][r - 1] * breath];
+  },
+  // o abismo: o verde de veneno respirando em ondas que vão de dentro para fora
+  abismo: (r, turn, f, x, y, hw, hh) => {
+    const wave = 0.5 + 0.5 * Math.sin((f / NEGA_PERIOD) * TAU * 2 - r * 1.6);
+    const drip = y > hh - 4 && hash3(x, 1) > 0.7 ? 0.35 : 0;
+    return [r === 3 ? [20, 140, 70] : [80, 255, 150], Math.min(1, [0.75, 0.45, 0.2][r - 1] * (0.55 + 0.45 * wave) + drip)];
+  },
+};
+
+/** Versão 4.1: o halo de uma lendária (48 quadros, a mesma volta do efeito de dentro). */
+function paintLegendHalo(kind, { w, h, horizontal, depth }) {
+  const shape = tileShape(w, h, horizontal, depth);
+  const { ring, hw, hh } = ringMap(shape, w, h);
+  const n = NEGA_PERIOD;
+  const W = hw * n;
+  const data = blank(W, hh);
+  const cx = (hw - 1) / 2;
+  const cy = (hh - 1) / 2;
+  const fn = LEGEND_HALOS[kind];
+  for (let f = 0; f < n; f += 1)
+    for (let y = 0; y < hh; y += 1)
+      for (let x = 0; x < hw; x += 1) {
+        const r = ring[y * hw + x];
+        if (!r) continue;
+        const turn = (Math.atan2(y - cy, x - cx) / TAU + 1) % 1;
+        const [c, a] = fn(r, turn, f, x, y, hw, hh);
+        if (a > 0.02) plot(data, W, f * hw + x, y, c, Math.min(1, a));
+      }
+  return { w: W, h: hh, data, frames: n, ms: n * 60 };
 }
 
 /** Os anéis de fora por quadro: [anel 1, anel 2, anel 3] de opacidade. */
@@ -368,6 +633,7 @@ function paintRings(shape, w, h, frames, rgb) {
 export function paintHaloStrip({ mat, w, h, horizontal = false, depth = 1 }) {
   const fx = TILE_FX[mat];
   if (fx.halo === 'prisma') return paintPrismHalo({ w, h, horizontal, depth });
+  if (LEGEND_HALOS[fx.halo]) return paintLegendHalo(fx.halo, { w, h, horizontal, depth });
   const img = paintRings(tileShape(w, h, horizontal, depth), w, h, pulseFrames(fx.pulse), fx.halo);
   return { ...img, ms: img.frames * FRAME_MS[fx.pulse === 'steady' ? 'breath' : fx.pulse] };
 }

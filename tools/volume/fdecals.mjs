@@ -2,6 +2,7 @@
 // as rugas, os fios (sobrancelha, bigode, barba, cabelo, barba por fazer), a boca, o dente de
 // ouro, o rubor, a cicatriz, os olhos vermelhos, o brilho dos óculos e as estampas da roupa.
 import { M, hex } from './kit.mjs';
+import { clothDecals } from './cloth41.mjs';
 import { FW as W, FH as H } from './front.mjs';
 
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -347,6 +348,8 @@ export function frontDecals(img, Px, P, R, mood = 'idle', seed0 = 7) {
       line(cx + 6, 127, cx + 6, 135, TOP, T[1], 0.45);
     }
   }
+  // versão 4.1: as roupas da loja (flores, listras, couro, cifrão)
+  clothDecals({ at, put, W, H, R }, P, false);
   // a cava (a costura do ombro) de todos que têm manga
   if (o.type !== 'tank') {
     for (const side of [-1, 1]) {
@@ -360,7 +363,7 @@ export function frontDecals(img, Px, P, R, mood = 'idle', seed0 = 7) {
     }
   }
   // a brasa do cigarro
-  if (P.smokes && mood !== 'hurt') {
+  if (P.smokes && P.smokes !== 'toothpick' && mood !== 'hurt') {
     const e = P.cigFront.e;
     put(e[0], e[1], hex('#ffe08a'));
     put(e[0], e[1] - 1, hex('#ff9a2a'), 0.8);

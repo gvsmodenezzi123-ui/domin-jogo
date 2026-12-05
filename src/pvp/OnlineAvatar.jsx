@@ -53,6 +53,12 @@ const FX_PARTS = {
   205: ['star', 'star'],
   // versão 4.1: a do criador (as faíscas subindo e a coroa flutuando)
   301: ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p', 'crown'],
+  // versão 4.1: as lendárias (as asas da Fênix, o planeta, a nuvem do raio, a máscara e o olho)
+  311: ['p', 'p', 'p', 'p', 'p', 'p', 'wing', 'wing'],
+  312: ['star', 'star', 'star', 'star', 'orbit'],
+  313: ['p', 'p', 'p', 'p', 'p', 'p', 'cloud'],
+  314: ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p', 'mask'],
+  315: ['p', 'p', 'p', 'p', 'eye'],
 };
 
 /**

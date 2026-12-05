@@ -226,6 +226,22 @@ export function makeFrontBody(P, poses = {}) {
       add(smax(smax(on, Math.abs(y - cy) - 1.1, 0.4), ax - 15.5, 0.4), M.GOLD, 0.3);
       if (o.medal) add(sdEllipsoid(x, y, z, 88, 131, 13.6, 3.8, 3.8, 1.2), M.GOLD);
     }
+    if (o.moon || o.tooth) {
+      // versão 4.1: o colar de lua (a corrente fina de prata e a lua crescente) e o de dente de
+      // tubarão (o cordão de couro e o dente branco)
+      const ax2 = Math.abs(x - 88);
+      const cy2 = 112 + 18 * (1 - (ax2 / 15) ** 2);
+      add(smax(smax(Math.abs(tor - 2.6) - 0.8, Math.abs(y - cy2) - (o.tooth ? 1.1 : 0.8), 0.4), ax2 - 15, 0.4), o.tooth ? M.P4 : M.SILVER, 0.3);
+      if (o.moon) add(smax(sdSphere(x, y, z, 88, 135, 13.8, 6), -sdSphere(x, y, z, 91.4, 133.2, 15.2, 5.2), 0.3), M.GOLD);
+      else add(sdRoundCone(x, y, z, 88, 131, 14, 88, 141, 14.6, 3.4, 0.6), M.SILVER);
+    }
+    if (o.cordao) {
+      // versão 4.1: o cordão de ouro grosso, caído mais baixo, com a placa do cifrão
+      const cy = 112 + 22 * (1 - (ax / 17) ** 2);
+      const on = Math.abs(tor - 2.8) - 1.5;
+      add(smax(smax(on, Math.abs(y - cy) - 1.7, 0.5), ax - 17, 0.5) + Math.sin(x * 1.6) * 0.25, M.GOLD, 0.3);
+      add(sdRoundBox(x, y, z, 88, 139.5, 14.2, 4.6, 5.6, 1.1, 1.2), M.GOLD);
+    }
     if (o.pearls) {
       for (let i = 0; i <= 10; i += 1) {
         const a = -1 + (i / 10) * 2;

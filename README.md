@@ -246,6 +246,23 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
   janelas fundas, folhas abertas e sacadinha; cena/facade.mjs). As copas, as palmas, as lonas e as
   bandeirinhas balançam com o vento (art/roomSway.js). A luz da sala acompanha a partida: apaga um
   pouco na vez do rival, clareia na sua, fica dourada quando você ganha a rodada e esfria quando perde.
+- As LENDÁRIAS: cinco pedras (Fênix, Via Láctea, Tempestade, Baile e Abismo) no nível da do criador,
+  vivas também na mão, com o efeito de dentro e o halo próprio de cada uma (art/tileFx.js), e as cinco
+  molduras do mesmo tema (311 a 315) com as peças vivas: as asas da Fênix, o planeta em órbita, a
+  nuvem com o raio, a máscara do baile e o olho do abismo (tools/online/framekit.py, index.css).
+- A RARIDADE de tudo o que é visual: COMUM, RARA, ÉPICA, LENDÁRIA e ÚNICA (as do criador), na loja,
+  no álbum, no provador e no baú (RarityTag.jsx; playerProgression.js: frameRarity, skinRarity).
+- A LOJA DO TIO ZÉ refeita: o toldo listrado, a placa, as abas penduradas (PEDRAS, MOLDURAS, VISUAL e
+  BAÚS) e as prateleiras com o nicho de veludo e a etiqueta de preço. Na aba VISUAL as roupas e os
+  acessórios aparecem vestidos no seu personagem.
+- Os BAÚS (a roleta): cinco, a 1000 moedas cada, um para cada par de lendárias (a pedra 2%, a moldura
+  3%) e as roupas do tema dele (épica 16%, raras 36%, comuns 43%); repetido vira moedas
+  (engine/lootChest.js, pvp/ChestRoulette.jsx).
+- 20 roupas e acessórios novos para o personagem, à venda na loja e nos baús, travados no provador
+  para quem ainda não tem: jaqueta de couro, agasalho, camisa florida, camisa estrelada, capa de
+  chuva, blazer de lantejoula e jaqueta de escamas; chapéu de vaqueiro, de pescador, de chuva, cartola
+  e chapéu de pirata; óculos escuros, de estrela e a máscara de baile; cordão de ouro, colar de lua e
+  dente de tubarão; o brinco de raio e o palito de dente.
 - O provador na primeira vez já abre pronto: o personagem sorteado é desenhado enquanto o Tio Zé
   conversa (o espelho e as amostras de todas as peças), com uma barra curta se ainda faltar algo.
 

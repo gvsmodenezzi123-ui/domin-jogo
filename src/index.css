@@ -34321,3 +34321,1095 @@ html[data-topview] .emote-pick {
   transition: none;
   animation: none !important;
 }
+
+
+/* ============================================================================================
+ * Versão 4.1: as cinco molduras LENDÁRIAS (311 a 315). Como a do criador: o aro de pixel
+ * (onlinePx.js) e as peças vivas por cima, só em transform e opacity.
+ * ========================================================================================== */
+.ring-lv311 { --of-ring: var(--of-311); }
+.ring-lv312 { --of-ring: var(--of-312); }
+.ring-lv313 { --of-ring: var(--of-313); }
+.ring-lv314 { --of-ring: var(--of-314); }
+.ring-lv315 { --of-ring: var(--of-315); }
+.fx-lv311::before,
+.fx-lv312::before,
+.fx-lv313::before,
+.fx-lv314::before,
+.fx-lv315::before {
+  content: '';
+  inset: calc(1 * var(--of-px));
+  box-shadow: 0 0 calc(5 * var(--of-px)) calc(1 * var(--of-px)) var(--lg-glow), 0 0 calc(11 * var(--of-px)) calc(2 * var(--of-px)) var(--lg-glow2);
+  animation: of-cr-glow 1.4s steps(8) infinite alternate;
+}
+/* 311 · Fênix: a brasa em volta, as asas de fogo batendo dos lados e as brasas subindo */
+.fx-lv311 {
+  --lg-glow: rgba(255, 110, 30, 0.75);
+  --lg-glow2: rgba(255, 60, 20, 0.32);
+}
+.fx-lv311 .of-p {
+  width: calc(2 * var(--of-px));
+  height: calc(2 * var(--of-px));
+  background: #ffe08a;
+  box-shadow: 0 0 calc(2 * var(--of-px)) calc(1 * var(--of-px)) rgba(255, 90, 20, 0.95);
+  opacity: 0;
+  animation: of-cr-spark 1.5s steps(15) infinite var(--d, 0s);
+}
+.fx-lv311 .of-p:nth-of-type(1) { left: 12%; bottom: 0; }
+.fx-lv311 .of-p:nth-of-type(2) { left: 34%; bottom: calc(-1 * var(--of-px)); --d: 0.5s; }
+.fx-lv311 .of-p:nth-of-type(3) { left: 58%; bottom: 0; --d: 0.9s; --sx: -1; }
+.fx-lv311 .of-p:nth-of-type(4) { right: 10%; bottom: calc(-1 * var(--of-px)); --d: 0.25s; }
+.fx-lv311 .of-p:nth-of-type(5) { left: calc(-2 * var(--of-px)); bottom: 45%; --d: 1.15s; }
+.fx-lv311 .of-p:nth-of-type(6) { right: calc(-2 * var(--of-px)); bottom: 55%; --d: 0.7s; --sx: -1; }
+.fx-lv311 .of-wing {
+  top: 6%;
+  left: calc(-15 * var(--of-px));
+  width: calc(17 * var(--of-px));
+  height: calc(17 * var(--of-px));
+  background: var(--of-lg-wingL) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  transform-origin: 100% 90%;
+  filter: drop-shadow(0 0 calc(2 * var(--of-px)) rgba(255, 120, 30, 0.9));
+  animation: of-lg-flap 1.2s steps(6) infinite alternate;
+}
+.fx-lv311 .of-wing:nth-of-type(8) {
+  left: auto;
+  right: calc(-15 * var(--of-px));
+  transform-origin: 0 90%;
+  background-image: var(--of-lg-wing);
+  animation-name: of-lg-flap-r;
+}
+@keyframes of-lg-flap {
+  from {
+    transform: rotate(16deg);
+  }
+  to {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes of-lg-flap-r {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+/* 312 · Via Láctea: o planeta dando a volta na moldura e as estrelas piscando em volta */
+.fx-lv312 {
+  --lg-glow: rgba(140, 110, 255, 0.7);
+  --lg-glow2: rgba(255, 90, 210, 0.28);
+}
+.fx-lv312 .of-star {
+  width: calc(3 * var(--of-px));
+  height: calc(3 * var(--of-px));
+  background: #ffffff;
+  clip-path: var(--spark);
+  opacity: 0;
+  animation: of-lg-twinkle 1.6s steps(8) infinite var(--d, 0s);
+}
+.fx-lv312 .of-star:nth-of-type(1) { left: calc(-3 * var(--of-px)); top: 20%; }
+.fx-lv312 .of-star:nth-of-type(2) { right: calc(-3 * var(--of-px)); top: 64%; --d: 0.5s; }
+.fx-lv312 .of-star:nth-of-type(3) { left: 40%; top: calc(-3 * var(--of-px)); --d: 1s; }
+.fx-lv312 .of-star:nth-of-type(4) { left: 70%; bottom: calc(-3 * var(--of-px)); --d: 0.75s; }
+.fx-lv312 .of-orbit {
+  inset: calc(-4 * var(--of-px));
+  animation: of-lg-orbit 6s linear infinite;
+}
+.fx-lv312 .of-orbit::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(-3 * var(--of-px));
+  width: calc(13 * var(--of-px));
+  height: calc(11 * var(--of-px));
+  margin-left: calc(-6.5 * var(--of-px));
+  background: var(--of-lg-planet) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 calc(2 * var(--of-px)) rgba(255, 190, 110, 0.8));
+}
+@keyframes of-lg-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes of-lg-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+/* 313 · Tempestade: a nuvem em cima com o raio, a moldura estourando de luz e a chuva */
+.fx-lv313 {
+  --lg-glow: rgba(90, 216, 255, 0.6);
+  --lg-glow2: rgba(200, 240, 255, 0.25);
+}
+.fx-lv313::after {
+  content: '';
+  inset: calc(4 * var(--of-px));
+  border: calc(7 * var(--of-px)) solid rgba(230, 248, 255, 0.85);
+  box-shadow: 0 0 calc(8 * var(--of-px)) rgba(200, 240, 255, 0.9);
+  opacity: 0;
+  animation: of-lg-strike 3.2s steps(1) infinite;
+}
+@keyframes of-lg-strike {
+  0%,
+  60%,
+  64%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  61% {
+    opacity: 0.85;
+  }
+  62% {
+    opacity: 0.35;
+  }
+  67% {
+    opacity: 0.7;
+  }
+}
+.fx-lv313 .of-p {
+  width: var(--of-px);
+  height: calc(3 * var(--of-px));
+  background: rgba(200, 236, 255, 0.85);
+  opacity: 0;
+  animation: of-lg-rain 0.9s linear infinite var(--d, 0s);
+}
+.fx-lv313 .of-p:nth-of-type(1) { left: 6%; top: 0; }
+.fx-lv313 .of-p:nth-of-type(2) { left: 24%; top: 0; --d: 0.3s; }
+.fx-lv313 .of-p:nth-of-type(3) { left: 46%; top: 0; --d: 0.6s; }
+.fx-lv313 .of-p:nth-of-type(4) { left: 66%; top: 0; --d: 0.15s; }
+.fx-lv313 .of-p:nth-of-type(5) { left: 84%; top: 0; --d: 0.45s; }
+.fx-lv313 .of-p:nth-of-type(6) { left: 96%; top: 0; --d: 0.75s; }
+@keyframes of-lg-rain {
+  0% {
+    opacity: 0;
+    transform: translate(0, calc(-2 * var(--of-px)));
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-6 * var(--of-px)), calc(40 * var(--of-px)));
+  }
+}
+.fx-lv313 .of-cloud {
+  left: 50%;
+  top: calc(-14 * var(--of-px));
+  width: calc(18 * var(--of-px));
+  height: calc(14 * var(--of-px));
+  margin-left: calc(-9 * var(--of-px));
+  background: var(--of-lg-cloud) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: of-cr-float 3s steps(12) infinite;
+}
+/* 314 · Baile: a máscara em cima balançando e o confete caindo dos dois lados */
+.fx-lv314 {
+  --lg-glow: rgba(255, 60, 170, 0.6);
+  --lg-glow2: rgba(255, 210, 40, 0.3);
+}
+.fx-lv314 .of-p {
+  width: calc(2 * var(--of-px));
+  height: var(--of-px);
+  background: var(--c, #ff3caa);
+  opacity: 0;
+  animation: of-lg-confetti 2s steps(20) infinite var(--d, 0s);
+}
+.fx-lv314 .of-p:nth-of-type(1) { left: 4%; top: 0; --c: #ffd228; }
+.fx-lv314 .of-p:nth-of-type(2) { left: 18%; top: 0; --d: 0.6s; --c: #3cdcff; }
+.fx-lv314 .of-p:nth-of-type(3) { left: 32%; top: 0; --d: 1.2s; --c: #78ff78; }
+.fx-lv314 .of-p:nth-of-type(4) { left: 50%; top: 0; --d: 0.3s; --c: #ff3caa; }
+.fx-lv314 .of-p:nth-of-type(5) { left: 64%; top: 0; --d: 0.9s; --c: #ff8228; }
+.fx-lv314 .of-p:nth-of-type(6) { left: 78%; top: 0; --d: 1.5s; --c: #ffd228; }
+.fx-lv314 .of-p:nth-of-type(7) { left: 92%; top: 0; --d: 0.45s; --c: #3cdcff; }
+.fx-lv314 .of-p:nth-of-type(8) { left: 42%; top: 0; --d: 1.75s; --c: #be5aff; }
+@keyframes of-lg-confetti {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(2 * var(--of-px)), calc(18 * var(--of-px))) rotate(180deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-2 * var(--of-px)), calc(38 * var(--of-px))) rotate(360deg);
+  }
+}
+.fx-lv314 .of-mask {
+  left: 50%;
+  top: calc(-10 * var(--of-px));
+  width: calc(20 * var(--of-px));
+  height: calc(11 * var(--of-px));
+  margin-left: calc(-10 * var(--of-px));
+  background: var(--of-lg-mask) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 calc(2 * var(--of-px)) rgba(255, 60, 170, 0.8));
+  animation: of-cr-float 2.2s steps(12) infinite;
+}
+/* 315 · Abismo: o olho verde em cima piscando, o veneno pingando embaixo e o aro respirando */
+.fx-lv315 {
+  --lg-glow: rgba(40, 255, 120, 0.55);
+  --lg-glow2: rgba(10, 120, 60, 0.4);
+}
+.fx-lv315 .of-p {
+  width: var(--of-px);
+  height: calc(2 * var(--of-px));
+  background: #2aff7a;
+  box-shadow: 0 0 calc(2 * var(--of-px)) rgba(40, 255, 120, 0.9);
+  opacity: 0;
+  animation: of-lg-drip 2.4s steps(16) infinite var(--d, 0s);
+}
+.fx-lv315 .of-p:nth-of-type(1) { left: 16%; bottom: calc(1 * var(--of-px)); }
+.fx-lv315 .of-p:nth-of-type(2) { left: 41%; bottom: calc(1 * var(--of-px)); --d: 0.8s; }
+.fx-lv315 .of-p:nth-of-type(3) { left: 63%; bottom: calc(1 * var(--of-px)); --d: 1.5s; }
+.fx-lv315 .of-p:nth-of-type(4) { left: 86%; bottom: calc(1 * var(--of-px)); --d: 0.4s; }
+@keyframes of-lg-drip {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scaleY(0.5);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(9 * var(--of-px))) scaleY(1);
+  }
+}
+.fx-lv315 .of-eye {
+  left: 50%;
+  top: calc(-7 * var(--of-px));
+  width: calc(15 * var(--of-px));
+  height: calc(7 * var(--of-px));
+  margin-left: calc(-7.5 * var(--of-px));
+  background: var(--of-lg-eye) 0 0 / 200% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 calc(2 * var(--of-px)) rgba(40, 255, 120, 0.9));
+  animation: of-lg-blink 3.6s steps(1) infinite;
+}
+@keyframes of-lg-blink {
+  0%,
+  88%,
+  94%,
+  100% {
+    background-position: 0 0;
+  }
+  90%,
+  92% {
+    background-position: 100% 0;
+  }
+}
+/* as lendárias com coisa por cima não encostam no título do perfil */
+.op-me > .online-avatar-frame.frame-lv313,
+.op-me > .online-avatar-frame.frame-lv314 {
+  margin-top: 18px;
+}
+.reduce-motion .online-frame-fx[class*='fx-lv31'] *,
+.reduce-motion .online-frame-fx[class*='fx-lv31']::before,
+.reduce-motion .online-frame-fx[class*='fx-lv31']::after {
+  animation: none !important;
+}
+
+/* versão 4.1: a raridade das pedras, molduras e roupas */
+.rtag {
+  --rt: #b8ac98;
+  --rt-bg: #2a241c;
+  position: relative;
+  display: inline-block;
+  padding: 2px 4px 1px;
+  overflow: hidden;
+  border: 1px solid var(--rt);
+  border-radius: 2px;
+  background: var(--rt-bg);
+  color: var(--rt);
+  font-size: 6px;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.rtag-comum { --rt: #c8bca6; --rt-bg: #2e2820; }
+.rtag-rara { --rt: #6ac8ff; --rt-bg: #0e2236; }
+.rtag-epica { --rt: #d48aff; --rt-bg: #2a1040; }
+.rtag-lendaria {
+  --rt: #ffd04a;
+  --rt-bg: #3a1a04;
+  text-shadow: 0 0 4px rgba(255, 150, 40, 0.9);
+  box-shadow: 0 0 6px rgba(255, 150, 40, 0.55), 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+.rtag-unica {
+  --rt: #ffffff;
+  --rt-bg: #1a1030;
+  border-color: #ff8ad0;
+  text-shadow: 0 0 4px rgba(140, 220, 255, 0.9);
+}
+.rtag-lendaria::after,
+.rtag-unica::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: rtag-shine 2.6s steps(16) infinite;
+}
+@keyframes rtag-shine {
+  60%,
+  100% {
+    transform: translateX(320%) skewX(-20deg);
+  }
+}
+.reduce-motion .rtag::after {
+  animation: none;
+}
+
+/* versão 4.1: a peça da loja no provador (o cadeado e a raridade, a amostra apagada) */
+.prov-tile.is-locked .prov-tile-pic {
+  filter: grayscale(0.7) brightness(0.55);
+}
+.prov-tile-lock {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  pointer-events: none;
+}
+.prov-lock-ico {
+  display: block;
+  width: 9px;
+  height: 10px;
+  background:
+    linear-gradient(#ffd04a, #c8961a) 0 4px / 9px 6px no-repeat,
+    radial-gradient(circle at 50% 100%, transparent 2px, #e8e0d0 2px 3.2px, transparent 3.3px) 0 0 / 9px 8px no-repeat;
+  filter: drop-shadow(0 1px 0 #000);
+}
+.prov-tiles {
+  position: relative;
+}
+.prov-lock-msg {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  z-index: 5;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border: 2px solid #ffd04a;
+  background: #2a1608;
+  color: #ffe8a0;
+  font-size: 7px;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 #000;
+}
+
+/* ============================================================================================
+ * Versão 4.1: a LOJA DO TIO ZÉ refeita (pvp/ShopPanel.jsx): o toldo listrado, a placa de
+ * madeira, as abas penduradas na lateral, as prateleiras com os nichos de veludo e a etiqueta
+ * de preço; a aba dos BAÚS e a ROLETA (pvp/ChestRoulette.jsx). Sem rolar a tela.
+ * ========================================================================================== */
+.lj-root {
+  --wood-d: #2a160a;
+  --wood: #4a2a14;
+  --wood-l: #6e4222;
+  --gold: #ffd04a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(880px, 98vw);
+  height: min(400px, 94dvh);
+  padding: 30px 12px 8px;
+  border: 4px solid #120904;
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse 60% 50% at 55% 30%, rgba(255, 196, 110, 0.16), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #3a2010, #241208 70%, #1a0c06);
+  box-shadow: 0 0 0 3px #6e4222, 0 12px 40px rgba(0, 0, 0, 0.7), inset 0 -20px 40px rgba(0, 0, 0, 0.5);
+  color: #f4e6c4;
+}
+/* o toldo: listras vermelho e creme com a barra recortada em ondas */
+.lj-awning {
+  position: absolute;
+  top: -14px;
+  left: -10px;
+  right: -10px;
+  height: 36px;
+  background: repeating-linear-gradient(90deg, #c82a24 0 22px, #f4e8d0 22px 44px);
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18), 0 3px 0 rgba(0, 0, 0, 0.4);
+  -webkit-mask: radial-gradient(circle 11px at 11px 25px, #000 98%, transparent 100%) 0 0 / 22px 36px repeat-x, linear-gradient(#000, #000) 0 0 / 100% 25px no-repeat;
+  mask: radial-gradient(circle 11px at 11px 25px, #000 98%, transparent 100%) 0 0 / 22px 36px repeat-x, linear-gradient(#000, #000) 0 0 / 100% 25px no-repeat;
+  z-index: 3;
+}
+.lj-head {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -6px;
+  margin-bottom: 6px;
+}
+.lj-sign {
+  padding: 6px 18px 5px;
+  border: 3px solid #120904;
+  background: linear-gradient(180deg, var(--wood-l), var(--wood) 60%, var(--wood-d));
+  box-shadow: inset 0 2px 0 rgba(255, 220, 160, 0.25), 0 3px 0 #000;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+.lj-sign span {
+  color: var(--gold);
+  text-shadow: 0 2px 0 #3a1a04, 0 0 8px rgba(255, 190, 60, 0.6);
+}
+.lj-wallet {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 2px solid #120904;
+  background: #1a0c06;
+  color: var(--gold);
+  font-size: 10px;
+}
+.lj-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+/* as abas: placas de madeira penduradas, com o prego */
+.lj-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 92px;
+  padding-top: 4px;
+}
+.lj-tab {
+  position: relative;
+  padding: 9px 4px 7px;
+  border: 2px solid #120904;
+  background: linear-gradient(180deg, #5a3418, #3a200e);
+  color: #c9a878;
+  font-size: 8px;
+  letter-spacing: 1px;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.18), 0 2px 0 #000;
+  transform: rotate(-1.5deg);
+  transition: transform 120ms ease;
+}
+.lj-tab:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+.lj-tab::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  background: #b8b0a0;
+  box-shadow: 0 1px 0 #000;
+}
+.lj-tab.is-on {
+  background: linear-gradient(180deg, #8a5a2a, #5a3418);
+  color: var(--gold);
+  text-shadow: 0 0 6px rgba(255, 190, 60, 0.7);
+  transform: translateX(6px) rotate(0deg);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.3), 0 2px 0 #000, 0 0 12px rgba(255, 170, 60, 0.35);
+}
+.lj-tab-new {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  padding: 2px 3px;
+  background: #e8302a;
+  color: #fff;
+  font-size: 6px;
+  font-style: normal;
+  box-shadow: 0 1px 0 #000;
+  animation: lj-new 1s steps(2) infinite;
+}
+@keyframes lj-new {
+  50% {
+    transform: scale(1.12);
+  }
+}
+/* as prateleiras: 3 × 2 nichos */
+.lj-shelves {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 8px 10px;
+  min-width: 0;
+  min-height: 0;
+}
+.lj-card {
+  --rr: #8a7a60;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding: 4px 6px 4px;
+  border-bottom: 6px solid #120904;
+  background: linear-gradient(180deg, transparent 72%, var(--wood-l) 72%, var(--wood) 86%, var(--wood-d));
+}
+.lj-niche {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1;
+  min-height: 52px;
+  overflow: hidden;
+  border: 2px solid #120904;
+  border-radius: 14px 14px 2px 2px;
+  background: radial-gradient(ellipse 70% 80% at 50% 20%, #5a1a2a, #2a0a14 70%, #14060a);
+  box-shadow: inset 0 0 0 1px var(--rr), inset 0 -6px 12px rgba(0, 0, 0, 0.6), 0 0 10px -2px var(--rr);
+}
+.lj-niche-light {
+  position: absolute;
+  inset: -20% 15% 30%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 230, 170, 0.28), transparent 70%);
+  pointer-events: none;
+}
+.lj-card.rr-rara { --rr: #4a9ad8; }
+.lj-card.rr-epica { --rr: #b46aff; }
+.lj-card.rr-lendaria { --rr: #ffb02a; }
+.lj-card-rarity {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+}
+.lj-in-use {
+  position: absolute;
+  bottom: 3px;
+  right: 4px;
+  padding: 2px 3px;
+  background: #2a8a4a;
+  color: #fff;
+  font-size: 6px;
+}
+.lj-tiles {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lj-wear-shot canvas,
+.lj-wear-shot .wear-icon {
+  display: block;
+  height: 64px;
+  width: auto;
+  image-rendering: pixelated;
+}
+.lj-name {
+  margin-top: 3px;
+  font-size: 7px;
+  color: #f4e6c4;
+  text-align: center;
+  line-height: 1.3;
+}
+.lj-note {
+  font-size: 9px;
+  color: #b8a080;
+  text-align: center;
+  line-height: 1.1;
+  max-height: 2.2em;
+  overflow: hidden;
+}
+.lj-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 86px;
+  margin-top: 3px;
+  padding: 5px 8px 4px;
+  border: 2px solid #120904;
+  background: linear-gradient(180deg, #f4e6c4, #d8c49a);
+  color: #2a160a;
+  font-size: 8px;
+  box-shadow: 0 2px 0 #000;
+}
+.lj-btn small {
+  margin-left: 4px;
+  font-size: 6px;
+  color: #a03020;
+}
+/* a etiqueta de preço pendurada (o barbante e o furinho) */
+.lj-tag {
+  position: relative;
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+  padding-left: 14px;
+}
+.lj-tag::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 50%;
+  background: #2a160a;
+}
+.lj-btn.is-buy {
+  background: linear-gradient(180deg, #ffe08a, #e0a830);
+}
+.lj-btn.is-confirm {
+  background: linear-gradient(180deg, #ff8a5a, #d8401a);
+  color: #fff;
+  animation: lj-new 0.5s steps(2) infinite;
+}
+.lj-btn.is-short {
+  opacity: 0.7;
+}
+.lj-btn.is-use {
+  background: linear-gradient(180deg, #7ae08a, #2a9a4a);
+  color: #0a2a10;
+}
+.lj-btn.is-off,
+.lj-btn.is-have {
+  background: linear-gradient(180deg, #a89a80, #786a50);
+  color: #1a120a;
+}
+.lj-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+.lj-pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 8px;
+}
+.lj-tip {
+  flex: 1;
+  font-size: 10px;
+  color: #b8a080;
+  text-align: center;
+}
+/* a aba dos baús: o baú no palco com os raios e a placa ao lado */
+.lj-chests {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.lj-chest {
+  display: flex;
+  flex: 1;
+  gap: 14px;
+  align-items: stretch;
+}
+.lj-chest-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46%;
+  overflow: hidden;
+  border: 2px solid #120904;
+  border-radius: 40px 40px 4px 4px;
+  background: radial-gradient(ellipse 60% 55% at 50% 60%, #6a1a10, #2a0806 70%, #120302);
+  box-shadow: inset 0 0 0 1px #ffb02a, 0 0 18px -4px rgba(255, 140, 40, 0.7);
+}
+.lj-chest-rays {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 200, 90, 0.18) 0 10deg, transparent 10deg 24deg);
+  animation: lj-rays 16s linear infinite;
+}
+@keyframes lj-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lj-chest-art {
+  position: relative;
+  width: 160px;
+  height: 136px;
+  background: var(--chest, var(--of-lg-chest)) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(255, 170, 60, 0.6));
+  animation: lj-chest-bob 2.4s steps(12) infinite;
+}
+@keyframes lj-chest-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1deg);
+  }
+}
+.lj-chest-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 3px solid #120904;
+  background: linear-gradient(180deg, #4a2a14, #2a160a);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.2);
+}
+.lj-chest-name {
+  color: var(--gold);
+  font-size: 12px;
+  text-shadow: 0 0 8px rgba(255, 150, 40, 0.7), 0 2px 0 #3a1a04;
+}
+.lj-chest-note,
+.lj-chest-dup {
+  font-size: 10px;
+  color: #d8c4a0;
+  line-height: 1.15;
+}
+.lj-odds {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 4px;
+  justify-content: start;
+}
+.lj-odds li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 7px;
+}
+.lj-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lj-pool-it {
+  --rr: #8a7a60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--rr);
+  background: #1a0c06;
+  box-shadow: inset 0 0 6px -1px var(--rr);
+}
+.lj-pool-it.rr-rara { --rr: #4a9ad8; }
+.lj-pool-it.rr-epica { --rr: #b46aff; }
+.lj-pool-it.rr-lendaria { --rr: #ffb02a; }
+.lj-pool-it.is-owned::after {
+  content: '✓';
+  position: absolute;
+  font-size: 8px;
+  color: #7ae08a;
+  transform: translate(11px, -11px);
+}
+.lj-pool-it {
+  position: relative;
+}
+.lj-btn-open {
+  align-self: flex-start;
+  min-width: 160px;
+  padding: 8px 14px;
+  font-size: 10px;
+  background: linear-gradient(180deg, #ffe08a, #e0a830);
+}
+/* a roleta: por cima da loja inteira */
+.rl-root {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(60, 10, 6, 0.96), rgba(8, 2, 2, 0.98));
+}
+.rl-chest {
+  position: relative;
+  width: 120px;
+  height: 102px;
+  transition: transform 500ms ease, opacity 500ms ease;
+}
+.rl-root.is-spin .rl-chest,
+.rl-root.is-reveal .rl-chest {
+  transform: translateY(-6px) scale(0.85);
+}
+.rl-chest-art {
+  position: absolute;
+  inset: 0;
+  background: var(--chest, var(--of-lg-chest)) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: rl-shake 0.18s steps(2) infinite;
+}
+.rl-chest-art.is-open {
+  background-image: var(--chest-open, var(--of-lg-chestOpen));
+  animation: none;
+}
+@keyframes rl-shake {
+  50% {
+    transform: translate(2px, -1px) rotate(1.5deg);
+  }
+}
+.rl-chest-glow {
+  position: absolute;
+  inset: -30px;
+  background: radial-gradient(circle, rgba(255, 200, 90, 0.55), transparent 65%);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.rl-root:not(.is-open) .rl-chest-glow {
+  opacity: 1;
+}
+.rl-window {
+  position: relative;
+  width: 92%;
+  height: 92px;
+  overflow: hidden;
+  border: 3px solid #120904;
+  background: linear-gradient(180deg, #2a160a, #1a0c06);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 0 2px #6e4222;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.rl-marker {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--gold, #ffd04a);
+  box-shadow: 0 0 8px #ffb02a;
+}
+.rl-marker::before,
+.rl-marker::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  border: 6px solid transparent;
+}
+.rl-marker::before {
+  top: 0;
+  border-top-color: #ffd04a;
+}
+.rl-marker::after {
+  bottom: 0;
+  border-bottom-color: #ffd04a;
+}
+.rl-strip {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  display: flex;
+  will-change: transform;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.08, 0.72, 0.12, 1);
+}
+.rl-card {
+  --rr: #8a7a60;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 70px;
+  border: 2px solid var(--rr);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rr) 28%, #1a0c06), #120604);
+  box-shadow: inset 0 0 10px -2px var(--rr);
+}
+.rl-card.rr-rara { --rr: #4a9ad8; }
+.rl-card.rr-epica { --rr: #b46aff; }
+.rl-card.rr-lendaria { --rr: #ffb02a; }
+.rl-card.is-win {
+  box-shadow: inset 0 0 14px var(--rr), 0 0 16px var(--rr);
+}
+.rl-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(6, 2, 2, 0.72);
+  animation: overlay-in 300ms ease-out;
+}
+.rl-rays {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 900px;
+  height: 900px;
+  margin: -450px 0 0 -450px;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rr, #ffd04a) 30%, transparent) 0 8deg, transparent 8deg 20deg);
+  animation: lj-rays 10s linear infinite;
+}
+.rl-root.rr-comum { --rr: #c8bca6; }
+.rl-root.rr-rara { --rr: #6ac8ff; }
+.rl-root.rr-epica { --rr: #d48aff; }
+.rl-root.rr-lendaria { --rr: #ffd04a; }
+.rl-root.rr-lendaria .rl-reveal {
+  animation: rl-flash 900ms ease-out;
+}
+@keyframes rl-flash {
+  0% {
+    background: rgba(255, 240, 190, 0.95);
+  }
+  100% {
+    background: rgba(6, 2, 2, 0.72);
+  }
+}
+.rl-prize {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 26px 12px;
+  border: 3px solid #120904;
+  background: linear-gradient(180deg, #4a2a14, #2a160a);
+  box-shadow: 0 0 0 2px var(--rr), 0 0 30px -4px var(--rr);
+  animation: rl-pop 520ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes rl-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+.rl-prize-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+}
+.rl-prize-name {
+  font-size: 12px;
+  color: #fff4d8;
+  text-shadow: 0 2px 0 #000, 0 0 10px var(--rr);
+}
+.rl-prize-sub {
+  font-size: 8px;
+  color: var(--rr);
+}
+.rl-prize-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.rl-confetti i {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: 6px;
+  height: 3px;
+  background: var(--c);
+  animation: rl-confetti 1.8s linear infinite var(--d);
+}
+@keyframes rl-confetti {
+  to {
+    transform: translate(20px, 440px) rotate(720deg);
+  }
+}
+.rl-tiles {
+  display: flex;
+}
+.wear-icon {
+  image-rendering: pixelated;
+}
+.reduce-motion .lj-chest-rays,
+.reduce-motion .lj-chest-art,
+.reduce-motion .rl-rays,
+.reduce-motion .rl-confetti {
+  animation: none;
+}
+
+/* versão 4.1: a fileira dos cinco baús e o palco de cada tema */
+.lj-chests {
+  flex-direction: column;
+  gap: 6px;
+}
+.lj-chest-pick {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.lj-chest-mini {
+  width: 48px;
+  height: 41px;
+  border: 2px solid #120904;
+  background: var(--chest) 50% 60% / 40px 34px no-repeat, #1a0c06;
+  image-rendering: pixelated;
+  opacity: 0.6;
+  filter: grayscale(0.4);
+  transition: transform 120ms ease;
+}
+.lj-chest-mini.is-on {
+  opacity: 1;
+  filter: none;
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 2px #ffd04a, 0 0 12px rgba(255, 190, 60, 0.6);
+}
+.lj-chest {
+  flex: 1;
+  min-height: 0;
+}
+.lj-chest-art {
+  width: 128px;
+  height: 109px;
+}
+.lj-chest.is-galaxia .lj-chest-stage {
+  background: radial-gradient(ellipse 60% 55% at 50% 60%, #2e1f7a, #0c0726 70%, #05031a);
+  box-shadow: inset 0 0 0 1px #b8c4ff, 0 0 18px -4px rgba(140, 110, 255, 0.7);
+}
+.lj-chest.is-raio .lj-chest-stage {
+  background: radial-gradient(ellipse 60% 55% at 50% 60%, #4e5c74, #1a2232 70%, #0a0e16);
+  box-shadow: inset 0 0 0 1px #5ad8ff, 0 0 18px -4px rgba(90, 216, 255, 0.7);
+}
+.lj-chest.is-carnaval .lj-chest-stage {
+  background: radial-gradient(ellipse 60% 55% at 50% 60%, #6a2ab0, #2a0a4a 70%, #14031f);
+  box-shadow: inset 0 0 0 1px #ff3caa, 0 0 18px -4px rgba(255, 60, 170, 0.7);
+}
+.lj-chest.is-abismo .lj-chest-stage {
+  background: radial-gradient(ellipse 60% 55% at 50% 60%, #16302a, #030a09 70%, #000);
+  box-shadow: inset 0 0 0 1px #2aff7a, 0 0 18px -4px rgba(40, 255, 120, 0.6);
+}
+.lj-chest-info {
+  gap: 3px;
+}
+.lj-pool-it {
+  width: 30px;
+  height: 30px;
+}

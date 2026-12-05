@@ -101,11 +101,85 @@ export const framesForChallenges = (done) => CHALLENGE_FRAMES.filter((f) => (don
  */
 export const CREATOR_FRAMES = Object.freeze([{ level: 301, id: 'criador', name: 'Moldura do Criador', dynamic: true }]);
 export const CREATOR_FRAME_IDS = Object.freeze(CREATOR_FRAMES.map((f) => f.level));
-const ALL_FRAMES = Object.freeze([...FRAMES, ...SHOP_FRAMES, ...CHALLENGE_FRAMES, ...CREATOR_FRAMES]);
+
 /** Versão 4.0: as pedras do criador (como a moldura dele: só pelo painel dev, em `specialSkins`). */
 export const CREATOR_SKINS = Object.freeze([{ id: 'criador', name: 'Pedra do Criador', note: 'Laca preta com veios de ouro, faíscas e a coroa' }]);
 export const CREATOR_SKIN_IDS = Object.freeze(CREATOR_SKINS.map((t) => t.id));
 
+/**
+ * Versão 4.1: as cinco molduras e as cinco pedras LENDÁRIAS (no nível das do criador). Não se
+ * compram: saem dos baús da loja (engine/lootChest.js). Ficam na conta em `ownedItems`
+ * (`moldura:311`, `pedra:fenix`), como as compradas.
+ */
+export const LEGEND_FRAMES = Object.freeze([
+  { level: 311, id: 'fenix', name: 'Moldura da Fênix', dynamic: true, note: 'Penas de fogo, as asas batendo e as brasas subindo' },
+  { level: 312, id: 'galaxia', name: 'Moldura da Via Láctea', dynamic: true, note: 'O céu de anil, as estrelas e o planeta em órbita' },
+  { level: 313, id: 'raio', name: 'Moldura da Tempestade', dynamic: true, note: 'A nuvem de chumbo, a chuva e o raio estourando' },
+  { level: 314, id: 'baile', name: 'Moldura do Baile', dynamic: true, note: 'Veludo e lantejoula, a máscara e o confete' },
+  { level: 315, id: 'abismo', name: 'Moldura do Abismo', dynamic: true, note: 'Escamas de breu, o veneno aceso e o olho que pisca' },
+]);
+export const LEGEND_FRAME_IDS = Object.freeze(LEGEND_FRAMES.map((f) => f.level));
+export const LEGEND_SKINS = Object.freeze([
+  { id: 'fenix', name: 'Pedra da Fênix', note: 'As labaredas subindo e as fagulhas de ouro' },
+  { id: 'galaxia', name: 'Pedra da Via Láctea', note: 'O céu estrelado, a nebulosa e a estrela cadente' },
+  { id: 'raio', name: 'Pedra da Tempestade', note: 'A chuva fina e o relâmpago que estoura' },
+  { id: 'carnaval', name: 'Pedra do Baile', note: 'As lantejoulas trocando de cor e o confete' },
+  { id: 'abismo', name: 'Pedra do Abismo', note: 'As ondas de veneno e o olho no fundo' },
+]);
+export const LEGEND_SKIN_IDS = Object.freeze(LEGEND_SKINS.map((t) => t.id));
+
+/**
+ * Versão 4.1: as roupas e os acessórios do personagem que se compram na loja (ou saem do baú). O
+ * id é o mesmo do provador (character/charModel.js, PAID): `veste:<campo>:<opção>`.
+ */
+export const WEARABLES = Object.freeze([
+  { id: 'veste:roupa:leather', field: 'roupa', value: 'leather', name: 'Jaqueta de Couro', note: 'Couro de verniz, zíper e costura', price: 900, rarity: 'rara' },
+  { id: 'veste:roupa:track', field: 'roupa', value: 'track', name: 'Agasalho de Time', note: 'As duas listras descendo pelas mangas', price: 800, rarity: 'rara' },
+  { id: 'veste:roupa:hawaii', field: 'roupa', value: 'hawaii', name: 'Camisa Florida', note: 'Flores da cor que você quiser', price: 600, rarity: 'comum' },
+  { id: 'veste:chapeu:cowboy', field: 'chapeu', value: 'cowboy', name: 'Chapéu de Vaqueiro', note: 'A copa alta e as abas viradas', price: 1200, rarity: 'epica' },
+  { id: 'veste:chapeu:bucket', field: 'chapeu', value: 'bucket', name: 'Chapéu de Pescador', note: 'A aba caída, para o sol da praia', price: 500, rarity: 'comum' },
+  { id: 'veste:oculos:shades', field: 'oculos', value: 'shades', name: 'Óculos Escuros', note: 'Ninguém vê o seu blefe', price: 700, rarity: 'rara' },
+  { id: 'veste:pescoco:cordao', field: 'pescoco', value: 'cordao', name: 'Cordão de Ouro', note: 'Grosso, com a placa do cifrão', price: 1300, rarity: 'epica' },
+  { id: 'veste:fumo:toothpick', field: 'fumo', value: 'toothpick', name: 'Palito de Dente', note: 'O charme de quem já almoçou', price: 300, rarity: 'comum' },
+  // a Via Láctea
+  { id: 'veste:oculos:star', field: 'oculos', value: 'star', name: 'Óculos de Estrela', note: 'As lentes em estrela de cinco pontas', price: 1300, rarity: 'epica', chest: 'galaxia' },
+  { id: 'veste:roupa:cosmic', field: 'roupa', value: 'cosmic', name: 'Camisa Estrelada', note: 'O céu inteiro estampado', price: 850, rarity: 'rara', chest: 'galaxia' },
+  { id: 'veste:pescoco:moon', field: 'pescoco', value: 'moon', name: 'Colar de Lua', note: 'A lua crescente de ouro', price: 800, rarity: 'rara', chest: 'galaxia' },
+  // a Tempestade
+  { id: 'veste:roupa:raincoat', field: 'roupa', value: 'raincoat', name: 'Capa de Chuva', note: 'O oleado brilhando de molhado', price: 1250, rarity: 'epica', chest: 'raio' },
+  { id: 'veste:chapeu:rainhat', field: 'chapeu', value: 'rainhat', name: 'Chapéu de Chuva', note: 'A aba caída, mais longa atrás', price: 750, rarity: 'rara', chest: 'raio' },
+  { id: 'veste:brincos:bolt', field: 'brincos', value: 'bolt', name: 'Brinco de Raio', note: 'O zigue-zague de ouro na orelha', price: 700, rarity: 'rara', chest: 'raio' },
+  // o Baile
+  { id: 'veste:chapeu:tophat', field: 'chapeu', value: 'tophat', name: 'Cartola', note: 'O cano alto e a fita da cor que quiser', price: 1350, rarity: 'epica', chest: 'baile' },
+  { id: 'veste:roupa:sequin', field: 'roupa', value: 'sequin', name: 'Blazer de Lantejoula', note: 'O paletó que brilha no salão', price: 900, rarity: 'rara', chest: 'baile' },
+  { id: 'veste:oculos:mask', field: 'oculos', value: 'mask', name: 'Máscara de Baile', note: 'Ninguém sabe quem joga', price: 850, rarity: 'rara', chest: 'baile' },
+  // o Abismo
+  { id: 'veste:chapeu:pirate', field: 'chapeu', value: 'pirate', name: 'Chapéu de Pirata', note: 'O tricórnio com a caveira', price: 1400, rarity: 'epica', chest: 'abismo' },
+  { id: 'veste:roupa:scales', field: 'roupa', value: 'scales', name: 'Jaqueta de Escamas', note: 'As escamas de peixe do fundo', price: 900, rarity: 'rara', chest: 'abismo' },
+  { id: 'veste:pescoco:tooth', field: 'pescoco', value: 'tooth', name: 'Dente de Tubarão', note: 'No cordão de couro', price: 750, rarity: 'rara', chest: 'abismo' },
+]);
+export const WEARABLE_IDS = Object.freeze(WEARABLES.map((w) => w.id));
+export const wearableOf = (id) => WEARABLES.find((w) => w.id === id) ?? null;
+
+/**
+ * Versão 4.1: a raridade de cada coisa (pedras, molduras e roupas): COMUM, RARA, ÉPICA, LENDÁRIA e
+ * ÚNICA (as do criador). As da loja vão pelo preço; as dos desafios são épicas.
+ */
+export const RARITIES = Object.freeze(['comum', 'rara', 'epica', 'lendaria', 'unica']);
+export const RARITY_LABEL = Object.freeze({ comum: 'COMUM', rara: 'RARA', epica: 'ÉPICA', lendaria: 'LENDÁRIA', unica: 'ÚNICA' });
+const byPrice = (price) => (price <= 600 ? 'comum' : price <= 850 ? 'rara' : 'epica');
+const LEVEL_RARITY = { 5: 'comum', 10: 'comum', 15: 'comum', 20: 'rara', 25: 'rara', 30: 'rara', 35: 'epica', 40: 'epica', 45: 'epica', 50: 'epica' };
+/** A raridade de uma moldura (pelo número). */
+export function frameRarity(level) {
+  if (LEGEND_FRAME_IDS.includes(level)) return 'lendaria';
+  if (CREATOR_FRAME_IDS.includes(level)) return 'unica';
+  if (CHALLENGE_FRAME_IDS.includes(level)) return 'epica';
+  const shop = SHOP_FRAMES.find((f) => f.level === level);
+  if (shop) return byPrice(shop.price);
+  return LEVEL_RARITY[level] ?? 'comum';
+}
+
+const ALL_FRAMES = Object.freeze([...FRAMES, ...SHOP_FRAMES, ...CHALLENGE_FRAMES, ...CREATOR_FRAMES, ...LEGEND_FRAMES]);
 /** A moldura de um nível (ou da vendinha, 101 a 105); 0 = sem moldura. */
 export const frameOf = (level) => ALL_FRAMES.find((f) => f.level === level) ?? null;
 
@@ -127,6 +201,16 @@ export const TILE_SKINS = Object.freeze([
   { id: 'gelo', name: 'Gelo de Isopor', price: 950, note: 'Cubo de gelo, pintas de anil' },
 ]);
 export const TILE_SKIN_IDS = Object.freeze(TILE_SKINS.map((t) => t.id));
+/** Versão 4.1: a raridade de uma pedra (pelo id da pele; null = as de marfim). */
+export function skinRarity(id) {
+  if (!id || id === 'bone') return 'comum';
+  if (LEGEND_SKIN_IDS.includes(id)) return 'lendaria';
+  if (CREATOR_SKIN_IDS.includes(id)) return 'unica';
+  if (CHALLENGE_SKIN_IDS.includes(id) || id === 'silver') return 'epica';
+  if (id === 'onyx') return 'rara';
+  const shop = TILE_SKINS.find((t) => t.id === id);
+  return shop ? byPrice(shop.price) : 'comum';
+}
 /** Versão 3.4: as pedras da campanha (Pretas ao zerar, Prateadas ao zerar no difícil). */
 export const BASE_SKINS = Object.freeze(['onyx', 'silver']);
 
@@ -134,8 +218,11 @@ export const BASE_SKINS = Object.freeze(['onyx', 'silver']);
 export const SHOP_ITEMS = Object.freeze([
   ...TILE_SKINS.map((t) => Object.freeze({ id: `pedra:${t.id}`, kind: 'pedra', skin: t.id, name: t.name, note: t.note, price: t.price })),
   ...SHOP_FRAMES.map((f) => Object.freeze({ id: `moldura:${f.level}`, kind: 'moldura', frame: f.level, name: f.name, dynamic: f.dynamic, price: f.price })),
+  // versão 4.1: as roupas e os acessórios do personagem
+  ...WEARABLES.map((w) => Object.freeze({ id: w.id, kind: 'veste', field: w.field, value: w.value, name: w.name, note: w.note, price: w.price })),
 ]);
-const SHOP_IDS = new Set(SHOP_ITEMS.map((i) => i.id));
+/** Tudo o que pode estar na conta em `ownedItems`: o que a loja vende e o que sai dos baús. */
+const SHOP_IDS = new Set([...SHOP_ITEMS.map((i) => i.id), ...LEGEND_FRAME_IDS.map((l) => `moldura:${l}`), ...LEGEND_SKIN_IDS.map((t) => `pedra:${t}`)]);
 export const shopItemOf = (id) => SHOP_ITEMS.find((i) => i.id === id) ?? null;
 
 /** As molduras que um nível já liberou. */
@@ -179,7 +266,7 @@ export function sanitizeOnlineProfile(raw) {
   const challengeFrames = Array.isArray(p.challengeFrames) ? CHALLENGE_FRAME_IDS.filter((f) => p.challengeFrames.includes(f)) : [];
   // versão 4.1: a do criador (só pelo painel dev)
   const specialFrames = Array.isArray(p.specialFrames) ? CREATOR_FRAME_IDS.filter((f) => p.specialFrames.includes(f)) : [];
-  const ownsFrame = (f) => unlockedFrames.includes(f) || challengeFrames.includes(f) || specialFrames.includes(f) || (SHOP_FRAME_IDS.includes(f) && ownedItems.includes(`moldura:${f}`));
+  const ownsFrame = (f) => unlockedFrames.includes(f) || challengeFrames.includes(f) || specialFrames.includes(f) || ((SHOP_FRAME_IDS.includes(f) || LEGEND_FRAME_IDS.includes(f)) && ownedItems.includes(`moldura:${f}`));
   const equipped = ownsFrame(p.equippedFrameLevel) ? p.equippedFrameLevel : 0;
   // versão 3.4: as Peças Pretas e Prateadas também se equipam aqui (quem confere se já abriram é
   // o pvp/OnlineSkin.jsx, que lê a campanha)
@@ -187,7 +274,7 @@ export function sanitizeOnlineProfile(raw) {
   const challengeSkins = Array.isArray(p.challengeSkins) ? CHALLENGE_SKIN_IDS.filter((t) => p.challengeSkins.includes(t)) : [];
   const specialSkins = Array.isArray(p.specialSkins) ? CREATOR_SKIN_IDS.filter((t) => p.specialSkins.includes(t)) : [];
   const skin =
-    BASE_SKINS.includes(p.equippedTileSkin) || (TILE_SKIN_IDS.includes(p.equippedTileSkin) && ownedItems.includes(`pedra:${p.equippedTileSkin}`)) || challengeSkins.includes(p.equippedTileSkin) || specialSkins.includes(p.equippedTileSkin) ? p.equippedTileSkin : null;
+    BASE_SKINS.includes(p.equippedTileSkin) || ((TILE_SKIN_IDS.includes(p.equippedTileSkin) || LEGEND_SKIN_IDS.includes(p.equippedTileSkin)) && ownedItems.includes(`pedra:${p.equippedTileSkin}`)) || challengeSkins.includes(p.equippedTileSkin) || specialSkins.includes(p.equippedTileSkin) ? p.equippedTileSkin : null;
   const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
   // versão 4.0: o personagem do criador (o código curto; sem ele, o jogo pede para criar)
   const char = isCharCode(p.char) ? p.char : null;
@@ -281,7 +368,7 @@ export function buyShopItem(profile, id) {
   if (p.coins < item.price) return { ok: false, profile: p, reason: 'coins' };
   const next = { ...p, coins: p.coins - item.price, ownedItems: [...p.ownedItems, id] };
   if (item.kind === 'pedra') next.equippedTileSkin = item.skin;
-  else next.equippedFrameLevel = item.frame;
+  else if (item.kind === 'moldura') next.equippedFrameLevel = item.frame;
   return { ok: true, profile: sanitizeOnlineProfile(next), reason: null };
 }
 
@@ -295,7 +382,7 @@ export function profilePayload(profile) {
 export function sanitizePeerProfile(raw) {
   const level = clampInt(raw?.level, 1, MAX_LEVEL, 1);
   // (as da vendinha valem em qualquer nível: foram compradas)
-  const frame = (FRAME_LEVELS.includes(raw?.frame) && raw.frame <= level) || SHOP_FRAME_IDS.includes(raw?.frame) || CHALLENGE_FRAME_IDS.includes(raw?.frame) || CREATOR_FRAME_IDS.includes(raw?.frame) ? raw.frame : 0;
+  const frame = (FRAME_LEVELS.includes(raw?.frame) && raw.frame <= level) || SHOP_FRAME_IDS.includes(raw?.frame) || CHALLENGE_FRAME_IDS.includes(raw?.frame) || CREATOR_FRAME_IDS.includes(raw?.frame) || LEGEND_FRAME_IDS.includes(raw?.frame) ? raw.frame : 0;
   const coins = clampInt(raw?.coins, 0, 1e9, 0);
   // versão 4.0: o personagem de cada um (o código; o que não vale fica de fora)
   const char = isCharCode(raw?.char) ? raw.char : null;

@@ -1013,6 +1013,389 @@ def criador_parts(Tex):
     return {'crown': crown}
 
 
+# ------------------------------------------------------------------------------------------
+# versão 4.1: as cinco molduras LENDÁRIAS (os baús da loja), no nível da do criador: cada uma
+# com a sua silhueta e as peças vivas do efeito (CSS), de legend_parts().
+# 311 · Fênix: penas de fogo em escamas (do ouro ao carmim), as labaredas saindo da beirada de
+# fora e uma pedra de fogo em cada canto
+def fenix(Tex):
+    t = Tex(S, S)
+    fire = [hx('3a0004'), hx('7a0a0a'), hx('c0200e'), hx('f05a14'), hx('ff9a2a'), hx('ffd25a'), hx('fff4c0')]
+    ink = hx('1a0200')
+    lick = [1, 0, 2, 1, 0, 1, 2, 0]
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            r2 = (cx - 3) ** 2 + (cy - 3) ** 2
+            if r2 <= 2.5:
+                return fire[6] if (cx, cy) == (2, 2) else fire[5] if cx + cy <= 6 else fire[4]
+            if r2 <= 6:
+                return fire[1]
+            if r2 <= 11:
+                k = int((math.atan2(cy - 3, cx - 3) + math.pi) / (math.pi / 3))
+                return fire[3] if k % 2 else fire[4]
+            if d >= 5:
+                return ink if d == 6 else fire[2]
+            return None
+        if d < 2 - lick[t]:
+            return None
+        if d < 2:
+            return fire[6] if d == 2 - lick[t] else fire[5]
+        if d == 6:
+            return ink
+        # as penas: escamas em meia-lua, cada uma clara em cima e escura embaixo
+        k = (t + (d % 2) * 4) % 8
+        if d == 2:
+            return fire[5]
+        tone = 4 if k < 3 else 3 if k < 6 else 2
+        if d == 5:
+            tone -= 1
+        return shade(fire, side, tone)
+
+    paint(t, f)
+    return t
+
+
+# 312 · Galáxia: o céu de anil com a Via Láctea passando (o rosa e o ciano), as estrelas e um
+# planetinha com anel em cada canto
+def galaxia(Tex):
+    t = Tex(S, S)
+    sky = [hx('05031a'), hx('120b34'), hx('1e1452'), hx('2e1f7a')]
+    neb = [hx('ff5ad2'), hx('5ad2ff'), hx('a07aff')]
+    star = hx('ffffff')
+    ink = hx('8a9aff')
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            if disc(cx, cy, 3.4, 3.4, 2.1):
+                return hx('ffb04a') if cx + cy <= 6 else hx('c0601a')
+            if abs((cx - 3.4) * 0.5 + (cy - 3.4) * -0.5) < 0.6 and 1 <= cx <= 6 and 1 <= cy <= 6:
+                return hx('f0e0ff')
+            if d >= 5:
+                return sky[1] if d == 5 else ink
+            if d >= 1:
+                return sky[1]
+            return None
+        if d == 0:
+            return None
+        if d == 1 or d == 6:
+            return ink
+        v = math.sin(x * 0.55 + y * 0.35) + math.sin(x * 0.2 - y * 0.5)
+        if (x * 7 + y * 13) % 23 == 0:
+            return star
+        if v > 1.2:
+            return neb[0] if (x + y) % 2 else neb[2]
+        if v < -1.3:
+            return neb[1]
+        return sky[2] if d in (2, 5) else sky[3] if d == 3 else sky[1]
+
+    paint(t, f)
+    return t
+
+
+# 313 · Tempestade: a nuvem de chumbo em gomos (a silhueta de fora fofa), as rachaduras de raio
+# azul cortando e um parafuso de aço em cada canto
+def raio(Tex):
+    t = Tex(S, S)
+    cloud = [hx('1a2232'), hx('2e384c'), hx('4e5c74'), hx('6a7a92'), hx('9aaac4')]
+    bolt = [hx('5ad8ff'), hx('e8f8ff')]
+    ink = hx('06101a')
+    puff = [0, 1, 1, 0, 1, 2, 2, 1]
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            if disc(cx, cy, 3, 3, 1.6):
+                return cloud[4] if (cx, cy) == (2, 2) else cloud[2]
+            if disc(cx, cy, 3, 3, 2.6):
+                return cloud[1]
+            if cx + cy < 3:
+                return None
+            if d >= 5:
+                return ink if d == 6 else cloud[1]
+            return cloud[3] if cx < cy else cloud[2]
+        if d < puff[t]:
+            return None
+        if d == 6:
+            return ink
+        # o raio: um zigue-zague que corre pela faixa do meio
+        zz = 3 + (1 if t in (1, 2, 5) else 0) - (1 if t in (3, 7) else 0)
+        if d == zz and t in (0, 1, 2, 3, 5):
+            return bolt[1] if t == 1 else bolt[0]
+        if d == puff[t]:
+            return cloud[4]
+        return shade(cloud, side, 3 if d <= 3 else 2 if d == 4 else 1)
+
+    paint(t, f)
+    return t
+
+
+# 314 · Carnaval: o veludo roxo coberto de lantejoula (cada uma de uma cor), a franja de ouro
+# por fora e uma rosácea de pluma em cada canto
+def carnaval(Tex):
+    t = Tex(S, S)
+    vel = [hx('2a0a4a'), hx('4a1a80'), hx('6a2ab0'), hx('8a4ad8')]
+    gold = [hx('a85a08'), hx('ffd04a'), hx('fffbe0')]
+    seq = [hx('ff3caa'), hx('ffd228'), hx('3cdcff'), hx('78ff78'), hx('ff8228')]
+    ink = hx('1a0428')
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            r = math.hypot(cx - 3, cy - 3)
+            if r <= 1.3:
+                return gold[2]
+            if r <= 3.2:
+                k = int((math.atan2(cy - 3, cx - 3) + math.pi) / (math.pi / 4))
+                return seq[k % 5]
+            if d >= 5:
+                return ink if d == 6 else vel[1]
+            if d >= 1:
+                return gold[1] if (cx + cy) % 2 else gold[0]
+            return None
+        if d == 0:
+            return gold[1] if t % 2 == 0 else None
+        if d == 1:
+            return gold[1]
+        if d == 6:
+            return ink
+        if (t + d) % 2 == 0 and 2 <= d <= 4:
+            return seq[(x // 2 + y // 2) % 5]
+        return shade(vel, side, 2 if d < 5 else 1)
+
+    paint(t, f)
+    return t
+
+
+# 315 · Abismo: escamas de breu com o veneno verde aceso nas juntas, os dentes para fora e um
+# olho verde em cada canto
+def abismo(Tex):
+    t = Tex(S, S)
+    dark = [hx('000302'), hx('061210'), hx('0e221e'), hx('16302a'), hx('2a5048')]
+    tox = [hx('0a6a2a'), hx('2aff7a'), hx('d8ffe0')]
+    ink = hx('000000')
+    teeth = [0, 1, 2, 1, 0, 1, 2, 1]
+
+    def f(x, y, d, side, t, corner, cx, cy, vs, hs):
+        if corner:
+            if disc(cx, cy, 3, 3, 1.1):
+                return ink
+            if disc(cx, cy, 3, 3, 2.2):
+                return tox[1] if (cx, cy) != (4, 4) else tox[2]
+            if disc(cx, cy, 3, 3, 3.1):
+                return tox[0]
+            if d >= 5:
+                return ink if d == 6 else dark[2]
+            return dark[1] if cx + cy > 2 else None
+        if d < 2 - teeth[t] // 2 and not (t in (2, 6) and d >= 0):
+            return None
+        if d < 2:
+            return hx('d8e8d0') if t in (2, 6) else None if d == 0 else dark[3]
+        if d == 6:
+            return ink
+        # as escamas: a junta acesa de veneno a cada 4
+        if (t % 4 == 0 and d in (3, 4)) or (d == 4 and t % 4 == 2):
+            return tox[1] if d == 3 else tox[0]
+        return shade(dark, side, 3 if d == 2 else 2 if d < 5 else 1)
+
+    paint(t, f)
+    return t
+
+
+def legend_parts(Tex):
+    """As peças vivas das lendárias: as asas da Fênix, o planeta, a nuvem com o raio, a máscara de
+    carnaval e o olho do abismo (aberto e fechado)."""
+    def grid(rows, pal):
+        tx = Tex(len(rows[0]), len(rows))
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch in pal:
+                    tx.set(x, y, pal[ch])
+        return tx
+
+    fire = {'w': hx('fff4c0'), 'y': hx('ffd25a'), 'o': hx('ff9a2a'), 'r': hx('f05a14'), 'R': hx('c0200e'), 'd': hx('7a0a0a')}
+    wing = grid([
+        '..........yw',
+        '........yyoy',
+        '......yyoor.',
+        '....yyoorrR.',
+        '..yyoorrRR..',
+        '.yoorrRRd...',
+        'yoorrRRd....',
+        'oorrRRd.....',
+        '.orRRd......',
+        '..rRd.......',
+        '...Rd.......',
+        '....d.......',
+    ], fire)
+    planet = grid([
+        '...........ww',
+        '.....oooo..w.',
+        '...ooyyyoo.w.',
+        '..oyywyyyorw.',
+        '.oyyyyyyyRw..',
+        '.oyyyyyyRw...',
+        'wwoyyyyRwo...',
+        '.wRoyyRwRo...',
+        '..wRRRwRR....',
+        '.w..RRRR.....',
+        'w............',
+    ], {'w': hx('f0e0ff'), 'o': hx('ffb04a'), 'y': hx('ffd890'), 'R': hx('c0601a'), 'r': hx('e08a3a')})
+    cloud = grid([
+        '.....ggg..........',
+        '...gglllgg.ggg....',
+        '..glllllllglllg...',
+        '.gllllllllllllllg.',
+        'gllllllllllllllllg',
+        'gmmmmmmmmmmmmmmmmg',
+        '.gmmmmmmmmmmmmmmg.',
+        '..ddddddddddddd...',
+        '.......bb.........',
+        '......bb..........',
+        '.....bbbbb........',
+        '.......bb.........',
+        '......bb..........',
+        '.....b............',
+    ], {'g': hx('2e384c'), 'l': hx('9aaac4'), 'm': hx('6a7a92'), 'd': hx('3e4a60'), 'b': hx('e8f8ff')})
+    mask = grid([
+        '..p.............p...',
+        '.ppp...........ppp..',
+        '.pyp...........pyp..',
+        '..pyy.........yyp...',
+        '...ygggggggggggy....',
+        '..gggkkggggkkgggg...',
+        '.ggskkkksggskkkksgg.',
+        '.ggskkkksggskkkksgg.',
+        '..gggkkggyggkkgggg..',
+        '...gggggg..gggggg...',
+        '.....ggg....ggg.....',
+    ], {'p': hx('ff3caa'), 'y': hx('ffd228'), 'g': hx('ffd04a'), 'k': hx('1a0428'), 's': hx('3cdcff')})
+    eye_rows = [
+        '....ggggggg....',
+        '..ggGGGGGGGgg..',
+        '.gGGwwkkkwwGGg.',
+        'gGGwwkkKkkwwGGg',
+        '.gGGwwkkkwwGGg.',
+        '..ggGGGGGGGgg..',
+        '....ggggggg....',
+    ]
+    eye_pal = {'g': hx('0a6a2a'), 'G': hx('2aff7a'), 'w': hx('d8ffe0'), 'k': hx('000000'), 'K': hx('ff3a3a')}
+    eye = grid(eye_rows, eye_pal)
+    shut = grid(['...............', '...............', '..ggggggggggg..', 'gGGGGGGGGGGGGGg', '..ggggggggggg..', '...............', '...............'], eye_pal)
+    # o olho numa tira de dois quadros (aberto | fechado), para o CSS piscar com steps
+    eyes = Tex(eye.w * 2, eye.h)
+    eyes.im.alpha_composite(eye.im, (0, 0))
+    eyes.im.alpha_composite(shut.im, (eye.w, 0))
+    chests = {}
+    for theme in CHEST_THEMES:
+        c, o = fenix_chest(Tex, theme)
+        chests[f'chest_{theme}'] = c
+        chests[f'chestOpen_{theme}'] = o
+    chest, chest_open = chests['chest_fenix'], chests['chestOpen_fenix']
+    wing_l = Tex(wing.w, wing.h)
+    wing_l.im.paste(wing.im.transpose(0), (0, 0))
+    return {'wing': wing, 'wingL': wing_l, 'planet': planet, 'cloud': cloud, 'mask': mask, 'eye': eyes, 'chest': chest, 'chestOpen': chest_open, **chests}
+
+
+# versão 4.1: os cinco baús (a madeira, as cintas e o emblema da tampa de cada tema)
+CHEST_THEMES = {
+    'fenix': {'wood': ['3a0408', '6a0a10', '9a1418', 'c02a20', 'e04a2a'], 'gold': ['5a3204', 'a86a10', 'e8a830', 'ffd86a', 'fff4c0'], 'gem': 'ff3a4a',
+              'emb': ['....g....', '...ggg...', 'g..gwg..g', 'gg.ggg.gg', '.ggggggg.', '..ggggg..', '...g.g...']},
+    'galaxia': {'wood': ['0a0620', '170f42', '1e1452', '2e1f7a', '4a3ab0'], 'gold': ['3a3a6a', '7a8ac8', 'b8c4ff', 'e0e8ff', 'ffffff'], 'gem': 'ff5ad2',
+                'emb': ['....g....', '....g....', '..ggggg..', 'gggwgwggg', '..ggggg..', '.gg...gg.', 'g.......g']},
+    'raio': {'wood': ['1a2232', '2e384c', '4e5c74', '6a7a92', '8a9ab4'], 'gold': ['1a5a8a', '2a8ac8', '5ad8ff', 'a8ecff', 'e8f8ff'], 'gem': 'ffffff',
+             'emb': ['.....gg..', '....gg...', '...gg....', '..ggggg..', '....gg...', '...gg....', '..g......']},
+    'carnaval': {'wood': ['2a0a4a', '4a1a80', '6a2ab0', '8a4ad8', 'b07af0'], 'gold': ['a85a08', 'd89a20', 'ffd04a', 'ffe88a', 'fffbe0'], 'gem': '3cdcff',
+                 'emb': ['g.......g', 'gg.....gg', '.ggggggg.', 'gg.ggg.gg', 'gwgg.ggwg', '.ggg.ggg.', '..g...g..']},
+    'abismo': {'wood': ['000302', '061210', '0e221e', '16302a', '2a5048'], 'gold': ['0a6a2a', '1ab060', '2aff7a', 'a8ffc0', 'd8ffe0'], 'gem': 'ff3a3a',
+               'emb': ['...ggg...', '.ggggggg.', 'gggwwwggg', 'ggwwkwwgg', 'gggwwwggg', '.ggggggg.', '...ggg...']},
+}
+
+
+def fenix_chest(Tex, theme='fenix'):
+    """O Baú da Fênix (40×34): madeira vermelha laqueada, as cintas e as quinas de ouro, a fênix
+    gravada na tampa e o cadeado de rubi. Fechado e aberto (a tampa para trás, a luz saindo)."""
+    W, H = 40, 34
+    th = CHEST_THEMES[theme]
+    wood = [hx(c) for c in th['wood']]
+    gold = [hx(c) for c in th['gold']]
+    gem = hx(th['gem'])
+    ink = hx('0a0204')
+
+    def body(t, y0):
+        # a caixa: de y0 até o pé, com as tábuas, as cintas de ouro e as quinas
+        for y in range(y0, H):
+            for x in range(2, W - 2):
+                edge = x in (2, W - 3) or y == H - 1
+                if edge:
+                    t.set(x, y, ink)
+                    continue
+                k = 3 if x < 8 else 2 if x < W - 8 else 1
+                if (y - y0) % 6 == 0:
+                    k -= 1
+                c = wood[max(0, k)]
+                if x in (9, 10, W - 11, W - 10):
+                    c = gold[3] if x in (9, W - 11) else gold[1]
+                if x < 6 or x > W - 7:
+                    c = gold[2] if (x + y) % 5 else gold[4]
+                    if x in (3, W - 4):
+                        c = gold[1]
+                t.set(x, y, c)
+        for x in range(2, W - 2):
+            t.set(x, y0, ink)
+            t.set(x, y0 + 1, gold[3] if 3 <= x <= W - 4 else ink)
+
+    def lock(t, y):
+        cx = W // 2
+        for dy in range(6):
+            for dx in range(-3, 4):
+                c = gold[2] if abs(dx) < 3 else gold[1]
+                if dy in (2, 3) and abs(dx) <= 1:
+                    c = gem if (dx, dy) != (0, 2) else hx('ffffff')
+                t.set(cx + dx, y + dy, c)
+        t.set(cx - 3, y, ink)
+        t.set(cx + 3, y, ink)
+
+    def lid(t, top, h):
+        # a tampa arredondada com a fênix gravada (as asas abertas em ouro)
+        for y in range(top, top + h):
+            for x in range(1, W - 1):
+                rr = ((x - (W - 1) / 2) / ((W - 2) / 2)) ** 2 + ((top + h - 1 - y) / (h + 2)) ** 2
+                if rr > 1:
+                    continue
+                edge = rr > 0.9
+                k = 4 if y < top + 3 else 3 if y < top + h // 2 else 2
+                c = ink if edge else wood[k]
+                if not edge and (x in (9, 10, W - 11, W - 10)):
+                    c = gold[3] if x in (9, W - 11) else gold[1]
+                t.set(x, y, c)
+        # a fênix: o corpo e as asas
+        cx = W // 2
+        for j, row in enumerate(th['emb']):
+            for i, ch in enumerate(row):
+                if ch != '.':
+                    t.set(cx - 4 + i, top + 2 + j, ink if ch == 'k' else gold[4] if ch == 'w' else gold[3] if j < 3 else gold[2])
+
+    closed = Tex(W, H)
+    lid(closed, 6, 12)
+    body(closed, 17)
+    lock(closed, 15)
+    opened = Tex(W, H)
+    # a luz saindo do baú aberto
+    for y in range(0, 22):
+        for x in range(4, W - 4):
+            spread = (22 - y) / 22
+            if abs(x - (W - 1) / 2) < 6 + spread * 12 and (x + y) % 2 == 0:
+                opened.set(x, y, (255, 230, 150, int(40 + 120 * (y / 22))))
+    lid(opened, 0, 9)
+    body(opened, 17)
+    for x in range(4, W - 4):
+        opened.set(x, 18, hx('fff4c0'))
+        opened.set(x, 19, hx('ffd86a'))
+    return closed, opened
+
+
+LEGEND_FRAMES = [(311, fenix), (312, galaxia), (313, raio), (314, carnaval), (315, abismo)]
+
+
 FRAMES = [(5, madeira), (10, latao), (15, copo), (20, ficha), (25, fumaca), (30, chumbo), (35, bicheiro), (40, neon), (45, obsidiana), (50, coroa)]
 SHOP_FRAMES = [(101, tampinhas), (102, azulejo), (103, saojoao), (104, carnaval), (105, diamante), (106, sinuca), (107, calcadao), (108, cordel), (109, piscapisca), (110, vitral)]
 CHALLENGE_FRAMES = [(201, osso), (202, bebada), (203, sangue), (204, leilao), (205, luar)]

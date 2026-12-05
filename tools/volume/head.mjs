@@ -328,6 +328,73 @@ export function makeHead(P) {
   function hatD(x, y, z) {
     if (!H) return null;
     const t = H.type;
+    if (t === 'cowboy') {
+      // versão 4.1: o chapéu de vaqueiro: a copa alta com o vinco e as abas largas viradas para cima
+      const BASE = 41;
+      const px = x - 88;
+      const pz = z + 0.5;
+      const tt = clamp((BASE - y) / 28, 0, 1);
+      const rx = 26.5 - 4 * tt * tt;
+      const rz = 24.5 - 3.4 * tt * tt;
+      const q = (Math.sqrt((px / rx) ** 2 + (pz / rz) ** 2) - 1) * Math.min(rx, rz);
+      const top = BASE - 27 + (px * px) / 150 + Math.max(0, 6 - Math.abs(px)) * 0.5;
+      let crown = smax(q, smax(y - (BASE + 1), top - y, 2), 3);
+      crown = smax(crown, -sdEllipsoid(x, y, z, 88, BASE - 28, 0, 3.4, 6, 22), 2);
+      const bq = (Math.sqrt((px / (rx + 0.85)) ** 2 + (pz / (rz + 0.85)) ** 2) - 1) * Math.min(rx, rz);
+      const band = smax(bq, Math.max(y - (BASE + 0.8), BASE - 5 - y), 0.8);
+      const r = Math.sqrt((px / 52) ** 2 + (pz / 40) ** 2);
+      // as abas sobem forte dos lados e descem um pouco na frente
+      const lift = 0.024 * Math.max(0, Math.abs(px) - 20) ** 2;
+      const dip = 0.004 * Math.max(0, pz - 4) ** 2;
+      const by = BASE + 1.6 - lift + dip;
+      const brim = smax(Math.abs(y - by) - 1.2 - 0.4 * clamp((r - 0.86) * 8, 0, 1), (r - 1) * 40, 1.4);
+      return { main: smin(crown, brim, 0.6), band };
+    }
+    if (t === 'tophat') {
+      // versão 4.1: a cartola: o cano alto e reto, a fita e a aba curta virada dos lados
+      const BASE = 41;
+      const q = Math.hypot((x - 88) / 1.06, z + 0.5) - 22.5 + Math.max(0, BASE - 30 - y) * 0.04;
+      const crown = smax(q, Math.max(y - BASE - 1, BASE - 40 - y), 1.2);
+      const band = smax(q - 0.8, Math.max(y - BASE + 0.2, BASE - 7 - y), 0.5);
+      const rr = Math.hypot((x - 88) / 1.15, z + 0.5);
+      const brimY = BASE + 1.2 - 0.02 * Math.max(0, Math.abs(x - 88) - 22) ** 2;
+      const brim = smax(Math.abs(y - brimY) - 1.1, rr - 33, 1);
+      return { main: smin(crown, brim, 0.8), band };
+    }
+    if (t === 'pirate') {
+      // versão 4.1: o chapéu de pirata (tricórnio): a copa baixa e a aba presa em três pontas
+      let dome = sdEllipsoid(x, y, z, 88, 42, -1, 30, 19, 29);
+      dome = smax(dome, y - 42.5, 1);
+      const ang = Math.atan2(z + 1, x - 88);
+      const rr = Math.hypot((x - 88) / 1.08, z + 1);
+      // três pontas: na frente e nos dois lados de trás (a aba sobe entre elas)
+      const lobes = 0.5 + 0.5 * Math.cos(3 * (ang - Math.PI / 2));
+      const R = 36 + 8 * lobes;
+      const brimY = 41 - (1 - lobes) * 9 * clamp((rr - 22) / 18, 0, 1);
+      const brim = smax(Math.abs(y - brimY) - 1.3, rr - R, 1.2);
+      const band = smax(Math.abs(rr - R + 1.2) - 1, Math.abs(y - brimY) - 1.6, 0.4);
+      return { main: smin(dome, brim, 1.5), band, skull: sdSphere(x, y, z, 88, 32, 27.6, 3.2) };
+    }
+    if (t === 'rainhat') {
+      // versão 4.1: o chapéu de chuva (de marinheiro): a copa redonda e a aba caída, mais longa atrás
+      let dome = sdEllipsoid(x, y, z, 88, 43, -1, 30.5, 20, 29.6);
+      dome = smax(dome, y - 43.5, 1);
+      const back = Math.max(0, -z - 2) * 0.35;
+      const rr = Math.hypot((x - 88) / 1.1, z + 1 + back);
+      const brimY = 43 + Math.max(0, rr - 24) * 0.62 + back * 0.3;
+      const brim = smax(Math.abs(y - brimY) - 1.15, rr - 37 - back, 1);
+      return { main: smin(dome, brim, 1.3), band: 1e9 };
+    }
+    if (t === 'bucket') {
+      // versão 4.1: o chapéu de pescador: a copa redonda e a aba caída em volta
+      let dome = sdEllipsoid(x, y, z, 88, 43, -1, 30.5, 21, 29.6);
+      dome = smax(dome, y - 43.5, 1);
+      const rr = Math.hypot((x - 88) / 1.1, z + 1);
+      const brimY = 43 + Math.max(0, rr - 25) * 0.55;
+      const brim = smax(Math.abs(y - brimY) - 1.15, rr - 38.5, 1);
+      const band = smax(Math.abs(sdEllipsoid(x, y, z, 88, 43, -1, 30.9, 21, 30)) - 0.8, Math.max(y - 42.5, 37.5 - y), 0.5);
+      return { main: smin(dome, brim, 1.3), band };
+    }
     if (t === 'fedora' || t === 'panama') {
       const a = 0.07;
       const ca = Math.cos(a);
@@ -489,6 +556,30 @@ export function makeHead(P) {
         const ring = smax(Math.abs(sdEllipsoid(x, y, z, cx, 69.2, lensZ, rx, ry, 1.4) + 0) - 0.65, Math.abs(z - lensZ) - 0.9, 0.3);
         frame = Math.min(frame, ring);
         lens = Math.min(lens, sdEllipsoid(x, y, z, cx, 69.2, lensZ - 0.3, rx - 0.7, ry - 0.7, 0.5));
+      } else if (t === 'star') {
+        // versão 4.1: os óculos de estrela (as lentes coloridas em estrela de cinco pontas)
+        const a = Math.atan2(y - 69.4, x - cx) + Math.PI / 2;
+        const sector = ((a % ((Math.PI * 2) / 5)) + (Math.PI * 2) / 5) % ((Math.PI * 2) / 5) - Math.PI / 5;
+        const rStar = 9.8 * (0.5 + 0.5 * (1 - Math.abs(sector) / (Math.PI / 5)) ** 1.4) + 0.6;
+        const d2 = Math.hypot(x - cx, y - 69.4) - rStar;
+        const shape = Math.max(d2, Math.abs(z - lensZ) - 0.9);
+        frame = Math.min(frame, smax(shape, -(d2 + 1.2), 0.2));
+        lens = Math.min(lens, Math.max(d2 + 1, Math.abs(z - lensZ + 0.3) - 0.4));
+      } else if (t === 'mask') {
+        // versão 4.1: a máscara de baile: a peça inteira por cima dos olhos, com os furos e as pontas
+        if (s < 0) {
+          const plate = sdRoundBox(x, y, z, 88, 68.5, lensZ - 1.2, 25 + Math.max(0, 72 - y) * 0.2, 6.5 + Math.max(0, Math.abs(x - 88) - 14) * 0.15, 1.1, 2.5);
+          const holes = Math.min(sdEllipsoid(x, y, z, EL[0], 69.2, lensZ, 4.6, 3, 6), sdEllipsoid(x, y, z, ER[0], 69.2, lensZ, 4.6, 3, 6));
+          frame = Math.min(frame, smax(plate, -holes, 0.4));
+          lens = Math.min(lens, sdSphere(x, y, z, 88, 61.5, lensZ - 0.2, 1.8));
+        }
+        return;
+      } else if (t === 'shades') {
+        // versão 4.1: os óculos escuros: as lentes grandes e escuras, de aviador quadrado
+        const box = sdRoundBox(x, y, z, cx, 69.8, lensZ, 8.4, 6.2, 0.9, 2.4);
+        const inner = sdRoundBox(x, y, z, cx, 69.8, lensZ, 7.4, 5.2, 3, 2);
+        frame = Math.min(frame, smax(box, -inner, 0.2));
+        lens = Math.min(lens, sdRoundBox(x, y, z, cx, 69.8, lensZ - 0.2, 7.6, 5.4, 0.5, 2));
       } else {
         const box = sdRoundBox(x, y, z, cx, 69.4, lensZ, 7.6, 5.6, 0.9, 1.6);
         const inner = sdRoundBox(x, y, z, cx, 69.4, lensZ, 6.4, 4.4, 3, 1.2);
@@ -516,6 +607,10 @@ export function makeHead(P) {
     let d = 1e9;
     for (const cx of [58.6, 117.4]) {
       if (e === 'pearl') d = Math.min(d, sdSphere(x, y, z, cx, 85.4, 0.5, 2.2));
+      else if (e === 'bolt') {
+        // versão 4.1: o brinco de raio: três traços em zigue-zague pendurados
+        d = Math.min(d, sdCapsule(x, y, z, cx, 85, 0.5, cx + 1.6, 89, 0.5, 0.75), sdCapsule(x, y, z, cx + 1.6, 89, 0.5, cx - 1.2, 90.2, 0.5, 0.75), sdCapsule(x, y, z, cx - 1.2, 90.2, 0.5, cx + 0.6, 95, 0.5, 0.7));
+      }
       else d = Math.min(d, smax(Math.abs(sdEllipsoid(x, y, z, cx, 89.5, 0, 0.5, 5.4, 5.4)) - 0.85, Math.abs(x - cx) - 0.9, 0.3));
     }
     return d;
@@ -525,6 +620,11 @@ export function makeHead(P) {
   function smokeD(x, y, z, side, F) {
     if (!P.smokes || !F.cig) return null;
     const cig = side ? P.cigSide : P.cigFront;
+    if (P.smokes === 'toothpick') {
+      // versão 4.1: o palito de dente no canto da boca (fino, de madeira clara, sem brasa)
+      const b = cig.a.map((v, i) => v + (cig.b[i] - v) * 0.8);
+      return { stick: sdCapsule(x, y, z, ...cig.a, ...b, 0.62), ash: 1e9, ember: 1e9, band: 1e9 };
+    }
     const r = P.smokes === 'cigar' ? 2.1 : 1.35;
     return { stick: sdCapsule(x, y, z, ...cig.a, ...cig.b, r), ash: sdCapsule(x, y, z, ...cig.b, ...cig.c, r + 0.03), ember: sdSphere(x, y, z, ...cig.e, r - 0.1), band: P.smokes === 'cigar' ? smax(sdCapsule(x, y, z, ...cig.a, ...cig.b, r + 0.25), Math.abs(((x - cig.a[0]) * (cig.b[0] - cig.a[0]) + (y - cig.a[1]) * (cig.b[1] - cig.a[1]) + (z - cig.a[2]) * (cig.b[2] - cig.a[2])) / Math.hypot(cig.b[0] - cig.a[0], cig.b[1] - cig.a[1], cig.b[2] - cig.a[2]) - 4.5) - 1.3, 0.3) : 1e9 };
   }
@@ -569,6 +669,7 @@ export function makeHead(P) {
       if (h.ticket !== undefined && h.ticket < 1e8) add(h.ticket, M.P5);
       if (h.lens !== undefined) add(h.lens, M.LENS);
       if (h.gems !== undefined) add(h.gems, M.P5);
+      if (h.skull !== undefined) add(h.skull, M.SILVER);
       if (h.jewel !== undefined) {
         add(h.jewelRing, M.GOLD);
         add(h.jewel, M.P5);
@@ -576,12 +677,14 @@ export function makeHead(P) {
     }
     const gl = glassesD(x, y, z);
     if (gl) add(gl.frame, M.GLASSF);
+    if (gl && P.glasses.type === 'shades') add(gl.lens, M.LENS);
+    if (gl && (P.glasses.type === 'star' || P.glasses.type === 'mask')) add(gl.lens, M.P5);
     if (P.earrings) add(earringsD(x, y, z), P.earrings === 'pearl' ? M.SILVER : M.GOLD);
     const sm = smokeD(x, y, z, side, F);
     if (sm) {
-      add(sm.stick, P.smokes === 'cigar' ? M.P4 : M.CIG);
-      add(sm.ash, M.ASH);
-      add(sm.ember, M.EMBER);
+      add(sm.stick, P.smokes === 'cigar' || P.smokes === 'toothpick' ? M.P4 : M.CIG);
+      if (sm.ash < 1e8) add(sm.ash, M.ASH);
+      if (sm.ember < 1e8) add(sm.ember, M.EMBER);
       if (sm.band < 1e8) add(sm.band, M.GOLD);
     }
   }

@@ -938,7 +938,7 @@ def main():
     # versão 3.1: as molduras saem do framekit.py (cada uma com a sua silhueta)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import framekit
-    frames = [(lv, fn(Tex)) for lv, fn in framekit.FRAMES + framekit.SHOP_FRAMES + framekit.CHALLENGE_FRAMES + framekit.CREATOR_FRAMES]
+    frames = [(lv, fn(Tex)) for lv, fn in framekit.FRAMES + framekit.SHOP_FRAMES + framekit.CHALLENGE_FRAMES + framekit.CREATOR_FRAMES + framekit.LEGEND_FRAMES]
     parts = framekit.criador_parts(Tex)
     chips = [(k, chip(*v)) for k, v in CHIPS.items()]
     c, b = coin(), badge()
@@ -950,6 +950,8 @@ def main():
     lines += [f"  {lv}: '{url(t)}'," for lv, t in frames]
     lines += ['};', '/** Versão 4.1: as peças do efeito da Moldura do Criador (coroa, asa e labareda). */', 'export const CREATOR_PX = {']
     lines += [f"  {k}: '{url(t)}'," for k, t in parts.items()]
+    lines += ['};', '/** Versão 4.1: as peças vivas das molduras lendárias (asa, planeta, nuvem, máscara e olho). */', 'export const LEGEND_PX = {']
+    lines += [f"  {k}: '{url(t)}'," for k, t in framekit.legend_parts(Tex).items()]
     lines += ['};', '/** As fichas da aposta (16×16). */', 'export const CHIP_PX = {']
     lines += [f"  {k}: '{url(t)}'," for k, t in chips]
     lines += ['};', '/** As gravuras dos cartazes dos modos (92×56, papel transparente). */', f"export const MODE_ART_PX = {{ duelo: '{url(art_duelo())}', roda: '{url(art_roda())}' }};"]

@@ -4,7 +4,7 @@ import { M, hex, ramp, toHex } from './kit.mjs';
 
 const mixHex = (a, b, t) => toHex(hex(a).map((v, i) => v + (hex(b)[i] - v) * t));
 
-const HAT_BASE = { fedora: 41, panama: 41, cap: 47, police: 45.5, beanie: 50.5, helmet: 44.6, safari: 45, straw: 41, wide: 40, flatcap: 45.6, turban: 49.5, hood: 30 };
+const HAT_BASE = { fedora: 41, panama: 41, cap: 47, police: 45.5, beanie: 50.5, helmet: 44.6, safari: 45, straw: 41, wide: 40, flatcap: 45.6, turban: 49.5, hood: 30, cowboy: 41, bucket: 43, tophat: 41, pirate: 42, rainhat: 43 };
 
 /** Ajustes de cada um (o que a ficha não diz). */
 const AGE = {
@@ -100,7 +100,8 @@ export function rampsOf(P) {
   R[M.HAT] = ramp(hatC, s.hat?.type === 'straw' ? 'cloth' : 'cloth');
   R[M.HATB] = ramp(s.hat?.band ?? s.hat?.visor ?? mixHex(hatC, '#000000', 0.45), 'cloth');
   R[M.HATC] = ramp(s.hat?.emblem ?? '#ffffff', 'cloth');
-  R[M.TOP] = ramp(o.color ?? '#5a5a5a', 'cloth');
+  // (versão 4.1: o couro brilha como verniz)
+  R[M.TOP] = ramp(o.color ?? '#5a5a5a', o.leather || o.rain ? 'metal' : 'cloth');
   R[M.TOPB] = ramp(o.accent ?? o.collar ?? mixHex(o.color ?? '#5a5a5a', '#ffffff', 0.25), 'cloth');
   R[M.SHIRT] = ramp(o.shirt ?? '#f0f0f0', 'cloth');
   R[M.COLLAR] = ramp(o.type === 'cardigan' && o.jabot ? '#f4ece0' : o.collar ?? mixHex(o.color ?? '#5a5a5a', '#ffffff', 0.25), 'cloth');
@@ -112,15 +113,15 @@ export function rampsOf(P) {
   R[M.GOLD] = ramp('#e6c34a', 'metal');
   R[M.SILVER] = ramp('#eeeef4', 'cloth');
   R[M.GLASSF] = ramp(s.glasses?.color ?? '#3a3a3a', s.glasses?.type === 'gold' || s.glasses?.type === 'monocle' ? 'metal' : 'cloth');
-  R[M.LENS] = ramp(P.hat?.type === 'goggles' ? '#6a9ac8' : '#a8c8d8', 'cloth');
+  R[M.LENS] = P.hat?.type !== 'goggles' && s.glasses?.type === 'shades' ? ramp('#1e2a34', 'metal') : ramp(P.hat?.type === 'goggles' ? '#6a9ac8' : '#a8c8d8', 'cloth');
   R[M.EARRING] = R[M.GOLD];
   R[M.CIG] = [hex('#6a645c'), hex('#9a948a'), hex('#c4beb2'), hex('#e2ddd2'), hex('#f2eee6'), hex('#faf8f2'), hex('#ffffff')];
   R[M.ASH] = [hex('#2a2626'), hex('#4a4444'), hex('#6a6262'), hex('#8a8282'), hex('#a8a0a0'), hex('#c0b8b8'), hex('#d8d0d0')];
   R[M.EMBER] = [hex('#6a1a0a'), hex('#a02a0a'), hex('#d8460e'), hex('#ff7a1a'), hex('#ffb040'), hex('#ffe08a'), hex('#fff6d0')];
   R[M.NAIL] = ramp(mixHex(skin, '#ffd8d0', 0.45), 'skin');
   R[M.TEETH] = [hex('#3a2a2a'), hex('#6a5a54'), hex('#9a8c80'), hex('#c8bcae'), hex('#e6ddd0'), hex('#f4eee4'), hex('#ffffff')];
-  R[M.P4] = ramp('#7a4a24', 'cloth'); // o charuto
-  R[M.P5] = ramp(s.hat?.type === 'turban' ? '#c83ad8' : s.hat?.type === 'crown' ? '#d02a3a' : '#f4f0e0', 'cloth');
+  R[M.P4] = ramp(s.smokes === 'toothpick' ? '#e0c088' : '#7a4a24', 'cloth'); // o charuto (ou o palito)
+  R[M.P5] = s.glasses?.type === 'star' ? ramp('#ff4fa8', 'metal') : s.glasses?.type === 'mask' ? ramp('#ffd04a', 'metal') : ramp(s.hat?.type === 'turban' ? '#c83ad8' : s.hat?.type === 'crown' ? '#d02a3a' : '#f4f0e0', 'cloth');
   R[M.PACK] = ramp('#c03e28', 'cloth');
   return R;
 }

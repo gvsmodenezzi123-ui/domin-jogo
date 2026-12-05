@@ -9,7 +9,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import LandStage from '../components/LandStage.jsx';
 import RivalAvatar from '../components/RivalAvatar.jsx';
 import { PROV_PAD, paintProvadorBack } from './provadorBack.js';
-import { OPT, PALETTES, DEFAULT_CHAR, applyPatch, decodeChar, encodeChar, lookKeyOf, randomChar, sanitizeChar, specOf } from './charModel.js';
+import { OPT, PALETTES, DEFAULT_CHAR, applyPatch, decodeChar, encodeChar, lookKeyOf, paidIdOf, randomChar, sanitizeChar, specOf } from './charModel.js';
+import { wearableOf } from '../engine/playerProgression.js';
+import { useOnlineProfile } from '../pvp/onlineProfile.js';
+import RarityTag from '../components/RarityTag.jsx';
 import { CAST_PRESETS } from './castPresets.js';
 import { CATS, CROP, CROP_VIEW, PER_PAGE } from './creatorParts.js';
 import { ICONS, ICON_INK, cropOnWall, onWall, portraitOf } from './creatorArt.js';
@@ -83,14 +86,21 @@ function Mirror({ st, view, mood, mirror, side, onPoke }) {
 }
 
 /** Uma amostra: o recorte do personagem com a opção trocada (enquanto desenha, o de agora apagado). */
-function Tile({ label, img, fallback, crop, W, H, st, on, onPick }) {
+function Tile({ label, img, fallback, crop, W, H, st, on, onPick, lock = null }) {
   const [x0, y0, x1, y1] = crop;
   const pic = useMemo(() => cropOnWall(img ?? fallback, W, crop, st, H), [img, fallback, crop, st, W, H]);
   return (
-    <button type="button" className={`prov-tile ${on ? 'is-on' : ''} ${img ? '' : 'is-wait'}`} aria-pressed={on} onClick={onPick}>
+    <button type="button" className={`prov-tile ${on ? 'is-on' : ''} ${img ? '' : 'is-wait'} ${lock ? 'is-locked' : ''}`} aria-pressed={on} aria-label={lock ? `${label}: na loja` : undefined} onClick={onPick}>
       <span className="prov-tile-pic">
         <Pix img={pic} w={x1 - x0} h={y1 - y0} />
       </span>
+      {/* versão 4.1: a peça da loja que você ainda não tem: o cadeado e a raridade */}
+      {lock && (
+        <span className="prov-tile-lock" aria-hidden="true">
+          <i className="prov-lock-ico" />
+          <RarityTag rarity={lock.rarity} />
+        </span>
+      )}
       <span className="prov-tile-name font-term">{label}</span>
     </button>
   );
@@ -136,14 +146,34 @@ function Tiles({ part, st, front, side, page, onPick }) {
   const bare = part.bare && st.chapeu !== 'none';
   const items = shown.map(([v]) => ({ id: v, group: key, st: applyPatch(st, bare ? { [key]: v, chapeu: 'none' } : { [key]: v }), crop, view }));
   const thumbs = useThumbs(items);
+  // versão 4.1: as peças da loja que a conta não tem ficam com o cadeado (tocar avisa onde achar)
+  const owned = useOnlineProfile().ownedItems;
+  const [told, setTold] = useState(null);
+  const lockOf = (v) => {
+    const id = paidIdOf(key, v);
+    return id && !owned.includes(id) ? wearableOf(id) : null;
+  };
   // a amostra escolhida vai junto (se já é a deste personagem): o espelho já mostra o recorte dela
-  const pick = (v, i) => onPick({ [key]: v }, thumbs.exact[v] ? { st: items[i].st, img: thumbs.img[v], crop, view } : null);
+  const pick = (v, i) => {
+    const lock = lockOf(v);
+    if (lock) {
+      setTold(lock);
+      return;
+    }
+    setTold(null);
+    onPick({ [key]: v }, thumbs.exact[v] ? { st: items[i].st, img: thumbs.img[v], crop, view } : null);
+  };
   const one = list.length <= 4;
   return (
     <div className={`prov-tiles ${one ? 'is-one' : ''}`} role="radiogroup" style={one ? { '--n': list.length } : undefined}>
       {shown.map(([v, name], i) => (
-        <Tile key={v} label={name} img={thumbs.img[v]} fallback={wide ? side : front} crop={crop} W={wide ? SW : FW} H={wide ? SH : FH} st={st} on={nearestOf(key, st[key]) === v} onPick={() => pick(v, i)} />
+        <Tile key={v} label={name} img={thumbs.img[v]} fallback={wide ? side : front} crop={crop} W={wide ? SW : FW} H={wide ? SH : FH} st={st} on={nearestOf(key, st[key]) === v} onPick={() => pick(v, i)} lock={lockOf(v)} />
       ))}
+      {told && (
+        <button type="button" className="prov-lock-msg font-pixel" onClick={() => setTold(null)}>
+          {told.name.toUpperCase()}: NA LOJA DO TIO ZÉ ({told.price} MOEDAS) OU NO BAÚ
+        </button>
+      )}
     </div>
   );
 }
