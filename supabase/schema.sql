@@ -38,3 +38,36 @@ $$;
 
 revoke all on function public.delete_me() from public, anon;
 grant execute on function public.delete_me() to authenticated;
+
+-- Versão 4.1: o CÓDIGO DO SAVE. Cada save ganha um código de 16 letras e números (aleatório); com ele
+-- outro aparelho traz o progresso para a conta dele (o save sai da conta de lá).
+alter table public.saves add column if not exists code text unique
+  default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16));
+
+create or replace function public.claim_save(p_code text)
+returns json
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  r public.saves%rowtype;
+begin
+  if auth.uid() is null then
+    raise exception 'sem sessão';
+  end if;
+  select * into r from public.saves where code = upper(p_code);
+  if not found then
+    return null;
+  end if;
+  if r.user_id <> auth.uid() then
+    delete from public.saves where user_id = auth.uid();
+    update public.saves set user_id = auth.uid(), rev = r.rev + 1, updated_at = now() where code = r.code;
+    r.rev := r.rev + 1;
+  end if;
+  return json_build_object('data', r.data, 'rev', r.rev, 'code', r.code);
+end;
+$$;
+
+revoke all on function public.claim_save(text) from public, anon;
+grant execute on function public.claim_save(text) to authenticated;

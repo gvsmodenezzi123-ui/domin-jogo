@@ -4,7 +4,7 @@
  * personagem, sem como pular) e, no PRONTO, sai a carteirinha de sócio: o retrato, o apelido
  * escrito à mão, a assinatura do Tio Zé e o carimbo de APROVADO. Só depois disso o menu aparece.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import LandStage from '../components/LandStage.jsx';
 import RivalAvatar from '../components/RivalAvatar.jsx';
 import RivalBust from '../components/RivalBust.jsx';
@@ -14,6 +14,8 @@ import { useNovoBack } from '../components/novo/useNovoBack.js';
 import { sound } from '../engine/audioSynth.js';
 import CharacterCreator from './CharacterCreator.jsx';
 import { registerChar } from './charRender.js';
+import { decodeChar, encodeChar, randomChar } from './charModel.js';
+import { preloadCreator } from './creatorPreload.js';
 import { saveMyChar } from './saveChar.js';
 import { PROV_PAD, paintProvadorBack } from './provadorBack.js';
 
@@ -198,8 +200,39 @@ const calm = () => {
   }
 };
 
+/** Versão 4.1: a barra curta do provador, enquanto as últimas peças terminam de chegar. */
+function Arrumando({ pre, onReady }) {
+  const [p, setP] = useState(() => pre.progress());
+  useEffect(() => {
+    let live = true;
+    // (no máximo uns segundos: o que faltar continua chegando com o provador aberto)
+    const give = setTimeout(() => live && onReady(), 12000);
+    pre.ready.then(() => live && onReady());
+    const t = setInterval(() => setP(pre.progress()), 120);
+    return () => {
+      live = false;
+      clearTimeout(give);
+      clearInterval(t);
+    };
+  }, [pre, onReady]);
+  return (
+    <div className="intro-loading font-pixel" role="status" aria-live="polite">
+      <span className="intro-loading-label">ARRUMANDO O VESTIÁRIO...</span>
+      <span className="intro-loading-bar">
+        <span className="intro-loading-fill" style={{ width: `${Math.round(p * 100)}%` }} />
+      </span>
+    </div>
+  );
+}
+
 export default function CharacterIntro({ onDone }) {
   const [phase, setPhase] = useState('welcome');
+  // versão 4.1: o personagem sorteado do provador sai já aqui, e as peças dele vão sendo desenhadas
+  // enquanto o Tio Zé conversa (ao entrar no vestiário, tudo já está carregado)
+  const [first] = useState(() => encodeChar(randomChar()));
+  const [pre] = useState(() => preloadCreator(decodeChar(first)));
+  const [loaded, setLoaded] = useState(false);
+  const onLoaded = useCallback(() => setLoaded(true), []);
   const [made, setMade] = useState(null);
   const [curtain, setCurtain] = useState(null);
   const tap = () => {
@@ -226,9 +259,11 @@ export default function CharacterIntro({ onDone }) {
   return (
     <div className="intro-root">
       {phase === 'welcome' && <Welcome onNext={toCreator} />}
-      {phase === 'creator' && (
+      {phase === 'creator' && !loaded && <Arrumando pre={pre} onReady={onLoaded} />}
+      {phase === 'creator' && loaded && (
         <CharacterCreator
           firstTime
+          initial={first}
           onTap={tap}
           onDone={(code, front) => {
             saveMyChar(code, front);

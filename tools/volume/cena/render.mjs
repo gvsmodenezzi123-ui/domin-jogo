@@ -47,6 +47,30 @@ export function renderScene(cfg, ss = 1) {
     }
     return clamp(1 - occ * 0.09, 0, 1);
   };
+  // versão 4.0: a sombra de contato. A luz que vem de todo lado (o teto, as paredes) não chega
+  // embaixo e em volta das coisas: o chão escurece debaixo do engradado e da cadeira, a parede
+  // escurece atrás da garrafa, a quina entre duas coisas fica escura. Duas medidas: a oclusão
+  // larga (amostras longe na direção da normal) e o "céu" (o que tapa a luz que vem de cima).
+  const wide = cfg.contact ?? 1;
+  const contact = (x, y, z, nn) => {
+    if (!wide) return 1;
+    let occ = 0;
+    let wt = 1;
+    let tot = 0;
+    for (const d of [3, 6, 10, 16, 24]) {
+      occ += clamp((d - scene(x + nn[0] * d, y + nn[1] * d, z + nn[2] * d)) / d, 0, 1) * wt;
+      tot += wt;
+      wt *= 0.8;
+    }
+    const near = clamp(1 - (occ / tot) * 1.15, 0, 1);
+    // o céu: só para o que olha para cima ou para frente (chão, tampo, parede)
+    let sky = 1;
+    if (nn[1] < 0.5) {
+      const up = norm(nn[0] * 0.35, -1, nn[2] * 0.35 + 0.25);
+      sky = shadow(x + nn[0] * 0.8, y + nn[1] * 0.8, z + nn[2] * 0.8, up[0], up[1], up[2], 90);
+    }
+    return 1 - wide * (1 - near * (0.35 + 0.65 * sky));
+  };
   const [rx0, ry0, rx1, ry1] = cfg.region ?? [0, 0, W, H];
   for (let j = ry0 * ss; j < ry1 * ss; j += 1) {
     const sy = (j + 0.5) / ss;
@@ -80,7 +104,10 @@ export function renderScene(cfg, ss = 1) {
         out.tint[k * 3] = out.tint[k * 3 + 1] = out.tint[k * 3 + 2] = 1;
         continue;
       }
-      const ao = occlusion(x, y, z, nn);
+      const ct = contact(x, y, z, nn);
+      const ao = occlusion(x, y, z, nn) * ct;
+      // (a sombra de contato também tira um pouco da luz direta: é o que assenta a coisa no chão)
+      const lift = 0.45 + 0.55 * ct;
       const off = cfg.normalOffset ?? 1.2;
       const px = x + nn[0] * off;
       const py = y + nn[1] * off;
@@ -104,7 +131,7 @@ export function renderScene(cfg, ss = 1) {
         const fall = L.k / (1 + (dist / L.R) ** 2);
         if (fall < 0.01) continue;
         const sh = L.shadow ? shadow(px, py, pz, lx, ly, lz, dist) : 1;
-        const e = dif * fall * (0.2 + 0.8 * sh) * (0.7 + 0.3 * ao);
+        const e = dif * fall * (0.2 + 0.8 * sh) * (0.7 + 0.3 * ao) * lift;
         r += e * L.c[0];
         g += e * L.c[1];
         b += e * L.c[2];

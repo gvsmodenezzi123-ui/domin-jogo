@@ -143,7 +143,7 @@ export default function OptionsPanel({ settings, onChange, onResetProgress, onTu
       {onResetProgress && cloudVisible() && (
         <button type="button" className="btn-pixel w-full" data-tone="play" onClick={() => setCloud(true)}>
           <i className="px-cloud mr-2" aria-hidden="true" />
-          CONTA NA NUVEM
+          SAVE NA NUVEM
         </button>
       )}
       {cloud && <CloudAccount onClose={() => setCloud(false)} />}
@@ -279,7 +279,7 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
                 <span className="q-rowico" aria-hidden="true">
                   <i className="px-cloud" />
                 </span>
-                CONTA NA NUVEM
+                SAVE NA NUVEM
               </button>
             )}
             {/* versão 3.7: o código de resgate */}

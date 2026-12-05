@@ -460,6 +460,7 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
           incoming={flying}
           finaleId={finaleHold && playEv ? playEv.tileId : null}
           finaleTone={view.result?.kind === 'batida' && view.result.by === me ? 'player' : 'enemy'}
+          light={view.result ? (view.result.by === me ? 'vitoria' : view.result.by ? 'derrota' : null) : playing ? (myTurn ? 'vez' : 'rival') : null}
           noMoves={exhausted}
           boneyardCount={view.boneyardCount}
           tableMod={null}

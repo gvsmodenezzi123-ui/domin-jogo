@@ -297,9 +297,12 @@ export function frontDecals(img, Px, P, R, mood = 'idle', seed0 = 7) {
   }
   if (o.stripes && o.type === 'uniform') {
     // as faixas refletivas: duas faixas largas no peito e nos braços
+    // (versão 4.1: uma fita de verdade, com a borda escura e o miolo claro, e só no peito: antes era
+    // um risco branco de 1 px que atravessava também o braço erguido do emote, como um defeito)
     const c = hex(o.stripes);
-    for (let x = 0; x < W; x += 1)
-      for (const y0 of [132, 133, 134]) if (at(x, y0) === M.TOP) put(x, y0, c, y0 === 133 ? 0.9 : 0.65);
+    const edge = T[1];
+    for (let x = 46; x < 131; x += 1)
+      for (const [y0, col, a] of [[130, edge, 0.75], [131, c, 0.7], [132, c, 0.92], [133, c, 0.85], [134, edge, 0.75]]) if (at(x, y0) === M.TOP) put(x, y0, col, a);
   }
   if (o.type === 'cardigan') {
     // a malha: colunas de "v" pequenos

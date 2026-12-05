@@ -14,4 +14,4 @@ export const GEST_S = [20, 40, 200, 250];
 export const GESTURE_N = { joinha: 2, negativo: 2, dedo: 2, aceno: 3, palmas: 3, calma: 4, risada: 2 };
 export const GESTURE_BASE = { joinha: 'smug', negativo: 'smug', dedo: 'smug', aceno: 'idle', palmas: 'smug', calma: 'idle', risada: 'idle' };
 /** Muda quando o motor muda: os quadros guardados com outro número são feitos de novo. */
-export const CHAR_ENGINE = 1;
+export const CHAR_ENGINE = 2;

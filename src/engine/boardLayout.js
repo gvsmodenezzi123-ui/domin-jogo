@@ -57,7 +57,12 @@ export const MAX_VERTICAL_CHAIN = 3;
  * lá ou a de perto); a corrente inteira cabe sem sair da mesa.
  */
 // versão 2.18: o tampo quadrado (16 colunas por 12 linhas): a corrente dá mais voltas e cabe inteira
-export const LANDSCAPE = Object.freeze({ maxRun: Infinity, maxRise: 2, rows: 12, minCols: 15, maxCols: 18 });
+// versão 4.0: pedras 14% maiores na mesa deitada: o tampo tem 11 linhas (antes 12) e a câmera
+// deixa 0,2 casa de margem de cada lado (LAND_MARGIN; antes 0,5): 13 / 11,4 = 1,14
+export const LANDSCAPE = Object.freeze({ maxRun: Infinity, maxRise: 2, rows: 11, minCols: 14, maxCols: 17 });
+export const LAND_MARGIN = 0.4;
+/** versão 4.0: as pedras da mesa em pé também 14% maiores */
+export const TILE_GROW = 1.14;
 /** Para onde cada ponta dobra na mesa deitada. */
 const LAND_TURN = Object.freeze({ left: 'N', right: 'S' });
 const EPS = 1e-6;

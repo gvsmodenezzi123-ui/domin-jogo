@@ -1,7 +1,8 @@
 import { memo, useLayoutEffect, useRef } from 'react';
 import { SCENE_PX, paintProp, paintScene, propSize } from './art/botecoScene.js';
 import { DAY_ROOMS, LAND_ROOM_IDS, paintDayLayers, paintLandRoom } from './art/landRooms.js';
-import { HD_H, hasRoomHD, loadRoomHD, roomCrop, roomHD, subscribeRoomHD } from './art/roomHD.js';
+import { HD_H, hasRoomHD, loadRoomHD, roomCrop, roomHD, roomSway, subscribeRoomHD } from './art/roomHD.js';
+import { mountSway } from './art/roomSway.js';
 
 /** Cenas já pintadas, por nome e tamanho (trocar de tela e voltar não pinta de novo). */
 const cache = new Map();
@@ -33,10 +34,12 @@ function BotecoBackdrop({ scene, seed = 1955, className = '', style }) {
 
 function StillBackdrop({ scene, seed, className, style }) {
   const ref = useRef(null);
+  const swayRef = useRef(null);
   useLayoutEffect(() => {
     const canvas = ref.current;
     if (!canvas || typeof ImageData === 'undefined') return undefined;
     let last = '';
+    let unsway = () => {};
     const paint = () => {
       const box = canvas.getBoundingClientRect();
       // versão 2.47: a sala em volume (art/roomHD.js), o meio que cabe nesta tela, 1 pixel da arte
@@ -53,6 +56,9 @@ function StillBackdrop({ scene, seed, className, style }) {
         if (!g) return;
         g.imageSmoothingEnabled = false;
         g.drawImage(hd, x0, 0, vis, HD_H, 0, 0, vis, HD_H);
+        // versão 4.1: as copas e as bandeirinhas balançando por cima
+        unsway();
+        unsway = mountSway(swayRef.current, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H, scene);
         return;
       }
       const w = Math.max(8, Math.ceil(box.width / SCENE_PX));
@@ -74,15 +80,21 @@ function StillBackdrop({ scene, seed, className, style }) {
       });
       void loadRoomHD(scene);
     }
-    if (typeof ResizeObserver === 'undefined') return () => off?.();
+    if (typeof ResizeObserver === 'undefined') return () => (off?.(), unsway());
     const observer = new ResizeObserver(paint);
     observer.observe(canvas);
     return () => {
       observer.disconnect();
       off?.();
+      unsway();
     };
   }, [scene, seed]);
-  return <canvas ref={ref} aria-hidden="true" className={`boteco-backdrop ${className}`} style={style} data-scene={scene} />;
+  return (
+    <>
+      <canvas ref={ref} aria-hidden="true" className={`boteco-backdrop ${className}`} style={style} data-scene={scene} />
+      <div ref={swayRef} aria-hidden="true" className={`room-sway-host ${className}`} style={style} />
+    </>
+  );
 }
 
 export default memo(BotecoBackdrop);
@@ -163,6 +175,7 @@ function DayBackdrop({ scene, seed, className, style }) {
     let trees = [];
     let last = '';
     let anims = [];
+    let unsway = () => {};
     const drift = (el, layer, sx, sy, top) => {
       el.style.width = `${layer.w * sx}px`;
       el.style.height = `${layer.h * sy}px`;
@@ -192,7 +205,13 @@ function DayBackdrop({ scene, seed, className, style }) {
       // versão 2.47: a frente em volume (art/roomHD.js) por cima da vinheta do céu; com ela, as
       // copas e as palmas já vêm na imagem (não balançam soltas)
       const hd = roomHD(scene);
-      if (hd) putHD(front, L.shade, hd, box);
+      unsway();
+      if (hd) {
+        putHD(front, L.shade, hd, box);
+        // versão 4.1: as copas e as palmas da sala em volume balançam de novo, por cima dela
+        const [x0, vis] = roomCrop(box.width, box.height);
+        unsway = mountSway(root, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H, scene);
+      }
       // versão 2.45.1: a vinheta e a sala num canvas só (a sala por cima da vinheta, como era):
       // uma camada de tela cheia a menos para a placa de vídeo compor
       else putLayer(front, overlay(L.shade, L.front));
@@ -249,6 +268,7 @@ function DayBackdrop({ scene, seed, className, style }) {
       off?.();
       for (const a of anims) a.cancel();
       for (const el of trees) el.remove();
+      unsway();
     };
   }, [scene, seed]);
   return (

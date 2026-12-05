@@ -14,7 +14,7 @@
  */
 import { paintKit } from './botecoScene.js';
 import { FIG_OX, paintFigure } from './figurePixels.js';
-import { castFront, castOf } from './castHD.js';
+import { castFront, castLoading, castOf, castPending } from './castHD.js';
 
 const { hex, rngOf, buffer } = paintKit;
 
@@ -99,10 +99,11 @@ function paintBackground(b, spec, r) {
  */
 /** Versão 2.46: o retrato do personagem em volume: o recorte do busto novo, no dobro (128×128). */
 function portraitHD(hd, spec, mood, speaking, bare) {
-  const full = castFront(hd, mood, speaking);
+  // (sem `hd`: os quadros ainda não chegaram; só o fundo, sem o desenho antigo)
+  const full = hd ? castFront(hd, mood, speaking) : null;
   const N = G * 2;
   const fig = buffer(N, N);
-  for (let y = 0; y < N; y += 1) {
+  for (let y = 0; full && y < N; y += 1) {
     for (let x = 0; x < N; x += 1) {
       const i = (y * full.w + x + FIG_OX * 2) * 4;
       if (full.data[i + 3]) fig.put(x, y, [full.data[i], full.data[i + 1], full.data[i + 2]], full.data[i + 3] / 255);
@@ -128,6 +129,7 @@ function portraitHD(hd, spec, mood, speaking, bare) {
 export function paintPortrait(spec, mood = 'idle', speaking = false, bare = false) {
   const hd = castOf(spec);
   if (hd?.front?.idle) return portraitHD(hd, spec, mood, speaking, bare);
+  if (castLoading() && (hd || castPending(spec))) return portraitHD(null, spec, mood, speaking, bare);
   // versão 2.17: a figura é a nova (art/figurePixels.js), pintada no tamanho do busto; o retrato
   // é o recorte do meio dela
   const full = paintFigure(spec, mood, speaking);

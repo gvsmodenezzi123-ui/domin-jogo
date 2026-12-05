@@ -1,16 +1,18 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { cloudConfigured } from '../cloud/cloudConfig.js';
-import { changeEmail, cloudState, deleteAccount, pushIfChanged, reconcile, resolveConflict, sendCode, signOut, subscribeCloud, verifyCode } from '../cloud/cloudSync.js';
+import { claimSaveCode, cloudState, deleteAccount, reconcile, resolveConflict, subscribeCloud, turnCloudOn } from '../cloud/cloudSync.js';
 
 const ERRORS = {
-  badEmail: 'Esse e-mail não parece certo.',
-  badCode: 'Código errado ou vencido. Confira ou peça outro.',
-  offline: 'Sem internet. Tente de novo quando voltar.',
-  wait: 'Calma: espere um pouco para pedir outro código.',
-  expired: 'A sessão acabou. Entre de novo.',
-  server: 'O servidor não respondeu. Tente de novo.',
-  auth: 'A sessão acabou. Entre de novo.',
+  offline: 'Sem internet agora. O progresso continua guardado neste aparelho.',
+  server: 'A nuvem não respondeu. O progresso continua guardado neste aparelho.',
+  disabled: 'A nuvem ainda não foi ligada no servidor. O progresso continua guardado neste aparelho.',
+  auth: 'A conexão com a nuvem caiu. Toque em TENTAR DE NOVO.',
+  expired: 'A conexão com a nuvem caiu. Toque em TENTAR DE NOVO.',
   conflict: 'Outro aparelho gravou agora. Tente de novo.',
+  badSaveCode: 'O código tem 16 letras e números.',
+  noSaveCode: 'Esse código não existe (ou já foi usado em outro aparelho).',
+  sameSaveCode: 'Esse já é o código deste aparelho.',
+  wait: 'Calma: espere um pouco e tente de novo.',
 };
 
 /** "agora", "há 5 min", "há 2 h", "há 3 dias" (fora do componente: lê o relógio). */
@@ -24,15 +26,18 @@ function ago(ms) {
   return `há ${d} ${d === 1 ? 'dia' : 'dias'}`;
 }
 
-function clock() {
-  return Date.now();
-}
+/** ABCD-EF12-3456-7890 */
+const showCode = (code) => (code ? code.match(/.{1,4}/g).join('-') : '');
 
-/** g***l@gmail.com: o e-mail na tela sem expor tudo (a tela pode estar sendo gravada). */
-function masked(email) {
-  const [user, host] = String(email ?? '').split('@');
-  if (!host) return email ?? '';
-  return `${user.slice(0, 1)}${'•'.repeat(Math.max(1, Math.min(5, user.length - 2)))}${user.length > 1 ? user.slice(-1) : ''}@${host}`;
+function copyText(text) {
+  try {
+    return globalThis.navigator?.clipboard?.writeText(text).then(
+      () => true,
+      () => false,
+    ) ?? Promise.resolve(false);
+  } catch {
+    return Promise.resolve(false);
+  }
 }
 
 function SaveCard({ title, s, at, onPick, tone }) {
@@ -63,27 +68,23 @@ function SaveCard({ title, s, at, onPick, tone }) {
 }
 
 /**
- * Versão 4.1: a lousa da CONTA NA NUVEM (das CONFIGURAÇÕES da tela inicial). Entra por e-mail e
- * código; com a conta ligada, o progresso vai para a nuvem e volta em qualquer aparelho.
+ * Versão 4.1: a lousa da CONTA NA NUVEM (das CONFIGURAÇÕES da tela inicial). O progresso vai para
+ * a nuvem sozinho (conta anônima, sem e-mail); aqui o jogador vê o CÓDIGO DO SAVE, recupera um
+ * progresso pelo código e pode apagar a nuvem deste aparelho.
  */
 export default function CloudAccount({ onClose }) {
   const st = useSyncExternalStore(subscribeCloud, cloudState, cloudState);
-  const [email, setEmail] = useState(st.email ?? '');
+  const [typing, setTyping] = useState(false);
   const [code, setCode] = useState('');
+  const [copied, setCopied] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [sentAt, setSentAt] = useState(0);
-  const [now, setNow] = useState(clock);
-  useEffect(() => {
-    const id = setInterval(() => setNow(clock()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const cooldown = Math.max(0, 60 - Math.floor((now - sentAt) / 1000));
   const error = st.error ? ERRORS[st.error] ?? ERRORS.server : null;
   const { busy } = st;
+  const linked = Boolean(st.code) && (st.status === 'synced' || st.status === 'error');
 
   let body;
   if (!cloudConfigured()) {
-    body = <p className="cloud-text">Em breve: guardar o progresso na nuvem e jogar com a mesma conta em qualquer aparelho.</p>;
+    body = <p className="cloud-text">Em breve: o progresso guardado na nuvem.</p>;
   } else if (st.status === 'conflict' && st.conflict) {
     body = (
       <>
@@ -94,92 +95,86 @@ export default function CloudAccount({ onClose }) {
         </div>
       </>
     );
-  } else if (st.status === 'code') {
+  } else if (st.optout) {
+    body = (
+      <>
+        <p className="cloud-text">A nuvem está desligada neste aparelho. O progresso fica só aqui.</p>
+        <button type="button" data-tone="play" className="btn-pixel w-full" disabled={busy} onClick={() => turnCloudOn()}>
+          LIGAR A NUVEM
+        </button>
+      </>
+    );
+  } else if (typing) {
     body = (
       <form
         className="cloud-form"
         onSubmit={(e) => {
           e.preventDefault();
-          verifyCode(code);
+          claimSaveCode(code);
         }}
       >
-        <p className="cloud-text">
-          Mandamos um código para <b>{masked(st.email)}</b>. Olhe também no spam.
-        </p>
+        <p className="cloud-text">Digite o código do save. O progresso deste aparelho vai ser trocado pelo do código.</p>
         <input
           className="pvp-input cloud-code"
           type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
-          placeholder="CÓDIGO"
-          aria-label="Código do e-mail"
-          aria-invalid={st.error === 'badCode' || undefined}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          value={showCode(code)}
+          onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 16))}
+          placeholder="XXXX-XXXX-XXXX-XXXX"
+          aria-label="Código do save"
         />
-        <button type="submit" data-tone="play" className="btn-pixel w-full" disabled={busy || code.length < 6}>
-          {busy ? 'ENTRANDO…' : 'ENTRAR'}
-        </button>
-        <div className="cloud-links">
-          <button
-            type="button"
-            className="text-action font-pixel"
-            disabled={busy || cooldown > 0}
-            onClick={() => {
-              setSentAt(clock());
-              sendCode(st.email);
-            }}
-          >
-            {cooldown > 0 ? `REENVIAR (${cooldown}s)` : 'REENVIAR'}
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="btn-pixel btn-mini" disabled={busy} onClick={() => setTyping(false)}>
+            VOLTAR
           </button>
-          <button type="button" className="text-action font-pixel" disabled={busy} onClick={changeEmail}>
-            TROCAR E-MAIL
+          <button type="submit" data-tone="play" className="btn-pixel btn-mini" disabled={busy || code.length !== 16}>
+            {busy ? 'TRAZENDO…' : 'RECUPERAR'}
           </button>
         </div>
       </form>
     );
-  } else if (st.status === 'off') {
+  } else if (!linked) {
     body = (
-      <form
-        className="cloud-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSentAt(clock());
-          sendCode(email);
-        }}
-      >
-        <p className="cloud-text">Guarde o seu progresso e jogue com a mesma conta no site, no Android e no iPhone. Sem senha: a gente manda um código pro seu e-mail.</p>
-        <input
-          className="pvp-input cloud-email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          autoCapitalize="none"
-          spellCheck={false}
-          value={email}
-          onChange={(e) => setEmail(e.target.value.slice(0, 120))}
-          placeholder="seu@email.com"
-          aria-label="E-mail"
-          aria-invalid={st.error === 'badEmail' || undefined}
-        />
-        <button type="submit" data-tone="play" className="btn-pixel w-full" disabled={busy || !email.trim()}>
-          {busy ? 'ENVIANDO…' : 'ENVIAR CÓDIGO'}
-        </button>
-      </form>
+      <>
+        <p className="cloud-text">{busy ? 'Guardando o seu progresso na nuvem…' : 'O progresso não chegou na nuvem ainda. Ele continua guardado neste aparelho.'}</p>
+        {!busy && (
+          <button type="button" data-tone="play" className="btn-pixel w-full" onClick={() => (st.status === 'off' ? turnCloudOn() : reconcile())}>
+            TENTAR DE NOVO
+          </button>
+        )}
+      </>
     );
   } else {
     body = (
       <>
         <div className="cloud-who">
           <span className="cloud-dot" data-state={st.status} aria-hidden="true" />
-          <div>
-            <p className="font-pixel cloud-who-mail">{masked(st.email)}</p>
-            <p className="cloud-text">{busy ? 'Sincronizando…' : st.status === 'error' ? 'Não deu para salvar agora.' : `Progresso salvo na nuvem ${ago(st.lastSync)}.`}</p>
-          </div>
+          <p className="cloud-text">{busy ? 'Guardando…' : st.status === 'error' ? 'Não deu para guardar agora; tenta de novo sozinho.' : `Progresso guardado na nuvem ${ago(st.lastSync)}.`}</p>
         </div>
+        <div className="cloud-codebox">
+          <span className="font-pixel cloud-codebox-label">CÓDIGO DO SAVE</span>
+          <b className="font-pixel cloud-codebox-code">{showCode(st.code)}</b>
+          <button
+            type="button"
+            className="btn-pixel btn-mini"
+            onClick={() =>
+              copyText(showCode(st.code)).then((ok) => {
+                if (ok) {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1600);
+                }
+              })
+            }
+          >
+            {copied ? 'COPIADO!' : 'COPIAR'}
+          </button>
+        </div>
+        <p className="cloud-text cloud-small">Anote esse código. Com ele você recupera o progresso em outro aparelho, ou neste se o navegador apagar tudo.</p>
         {confirmDelete ? (
           <div className="cloud-danger">
-            <p className="cloud-text">Apaga a conta e o save da nuvem. O progresso deste aparelho fica. Não dá para desfazer.</p>
+            <p className="cloud-text">Apaga o progresso da nuvem (o deste aparelho fica). O código para de valer.</p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" className="btn-pixel btn-mini" onClick={() => setConfirmDelete(false)}>
                 CANCELAR
@@ -193,24 +188,19 @@ export default function CloudAccount({ onClose }) {
                   if (await deleteAccount()) setConfirmDelete(false);
                 }}
               >
-                APAGAR CONTA
+                APAGAR
               </button>
             </div>
           </div>
         ) : (
-          <>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" className="btn-pixel btn-mini" disabled={busy} onClick={() => (st.status === 'error' ? reconcile() : pushIfChanged())}>
-                {st.status === 'error' ? 'TENTAR DE NOVO' : 'SALVAR AGORA'}
-              </button>
-              <button type="button" className="btn-pixel btn-mini" disabled={busy} onClick={() => signOut()}>
-                SAIR DA CONTA
-              </button>
-            </div>
-            <button type="button" className="text-action font-pixel cloud-delete" onClick={() => setConfirmDelete(true)}>
-              APAGAR CONTA
+          <div className="cloud-links">
+            <button type="button" className="text-action font-pixel" onClick={() => setTyping(true)}>
+              RECUPERAR COM UM CÓDIGO
             </button>
-          </>
+            <button type="button" className="text-action font-pixel cloud-delete" onClick={() => setConfirmDelete(true)}>
+              APAGAR DA NUVEM
+            </button>
+          </div>
         )}
       </>
     );
@@ -221,7 +211,7 @@ export default function CloudAccount({ onClose }) {
       <div className={`redeem-card cloud-card chalkboard ${st.status === 'conflict' ? 'is-wide' : ''}`}>
         <h2 id="cloud-title" className="font-pixel chalk-text">
           <i className="px-cloud" aria-hidden="true" />
-          CONTA NA NUVEM
+          SAVE NA NUVEM
         </h2>
         {body}
         {error && (

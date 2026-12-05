@@ -8,6 +8,7 @@ import { sdCapsule, sdEllipsoid, sdRoundBox, sdRoundCone, sdSphere, smax } from 
 import { CAM, H, OX, W, WR, acc, group, proj, tableD } from '../common.mjs';
 import { bayer } from '../pixelpass.mjs';
 import { floorGrid, hash2, nudge, textAt } from '../decals.mjs';
+import { facade, plaster } from '../facade.mjs';
 
 export { CAM, H, OX, W, WR };
 export const FLOOR = 194;
@@ -16,7 +17,7 @@ export const S = {
   SKY: 60, STONE: 61, CURB: 62, HOUSE_A: 63, HOUSE_B: 64, HOUSE_C: 65, HOUSE_D: 66, WIN: 67, WIN_F: 68, ROOF: 69,
   POLE: 70, TARP_A: 71, TARP_B: 72, TARP_C: 73, TARP_D: 74, BENCH: 75, CLOTH: 76, ORANGE: 77, BANANA: 78, MELON: 79,
   MELON_S: 80, TOMATO: 81, IRON: 82, PAN: 83, SIGN: 84, SIGN_EDGE: 85, CRATE: 86, CRATE_D: 87, CART: 88, CART_B: 89,
-  WHEEL: 90, LEMON: 91, CANE: 92, BOTTLE: 93, OIL: 94, PASTEL: 95, DOOR: 96,
+  WHEEL: 90, LEMON: 91, CANE: 92, BOTTLE: 93, OIL: 94, PASTEL: 95, DOOR: 96, SHUTTER: 97, BASE: 98, GLASS: 99,
 };
 
 // ------------------------------------------------------------------ o chão e a rua lá atrás
@@ -36,24 +37,26 @@ const HOUSES = [
 ];
 const HZ = -70;
 function houses(x, y, z) {
-  for (const h of HOUSES) {
-    if (x < h.x0 - 6 || x > h.x1 + 6) continue;
-    const cx = (h.x0 + h.x1) / 2;
+  // versão 4.1: as fachadas com acabamento (facade.mjs): cimalha, janelas fundas com peitoril e
+  // folhas abertas, sacadinha de ferro, a porta com a soleira e o barrado
+  HOUSES.forEach((h, i) => {
+    if (x < h.x0 - 8 || x > h.x1 + 8) return;
     const hw = (h.x1 - h.x0) / 2;
-    add(sdRoundBox(x, y, z, cx, (h.top + FLOOR) / 2, HZ - 10, hw, (FLOOR - h.top) / 2, 10, 0.5), h.m);
-    // a platibanda (a beirada de cima) e o telhadinho
-    add(sdRoundBox(x, y, z, cx, h.top - 2, HZ - 1, hw + 2, 3, 2, 0.5), S.ROOF);
-    // as janelas (duas por andar) e a porta
-    for (let k = 0; k < 2; k += 1) {
-      const wx = h.x0 + hw * (0.5 + k);
-      for (const wy of [h.top + 26, h.top + 70]) {
-        if (wy + 16 > FLOOR - 46) continue;
-        add(sdRoundBox(x, y, z, wx, wy, HZ, 13, 15, 1.6, 0.4), S.WIN_F);
-        add(sdRoundBox(x, y, z, wx, wy, HZ + 1, 10, 12, 1.2, 0.3), S.WIN);
-      }
-    }
-    add(sdRoundBox(x, y, z, cx, FLOOR - 20, HZ, 12, 20, 1.6, 0.4), S.DOOR);
-  }
+    const wins = [];
+    for (let k = 0; k < 2; k += 1) for (const wy of [h.top + 28, h.top + 72]) if (wy + 16 <= FLOOR - 46) wins.push([h.x0 + hw * (0.5 + k), wy]);
+    facade(x, y, z, {
+      x0: h.x0,
+      x1: h.x1,
+      top: h.top,
+      floor: FLOOR,
+      fz: HZ,
+      m: { wall: h.m, trim: S.ROOF, glass: S.GLASS, frame: S.WIN_F, door: S.DOOR, shutter: S.SHUTTER, base: S.BASE, iron: S.IRON },
+      wins,
+      door: (h.x0 + h.x1) / 2,
+      balcony: i % 2 ? [0] : [1],
+      seed: i + 3,
+    });
+  });
 }
 
 // ------------------------------------------------------------------ as barracas
@@ -202,7 +205,8 @@ const C = {
   [S.MELON_S]: ['#5aa84a'], [S.TOMATO]: ['#d8301e'], [S.IRON]: ['#3a3a3e', 'metal'], [S.PAN]: ['#9aa0a8', 'metal'],
   [S.SIGN]: ['#f8f0d8'], [S.SIGN_EDGE]: ['#6a3a1a'], [S.CRATE]: ['#c89a5a'], [S.CRATE_D]: ['#9a6e3a'], [S.CART]: ['#c82a3a'],
   [S.CART_B]: ['#2a2a4a'], [S.WHEEL]: ['#1e1e22'], [S.LEMON]: ['#8ac83a'], [S.CANE]: ['#8ab04a'], [S.BOTTLE]: ['#c8a85a', 'metal'],
-  [S.OIL]: ['#e8b030', 'metal'], [S.PASTEL]: ['#e8b45a'], [S.DOOR]: ['#6a3a1e'],
+  [S.OIL]: ['#e8b030', 'metal'], [S.PASTEL]: ['#e8b45a'], [S.DOOR]: ['#8a5228'],
+  [S.SHUTTER]: ['#2a7a5a'], [S.BASE]: ['#8a7e70'], [S.GLASS]: ['#2a3a4a', 'metal'],
 };
 
 function decals(ctx) {
@@ -235,6 +239,8 @@ function decals(ctx) {
     },
     (col) => (col % 2) * 8,
   );
+  // versão 4.1: o reboco das fachadas (manchas, umidade, escorrido, trincas)
+  plaster(ctx, new Set([S.HOUSE_A, S.HOUSE_B, S.HOUSE_C, S.HOUSE_D]), { floor: FLOOR - 14, trim: S.ROOF, seed: 5 });
   // as letras das placas
   textAt(ctx, 'FRUTAS', 120, ROOF_Y + 12, 60, [42, 106, 40], new Set([S.SIGN]), 2);
   textAt(ctx, 'PASTEL', 780, ROOF_Y + 12, 60, [200, 40, 30], new Set([S.SIGN]), 2);
@@ -250,7 +256,7 @@ export const PIXEL = {
   colors: C,
   steps: [0.2, 0.34, 0.48, 0.62, 0.84],
   dither: new Set([S.STONE, S.HOUSE_A, S.HOUSE_B, S.HOUSE_C, S.HOUSE_D, S.TARP_A, S.TARP_C]),
-  spec: new Set([S.ORANGE, S.TOMATO, S.LEMON, S.PAN, S.POLE, S.BOTTLE, S.MELON]),
+  spec: new Set([S.ORANGE, S.TOMATO, S.LEMON, S.PAN, S.POLE, S.BOTTLE, S.MELON, S.GLASS]),
   flats: new Set([S.STONE, S.SKY]),
   noEdge: new Set([S.STONE, S.SKY, S.CURB]),
   decals,

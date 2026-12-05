@@ -37,8 +37,8 @@ describe('versão 2.18: os personagens de lado e a roda com um jogador em cada l
     expect(l.x + r.x).toBe(896);
   });
 
-  it('a mesa é quadrada: estreita, com 12 linhas de tampo', () => {
+  it('a mesa é quadrada: estreita, com 11 linhas de tampo (pedras 14% maiores)', () => {
     expect(LAND.width).toBeLessThan(0.5);
-    expect(LANDSCAPE.rows).toBe(12);
+    expect(LANDSCAPE.rows).toBe(11);
   });
 });

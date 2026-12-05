@@ -9,6 +9,7 @@ import { sdCapsule, sdEllipsoid, sdPoly2, sdRoundBox, sdRoundCone, sdSphere, sma
 import { CAM, H, OX, W, WR, acc, group, planeAt, proj, tableD } from '../common.mjs';
 import { bayer } from '../pixelpass.mjs';
 import { hash2, nudge, textAt } from '../decals.mjs';
+import { plaster } from '../facade.mjs';
 import { chairStack, crate, plasticChair } from './props.mjs';
 
 export { CAM, H, OX, W, WR };
@@ -218,6 +219,8 @@ const C = {
 };
 
 function decals(ctx) {
+  // versão 4.1: o reboco (manchas, umidade no pé, escorrido debaixo da moldura, trincas)
+  plaster(ctx, new Set([S.WALL_BLUE, S.WALL_YEL, S.WALL_GREY]), { floor: FLOOR - 4, trim: S.SILL, seed: 7 });
   const { W: w, H: h, mat } = ctx;
   // a calçada de pedra portuguesa em ondas (preto e branco), com as pedrinhas
   for (let y = 0; y < h; y += 1)

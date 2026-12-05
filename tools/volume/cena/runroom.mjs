@@ -11,7 +11,7 @@ const R = await import(`./rooms/${room}.mjs`);
 const t0 = performance.now();
 const region = regionArg ? regionArg.split(',').map(Number) : undefined;
 const WR = R.WR ?? R.W;
-const res = renderScene({ W: WR, H: R.H, ox: R.OX ?? 0, scene: R.scene, shade: R.shade, cam: R.CAM, lights: R.LIGHTS, amb: R.AMB, emissive: R.EMISSIVE, region }, ss);
+const res = renderScene({ W: WR, H: R.H, ox: R.OX ?? 0, scene: R.scene, shade: R.shade, cam: R.CAM, lights: R.LIGHTS, amb: R.AMB, emissive: R.EMISSIVE, region, contact: R.CONTACT ?? Number(process.env.CONTACT ?? 1) }, ss);
 console.log('render', ((performance.now() - t0) / 1000).toFixed(1) + 's');
 const ctx = pixelPass(res, { W: WR, H: R.H, emissive: R.EMISSIVE, ...R.PIXEL });
 writeFileSync(out, encodePNG(WR, R.H, ctx.img));

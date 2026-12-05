@@ -229,6 +229,25 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 - Mesa online: cada um senta com o seu personagem. O código dele (`char`) vai no perfil da rede
   e em cada cadeira; os bots seguem com o elenco e quem ainda está numa versão antiga continua
   vendo um rosto do elenco (`face`).
+- O save não se perde mais: o aparelho pede armazenamento persistente e guarda uma cópia do save
+  no IndexedDB (cloud/localBackup.js, a cada 15 s e ao sair); se o save sumir (o Safari apaga o
+  site depois de uns dias sem abrir), a cópia volta sozinha. A nuvem passou a ser automática e sem
+  e-mail: login anônimo do Supabase e um CÓDIGO DO SAVE de 16 letras para levar o progresso a outro
+  aparelho (SAVE NA NUVEM; `claim_save` em `supabase/schema.sql`).
+- O elenco sem defeitos: o nariz de perfil não deixa mais ver o cenário (tools/volume/fixholes.mjs),
+  a barriga e a perna não se separam ao desmaiar ou rir (o quadril preenchido em castHD.js), o
+  objeto da mão que faz o emote some junto com ela (o taco, a colher, a moeda; fixprops.mjs e
+  fixsil.mjs), sem farelos soltos no ar (fixislands.mjs), e a faixa refletiva do Marcão virou uma
+  fita de verdade no peito. A mesa não mostra mais o rosto antigo enquanto o elenco carrega.
+- A mesa: as pedras 14% maiores (o tampo deitado tem 11 linhas), a sombra de cada pedra no pano e
+  as quinas do tampo no escuro.
+- As salas com sombra de contato (o chão escurece embaixo e em volta de cada coisa; cena/render.mjs)
+  e o reboco das fachadas (manchas, umidade, escorrido e trincas; as casas da feira com cimalha,
+  janelas fundas, folhas abertas e sacadinha; cena/facade.mjs). As copas, as palmas, as lonas e as
+  bandeirinhas balançam com o vento (art/roomSway.js). A luz da sala acompanha a partida: apaga um
+  pouco na vez do rival, clareia na sua, fica dourada quando você ganha a rodada e esfria quando perde.
+- O provador na primeira vez já abre pronto: o personagem sorteado é desenhado enquanto o Tio Zé
+  conversa (o espelho e as amostras de todas as peças), com uma barra curta se ainda faltar algo.
 
 ### 3.8.0: a foto do perfil na mesa
 

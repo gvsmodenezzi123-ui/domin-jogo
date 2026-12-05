@@ -7,6 +7,7 @@ import { sdCapsule, sdEllipsoid, sdRoundBox, sdRoundCone, sdSphere, smax, smin }
 import { CAM, H, OX, W, WR, acc, group, proj, tableD } from '../common.mjs';
 import { bayer } from '../pixelpass.mjs';
 import { hash2, nudge } from '../decals.mjs';
+import { plaster } from '../facade.mjs';
 
 export { CAM, H, OX, W, WR };
 export const FLOOR = 194;
@@ -193,6 +194,8 @@ const C = {
 };
 
 function decals(ctx) {
+  // versão 4.1: o reboco (manchas, umidade no pé, escorrido debaixo da moldura, trincas)
+  plaster(ctx, new Set([S.HOUSE, S.WALL]), { floor: FLOOR - 4, trim: S.HOUSE_TRIM, seed: 7 });
   const { W: w, H: h, mat, RAMP, tone } = ctx;
   for (let y = 0; y < h; y += 1)
     for (let x = 0; x < w; x += 1) {

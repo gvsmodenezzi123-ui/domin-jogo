@@ -32435,6 +32435,29 @@ html[data-topview] .emote-pick {
 .cloud-close {
   align-self: center;
 }
+.cloud-codebox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid rgba(255, 233, 168, 0.45);
+  background: rgba(0, 0, 0, 0.22);
+}
+.cloud-codebox-label {
+  font-size: 7px;
+  color: rgba(232, 236, 223, 0.7);
+}
+.cloud-codebox-code {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #ffe9a8;
+  font-weight: normal;
+  user-select: all;
+}
+.cloud-small {
+  font-size: 15px;
+}
 .cloud-card h2 .px-cloud {
   margin-right: 8px;
   margin-top: -3px;
@@ -34160,4 +34183,141 @@ html[data-topview] .emote-pick {
     animation: none;
     stroke-dashoffset: 0;
   }
+}
+
+/* versão 4.0: a sombra das pedras na mesa, caindo para baixo (a luz vem de cima, um pouco de trás):
+   uma mancha escura deslocada e macia (box-shadow parado: sem filter, nada anima) */
+.board-tile-shadow {
+  z-index: 0;
+  border-radius: 7px;
+  background: rgba(4, 2, 0, 0.62);
+  box-shadow: 0 3px 8px 4px rgba(4, 2, 0, 0.42), 0 14px 18px 4px rgba(4, 2, 0, 0.24);
+  transform: translate(4px, 13px);
+  animation: board-shadow-in 300ms ease-out backwards;
+}
+
+.board-tile-shadow.is-double {
+  transform: translate(4px, 16px);
+}
+
+@keyframes board-shadow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.reduce-motion .board-tile-shadow {
+  animation: none;
+}
+
+/* versão 4.0: as quinas do tampo, onde a luz da lâmpada não chega: os cantos escurecem por dentro
+   do aro (em cima do pano, por baixo das pedras) */
+.felt-corner-shade {
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 26% 34% at 0% 0%, rgba(4, 2, 1, 0.62), rgba(4, 2, 1, 0.28) 45%, transparent 100%),
+    radial-gradient(ellipse 26% 34% at 100% 0%, rgba(4, 2, 1, 0.62), rgba(4, 2, 1, 0.28) 45%, transparent 100%),
+    radial-gradient(ellipse 24% 30% at 0% 100%, rgba(4, 2, 1, 0.5), rgba(4, 2, 1, 0.2) 45%, transparent 100%),
+    radial-gradient(ellipse 24% 30% at 100% 100%, rgba(4, 2, 1, 0.5), rgba(4, 2, 1, 0.2) 45%, transparent 100%),
+    linear-gradient(90deg, rgba(4, 2, 1, 0.28), transparent 9%, transparent 91%, rgba(4, 2, 1, 0.28)),
+    linear-gradient(180deg, rgba(4, 2, 1, 0.3), transparent 12%, transparent 90%, rgba(4, 2, 1, 0.22));
+}
+
+/* versão 4.1: a barra curta do provador na primeira vez (as peças terminando de chegar) */
+.intro-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: radial-gradient(ellipse at 50% 40%, #3a1420, #12060a 70%);
+  color: #f4e2b8;
+}
+.intro-loading-label {
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 0 #000;
+}
+.intro-loading-bar {
+  width: min(320px, 60vw);
+  height: 12px;
+  padding: 2px;
+  border: 2px solid #c8981a;
+  background: #1a0a0e;
+  box-shadow: 0 3px 0 #000;
+}
+.intro-loading-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(180deg, #f6d36a, #c8981a);
+  transition: width 120ms linear;
+}
+
+/* versão 4.1: o vento nas salas em volume (art/roomSway.js): cada copa, palma ou fileira de
+   bandeirinhas balança presa embaixo, por cima da sala */
+.room-sway-host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.room-sway {
+  position: absolute;
+  display: block;
+  image-rendering: pixelated;
+  will-change: transform;
+  pointer-events: none;
+}
+.day-backdrop .room-sway {
+  z-index: 1;
+}
+
+/* versão 4.1: a luz da sala acompanha a partida (TableBoard: data-luz). Três véus por cima da sala
+   (atrás da mesa), só com opacidade: na vez do rival a sala apaga um pouco em volta e a mesa fica
+   no foco; na sua vez ela volta a clarear; ganhar a rodada traz um calor dourado e perder esfria. */
+.room-luz {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms ease;
+}
+.room-luz.is-sombra {
+  background: radial-gradient(ellipse 60% 70% at 50% 62%, transparent 30%, rgba(6, 3, 10, 0.55) 100%);
+}
+.room-luz.is-ouro {
+  background: radial-gradient(ellipse 70% 80% at 50% 45%, rgba(255, 196, 92, 0.32), rgba(255, 150, 40, 0.12) 55%, transparent 85%);
+  mix-blend-mode: screen;
+}
+.room-luz.is-frio {
+  background: linear-gradient(180deg, rgba(30, 50, 90, 0.34), rgba(10, 16, 34, 0.5));
+}
+[data-luz='rival'] .room-luz.is-sombra {
+  opacity: 0.75;
+}
+[data-luz='vitoria'] .room-luz.is-ouro {
+  opacity: 1;
+  animation: room-luz-ouro 2.4s ease-in-out infinite alternate;
+}
+[data-luz='derrota'] .room-luz.is-frio {
+  opacity: 1;
+}
+[data-luz='derrota'] .room-luz.is-sombra {
+  opacity: 0.6;
+}
+@keyframes room-luz-ouro {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.reduce-motion .room-luz {
+  transition: none;
+  animation: none !important;
 }

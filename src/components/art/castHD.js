@@ -145,14 +145,33 @@ export function setCastData(key, data) {
  * conforme os quadros ficam prontos (src/character/charRender.js), os dados chegam aqui e quem
  * desenha personagem repinta.
  */
+const CUSTOM = new Set();
 export function registerCastSpec(key, spec) {
   KEY_OF.set(spec, key);
+  CUSTOM.add(key);
 }
 export function putCastData(key, data) {
   DATA.set(key, data);
   bump();
 }
 export const hasCastData = (key) => DATA.has(key);
+/**
+ * Versão 4.1: o personagem que tem quadros em volume mas eles ainda não chegaram. Enquanto isso o
+ * jogo não pinta o desenho antigo dele (era o bug dos personagens aparecendo na mesa com as sprites
+ * de antes): o lugar fica vazio por um instante e ele aparece já certo.
+ */
+export function castPending(spec) {
+  // (sem a carga começada, como nos testes e nas ferramentas, segue valendo o desenho antigo)
+  if (!started) return false;
+  const k = castKeyOf(spec);
+  if (!k || !(k in LOADERS || CUSTOM.has(k))) return false;
+  return !(DATA.has('chairs') && DATA.has(k));
+}
+/** A carga dos quadros já começou (no jogo; nos testes, não). */
+export const castLoading = () => Boolean(started);
+/** Uma prancha vazia no tamanho dos quadros (176×168 de frente, 240×328 sentado). */
+export const blankBoard = (W, H) => boardOf(W, H, []);
+
 /** Os dados de `spec` (ou null, se ainda não chegaram; sem as cadeiras, também não). */
 export function castOf(spec) {
   const k = castKeyOf(spec);
@@ -304,6 +323,68 @@ export function castProfile(data, mood, speaking, facing = 'right') {
   return out;
 }
 
+/**
+ * Versão 4.1: o pé do tronco que fica nas pernas. O corpo de cima gira no quadril (respira, se
+ * inclina para a mesa, desmaia para trás) e, ao girar, abria um vão entre a barriga e a coxa, onde
+ * aparecia o cenário. Aqui sai a faixa de baixo do tronco que é tronco em todos os quadros (o braço
+ * apoiado na perna não entra: ele some quando o braço sobe num emote), para a camada das pernas
+ * levar junto: girando, o que aparece embaixo é a roupa, não o buraco.
+ */
+const HIP = new WeakMap();
+function hipFill(data) {
+  const s = data.side;
+  if (!s?.idle || !s.legs || !data.sideG) return null;
+  let r = HIP.get(s.idle);
+  if (r && r.g === data.sideG) return r.board;
+  const W = 240;
+  const H = 328;
+  const legs = boardOf(W, H, [s.legs]).data;
+  let top = H;
+  for (let i = 0; i < W * H; i += 1)
+    if (legs[i * 4 + 3]) {
+      top = Math.floor(i / W);
+      break;
+    }
+  const idle = boardOf(W, H, [s.idle]);
+  const keep = new Uint8Array(W * H);
+  const y0 = Math.max(0, top - 34);
+  for (let i = y0 * W; i < W * H; i += 1) keep[i] = idle.data[i * 4 + 3] ? 1 : 0;
+  const frames = [];
+  for (const [g, list] of Object.entries(data.sideG)) {
+    const face = GESTURE_BASE[g];
+    for (const arm of list) frames.push(face ? [s.idle, s[face], arm] : [s.idle, arm]);
+    for (const arm of data.sideR?.[g] ?? []) if (arm) frames.push(face ? [s.idle, s[face], arm] : [s.idle, arm]);
+  }
+  for (const layers of frames) {
+    const b = boardOf(W, H, layers).data;
+    for (let i = y0 * W; i < W * H; i += 1) if (keep[i] && !b[i * 4 + 3]) keep[i] = 0;
+  }
+  const board = boardOf(W, H, []);
+  for (let i = y0 * W; i < W * H; i += 1) if (keep[i]) board.data.set(idle.data.subarray(i * 4, i * 4 + 4), i * 4);
+  HIP.set(s.idle, { g: data.sideG, board });
+  return board;
+}
+/** As pernas com o pé do tronco por cima (`flip`: espelhado). */
+function legsBoard(data, flip) {
+  const legs = boardOf(240, 328, [data.side.legs]);
+  const hip = hipFill(data);
+  if (hip) for (let i = 0; i < hip.data.length; i += 4) if (hip.data[i + 3]) legs.data.set(hip.data.subarray(i, i + 4), i);
+  if (flip) {
+    const d = legs.data;
+    for (let y = 0; y < 328; y += 1)
+      for (let x = 0; x < 120; x += 1) {
+        const a = (y * 240 + x) * 4;
+        const b = (y * 240 + (239 - x)) * 4;
+        for (let c = 0; c < 4; c += 1) {
+          const t = d[a + c];
+          d[a + c] = d[b + c];
+          d[b + c] = t;
+        }
+      }
+  }
+  return legs;
+}
+
 /** Sentado de lado (240×328): a camada `part` ('chair', 'legs', 'upper' ou 'all'). */
 export function castSeated(data, mood, speaking, facing, chair, part, gesture = null, frame = 0, raise = null) {
   const s = data.side;
@@ -315,10 +396,10 @@ export function castSeated(data, mood, speaking, facing, chair, part, gesture = 
   const upper = arm ? (gface ? [s.idle, s[gface], arm] : [s.idle, arm]) : face === 'idle' ? [s.idle] : [s.idle, s[face]];
   const flip = facing === 'left';
   if (part === 'chair') return boardOf(240, 328, [chairF], flip);
-  if (part === 'legs') return boardOf(240, 328, [s.legs], flip);
+  if (part === 'legs') return legsBoard(data, flip);
   if (part === 'upper') return boardOf(240, 328, upper, flip);
   const all = boardOf(240, 328, [chairF], flip);
-  for (const layer of [boardOf(240, 328, [s.legs], flip), boardOf(240, 328, upper, flip)]) {
+  for (const layer of [legsBoard(data, flip), boardOf(240, 328, upper, flip)]) {
     for (let i = 0; i < layer.data.length; i += 4) if (layer.data[i + 3]) all.data.set(layer.data.subarray(i, i + 4), i);
   }
   return all;

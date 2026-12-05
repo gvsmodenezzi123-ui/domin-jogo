@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BASE_UNIT_PX, WORLD_COLS, computeBoardLayout, computeCamera, computeWorldSize } from '../engine/boardLayout.js';
+import { BASE_UNIT_PX, LAND_MARGIN, MIN_UNIT_PX, TILE_GROW, WORLD_COLS, computeBoardLayout, computeCamera, computeWorldSize } from '../engine/boardLayout.js';
 import { boardTilesInOrder } from '../engine/dominoLogic.js';
 import DominoTile from './DominoTile.jsx';
 import BoardZoom from './BoardZoom.jsx';
@@ -259,6 +259,10 @@ function TableBoard({
   landscape = false,
   // versão 2.13: 'lamp' (a lâmpada pendurada) ou 'candles' (as 4 velas do Dono da Noite)
   lighting = 'lamp',
+  // versão 4.1: a luz da sala acompanha a partida: 'vez' (a sua vez: a sala clareia em volta da
+  // mesa), 'rival' (a vez dele: a sala apaga um pouco e a mesa fica no foco), 'vitoria' (um calor
+  // dourado) e 'derrota' (a sala esfria)
+  light = null,
   // versão 2.13: a sala em volta da mesa (o cenário da região)
   room: roomScene = null,
   // versão 2.30: o material da mesa ('plastico', 'concreto', 'tabua'); sem ele, madeira e feltro
@@ -361,12 +365,12 @@ function TableBoard({
   // passar meia casa do mundo: a margem de meia casa em volta já conta com ela)
   const camera = useMemo(() => {
     if (lay) {
-      const unitPx = Math.max(4, Math.min(size.width / (cols + 1), size.height / (rows + 1)));
+      const unitPx = Math.max(4, Math.min(size.width / (cols + LAND_MARGIN), size.height / (rows + LAND_MARGIN)));
       return { unitPx, scale: unitPx / B, x: (size.width - cols * unitPx) / 2, y: (size.height - rows * unitPx) / 2, focus: 'all' };
     }
     const view = { width: size.width, height: Math.max(0, size.height - camTop) };
-    const cam = computeCamera(baseLayout, view);
-    return { ...cam, y: cam.y + camTop };
+    const cam = computeCamera(baseLayout, view, { basePx: B * TILE_GROW, minPx: MIN_UNIT_PX * TILE_GROW });
+    return { ...cam, scale: cam.unitPx / B, y: cam.y + camTop };
   }, [baseLayout, size.width, size.height, camTop, lay, cols, rows]);
   const unit = B - TILE_INSET * 2;
   const enhancementOf = useMemo(
@@ -422,6 +426,7 @@ function TableBoard({
       className={`felt-table felt-25d tableboard-viewport felt-atmo-${atmosphere} relative min-h-0 w-full flex-1 overflow-hidden ${mahogany ? 'felt-mahogany' : ''} ${
         landscape ? 'is-landscape' : ''
       } ${candles ? 'is-candles' : ''} ${day ? 'is-day' : ''}`}
+      data-luz={light ?? undefined}
       style={land ? { ...feltVars, '--rail-px': `${land.yFar}px`, '--near-px': `${land.yNear}px`, '--table-w': `${land.width}px` } : feltVars}
       aria-label="Mesa"
     >
@@ -441,6 +446,10 @@ function TableBoard({
         <BotecoBackdrop scene={landscape ? (roomScene ?? 'landroom') : 'tableroom'} className="absolute inset-0" />
         {/* versão 2.40: a vida da sala (pássaros, folhas, o sol; o luminoso falhando, gente passando) */}
         {landscape && <SceneAmbient scene={roomScene ?? 'landroom'} />}
+        {/* versão 4.1: a luz da partida na sala (só opacidade: o navegador compõe) */}
+        <span className="room-luz is-sombra" />
+        <span className="room-luz is-ouro" />
+        <span className="room-luz is-frio" />
       </div>
 
       {/* o plano da mesa, inclinado: feltro, aro de madeira e as pedras, tudo em perspectiva */}
@@ -476,6 +485,7 @@ function TableBoard({
         ))}
         <div className={`atmo-layer atmo-${atmosphere} pointer-events-none absolute inset-0`} />
         <div className="felt-vignette pointer-events-none absolute inset-0" />
+        <div aria-hidden="true" className="felt-corner-shade pointer-events-none absolute inset-0" />
 
       <div className="board-clip absolute inset-x-0 bottom-0" style={{ top: clipTop, zIndex: 3 }}>
       <div ref={areaRef} className="absolute" style={{ top: BOARD_PADDING - clipTop, left: areaSide, right: areaSide, bottom: areaBottom }}>
@@ -490,6 +500,20 @@ function TableBoard({
                 : `translate(${camera.x}px, ${camera.y}px) scale(${camera.scale})`,
             }}
           >
+            {/* versão 4.0: a sombra de cada pedra no pano, para baixo (a lâmpada fica acima da mesa),
+                numa camada só, por baixo de todas as pedras (a sombra de uma não cobre a vizinha) */}
+            {layout.tiles.map((tile) => {
+              const box = tileBox(tile, tile.orientation, unit);
+              const flying = incoming?.tileId === tile.id && incoming.stage === 'flight';
+              return (
+                <span
+                  key={`s-${tile.id}`}
+                  aria-hidden="true"
+                  className={`board-tile-shadow pointer-events-none absolute ${tile.isDouble ? 'is-double' : ''}`}
+                  style={flying ? { ...box, visibility: 'hidden' } : box}
+                />
+              );
+            })}
             {layout.tiles.map((tile) => {
               const box = tileBox(tile, tile.orientation, unit);
               const arriving = incoming?.tileId === tile.id;

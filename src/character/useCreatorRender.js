@@ -197,6 +197,38 @@ export function useMirror(st, view, mood) {
  * desenhado, ou null enquanto desenha }, exact: { [id]: a amostra já é a deste personagem } }.
  * Trocou só a cor, a amostra de antes fica até a nova chegar (num instante).
  */
+/**
+ * Versão 4.1: desenha de antemão as amostras `items` (o pré-carregamento do provador na primeira
+ * vez): cada uma vai para a mesma memória das amostras, e `onEach` conta as que ficaram prontas.
+ */
+export function preloadThumbs(items, prio = 3, onEach = () => {}) {
+  return Promise.all(
+    items.map((it, i) => {
+      const k = thumbKey(it);
+      if (THUMBS.has(k)) {
+        onEach();
+        return null;
+      }
+      return thumbJob(it, prio - i * 0.001, 'pre-provador')
+        .then((img) => {
+          remember(k, img);
+          LAST.set(slotOf(it), { shape: shapeKeyOf(specOf(it.st)), img });
+        })
+        .catch(quiet)
+        .finally(onEach);
+    }),
+  );
+}
+
+/** Versão 4.1: o busto do espelho desenhado de antemão (o provador abre já com ele, fino). */
+export function preloadMirror(st, prio = 7) {
+  const spec = specOf(st);
+  const q = { spec, view: 'front', region: REG_FRONT };
+  return renderView({ ...q, ss: 1 }, { split: true, prio, owner: 'pre-provador' })
+    .then(() => renderView({ ...q, ss: 2 }, { split: true, prio: prio - 1, owner: 'pre-provador' }))
+    .catch(quiet);
+}
+
 const thumbKey = (it) => `${lookKeyOf(specOf(it.st))}@${it.view ?? 'front'}@${it.crop.join(',')}`;
 const slotOf = (it) => `${it.group}:${it.id}@${it.view ?? 'front'}`;
 export function useThumbs(items) {

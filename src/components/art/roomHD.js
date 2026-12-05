@@ -33,6 +33,8 @@ const LOADERS = {
 export const HD_ROOM_IDS = Object.freeze(Object.keys(LOADERS));
 
 const ready = new Map();
+// versão 4.1: a camada que balança (copas, palmas, bandeirinhas), das salas que têm
+const swayReady = new Map();
 const pending = new Map();
 const listeners = new Set();
 
@@ -61,7 +63,12 @@ export function loadRoomHD(name) {
   let p = pending.get(name);
   if (!p) {
     p = LOADERS[name]()
-      .then((m) => decode(m.default))
+      .then((m) =>
+        Promise.all([decode(m.default), m.sway ? decode(m.sway).catch(() => null) : null]).then(([img, sway]) => {
+          if (sway) swayReady.set(name, sway);
+          return img;
+        }),
+      )
       .then((img) => {
         ready.set(name, img);
         pending.delete(name);
@@ -76,6 +83,9 @@ export function loadRoomHD(name) {
   }
   return p;
 }
+
+/** Versão 4.1: o que balança na sala (já chegou), ou null. */
+export const roomSway = (name) => swayReady.get(name) ?? null;
 
 /** Já vai trazendo a sala (o mapa chama para a mesa do próximo nó). */
 export const preloadRoomHD = (name) => {

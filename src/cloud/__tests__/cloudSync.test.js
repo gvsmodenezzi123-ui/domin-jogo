@@ -5,7 +5,10 @@ import {
   applySnapshot,
   cloudState,
   deleteAccount,
+  claimSaveCode,
   isBlank,
+  resetCloudForTests,
+  startCloud,
   isSyncedKey,
   pushIfChanged,
   reconcile,
@@ -42,6 +45,27 @@ function fakeServer() {
   return {
     saves,
     log,
+    anonOn: true,
+    async signInAnon() {
+      if (!this.anonOn) throw Object.assign(new Error('d'), { reason: 'disabled' });
+      const email = `anon${users.size + 1}`;
+      users.set(email, `u-${users.size + 1}`);
+      return { at: `at-${email}`, rt: `rt-${email}`, exp: Math.floor(Date.now() / 1000) + 3600, uid: users.get(email), email: null };
+    },
+    async claimCode(at, code) {
+      const uid = users.get(at.replace(/^at2?-/, ''));
+      for (const [owner, row] of saves) {
+        if (row.code !== code) continue;
+        if (owner !== uid) {
+          saves.delete(uid);
+          saves.delete(owner);
+          saves.set(uid, { ...row, rev: row.rev + 1 });
+        }
+        const now = saves.get(uid);
+        return { data: JSON.parse(JSON.stringify(now.data)), rev: now.rev, at: 1, code };
+      }
+      return null;
+    },
     async sendCode(email) {
       log.push(['otp', email]);
       if (!users.has(email)) users.set(email, `u-${users.size + 1}`);
@@ -57,14 +81,15 @@ function fakeServer() {
     async logout() {},
     async getSave(at, uid) {
       const s = saves.get(uid);
-      return s ? { data: JSON.parse(JSON.stringify(s.data)), rev: s.rev, at: 1000 } : null;
+      return s ? { data: JSON.parse(JSON.stringify(s.data)), rev: s.rev, at: 1000, code: s.code } : null;
     },
     async putSave(at, uid, data, rev) {
       const cur = saves.get(uid);
       if ((cur?.rev ?? 0) !== rev) throw Object.assign(new Error('c'), { reason: 'conflict' });
-      saves.set(uid, { data: JSON.parse(JSON.stringify(data)), rev: rev + 1 });
+      const code = cur?.code ?? `CODE${String(saves.size + 1).padStart(12, '0')}`;
+      saves.set(uid, { data: JSON.parse(JSON.stringify(data)), rev: rev + 1, code });
       log.push(['put', uid, rev + 1]);
-      return { rev: rev + 1, at: 2000 };
+      return { rev: rev + 1, at: 2000, code };
     },
     async deleteAccount(at) {
       const email = at.replace(/^at2?-/, '');
@@ -91,6 +116,7 @@ beforeEach(async () => {
   setReloadForTests(() => (reloads += 1));
   globalThis.localStorage = memoryStorage();
   await signOut();
+  resetCloudForTests();
 });
 
 afterEach(() => {
@@ -254,5 +280,70 @@ describe('Versão 4.1: depois de entrar', () => {
     expect(cloudState().status).toBe('off');
     expect(summarize(takeSnapshot()).level).toBe(6);
     expect(globalThis.localStorage.getItem(SESSION_KEY)).toBeNull();
+  });
+});
+
+describe('Versão 4.1: a nuvem sozinha (conta anônima) e o código do save', () => {
+  it('ao abrir, o aparelho entra sozinho, guarda o save e ganha o código', async () => {
+    globalThis.localStorage = memoryStorage(progress(7));
+    await startCloud();
+    expect(cloudState().status).toBe('synced');
+    expect(cloudState().code).toMatch(/^[0-9A-Z]{16}$/);
+    expect([...server.saves.values()][0].data.keys['buxaria:online:perfil']).toContain('"level":7');
+  });
+
+  it('com a conta anônima desligada no servidor, nada quebra e o save fica no aparelho', async () => {
+    server.anonOn = false;
+    globalThis.localStorage = memoryStorage(progress(7));
+    await startCloud();
+    expect(cloudState()).toMatchObject({ status: 'off', error: 'disabled' });
+    expect(summarize(takeSnapshot()).level).toBe(7);
+  });
+
+  it('o código leva o progresso para outro aparelho (e sai da conta de lá)', async () => {
+    globalThis.localStorage = memoryStorage(progress(25));
+    await startCloud();
+    const code = cloudState().code;
+    // outro aparelho, novo
+    resetCloudForTests();
+    globalThis.localStorage = memoryStorage({ 'buxaria:opening': 'true' });
+    await startCloud();
+    expect(cloudState().code).not.toBe(code);
+    expect(await claimSaveCode(code.toLowerCase().replace(/(.{4})/g, '$1-'))).toBe(true);
+    expect(reloads).toBe(1);
+    expect(summarize(takeSnapshot()).level).toBe(25);
+    expect(cloudState().code).toBe(code);
+    expect(server.saves.size).toBe(1);
+  });
+
+  it('código torto ou que não existe não troca nada', async () => {
+    globalThis.localStorage = memoryStorage(progress(4));
+    await startCloud();
+    expect(await claimSaveCode('123')).toBe(false);
+    expect(cloudState().error).toBe('badSaveCode');
+    expect(await claimSaveCode('ZZZZZZZZZZZZZZZZ')).toBe(false);
+    expect(cloudState().error).toBe('noSaveCode');
+    expect(summarize(takeSnapshot()).level).toBe(4);
+    expect(reloads).toBe(0);
+  });
+
+  it('APAGAR PROGRESSO aqui sobe vazio (não volta com o da nuvem)', async () => {
+    globalThis.localStorage = memoryStorage(progress(9));
+    await startCloud();
+    for (const k of Object.keys(progress(9))) globalThis.localStorage.removeItem(k);
+    await reconcile();
+    expect(reloads).toBe(0);
+    expect(summarize([...server.saves.values()][0].data).level).toBe(1);
+  });
+
+  it('o aparelho que perdeu tudo (sem a sessão) e entra de novo não estraga o save de lá', async () => {
+    globalThis.localStorage = memoryStorage(progress(12));
+    await startCloud();
+    const code = cloudState().code;
+    resetCloudForTests();
+    globalThis.localStorage = memoryStorage();
+    await startCloud();
+    // é outra conta: o save de 12 continua na nuvem, esperando o código
+    expect([...server.saves.values()].some((r) => r.code === code && summarize(r.data).level === 12)).toBe(true);
   });
 });

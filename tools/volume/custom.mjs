@@ -11,6 +11,7 @@ import { frontDecals } from './fdecals.mjs';
 import { sideDecals } from './sdecals2.mjs';
 import { EYE_Y, EYE_Z } from './head.mjs';
 import { GESTURE_FACE, frontGesture, frontRaise, sideGesture, sideRaise } from './gestures.mjs';
+import { fillHoles } from './holes.mjs';
 import { clamp, norm } from './sdf.mjs';
 
 export { FH, FW, SH, SW, GESTURE_FACE };
@@ -180,6 +181,8 @@ function paintStage(cfg, P, view, mood, Px) {
   const img = compose(cfg, Px);
   if (view === 'front') frontDecals(img, Px, P, cfg.ramps, mood, 7);
   else sideDecals(img, Px, P, cfg.ramps, mood, view, 11);
+  // versão 4.1: sem furos (o cenário aparecendo entre o olho e o nariz, de perfil)
+  if (view === 'front' || view === 'upper') fillHoles(img, cfg.W, cfg.H, view === 'front' ? FACE_F : FACE_S);
   return img;
 }
 

@@ -1,10 +1,12 @@
-import { cloudApi } from './cloudApi.js';
+import { cleanCode, cloudApi } from './cloudApi.js';
 import { cloudConfigured } from './cloudConfig.js';
 
 /**
- * Versão 4.1: o save na nuvem. O save do jogo continua no aparelho (localStorage); com a conta
- * ligada, a fotografia de tudo que é `buxaria…` vai para a nuvem sempre que muda, e volta para
- * qualquer aparelho em que a mesma conta entrar.
+ * Versão 4.1: o save na nuvem. O save do jogo continua no aparelho (localStorage); cada aparelho
+ * entra sozinho numa conta anônima e a fotografia de tudo que é `buxaria…` vai para a nuvem sempre
+ * que muda. O CÓDIGO DO SAVE (16 letras e números) traz esse progresso para outro aparelho, ou de
+ * volta para este se o navegador apagar tudo (o Safari apaga o que um site guardou depois de uns
+ * dias sem abrir).
  *
  * Quem ganha quando os dois mudaram: o jogador escolhe (o conflito mostra os dois lados). Quando só
  * um lado mudou desde a última sincronia (o `meta` guarda a rev e a marca do que foi), ele ganha
@@ -14,6 +16,11 @@ import { cloudConfigured } from './cloudConfig.js';
 export const SESSION_KEY = 'buxaria-cloud:sessao';
 export const META_KEY = 'buxaria-cloud:meta';
 const PENDING_KEY = 'buxaria-cloud:email';
+/** O jogador apagou a nuvem deste aparelho: não entra sozinho de novo até ele religar. */
+const OPTOUT_KEY = 'buxaria-cloud:desligada';
+/** O servidor recusou a conta anônima (desligada no projeto): tenta de novo só depois de um tempo. */
+const ANON_OFF_KEY = 'buxaria-cloud:anon-off';
+const ANON_RETRY_MS = 6 * 3600e3;
 
 /** O que é do aparelho e não viaja (a sala aberta, o servidor da mesa, o dev, som e opções). */
 const LOCAL_ONLY = new Set(['buxaria:pvp:room', 'buxaria:pvp-server', 'buxaria:muted', 'buxaria:settings']);
@@ -126,7 +133,7 @@ export function isBlank(snap) {
  * status: 'off' (sem conta), 'code' (esperando o código), 'synced', 'error', 'conflict'; `busy`
  * enquanto fala com o servidor. O resto: email, lastSync (ms), error (reason), wait (s), conflict { local, cloud, cloudAt }.
  */
-let state = { status: 'off', busy: false, email: null, lastSync: 0, error: null, wait: 0, conflict: null };
+let state = { status: 'off', busy: false, email: null, lastSync: 0, error: null, wait: 0, conflict: null, code: null, optout: false };
 const listeners = new Set();
 
 function set(patch) {
@@ -242,30 +249,33 @@ async function doReconcile() {
     const known = meta?.uid === s.uid ? meta : null;
     if (!cloud) return await upload(s, local, localHash, 0);
     const cloudHash = snapshotHash(cloud.data);
-    if (cloudHash === localHash) return remember(s, cloud.rev, localHash, cloud.at);
-    if (isBlank(local)) return download(s, cloud, cloudHash);
+    if (cloudHash === localHash) return remember(s, cloud.rev, localHash, cloud.at, cloud.code);
+    // o aparelho conhece a última sincronia: quem mudou desde ela ganha (um APAGAR PROGRESSO
+    // daqui sobe como está); sem ela (aparelho novo ou que perdeu tudo), um save vazio pega o da nuvem
     if (known && known.rev === cloud.rev) return await upload(s, local, localHash, cloud.rev);
     if (known && known.hash === localHash) return download(s, cloud, cloudHash);
+    if (isBlank(local)) return download(s, cloud, cloudHash);
     set({ status: 'conflict', conflict: { local: summarize(local), cloud: summarize(cloud.data), cloudAt: cloud.at, rev: cloud.rev } });
   } catch (e) {
     fail(e);
   }
 }
 
-function remember(s, rev, hash, at) {
-  writeJson(META_KEY, { uid: s.uid, rev, hash, at });
-  set({ status: 'synced', email: s.email, lastSync: at || Date.now(), error: null, conflict: null });
+function remember(s, rev, hash, at, code) {
+  const keep = code ?? readJson(META_KEY)?.code ?? null;
+  writeJson(META_KEY, { uid: s.uid, rev, hash, at, code: keep });
+  set({ status: 'synced', email: s.email, lastSync: at || Date.now(), error: null, conflict: null, code: keep });
 }
 
 async function upload(s, snap, hash, rev) {
   const done = await cloudApi().putSave(s.at, s.uid, snap, rev);
-  remember(s, done.rev, hash, done.at);
+  remember(s, done.rev, hash, done.at, done.code);
 }
 
 function download(s, cloud, hash) {
   applySnapshot(cloud.data);
-  writeJson(META_KEY, { uid: s.uid, rev: cloud.rev, hash, at: cloud.at });
-  set({ status: 'synced', email: s.email, lastSync: cloud.at || Date.now(), conflict: null });
+  writeJson(META_KEY, { uid: s.uid, rev: cloud.rev, hash, at: cloud.at, code: cloud.code ?? null });
+  set({ status: 'synced', email: s.email, lastSync: cloud.at || Date.now(), conflict: null, code: cloud.code ?? null });
   // os módulos do jogo leem o save ao abrir: recarregar é o jeito certo de todos verem o novo
   reload();
 }
@@ -333,7 +343,8 @@ export async function deleteAccount() {
     await cloudApi().deleteAccount(s.at);
     writeJson(SESSION_KEY, null);
     writeJson(META_KEY, null);
-    set({ status: 'off', email: null, error: null, conflict: null, lastSync: 0 });
+    writeJson(OPTOUT_KEY, { at: Date.now() });
+    set({ status: 'off', email: null, error: null, conflict: null, lastSync: 0, code: null, optout: true });
     return true;
   } catch (e) {
     fail(e);
@@ -341,23 +352,90 @@ export async function deleteAccount() {
   }
 }
 
+// ---------------------------------------------------------------- a conta anônima e o código
+
+/** A sessão deste aparelho; sem nenhuma, entra numa conta anônima nova (sem perguntar nada). */
+async function ensureSession() {
+  const have = session();
+  if (have) return have;
+  if (readJson(OPTOUT_KEY)) {
+    set({ status: 'off', optout: true });
+    return null;
+  }
+  const off = readJson(ANON_OFF_KEY);
+  if (off?.at && Date.now() - off.at < ANON_RETRY_MS) {
+    set({ status: 'off', error: 'disabled' });
+    return null;
+  }
+  set({ busy: true, error: null });
+  try {
+    const s = await cloudApi().signInAnon();
+    writeJson(SESSION_KEY, s);
+    writeJson(ANON_OFF_KEY, null);
+    return s;
+  } catch (e) {
+    if (e?.reason === 'disabled') writeJson(ANON_OFF_KEY, { at: Date.now() });
+    set({ status: 'off', error: e?.reason ?? 'server' });
+    return null;
+  }
+}
+
+/** Traz o progresso do código para este aparelho (o deste aparelho é trocado por ele). */
+export async function claimSaveCode(code) {
+  const clean = cleanCode(code);
+  if (clean.length !== 16) {
+    set({ error: 'badSaveCode' });
+    return false;
+  }
+  if (clean === state.code) {
+    set({ error: 'sameSaveCode' });
+    return false;
+  }
+  set({ busy: true, error: null });
+  try {
+    if (!(await ensureSession())) return false;
+    const s = await liveSession();
+    const got = await cloudApi().claimCode(s.at, clean);
+    if (!got) {
+      set({ busy: false, error: 'noSaveCode' });
+      return false;
+    }
+    download(s, got, snapshotHash(got.data));
+    return true;
+  } catch (e) {
+    fail(e);
+    return false;
+  }
+}
+
+/** Religa a nuvem neste aparelho (depois de APAGAR DA NUVEM). */
+export async function turnCloudOn() {
+  writeJson(OPTOUT_KEY, null);
+  writeJson(ANON_OFF_KEY, null);
+  set({ optout: false, error: null });
+  if (await ensureSession()) await reconcile();
+}
+
 let started = false;
 const PUSH_MS = 20000;
 
-/** Liga a nuvem ao abrir o jogo: junta os saves e, dali em diante, grava o que mudar. */
-export function startCloud() {
+/** Liga a nuvem ao abrir o jogo: entra (anônimo, se for a primeira vez), junta os saves e, dali em
+ * diante, grava o que mudar. */
+export async function startCloud() {
   if (started || !cloudConfigured()) return;
   started = true;
-  const pending = readJson(PENDING_KEY);
-  if (session()) {
-    const meta = readJson(META_KEY);
-    set({ status: 'synced', email: session().email, lastSync: meta?.uid === session().uid ? meta.at : 0 });
-    reconcile();
-  } else if (pending?.email && Date.now() - pending.at < 3600e3) {
-    set({ status: 'code', email: pending.email });
-  }
-  globalThis.setInterval?.(() => pushIfChanged(), PUSH_MS);
+  // (unref: no Node dos testes o relógio não segura o processo aberto)
+  globalThis.setInterval?.(() => pushIfChanged(), PUSH_MS)?.unref?.();
   globalThis.document?.addEventListener?.('visibilitychange', () => {
     if (globalThis.document.visibilityState === 'hidden') pushIfChanged();
   });
+  const meta = readJson(META_KEY);
+  if (session()) set({ status: 'synced', email: session().email, lastSync: meta?.uid === session().uid ? meta.at : 0, code: meta?.uid === session().uid ? (meta.code ?? null) : null });
+  if (await ensureSession()) await reconcile();
+}
+
+/** Para os testes: começa do zero. */
+export function resetCloudForTests() {
+  started = false;
+  state = { status: 'off', busy: false, email: null, lastSync: 0, error: null, wait: 0, conflict: null, code: null, optout: false };
 }

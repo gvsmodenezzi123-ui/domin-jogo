@@ -21,10 +21,14 @@ import { loadNovoBack } from './components/art/novoBacks.js';
 import { preloadCast } from './components/art/castHD.js';
 import { prepareChar, setOwnChar } from './character/charRender.js';
 import { startCloud } from './cloud/cloudSync.js';
+import { startLocalBackup } from './cloud/localBackup.js';
 
 installTouchGuards();
-// versão 4.1: o save na nuvem (junta com a conta ao abrir e grava o que mudar)
-startCloud();
+// versão 4.1: o save protegido. Primeiro a cópia do próprio aparelho (se o save sumiu, volta com
+// ela); depois a nuvem (entra sozinha, junta e grava o que mudar)
+startLocalBackup().then((reloading) => {
+  if (!reloading) startCloud();
+});
 installViewportFit();
 installBoneGrain();
 installPixelSkins();

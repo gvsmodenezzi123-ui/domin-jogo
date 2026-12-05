@@ -10,7 +10,7 @@ import { paintKit } from './botecoScene.js';
 import { FIG_H, FIG_MOUTH, FIG_SHOULDER, FIG_W, paintFigure } from './figurePixels.js';
 import { SEATED_H, SEATED_W, paintProfile, paintSeatedProfile } from './figProfile.js';
 import { gestureFront } from './figGesture.js';
-import { castFront, castOf, castProfile, castSeated } from './castHD.js';
+import { blankBoard, castFront, castLoading, castOf, castPending, castProfile, castSeated } from './castHD.js';
 
 const { hex, buffer } = paintKit;
 
@@ -62,6 +62,8 @@ export function paintBust(spec, mood = 'idle', speaking = false, { silhouette = 
     }
     return silhouette ? silhouetteOf(out) : out;
   }
+  // versão 4.1: os quadros dele ainda não chegaram: nada de desenho antigo (aparece já certo)
+  if (castLoading() && (hd || castPending(spec))) return blankBoard(176, 168);
   // versão 2.18: `profile` ('right' | 'left'): de lado, olhando para esse lado (quem senta nas laterais)
   let out = profile ? paintProfile(spec, mood, speaking, profile) : paintFigure(spec, mood, speaking);
   // versão 2.45: o emote feito com a mão dele (só de frente)
@@ -89,6 +91,7 @@ export function paintSeatedBust(spec, mood = 'idle', speaking = false, { silhoue
     const out = castSeated(hd, mood, speaking, facing, chair, part, gesture, frame, raise);
     return silhouette && part !== 'chair' ? silhouetteOf(out) : out;
   }
+  if (castLoading() && (hd || castPending(spec))) return blankBoard(240, 328);
   // versão 2.45: o emote feito com a mão dele (o braço de cá erguido)
   const out = paintSeatedProfile(gesture ? { ...spec, __gesture: gesture, __frame: frame } : spec, mood, speaking, facing, chair, part);
   // (a cadeira não vira sombra: só quem senta nela)

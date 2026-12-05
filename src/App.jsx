@@ -125,6 +125,7 @@ import { markTutorialDone, markTutorialPending, needsTutorial, tutorialStepOf } 
 import { sellPriceFor } from './engine/shop.js';
 import HurtBlink from './components/HurtBlink.jsx';
 import CreatorHost from './character/CreatorHost.jsx';
+import { backupNow } from './cloud/localBackup.js';
 
 // versão 2.45.1: em pedaços à parte (lazyIdle.js)
 const DevPanel = lazyIdle(() => import('./components/DevPanel.jsx'));
@@ -1363,6 +1364,8 @@ export default function App() {
     bookRef.current = resetProgress();
     setCollection(bookRef.current);
     setSave(null);
+    // versão 4.1: apagar é de propósito: a cópia de segurança do aparelho acompanha
+    backupNow({ force: true });
   };
 
   const titleTap = () => {
@@ -1803,6 +1806,7 @@ export default function App() {
         incoming={incoming}
         finaleId={finaleHold && lastPlaced ? lastPlaced.tileId : null}
         finaleTone={state.roundResult?.winner === 'player' ? 'player' : 'enemy'}
+        light={state.roundResult ? (state.roundResult.winner === 'player' ? 'vitoria' : state.roundResult.winner ? 'derrota' : null) : playing ? (state.turn === 'player' ? 'vez' : 'rival') : null}
         noMoves={forcedPass && !menuOpen && !devOpen}
         boneyardCount={state.boneyard.length}
         tableMod={state.tableMod}
