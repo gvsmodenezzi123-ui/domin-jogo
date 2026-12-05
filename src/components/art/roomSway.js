@@ -1,14 +1,17 @@
 /**
- * Versão 4.1: o vento nas salas em volume. A camada do que balança (art/rooms/*.js: `sway`, as copas
- * das árvores, as palmas dos coqueiros, as bandeirinhas e as lonas) é cortada em pedaços (cada
- * árvore, cada fileira de bandeirinhas) e cada pedaço balança devagar, preso embaixo (no tronco),
- * cada um no seu tempo. Por baixo continua a sala inteira: a beirada que se mexe mostra a própria
- * copa atrás, como folhas mexendo. Só `transform` (o navegador compõe; não pesa no iPhone).
+ * Versão 4.1: o vento nas salas em volume. A sala vem renderizada SEM o que mexe (o muro e o céu de
+ * trás aparecem no lugar) e as peças soltas vêm em três camadas (art/rooms/*.js): `top`, presas em
+ * cima (as bandeirinhas no barbante, a roupa no varal, a lona da barraca, a rede), que balançam como
+ * pêndulo; `bottom`, presas embaixo (as copas no tronco, as palmas no coqueiro, as plantas no vaso),
+ * que vão e vêm com o vento; e `flame`, o fogo, que tremula. Cada pedaço (cada bandeirinha, cada
+ * camisa, cada árvore) mexe sozinho, no seu tempo. Só `transform` (o navegador compõe: 60 FPS no
+ * iPhone); com animações reduzidas, tudo fica parado no lugar.
  */
 const pieces = new WeakMap();
 
-/** Os pedaços de `img`: { canvas, x, y, w, h } em px da imagem da sala (os vizinhos a 3 px juntam). */
-export function swayPieces(img) {
+/** Os pedaços de `img` ({ canvas, x, y, w, h } em px da imagem da sala); `R`: quanto junta vizinhos. */
+export function swayPieces(img, R = 2) {
+  if (!img) return [];
   if (pieces.has(img)) return pieces.get(img);
   const out = [];
   try {
@@ -23,7 +26,6 @@ export function swayPieces(img) {
     const data = g.getImageData(0, 0, W, H).data;
     const on = (i) => data[i * 4 + 3] > 0;
     const seen = new Uint8Array(W * H);
-    const R = 3;
     for (let s = 0; s < W * H; s += 1) {
       if (seen[s] || !on(s)) continue;
       let x0 = W;
@@ -53,18 +55,16 @@ export function swayPieces(img) {
             stack.push(q);
           }
       }
-      // (os farelos de poucos pixels ficam parados na sala)
-      if (n < 40) continue;
       const w = x1 - x0 + 1;
       const h = y1 - y0 + 1;
       const pc = document.createElement('canvas');
       pc.width = w;
       pc.height = h;
       pc.getContext('2d')?.drawImage(c, x0, y0, w, h, 0, 0, w, h);
-      out.push({ canvas: pc, x: x0, y: y0, w, h });
+      out.push({ canvas: pc, x: x0, y: y0, w, h, n });
     }
   } catch {
-    /* sem canvas (os testes): nada balança */
+    /* sem canvas (os testes) */
   }
   pieces.set(img, out);
   return out;
@@ -78,49 +78,82 @@ const calm = () => {
   }
 };
 
-/**
- * Põe os pedaços que balançam em `host` (por cima da sala), na mesma escala da sala desenhada: o
- * recorte começa em `x0` da imagem, `sx` e `sy` px de tela por px da imagem. Devolve o desligar.
- */
-/** As salas em que o que balança fica preso em cima (as bandeirinhas no barbante, a lona da barraca). */
-const HUNG = new Set(['landarraial', 'landfeira']);
+/** Um número fixo de 0 a 1 por pedaço (cada um no seu tempo, sempre o mesmo). */
+const seedOf = (p) => (((p.x * 73856093) ^ (p.y * 19349663)) >>> 0) / 4294967296;
 
-export function mountSway(host, img, x0, vis, sx, sy, scene = '') {
-  const hung = HUNG.has(scene);
+/** O jeito de mexer de cada pedaço: { origin, frames, ms }. */
+function motionOf(kind, p) {
+  const r = seedOf(p);
+  if (kind === 'bottom') {
+    // a copa vai e vem no tronco: mais alta, mais balanço; uma rajada de vez em quando
+    const a = Math.min(3.2, 1.3 + p.h / 70);
+    return {
+      origin: '50% 100%',
+      frames: [
+        { transform: `rotate(${-a}deg) skewX(${a * 0.4}deg)` },
+        { transform: `rotate(${a * 0.55}deg) skewX(${-a * 0.25}deg)`, offset: 0.4 },
+        { transform: `rotate(${-a * 0.2}deg)`, offset: 0.62 },
+        { transform: `rotate(${a}deg) skewX(${-a * 0.4}deg)` },
+      ],
+      ms: 3400 + r * 1800,
+    };
+  }
+  if (kind === 'flame') {
+    return {
+      origin: '50% 100%',
+      frames: [
+        { transform: 'scale(1, 1)', opacity: 1 },
+        { transform: 'scale(0.9, 1.14) skewX(3deg)', opacity: 0.92, offset: 0.3 },
+        { transform: 'scale(1.06, 0.9) skewX(-2deg)', opacity: 1, offset: 0.6 },
+        { transform: 'scale(0.95, 1.08) skewX(1deg)', opacity: 0.95 },
+      ],
+      ms: 420 + r * 260,
+    };
+  }
+  // pendurado em cima: a bandeirinha tremula rápido, a roupa no varal balança devagar, a lona larga
+  // ondula só a barra (desliza de lado em vez de girar: continua presa na armação)
+  if (p.w > 70) {
+    const a = 2.2;
+    return { origin: '50% 0%', frames: [{ transform: `skewX(${-a}deg)` }, { transform: `skewX(${a * 0.6}deg)`, offset: 0.45 }, { transform: `skewX(${a}deg)` }], ms: 1800 + r * 900 };
+  }
+  const small = p.w < 18 && p.h < 22;
+  const a = small ? 9 : 4.5;
+  return {
+    origin: '50% 0%',
+    frames: [{ transform: `rotate(${-a}deg) skewX(${a * 0.3}deg)` }, { transform: `rotate(${a * 0.4}deg)`, offset: 0.5 }, { transform: `rotate(${a}deg) skewX(${-a * 0.3}deg)` }],
+    ms: small ? 700 + r * 500 : 1700 + r * 900,
+  };
+}
+
+/**
+ * Põe as peças que mexem em `host` (por cima da sala), na mesma escala da sala desenhada: o recorte
+ * começa em `x0` da imagem, `sx` e `sy` px de tela por px da imagem. `layers`: { top, bottom,
+ * flame } (as imagens; uma imagem só vale como `bottom`). Devolve o desligar.
+ */
+export function mountSway(host, layers, x0, vis, sx, sy) {
   const els = [];
   const anims = [];
-  if (!host || !img) return () => {};
+  if (!host || !layers) return () => {};
+  const L = typeof layers.width === 'number' ? { bottom: layers } : layers;
   const still = calm();
-  swayPieces(img).forEach((p, i) => {
-    if (p.x + p.w < x0 || p.x > x0 + vis) return;
-    const el = p.canvas.cloneNode(false);
-    el.getContext('2d')?.drawImage(p.canvas, 0, 0);
-    el.className = 'room-sway';
-    Object.assign(el.style, {
-      left: `${(p.x - x0) * sx}px`,
-      top: `${p.y * sy}px`,
-      width: `${p.w * sx}px`,
-      height: `${p.h * sy}px`,
-      // preso embaixo, no meio (o tronco); ou em cima (o barbante, a armação da lona)
-      transformOrigin: hung ? '50% 0%' : '50% 100%',
+  for (const kind of ['bottom', 'top', 'flame']) {
+    const img = L[kind];
+    if (!img) continue;
+    swayPieces(img, kind === 'top' ? 1 : 2).forEach((p, i) => {
+      if (p.x + p.w < x0 || p.x > x0 + vis || p.n < 6) return;
+      const el = document.createElement('canvas');
+      el.width = p.w;
+      el.height = p.h;
+      el.getContext('2d')?.drawImage(p.canvas, 0, 0);
+      el.className = `room-sway is-${kind}`;
+      const m = motionOf(kind, p);
+      Object.assign(el.style, { left: `${(p.x - x0) * sx}px`, top: `${p.y * sy}px`, width: `${p.w * sx}px`, height: `${p.h * sy}px`, transformOrigin: m.origin });
+      host.appendChild(el);
+      els.push(el);
+      if (still || typeof el.animate !== 'function') return;
+      anims.push(el.animate(m.frames, { duration: m.ms, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: -((i * 977) % m.ms) }));
     });
-    host.appendChild(el);
-    els.push(el);
-    if (still || typeof el.animate !== 'function') return;
-    // as copas altas balançam mais; as lonas e bandeirinhas (largas e baixas) tremulam mais rápido
-    const wide = hung || p.w > p.h * 2.2;
-    const a = hung ? 2.2 : wide ? 0.5 : Math.min(1.3, 0.5 + p.h / 160);
-    anims.push(
-      el.animate(
-        [
-          { transform: `skewX(${-a}deg)` },
-          { transform: `skewX(${a * 0.35}deg)`, offset: 0.55 },
-          { transform: `skewX(${a}deg)` },
-        ],
-        { duration: (wide ? 2600 : 4600) + (i % 4) * 700, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: -i * 1100 },
-      ),
-    );
-  });
+  }
   return () => {
     for (const a of anims) a.cancel();
     for (const el of els) el.remove();

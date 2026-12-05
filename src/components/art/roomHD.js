@@ -64,8 +64,8 @@ export function loadRoomHD(name) {
   if (!p) {
     p = LOADERS[name]()
       .then((m) =>
-        Promise.all([decode(m.default), m.sway ? decode(m.sway).catch(() => null) : null]).then(([img, sway]) => {
-          if (sway) swayReady.set(name, sway);
+        Promise.all([decode(m.default), ...['swayTop', 'swayBottom', 'swayFlame'].map((k) => (m[k] ? decode(m[k]).catch(() => null) : null))]).then(([img, top, bottom, flame]) => {
+          if (top || bottom || flame) swayReady.set(name, { top, bottom, flame });
           return img;
         }),
       )
@@ -84,7 +84,7 @@ export function loadRoomHD(name) {
   return p;
 }
 
-/** Versão 4.1: o que balança na sala (já chegou), ou null. */
+/** Versão 4.1: as peças soltas que mexem na sala ({ top, bottom, flame }: as imagens), ou null. */
 export const roomSway = (name) => swayReady.get(name) ?? null;
 
 /** Já vai trazendo a sala (o mapa chama para a mesa do próximo nó). */

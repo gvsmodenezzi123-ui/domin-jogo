@@ -58,7 +58,7 @@ function StillBackdrop({ scene, seed, className, style }) {
         g.drawImage(hd, x0, 0, vis, HD_H, 0, 0, vis, HD_H);
         // versão 4.1: as copas e as bandeirinhas balançando por cima
         unsway();
-        unsway = mountSway(swayRef.current, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H, scene);
+        unsway = mountSway(swayRef.current, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H);
         return;
       }
       const w = Math.max(8, Math.ceil(box.width / SCENE_PX));
@@ -210,7 +210,7 @@ function DayBackdrop({ scene, seed, className, style }) {
         putHD(front, L.shade, hd, box);
         // versão 4.1: as copas e as palmas da sala em volume balançam de novo, por cima dela
         const [x0, vis] = roomCrop(box.width, box.height);
-        unsway = mountSway(root, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H, scene);
+        unsway = mountSway(root, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H);
       }
       // versão 2.45.1: a vinheta e a sala num canvas só (a sala por cima da vinheta, como era):
       // uma camada de tela cheia a menos para a placa de vídeo compor

@@ -1,7 +1,7 @@
 // O motor da cena: o mesmo dos personagens (r3d.mjs), com câmera em perspectiva (quem senta na
 // mesa olhando a parede do boteco) e luzes de ponto (a lâmpada da mesa, a lâmpada nua, o letreiro,
 // a rua), cada uma com a sua cor, a queda com a distância e a sombra macia das duas principais.
-import { acc } from '../kit.mjs';
+import { HIDE, acc } from '../kit.mjs';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const norm = (x, y, z) => {
@@ -25,6 +25,16 @@ export function renderScene(cfg, ss = 1) {
     return norm(scene(x + e, y, z) - scene(x - e, y, z), scene(x, y + e, z) - scene(x, y - e, z), scene(x, y, z + e) - scene(x, y, z - e));
   };
   const shadow = (x, y, z, lx, ly, lz, dist) => {
+    // (o que está escondido da câmera ainda faz sombra)
+    const was = HIDE.on;
+    HIDE.on = false;
+    try {
+      return shadowRay(x, y, z, lx, ly, lz, dist);
+    } finally {
+      HIDE.on = was;
+    }
+  };
+  const shadowRay = (x, y, z, lx, ly, lz, dist) => {
     let res = 1;
     let t = cfg.shadowStart ?? 2.5;
     for (let i = 0; i < 40 && t < dist - 2; i += 1) {
@@ -71,6 +81,10 @@ export function renderScene(cfg, ss = 1) {
     }
     return 1 - wide * (1 - near * (0.35 + 0.65 * sky));
   };
+  if (cfg.hide) {
+    HIDE.set = cfg.hide;
+    HIDE.on = true;
+  }
   const [rx0, ry0, rx1, ry1] = cfg.region ?? [0, 0, W, H];
   for (let j = ry0 * ss; j < ry1 * ss; j += 1) {
     const sy = (j + 0.5) / ss;
@@ -151,5 +165,7 @@ export function renderScene(cfg, ss = 1) {
       out.spec[k] = spec;
     }
   }
+  HIDE.on = false;
+  HIDE.set = null;
   return out;
 }

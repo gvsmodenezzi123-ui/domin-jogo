@@ -62,7 +62,14 @@ export const reset = () => {
   acc.D = 1e9;
   acc.MAT = 0;
 };
+/**
+ * Versão 4.1: os materiais escondidos da câmera (`HIDE.set`, com `HIDE.on`): a sala renderizada
+ * sem o que balança (as copas, as bandeirinhas, a roupa do varal), para o jogo pôr a peça solta por
+ * cima e mexer de verdade. As sombras continuam (o render desliga `on` para a luz).
+ */
+export const HIDE = { set: null, on: false };
 export const add = (d, m, k = 0) => {
+  if (HIDE.on && HIDE.set && HIDE.set.has(m)) return;
   if (k > 0) {
     const nd = smin(acc.D, d, k);
     if (d < acc.D) acc.MAT = m;
