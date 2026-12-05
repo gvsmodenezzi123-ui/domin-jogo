@@ -35840,3 +35840,70 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
   z-index: 3;
   pointer-events: none;
 }
+
+/* --- versão 4.1 (ajuste): o grito não fica em cima do jogo. Sem a faixa escura, menor, na
+   beirada de lá da mesa (acima das pedras), e some sozinho em ~1,2 s: a mesa fica limpa para ver
+   a última pedra e a bagunça antes do resumo ------------------------------------------- */
+.app-shell .finale-callout {
+  top: 31%;
+  gap: 4px;
+  font-size: 24px;
+  animation: gritoFlash 1250ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.app-shell .finale-callout::before {
+  display: none;
+}
+.app-shell .finale-callout .finale-sub {
+  font-size: 10px;
+}
+@keyframes gritoFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  20% {
+    transform: scale(0.9);
+  }
+  28% {
+    transform: scale(1.06);
+  }
+  36% {
+    transform: scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94) translateY(-10px);
+  }
+}
+.reduce-motion .app-shell .finale-callout {
+  animation: gritoFade 1250ms linear both;
+}
+@keyframes gritoFade {
+  0%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.app-shell.is-landscape .finale-callout {
+  top: 29%;
+  z-index: 45;
+}
+/* a roda de 2 a 4: o mesmo grito, fora do feltro, sem a faixa escura */
+.app-shell.is-landscape .table-callout {
+  top: 29%;
+  z-index: 45;
+}
+.app-shell.is-landscape .table-callout::before {
+  display: none;
+}
