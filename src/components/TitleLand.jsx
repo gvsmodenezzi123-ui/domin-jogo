@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import BotecoBackdrop from './BotecoBackdrop.jsx';
 import BuxariaLogo from './BuxariaLogo.jsx';
 import LampRig from './LampRig.jsx';
@@ -34,8 +34,6 @@ const ICONS = {
   rapida: [['#ffcb4a', 'M4 0h3v1H6v1H5v1h2v1H6v1H5v1H4v1H3v1H2V6h1V5h1V4H1V3h1V2h1V1h1z']],
   cadeado: [['#c8c0a8', 'M2 0h4v1h1v3H6V1H2v3H1V1h1z'], ['#ffcb4a', 'M0 3h8v5H0z'], ['#5a3a10', 'M3 4h2v1H5v2H3V5H3z']],
   loja: [['#c8382a', 'M0 1h8v2H0z'], ['#fff3d0', 'M1 1h2v2H1zM5 1h2v2H5z'], ['#ffcb4a', 'M1 3h6v5H1z'], ['#5a3a10', 'M3 5h2v3H3z']],
-  // versão 4.1: o botão de trocar o cenário do menu (uma paisagem: o sol e o morro)
-  cenario: [['#7ab8ee', 'M0 1h8v6H0z'], ['#ffcb4a', 'M5 2h2v2H5z'], ['#3a8a3a', 'M0 5h1V4h1V3h1v1h1v1h1v1h1V5h1v1h1v1H0z'], ['#2a1004', 'M0 7h8v1H0z']],
   apagar: [['#fff3d0', 'M1 1h1v1H1zM6 1h1v1H6zM2 2h1v1H2zM5 2h1v1H5zM3 3h2v2H3zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM6 6h1v1H6z']],
 };
 
@@ -181,21 +179,32 @@ function useTableSeat(rival) {
 
 /**
  * Versão 4.1: os cenários que aparecem atrás do menu: o salão de sempre e as salas da mesa (as de
- * dentro e as de fora). Abre num sorteado, troca sozinho a cada 18 a 25 segundos (com 1,2 s de
- * esmaecer) e o botão do canto passa para o próximo.
+ * dentro e as de fora). Cada vez que o jogo abre, um sorteado (nunca o mesmo da última vez); ele
+ * fica parado até fechar o jogo (voltar de uma partida para o menu não troca).
  */
 const MENU_SCENES = Object.freeze(['title', ...HD_ROOM_IDS]);
 /** As salas de dentro: só nelas a lâmpada da mesa fica pendurada. */
 const LAMP_SCENES = new Set(['title', 'landroom', 'landsinuca', 'landbicho', 'landnoite', 'landrodoviaria']);
-const FADE_MS = 1200;
+const LAST_KEY = 'buxaria:menuCenario';
 
-let lastScene = -1;
-/** O cenário de abertura: sorteado, nunca o mesmo da última vez que o menu abriu. */
-function firstScene() {
-  let i = Math.floor(Math.random() * MENU_SCENES.length);
-  if (i === lastScene) i = (i + 1) % MENU_SCENES.length;
-  lastScene = i;
-  return i;
+let sessionScene = null;
+/** O cenário desta abertura do jogo: sorteado uma vez, diferente do da abertura anterior. */
+function sceneOfSession() {
+  if (sessionScene) return sessionScene;
+  let last = null;
+  try {
+    last = localStorage.getItem(LAST_KEY);
+  } catch {
+    /* sem armazenamento */
+  }
+  const pool = MENU_SCENES.filter((id) => id !== last);
+  sessionScene = pool[Math.floor(Math.random() * pool.length)];
+  try {
+    localStorage.setItem(LAST_KEY, sessionScene);
+  } catch {
+    /* sem armazenamento */
+  }
+  return sessionScene;
 }
 
 /** Traz o cenário `i` (o salão já vem com a tela); resolve quando dá para mostrar. */
@@ -294,10 +303,10 @@ function MenuTable({ scene }) {
  * Um cenário atrás do menu, a tela inteira: o fundo e a mesa dele (o rival senta no palco de cima,
  * cortado na beirada de lá, então a mesa pode esmaecer junto com o fundo).
  */
-function MenuScene({ scene, titleBack, titleFront, seat, fading }) {
+function MenuScene({ scene, titleBack, titleFront, seat }) {
   const salao = scene === 'title';
   return (
-    <div className={`mb-scene${fading ? ' is-out' : ''}`} aria-hidden="true">
+    <div className="mb-scene" aria-hidden="true">
       {!salao && <BotecoBackdrop scene={scene} className="absolute inset-0" />}
       <LandStage image={salao ? titleBack : null} pad={TITLE_PAD} bleed={salao ? '#060508' : 'transparent'} role="presentation" className="mb-stage">
         <SeatedRival seat={seat} />
@@ -311,44 +320,13 @@ function MenuScene({ scene, titleBack, titleFront, seat, fading }) {
   );
 }
 
-/**
- * O cenário atual e o que está saindo (esmaecendo por cima do novo). `next()` passa para o
- * próximo; o relógio troca sozinho de 18 a 25 s (a conta recomeça a cada troca).
- */
+/** O cenário do menu nesta abertura do jogo (a sala já vai sendo trazida). */
 function useMenuScene(enabled) {
-  const [state, setState] = useState(() => ({ cur: firstScene(), prev: null, n: 0 }));
-  const busy = useRef(false);
-  const cur = useRef(state.cur);
+  const [scene] = useState(sceneOfSession);
   useEffect(() => {
-    cur.current = state.cur;
-  }, [state.cur]);
-  const next = useCallback(() => {
-    if (busy.current) return;
-    busy.current = true;
-    const target = (cur.current + 1) % MENU_SCENES.length;
-    void loadScene(target).then((ok) => {
-      busy.current = false;
-      if (!ok) return;
-      lastScene = target;
-      setState((s) => (s.cur === target ? s : { cur: target, prev: s.cur, n: s.n + 1 }));
-    });
-  }, []);
-  useEffect(() => {
-    if (!enabled) return undefined;
-    const wait = 18000 + Math.floor(Math.random() * 7000);
-    const t = setTimeout(next, wait);
-    return () => clearTimeout(t);
-  }, [enabled, state.n, next]);
-  useEffect(() => {
-    if (state.prev == null) return undefined;
-    const t = setTimeout(() => setState((s) => ({ ...s, prev: null })), FADE_MS);
-    return () => clearTimeout(t);
-  }, [state.prev, state.n]);
-  // o de abertura (uma sala) ainda pode estar chegando: já vai trazendo
-  useEffect(() => {
-    if (enabled) void loadScene(state.cur);
-  }, [enabled, state.cur]);
-  return { cur: MENU_SCENES[state.cur], prev: state.prev == null ? null : MENU_SCENES[state.prev], n: state.n, next };
+    if (enabled) void loadScene(MENU_SCENES.indexOf(scene));
+  }, [enabled, scene]);
+  return scene;
 }
 
 /**
@@ -368,15 +346,14 @@ export default function TitleLand({ save, summary, rival, onNewGame, onContinue,
   const vol = Boolean(back && front);
   const seat = useTableSeat(rival);
   // versão 4.1: no visual novo, todos os cenários do jogo passam atrás do menu
-  const menu = useMenuScene(vol);
-  const salao = !vol || menu.cur === 'title';
-  const lamp = !vol || LAMP_SCENES.has(menu.cur);
+  const scene = useMenuScene(vol);
+  const salao = !vol || scene === 'title';
+  const lamp = !vol || LAMP_SCENES.has(scene);
   return (
-    <main className={`title-screen title-land${novo ? ' is-novo' : ''}${vol ? ' q-vol' : ''}`} data-cenario={vol ? menu.cur : undefined}>
+    <main className={`title-screen title-land${novo ? ' is-novo' : ''}${vol ? ' q-vol' : ''}`} data-cenario={vol ? scene : undefined}>
       {vol && (
         <div className="mb-scenes" aria-hidden="true">
-          <MenuScene key={`${menu.cur}:${menu.n}`} scene={menu.cur} titleBack={back} titleFront={front} seat={seat} />
-          {menu.prev && <MenuScene key={`${menu.prev}:${menu.n - 1}`} scene={menu.prev} titleBack={back} titleFront={front} seat={seat} fading />}
+          <MenuScene scene={scene} titleBack={back} titleFront={front} seat={seat} />
           <div className="mb-shade" />
         </div>
       )}
@@ -470,20 +447,6 @@ export default function TitleLand({ save, summary, rival, onNewGame, onContinue,
         )}
         {/* versão 3.0: a conta no canto de cima à direita (retrato → PERFIL, a LOJA, NV, XP e moedas) */}
         {onProfile && <GlobalProfileHud onProfile={onProfile} className="is-title" />}
-        {vol && (
-          <button
-            type="button"
-            className="mb-switch"
-            aria-label="Trocar o cenário do fundo"
-            title="Trocar o cenário"
-            onClick={() => {
-              onTap?.();
-              menu.next();
-            }}
-          >
-            <PlankIcon name="cenario" />
-          </button>
-        )}
         <footer className="tl-foot">
           <button type="button" className="tl-credit" onClick={() => onOpen('credits')}>
             Criador: Gabriel Modenezzi
