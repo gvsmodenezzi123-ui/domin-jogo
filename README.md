@@ -174,6 +174,22 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 
 ### 4.0.0: cinco mapas, cinco desafios e o perfil novo
 
+- Polimento (o pacote "v4.1"): a tela inicial passa por todos os cenários do jogo (o salão e as
+  12 salas), sorteando um ao abrir e trocando sozinha a cada 18 a 25 s com 1,2 s de esmaecer; o
+  botão de paisagem no canto troca na hora. Cada cenário vem com a mesa da partida de lá (o feltro
+  das salas de dentro e as mesas de plástico, tábua, concreto, caixote, crochê, compensado, fórmica
+  e chita), e uma sombra atrás do logo e das tábuas deixa o menu legível em qualquer fundo
+  (TitleLand: MENU_SCENES, MenuTable).
+- A placa do rival mostra o nome inteiro ("BAIANO DA SINUCA"), em até duas linhas, sem reticências.
+- O balão de fala do rival ficou menor (até 185 px), creme envelhecido com borda fina, rente ao
+  rosto, e some suave 3,5 s depois de aparecer (RivalSpeech `hideAfter`).
+- Os gritos padronizados: BATEU!, BUCHA NA MESA!, CARRETÃO! (a cruzada) e TRANCOU!, com contorno
+  preto grosso e entrada elástica, na altura do rival (fora do feltro) e somem sozinhos em ~1,2 s.
+  O aviso da vez ("Sua vez", "Vez de...") virou uma faixa discreta presa na borda de cima da mesa.
+- Batida de bucha ou de carretão: a última pedra sobe e cai com tudo (240 ms), baque grave de
+  madeira (playFinalSlam), clarão e faíscas no ponto da batida, a mesa treme (tableHeavyShake) e as
+  outras pedras pulam e ficam tortas no pano, mais perto da pancada mais forte (TableBoard
+  `finaleSlam`); no solo, no duelo e na roda.
 - Cinco mapas novos, cada um com a sua mesa e a sua trilha: FEIRA (caixote, baião) e QUINTAL
   (toalha de crochê, choro) liberados para todos; CONVÉS (compensado, carimbó), RODOVIÁRIA
   (fórmica, bolero) e ARRAIAL (chita, xote) exclusivos das apostas de 100, 500 e 1000 no online.
