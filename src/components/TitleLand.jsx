@@ -184,7 +184,7 @@ function useTableSeat(rival) {
  * dentro e as de fora). Abre num sorteado, troca sozinho a cada 18 a 25 segundos (com 1,2 s de
  * esmaecer) e o botão do canto passa para o próximo.
  */
-export const MENU_SCENES = Object.freeze(['title', ...HD_ROOM_IDS]);
+const MENU_SCENES = Object.freeze(['title', ...HD_ROOM_IDS]);
 /** As salas de dentro: só nelas a lâmpada da mesa fica pendurada. */
 const LAMP_SCENES = new Set(['title', 'landroom', 'landsinuca', 'landbicho', 'landnoite', 'landrodoviaria']);
 const FADE_MS = 1200;
