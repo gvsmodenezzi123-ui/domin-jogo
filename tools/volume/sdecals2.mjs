@@ -194,7 +194,6 @@ export function sideDecals(img, Px, P, R, mood = 'idle', part = 'all', seed0 = 1
       for (let y = 100; y < 250; y += 1) for (let x = 20; x < 140; x += 1) if (at(x, y) === M.TOP && (x % 7 === 2 || y % 7 === 3)) put(x, y, c, 0.4);
     }
     if (o.stripes && o.type !== 'uniform') for (let y = 100; y < 250; y += 1) for (let x = 20; x < 140; x += 1) if (at(x, y) === M.TOP && x % 4 === 1) put(x, y, hex(o.stripes), 0.6);
-    if (o.stripes && o.type === 'uniform') for (let x = 20; x < 104; x += 1) for (const [y, a] of [[171, 0.55], [172, 0.75], [173, 0.92], [174, 0.85], [175, 0.55]]) if (at(x, y) === M.TOP) put(x, y, hex(o.stripes), a);
     if (o.type === 'cardigan') for (let y = 104; y < 240; y += 2) for (let x = 20; x < 140; x += 3) if (at(x, y) === M.TOP) put(x, y, T[2], 0.45);
     // a cava do ombro
     if (o.type !== 'tank') {
