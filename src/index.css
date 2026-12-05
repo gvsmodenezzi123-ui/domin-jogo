@@ -34918,13 +34918,6 @@ html[data-topview] .emote-pick {
   align-items: center;
   gap: 6px;
 }
-.lj-wear-shot canvas,
-.lj-wear-shot .wear-icon {
-  display: block;
-  height: 64px;
-  width: auto;
-  image-rendering: pixelated;
-}
 .lj-name {
   margin-top: 3px;
   font-size: 7px;
@@ -35412,4 +35405,31 @@ html[data-topview] .emote-pick {
 .lj-pool-it {
   width: 30px;
   height: 30px;
+}
+
+/* versão 4.1: a peça vestida no nicho: o recorte do personagem inteiro dentro da grade, apoiado
+   embaixo, sem a parede do retrato */
+.lj-wear-shot {
+  position: absolute;
+  inset: 4px 6px 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.lj-wear-shot canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 70%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 0 6px rgba(255, 220, 160, 0.18));
+}
+.lj-wear-shot .wear-icon {
+  align-self: center;
+  height: 48px;
+  width: 48px;
 }

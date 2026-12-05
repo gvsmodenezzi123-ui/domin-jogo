@@ -9,7 +9,6 @@ import { sound } from '../engine/audioSynth.js';
 import { haptic } from '../engine/progress.js';
 import { DEFAULT_CHAR, applyPatch, decodeChar } from '../character/charModel.js';
 import { CROP } from '../character/creatorParts.js';
-import { cropOnWall } from '../character/creatorArt.js';
 import { FW, useThumbs } from '../character/useCreatorRender.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
 import ChestRoulette from './ChestRoulette.jsx';
@@ -49,13 +48,36 @@ function myState() {
   return decodeChar(getOnlineProfile().char) ?? { ...DEFAULT_CHAR };
 }
 
+/** O recorte `crop` do quadro (W de largura), transparente fora do desenho e apertado nele. */
+function cropTight(img, W, [x0, y0, x1, y1]) {
+  let a = x1;
+  let b = y1;
+  let c = x0 - 1;
+  let d = y0 - 1;
+  for (let y = y0; y < y1; y += 1)
+    for (let x = x0; x < x1; x += 1)
+      if (img[(y * W + x) * 4 + 3]) {
+        if (x < a) a = x;
+        if (y < b) b = y;
+        if (x > c) c = x;
+        if (y > d) d = y;
+      }
+  if (c < a) return null;
+  const w = c - a + 1;
+  const h = d - b + 1;
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y += 1) data.set(img.subarray(((b + y) * W + a) * 4, ((b + y) * W + a + w) * 4), y * w * 4);
+  return { data, w, h };
+}
+
 /** A peça vestida em você: o recorte do seu personagem com a peça (o motor do provador). */
 function WearShot({ it, img }) {
-  const [x0, y0, x1, y1] = it.crop;
-  const pic = useMemo(() => (img ? cropOnWall(img, FW, it.crop, it.st) : null), [img, it]);
+  // versão 4.1: só o personagem (sem a parede do retrato), recortado no que tem desenho: encaixa
+  // no nicho de veludo, apoiado no pé dele
+  const pic = useMemo(() => (img ? cropTight(img, FW, it.crop) : null), [img, it]);
   return (
     <span className="lj-wear-shot" data-id={it.id}>
-      {pic ? <PixCanvas img={pic} w={x1 - x0} h={y1 - y0} /> : <WearIcon id={it.id} size={40} />}
+      {pic ? <PixCanvas img={pic.data} w={pic.w} h={pic.h} /> : <WearIcon id={it.id} size={40} />}
     </span>
   );
 }
