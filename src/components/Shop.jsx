@@ -27,6 +27,7 @@ import { useNovo } from './useVisual.js';
 import { NovoLamp, NovoLogo, NovoStage, NovoStatus, SaloonBack } from './novo/NovoKit.jsx';
 import { useNovoBack } from './novo/useNovoBack.js';
 import { SHOP_PAD, paintShopBack } from './art/landShop.js';
+import StageSway from './StageSway.jsx';
 
 /** Falas do Valtinho ao abrir a loja (uma por visita) e reagindo ao que você faz. */
 const GREETINGS = ['Só mercadoria quente...', 'Vai levar ou vai ficar só olhando?', 'O Tio Zé mandou te cobrar o dobro...'];
@@ -262,7 +263,9 @@ export default function Shop({ state, onBuyRelic, onBuyTile, onSell, onReroll, o
       <>
         <NovoStage kind="shop" label="Loja do Valtinho" className={`map-atmo-${region.atmosphere} ${back && front ? 'q-vol' : ''}`}>
           <SaloonBack />
-          {back && front && <div className="q-volbg" aria-hidden="true" style={{ backgroundImage: `url(${back})` }} />}
+          {back && front && <div className="q-volbg" aria-hidden="true" style={{ backgroundImage: `url(${back})` }}>
+          <StageSway image={back} />
+        </div>}
           <div className="q-glowlayer" style={{ background: 'radial-gradient(circle at 150px 40px, rgba(255, 190, 90, 0.5), transparent 220px)' }} />
           <NovoLamp left={104} top={24} />
           <div className="q-cone" style={{ left: 20, top: 44, width: 214, height: 190 }} />

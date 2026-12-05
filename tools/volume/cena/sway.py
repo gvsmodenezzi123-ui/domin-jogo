@@ -12,6 +12,8 @@ from PIL import Image
 full_p, hole_p, mask_p, mod, kind = sys.argv[1:6]
 here = os.path.dirname(os.path.abspath(__file__))
 # a sala sem as peças: a imagem principal do módulo (a mesma paleta e conferência de sempre)
+if hole_p == '-':
+    hole_p = full_p
 subprocess.run([sys.executable, os.path.join(here, 'tomodule.py'), hole_p, mod, kind], check=True)
 
 F = np.asarray(Image.open(full_p).convert('RGBA')).astype(int)
@@ -19,10 +21,11 @@ Hh = np.asarray(Image.open(hole_p).convert('RGBA')).astype(int)
 M = np.asarray(Image.open(mask_p).convert('RGBA'))
 cat = np.zeros(M.shape[:2], np.int8)
 R0, G0, B0 = M[..., 0] > 128, M[..., 1] > 128, M[..., 2] > 128
-cat[R0 & ~G0] = 1  # em cima
-cat[G0 & ~R0] = 2  # embaixo
-cat[B0] = 3  # fogo
+cat[R0 & ~G0 & ~B0] = 1  # em cima
+cat[G0 & ~R0 & ~B0] = 2  # embaixo
+cat[B0 & ~G0] = 3  # fogo
 cat[R0 & G0] = 4  # pendurado, devagar
+cat[G0 & B0] = 5  # pisca no lugar
 # o contorno: 1 px em volta pega o jeito do vizinho
 h, w = cat.shape
 grown = cat.copy()
@@ -35,11 +38,16 @@ moving = (cat > 0) | ((grown > 0) & diff)
 moving &= F[..., 3] > 0
 
 def layer(k):
-    sel = moving & (grown == k)
+    # (o que pisca não sai da sala: a camada é ele mesmo, mais aceso, por cima)
+    sel = (grown == k) & (F[..., 3] > 0) if k == 5 else moving & (grown == k)
     if not sel.any():
         return None, 0
     A = np.zeros((h, w, 4), np.uint8)
-    A[sel] = F[sel].astype(np.uint8)
+    if k == 5:
+        lit = np.clip(F[..., :3] * 1.35 + 28, 0, 255)
+        A[sel, :3] = lit[sel].astype(np.uint8)
+    else:
+        A[sel] = F[sel].astype(np.uint8)
     A[sel, 3] = 255
     buf = io.BytesIO()
     Image.fromarray(A, 'RGBA').save(buf, 'PNG', optimize=True)
@@ -47,7 +55,7 @@ def layer(k):
 
 text = open(mod).read()
 lines = []
-for name, k in (('swayTop', 1), ('swayBottom', 2), ('swayFlame', 3), ('swaySwing', 4)):
+for name, k in (('swayTop', 1), ('swayBottom', 2), ('swayFlame', 3), ('swaySwing', 4), ('swayGlow', 5)):
     url, n = layer(k)
     if url:
         lines.append(f"export const {name} = '{url}';")

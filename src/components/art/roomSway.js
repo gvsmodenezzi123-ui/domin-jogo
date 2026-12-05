@@ -3,7 +3,8 @@
  * trás aparecem no lugar) e as peças soltas vêm em três camadas (art/rooms/*.js): `top`, presas em
  * cima (as bandeirinhas no barbante, a roupa no varal, a lona da barraca, a rede), que balançam como
  * pêndulo; `bottom`, presas embaixo (as copas no tronco, as palmas no coqueiro, as plantas no vaso),
- * que vão e vêm com o vento; e `flame`, o fogo, que tremula. Cada pedaço (cada bandeirinha, cada
+ * que vão e vêm com o vento; `swing`, penduradas no teto (a lâmpada, o lampião), em pêndulo lento;
+ * `flame`, o fogo, que tremula; e `glow`, o neon, a TV e a lâmpada, que piscam no lugar. Cada pedaço (cada bandeirinha, cada
  * camisa, cada árvore) mexe sozinho, no seu tempo. Só `transform` (o navegador compõe: 60 FPS no
  * iPhone); com animações reduzidas, tudo fica parado no lugar.
  */
@@ -72,7 +73,8 @@ export function swayPieces(img, R = 2) {
 
 const calm = () => {
   try {
-    return document.documentElement.classList.contains('reduce-motion') || (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+    // (só a opção do jogo para: o vento nas salas é parte do cenário)
+    return document.documentElement.classList.contains('reduce-motion');
   } catch {
     return false;
   }
@@ -102,6 +104,18 @@ function motionOf(kind, p) {
     // pendurado no teto ou no prego: um pêndulo lento (a lâmpada no fio, o lampião na corrente)
     const a = Math.max(1.2, Math.min(3.5, 260 / Math.max(40, p.h)));
     return { origin: '50% 0%', frames: [{ transform: `rotate(${-a}deg)` }, { transform: `rotate(${a}deg)` }], ms: 2600 + r * 1400 };
+  }
+  if (kind === 'glow') {
+    // o neon, a TV, a lâmpada fluorescente: a luz mais acesa por cima, piscando do jeito dela
+    const tv = p.w > 24 && p.h > 16;
+    return {
+      origin: '50% 50%',
+      frames: tv
+        ? [{ opacity: 0.15 }, { opacity: 0.7, offset: 0.2 }, { opacity: 0.3, offset: 0.35 }, { opacity: 0.85, offset: 0.55 }, { opacity: 0.2, offset: 0.75 }, { opacity: 0.6 }]
+        : [{ opacity: 0.85 }, { opacity: 0.85, offset: 0.7 }, { opacity: 0.1, offset: 0.72 }, { opacity: 0.9, offset: 0.75 }, { opacity: 0.2, offset: 0.78 }, { opacity: 0.8, offset: 0.82 }, { opacity: 0.55 }],
+      ms: tv ? 900 + r * 500 : 2600 + r * 2600,
+      linear: true,
+    };
   }
   if (kind === 'flame') {
     return {
@@ -141,7 +155,7 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
   if (!host || !layers) return () => {};
   const L = typeof layers.width === 'number' ? { bottom: layers } : layers;
   const still = calm();
-  for (const kind of ['bottom', 'top', 'swing', 'flame']) {
+  for (const kind of ['bottom', 'top', 'swing', 'flame', 'glow']) {
     const img = L[kind];
     if (!img) continue;
     swayPieces(img, kind === 'top' ? 1 : kind === 'swing' ? 3 : 2).forEach((p, i) => {
@@ -156,11 +170,29 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
       host.appendChild(el);
       els.push(el);
       if (still || typeof el.animate !== 'function') return;
-      anims.push(el.animate(m.frames, { duration: m.ms, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: -((i * 977) % m.ms) }));
+      anims.push(el.animate(m.frames, { duration: m.ms, iterations: Infinity, direction: m.linear ? 'normal' : 'alternate', easing: m.linear ? 'linear' : 'ease-in-out', delay: -((i * 977) % m.ms) }));
     });
   }
   return () => {
     for (const a of anims) a.cancel();
     for (const el of els) el.remove();
   };
+}
+
+/** Versão 4.1: decodifica as camadas de um módulo de sala ou de tela ({ top, bottom, flame, swing, glow }). */
+export function decodeSwayLayers(m) {
+  const keys = { top: 'swayTop', bottom: 'swayBottom', flame: 'swayFlame', swing: 'swaySwing', glow: 'swayGlow' };
+  if (typeof Image === 'undefined' || !Object.values(keys).some((k) => m[k])) return Promise.resolve(null);
+  const one = (url) =>
+    new Promise((ok) => {
+      if (!url) {
+        ok(null);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => ok(img);
+      img.onerror = () => ok(null);
+      img.src = url;
+    });
+  return Promise.all(Object.values(keys).map((k) => one(m[k]))).then((imgs) => Object.fromEntries(Object.keys(keys).map((k, i) => [k, imgs[i]])));
 }

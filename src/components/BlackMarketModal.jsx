@@ -21,6 +21,7 @@ import { useNovoBack } from './novo/useNovoBack.js';
 import LandStage from './LandStage.jsx';
 import { useLandscape } from './useLandscape.js';
 import { ALLEY_PAD, paintAlleyBack } from './art/landAlley.js';
+import StageSway from './StageSway.jsx';
 
 /** Falas do Corvo da Madrugada: ao abrir o beco e reagindo ao que você faz. */
 const GREETINGS = ['Psiu... aqui, no escuro.', 'Coisa que o Valtinho não tem coragem de vender.', 'Paga em dinheiro. Sem recibo, sem pergunta.'];
@@ -106,7 +107,9 @@ export default function BlackMarketModal({ state, onBuy, onLeave, press, leaveTi
     return (
       <NovoStage kind="black" bleed="#07060a" label="Mercado Negro" className={`map-atmo-${region.atmosphere} ${back && front ? 'q-vol' : ''}`}>
         <PaintBack paint={() => paintAlleyBack(7, region.atmosphere, 'market')} cacheKey={`land-beco-${region.atmosphere}`} pad={ALLEY_PAD} size={896} y={-30} filter="brightness(1.25) saturate(1.3)" />
-        {back && front && <div className="q-volbg" aria-hidden="true" style={{ backgroundImage: `url(${back})` }} />}
+        {back && front && <div className="q-volbg" aria-hidden="true" style={{ backgroundImage: `url(${back})` }}>
+          <StageSway image={back} />
+        </div>}
         <div className="q-glowlayer" style={{ background: 'radial-gradient(circle at 130px 120px, rgba(255, 40, 30, 0.38), transparent 210px), radial-gradient(circle at 650px 60px, rgba(150, 60, 255, 0.22), transparent 260px)' }} />
         <div className="q-rain" />
         <div className="q-floor" />

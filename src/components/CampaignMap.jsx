@@ -36,6 +36,7 @@ import { useNovoBack } from './novo/useNovoBack.js';
 import { NOVO_OBJ, NOVO_PX } from './art/novoVolume.js';
 import { ROSE_SVG, TOWN_SVG } from './novo/mapArt.js';
 import RelicIcon from './RelicIcon.jsx';
+import StageSway from './StageSway.jsx';
 import { getRelic } from '../data/relics.js';
 import { MAP_PAD, PAGE_H, PAGE_W, paintMapBack, paintMapPage } from './art/landMap.js';
 import {
@@ -675,7 +676,9 @@ function MapNovo({ state, campaign, status, open, onEnter, onMenu, press }) {
   const back = useNovoBack('map');
   return (
     <NovoStage kind="map" bleed="#1c0d05" label="Mapa da campanha" className={`map-atmo-${region.atmosphere} ${back ? 'q-vol' : ''}`}>
-      {back && <div className="q-volbg" aria-hidden="true" style={{ backgroundImage: `url(${back})` }} />}
+      {back && <div className="q-volbg" aria-hidden="true" style={{ backgroundImage: `url(${back})` }}>
+          <StageSway image={back} />
+        </div>}
       <span className="q-deskcoins" aria-hidden="true">
         <VolSprite name="obj-coins" />
       </span>

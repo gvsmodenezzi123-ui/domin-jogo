@@ -35433,3 +35433,35 @@ html[data-topview] .emote-pick {
   height: 48px;
   width: 48px;
 }
+
+/* versão 4.1: as peças que mexem por cima dos fundos das telas */
+.stage-sway {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage-sway .room-sway {
+  image-rendering: pixelated;
+}
+.room-sway.is-glow {
+  mix-blend-mode: screen;
+}
+
+/* versão 4.1: a lâmpada pendurada (a da mesa, a do salão, a da loja) balança devagar no fio, e o
+   facho de luz vai junto (rotate é a propriedade própria: não briga com o translate nem com o
+   empurrão da batida, que mexe no transform de .lamp-kick) */
+.lamp-rig {
+  transform-origin: 50% 0;
+  animation: lamp-idle-sway 4.6s ease-in-out infinite alternate;
+}
+@keyframes lamp-idle-sway {
+  from {
+    rotate: -1.6deg;
+  }
+  to {
+    rotate: 1.6deg;
+  }
+}
+.reduce-motion .lamp-rig {
+  animation: none;
+}

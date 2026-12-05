@@ -10,6 +10,8 @@
  * Cada sala é um módulo à parte (o PNG em data URL), carregado só quando precisa; enquanto não
  * chega (ou sem Image, nos testes), fica a pintura de sempre (landRooms.js).
  */
+import { decodeSwayLayers } from './roomSway.js';
+
 export const HD_W = 1040;
 export const HD_H = 414;
 
@@ -64,8 +66,8 @@ export function loadRoomHD(name) {
   if (!p) {
     p = LOADERS[name]()
       .then((m) =>
-        Promise.all([decode(m.default), ...['swayTop', 'swayBottom', 'swayFlame', 'swaySwing'].map((k) => (m[k] ? decode(m[k]).catch(() => null) : null))]).then(([img, top, bottom, flame, swing]) => {
-          if (top || bottom || flame || swing) swayReady.set(name, { top, bottom, flame, swing });
+        Promise.all([decode(m.default), decodeSwayLayers(m)]).then(([img, layers]) => {
+          if (layers) swayReady.set(name, layers);
           return img;
         }),
       )

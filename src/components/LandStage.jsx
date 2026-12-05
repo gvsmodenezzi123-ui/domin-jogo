@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import PixelCanvas from './PixelCanvas.jsx';
+import StageSway from './StageSway.jsx';
 
 /** O palco das cenas deitadas: 1000 × 450 unidades (1 pixel da pintura = 2 unidades). */
 export const STAGE_W = 1000;
@@ -46,7 +47,10 @@ export default function LandStage({ paint, image = null, cacheKey, pad = null, b
             className="land-stage-art land-stage-img"
             style={{ left: -px * STAGE_PX, top: -py * STAGE_PX, width: STAGE_W + px * 2 * STAGE_PX, height: STAGE_H + py * 2 * STAGE_PX, backgroundImage: `url(${image})` }}
             aria-hidden="true"
-          />
+          >
+            {/* versão 4.1: o que mexe por cima do fundo */}
+            <StageSway image={image} />
+          </div>
         )}
         {paint && !image && (
           <PixelCanvas

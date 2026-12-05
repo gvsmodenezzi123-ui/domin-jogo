@@ -24,7 +24,11 @@ const LOADERS = {
   cases: () => import('./caseVolumePx.js').then((m) => ({ default: m.CASE_PX_VOL })),
 };
 
+import { decodeSwayLayers } from './roomSway.js';
+
 const ready = new Map();
+/** Versão 4.1: as peças que mexem por cima de cada fundo (pela URL do fundo). */
+const swayByUrl = new Map();
 const pending = new Map();
 const listeners = new Set();
 
@@ -39,6 +43,12 @@ export function loadNovoBack(name) {
   let p = pending.get(name);
   if (!p) {
     p = LOADERS[name]()
+      .then((m) =>
+        decodeSwayLayers(m).then((layers) => {
+          if (layers && typeof m.default === 'string') swayByUrl.set(m.default, layers);
+          return m;
+        }),
+      )
       .then((m) => {
         ready.set(name, m.default);
         pending.delete(name);
@@ -53,6 +63,9 @@ export function loadNovoBack(name) {
   }
   return p;
 }
+
+/** Versão 4.1: as peças que mexem por cima do fundo `url` (ou null). */
+export const novoSway = (url) => swayByUrl.get(url) ?? null;
 
 /** Avisa quando um fundo chega (devolve o desligar). */
 export function subscribeNovoBack(fn) {
