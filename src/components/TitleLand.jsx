@@ -273,9 +273,11 @@ function MenuTable({ scene }) {
           style={{ width: '100%', height: '100%' }}
         />
         <div className="mt-chain">
-          {MT_CHAIN.map(([values, x]) => (
-            <DominoTile key={x} values={values} orientation="horizontal" onBoard still unit={MT_UNIT} className="mt-tile" style={{ left: x }} />
-          ))}
+          {/* versão 4.1: as pedras vivas como são (a skin animada anima; as pontas brilham como na mesa) */}
+          {MT_CHAIN.map(([values, x], i) => {
+            const end = i === 0 || i === MT_CHAIN.length - 1;
+            return <DominoTile key={x} values={values} orientation="horizontal" onBoard openEnd={end} shimmer={end} unit={MT_UNIT} className="mt-tile" style={{ left: x }} />;
+          })}
         </div>
       </div>
       {/* as pedras do rival, de pé na beirada de lá */}
