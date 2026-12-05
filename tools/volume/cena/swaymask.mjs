@@ -20,7 +20,7 @@ for (let i = 0; i < WR * R.H; i += 1)
   {
     // a cor diz o jeito: vermelho preso em cima, verde preso embaixo, azul o fogo
     const m = ctx.mat[i];
-    const c = sets.top.has(m) ? [255, 0, 0, 255] : sets.bottom.has(m) ? [0, 255, 0, 255] : sets.flame.has(m) ? [0, 0, 255, 255] : null;
+    const c = sets.top.has(m) ? [255, 0, 0, 255] : sets.bottom.has(m) ? [0, 255, 0, 255] : sets.flame.has(m) ? [0, 0, 255, 255] : sets.swing.has(m) ? [255, 255, 0, 255] : null;
     if (c) {
       img.set(c, i * 4);
       n += 1;

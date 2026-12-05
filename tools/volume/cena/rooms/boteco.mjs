@@ -6,7 +6,7 @@ import { bayer, halo } from '../pixelpass.mjs';
 import { textAt } from '../decals.mjs';
 import { AMB, EMISSIVE, FLOOR, LIGHTS, S, scene, shade } from '../boteco3d.mjs';
 
-export { AMB, CAM, EMISSIVE, H, LIGHTS, OX, W, WR, scene, shade };
+export { AMB, CAM, EMISSIVE, H, LIGHTS, OX, S, W, WR, scene, shade };
 
 const C = {
   [S.PLASTER]: ['#4a6a52'], [S.PLASTER_EDGE]: ['#9ab09a'], [S.BRICK]: ['#8a4a32'], [S.BEAM]: ['#3a2414'],

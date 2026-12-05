@@ -64,8 +64,8 @@ export function loadRoomHD(name) {
   if (!p) {
     p = LOADERS[name]()
       .then((m) =>
-        Promise.all([decode(m.default), ...['swayTop', 'swayBottom', 'swayFlame'].map((k) => (m[k] ? decode(m[k]).catch(() => null) : null))]).then(([img, top, bottom, flame]) => {
-          if (top || bottom || flame) swayReady.set(name, { top, bottom, flame });
+        Promise.all([decode(m.default), ...['swayTop', 'swayBottom', 'swayFlame', 'swaySwing'].map((k) => (m[k] ? decode(m[k]).catch(() => null) : null))]).then(([img, top, bottom, flame, swing]) => {
+          if (top || bottom || flame || swing) swayReady.set(name, { top, bottom, flame, swing });
           return img;
         }),
       )

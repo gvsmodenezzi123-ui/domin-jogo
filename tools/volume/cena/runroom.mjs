@@ -13,7 +13,7 @@ const t0 = performance.now();
 const region = regionArg ? regionArg.split(',').map(Number) : undefined;
 // versão 4.1: HOLE=1 renderiza a sala sem o que balança (o jogo põe as peças soltas por cima)
 const sets = swayMats(room, R.S ?? {});
-const hide = process.env.HOLE === '1' ? new Set([...sets.top, ...sets.bottom, ...sets.flame]) : null;
+const hide = process.env.HOLE === '1' ? new Set([...sets.top, ...sets.bottom, ...sets.flame, ...sets.swing]) : null;
 const WR = R.WR ?? R.W;
 const res = renderScene({ W: WR, H: R.H, ox: R.OX ?? 0, scene: R.scene, shade: R.shade, cam: R.CAM, lights: R.LIGHTS, amb: R.AMB, emissive: R.EMISSIVE, region, contact: R.CONTACT ?? Number(process.env.CONTACT ?? 1), hide }, ss);
 console.log('render', ((performance.now() - t0) / 1000).toFixed(1) + 's');

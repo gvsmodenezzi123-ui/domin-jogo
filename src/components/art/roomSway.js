@@ -98,6 +98,11 @@ function motionOf(kind, p) {
       ms: 3400 + r * 1800,
     };
   }
+  if (kind === 'swing') {
+    // pendurado no teto ou no prego: um pêndulo lento (a lâmpada no fio, o lampião na corrente)
+    const a = Math.max(1.2, Math.min(3.5, 260 / Math.max(40, p.h)));
+    return { origin: '50% 0%', frames: [{ transform: `rotate(${-a}deg)` }, { transform: `rotate(${a}deg)` }], ms: 2600 + r * 1400 };
+  }
   if (kind === 'flame') {
     return {
       origin: '50% 100%',
@@ -136,10 +141,10 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
   if (!host || !layers) return () => {};
   const L = typeof layers.width === 'number' ? { bottom: layers } : layers;
   const still = calm();
-  for (const kind of ['bottom', 'top', 'flame']) {
+  for (const kind of ['bottom', 'top', 'swing', 'flame']) {
     const img = L[kind];
     if (!img) continue;
-    swayPieces(img, kind === 'top' ? 1 : 2).forEach((p, i) => {
+    swayPieces(img, kind === 'top' ? 1 : kind === 'swing' ? 3 : 2).forEach((p, i) => {
       if (p.x + p.w < x0 || p.x > x0 + vis || p.n < 6) return;
       const el = document.createElement('canvas');
       el.width = p.w;

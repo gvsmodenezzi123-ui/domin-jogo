@@ -18,9 +18,11 @@ F = np.asarray(Image.open(full_p).convert('RGBA')).astype(int)
 Hh = np.asarray(Image.open(hole_p).convert('RGBA')).astype(int)
 M = np.asarray(Image.open(mask_p).convert('RGBA'))
 cat = np.zeros(M.shape[:2], np.int8)
-cat[M[..., 0] > 128] = 1  # em cima
-cat[M[..., 1] > 128] = 2  # embaixo
-cat[M[..., 2] > 128] = 3  # fogo
+R0, G0, B0 = M[..., 0] > 128, M[..., 1] > 128, M[..., 2] > 128
+cat[R0 & ~G0] = 1  # em cima
+cat[G0 & ~R0] = 2  # embaixo
+cat[B0] = 3  # fogo
+cat[R0 & G0] = 4  # pendurado, devagar
 # o contorno: 1 px em volta pega o jeito do vizinho
 h, w = cat.shape
 grown = cat.copy()
@@ -45,7 +47,7 @@ def layer(k):
 
 text = open(mod).read()
 lines = []
-for name, k in (('swayTop', 1), ('swayBottom', 2), ('swayFlame', 3)):
+for name, k in (('swayTop', 1), ('swayBottom', 2), ('swayFlame', 3), ('swaySwing', 4)):
     url, n = layer(k)
     if url:
         lines.append(f"export const {name} = '{url}';")
