@@ -187,8 +187,7 @@ export const TRACKS = {
   botecoJazz: {
     bpm: BASE_BPM,
     swing: 0.12,
-    // versão 4.1: bem mais baixa (o boteco ao vivo toca por baixo)
-    level: 0.55,
+    level: 0.55, // versão 4.1: alinhada (-23.7 LUFS em 1 → -28.9 LUFS)
     chords: [
       { root: 45, ep: [60, 64, 67] }, // Am7
       { root: 50, ep: [60, 64, 66] }, // D9
@@ -208,7 +207,7 @@ export const TRACKS = {
   sinucaFunk: {
     bpm: BASE_BPM,
     swing: 0.06,
-    level: 0.95,
+    level: 0.54, // versão 4.1: alinhada (-23.5 LUFS em 1 → -28.9 LUFS)
     chords: [
       { root: 38, ep: [53, 60, 64] }, // Dm9
       { root: 38, ep: [53, 60, 64] },
@@ -225,7 +224,7 @@ export const TRACKS = {
   submundoNoir: {
     bpm: BASE_BPM,
     swing: 0,
-    level: 0.95,
+    level: 0.52, // versão 4.1: alinhada (-23.2 LUFS em 1 → -28.9 LUFS)
     chords: [
       { root: 45, ep: [57, 60, 64] }, // Am
       { root: 41, ep: [57, 60, 65] }, // F
@@ -244,7 +243,7 @@ export const TRACKS = {
   calcadaPagode: {
     bpm: 108,
     swing: 0.1,
-    level: 1,
+    level: 0.65, // versão 4.1: alinhada (-25.2 LUFS em 1 → -28.9 LUFS)
     style: 'samba',
     cutoff: 4600,
     chords: [
@@ -272,7 +271,7 @@ export const TRACKS = {
   praiaBossa: {
     bpm: 118,
     swing: 0.06,
-    level: 0.98,
+    level: 0.62, // versão 4.1: alinhada (-24.8 LUFS em 1 → -28.9 LUFS)
     chords: [
       { root: 41, ep: [60, 64, 69] }, // Fmaj7
       { root: 41, ep: [60, 64, 69] }, // Fmaj7
@@ -294,7 +293,7 @@ export const TRACKS = {
   pracaForro: {
     bpm: 128,
     swing: 0.04,
-    level: 1.02,
+    level: 0.65, // versão 4.1: alinhada (-25.2 LUFS em 1 → -28.9 LUFS)
     style: 'rifa',
     cutoff: 4600,
     chords: [
@@ -323,7 +322,7 @@ export const TRACKS = {
   feiraBaiao: {
     bpm: 124,
     swing: 0.05,
-    level: 1.02,
+    level: 0.64, // versão 4.1: alinhada (-25.0 LUFS em 1 → -28.9 LUFS)
     style: 'rifa',
     cutoff: 4800,
     chords: [
@@ -351,7 +350,7 @@ export const TRACKS = {
   quintalChoro: {
     bpm: 100,
     swing: 0.08,
-    level: 0.96,
+    level: 0.62, // versão 4.1: alinhada (-24.8 LUFS em 1 → -28.9 LUFS)
     cutoff: 4400,
     chords: [
       { root: 45, ep: [60, 64, 69] }, // Am
@@ -376,7 +375,7 @@ export const TRACKS = {
   convesCarimbo: {
     bpm: 132,
     swing: 0.1,
-    level: 1.02,
+    level: 0.61, // versão 4.1: alinhada (-24.6 LUFS em 1 → -28.9 LUFS)
     style: 'samba',
     cutoff: 4600,
     chords: [
@@ -403,7 +402,7 @@ export const TRACKS = {
   rodoviariaBolero: {
     bpm: 84,
     swing: 0,
-    level: 0.94,
+    level: 0.82, // versão 4.1: alinhada (-27.2 LUFS em 1 → -28.9 LUFS)
     style: 'chic',
     cutoff: 3600,
     chords: [
@@ -429,7 +428,7 @@ export const TRACKS = {
   arraialXote: {
     bpm: 112,
     swing: 0.12,
-    level: 1.02,
+    level: 0.78, // versão 4.1: alinhada (-26.7 LUFS em 1 → -28.9 LUFS)
     style: 'rifa',
     cutoff: 4800,
     chords: [
@@ -457,7 +456,7 @@ export const TRACKS = {
   bossArlindo: {
     bpm: 136,
     swing: 0.08,
-    level: 0.58,
+    level: 0.58, // versão 4.1: alinhada (-24.2 LUFS em 1 → -28.9 LUFS)
     style: 'samba',
     cutoff: 4400,
     chords: [
@@ -481,7 +480,7 @@ export const TRACKS = {
   bossBeto: {
     bpm: 104,
     swing: 0,
-    level: 0.82,
+    level: 0.45, // versão 4.1: alinhada (-22.0 LUFS em 1 → -28.9 LUFS)
     style: 'iron',
     cutoff: 4000,
     chords: [
@@ -505,7 +504,7 @@ export const TRACKS = {
   bossNoite: {
     bpm: 116,
     swing: 0,
-    level: 1.1,
+    level: 0.67, // versão 4.1: alinhada (-25.4 LUFS em 1 → -28.9 LUFS)
     style: 'ritual',
     cutoff: 3600,
     chords: [
@@ -530,7 +529,7 @@ export const TRACKS = {
   bossFight: {
     bpm: 152,
     swing: 0,
-    level: 0.78, // ~2 dB acima das outras: mais densa, sem estourar
+    level: 0.34, // versão 4.1: alinhada (-19.5 LUFS em 1 → -28.9 LUFS)
     style: 'electric',
     cutoff: 5200,
     chords: [
@@ -553,7 +552,7 @@ export const TRACKS = {
   bossGenesio: {
     bpm: 124,
     swing: 0.1,
-    level: 1.02,
+    level: 0.68, // versão 4.1: alinhada (-25.5 LUFS em 1 → -28.9 LUFS)
     style: 'rifa',
     cutoff: 4200,
     chords: [
@@ -576,7 +575,7 @@ export const TRACKS = {
   bossSoro: {
     bpm: 100,
     swing: 0.08,
-    level: 1.05,
+    level: 0.69, // versão 4.1: alinhada (-25.7 LUFS em 1 → -28.9 LUFS)
     style: 'chic',
     cutoff: 3800,
     chords: [
@@ -598,7 +597,7 @@ export const TRACKS = {
   bossBrandao: {
     bpm: 116,
     swing: 0,
-    level: 0.86,
+    level: 0.66, // versão 4.1: alinhada (-25.3 LUFS em 1 → -28.9 LUFS)
     style: 'ronda',
     cutoff: 4400,
     chords: [
@@ -621,7 +620,7 @@ export const TRACKS = {
   bossOdete: {
     bpm: 132,
     swing: 0,
-    level: 0.96,
+    level: 0.5, // versão 4.1: alinhada (-22.9 LUFS em 1 → -28.9 LUFS)
     style: 'agiota',
     cutoff: 4000,
     chords: [
@@ -645,7 +644,7 @@ export const TRACKS = {
   bossValtinho: {
     bpm: 144,
     swing: 0,
-    level: 0.8,
+    level: 0.47, // versão 4.1: alinhada (-22.3 LUFS em 1 → -28.9 LUFS)
     style: 'contrabando',
     cutoff: 5000,
     chords: [
@@ -666,7 +665,7 @@ export const TRACKS = {
   lojaLounge: {
     bpm: 96,
     swing: 0.15,
-    level: 0.85,
+    level: 0.64, // versão 4.1: alinhada (-25.0 LUFS em 1 → -28.9 LUFS)
     chords: [
       { root: 41, ep: [57, 60, 64] }, // Fmaj7
       { root: 40, ep: [55, 59, 62] }, // Em7
@@ -683,7 +682,7 @@ export const TRACKS = {
   becoNoir: {
     bpm: 78,
     swing: 0.1,
-    level: 0.8,
+    level: 0.65, // versão 4.1: alinhada (-25.1 LUFS em 1 → -28.9 LUFS)
     chords: [
       { root: 36, ep: [51, 55, 62] }, // Cm9
       { root: 44, ep: [51, 55, 60] }, // Abmaj7
