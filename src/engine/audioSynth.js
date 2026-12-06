@@ -158,12 +158,37 @@ export const voiceProfile = (character) => VOICE_PROFILES[VOICE_ALIASES[characte
 // Versão 1.4: mais 5 kits, um por chefe novo: 'rifa' (Genésio: sanfona de órgão e zabumba),
 // 'chic' (Dama Soró: cordas e vibrafone), 'ronda' (Sargento Brandão: tuba e metais de marcha),
 // 'agiota' (Dona Odete: órgão escuro e relógio) e 'contrabando' (Valtinho: o lounge da loja elétrico).
+/**
+ * Versão 4.1: o boteco ao vivo, por baixo das músicas do mapa BOTECO (a do boteco e a do Seu
+ * Arlindo): a conversa do bar, o murmúrio de arquibancada da TV, garrafas e copos e, baixinho, o
+ * radinho do balcão. Um laço de 92 s (assets/audio/boteco-ambiente.mp3), em 7% no volume de música
+ * padrão (acompanha o controle de música; no mudo, some).
+ */
+export const AMBIENCE_OF = Object.freeze({ botecoJazz: 'boteco', bossArlindo: 'boteco' });
+export const AMBIENCE_LEVEL = 0.07;
+const AMBIENCE_REF_MUSIC = 0.4;
+const AMBIENCE_URL = { boteco: () => import('../assets/audio/boteco-ambiente.mp3?url').then((m) => m.default) };
+const ambienceCache = new Map();
+/** Traz e decodifica o laço `name` uma vez (null se não der: o jogo segue só com a música). */
+function loadAmbience(ctx, name) {
+  if (!ambienceCache.has(name)) {
+    const job = (AMBIENCE_URL[name]?.() ?? Promise.resolve(null))
+      .then((url) => (url ? fetch(url) : null))
+      .then((res) => (res && res.ok ? res.arrayBuffer() : null))
+      .then((data) => (data ? new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail)) : null))
+      .catch(() => null);
+    ambienceCache.set(name, job);
+  }
+  return ambienceCache.get(name);
+}
+
 export const TRACKS = {
   // Boteco da Esquina: bossa-funk em ii-V-I, contrabaixo andando e piano elétrico macio
   botecoJazz: {
     bpm: BASE_BPM,
     swing: 0.12,
-    level: 1,
+    // versão 4.1: bem mais baixa (o boteco ao vivo toca por baixo)
+    level: 0.55,
     chords: [
       { root: 45, ep: [60, 64, 67] }, // Am7
       { root: 50, ep: [60, 64, 66] }, // D9
@@ -432,7 +457,7 @@ export const TRACKS = {
   bossArlindo: {
     bpm: 136,
     swing: 0.08,
-    level: 1.05,
+    level: 0.58,
     style: 'samba',
     cutoff: 4400,
     chords: [
@@ -793,6 +818,10 @@ export class SoundEngine {
     this.ctx = null;
     this.isMuted = readMuted();
     this.musicVolume = 0.4;
+    this.ambienceAllowed = true;
+    this.ambBus = null;
+    this.ambSource = null;
+    this.ambName = null;
     this.sfxVolume = 0.7;
     this.currentTrack = null;
     this.isPlayingMusic = false;
@@ -916,6 +945,55 @@ export class SoundEngine {
     this.sfxVolume = sfx;
     this.musicVolume = music;
     if (this.musicBus) this.rampMusic(this.musicLevel(), 0.08);
+    this.syncAmbience(0.08);
+  }
+
+  // --- versão 4.1: o ambiente ao vivo (o boteco por baixo da música do mapa) ---
+
+  /** Onde o ambiente pode tocar (a tela inicial não: lá o cenário é sorteado). */
+  setAmbienceAllowed(on) {
+    this.ambienceAllowed = Boolean(on);
+    this.syncAmbience();
+  }
+
+  /** Volume do ambiente agora: 7% no volume de música padrão, e 0 no mudo ou fora do mapa dele. */
+  ambienceLevel() {
+    if (this.isMuted || !this.ambienceAllowed || !this.isPlayingMusic) return 0;
+    if (!AMBIENCE_OF[this.seq?.name]) return 0;
+    return AMBIENCE_LEVEL * (this.musicVolume / AMBIENCE_REF_MUSIC);
+  }
+
+  /** Liga, desliga ou ajusta o laço do ambiente conforme a faixa tocando. */
+  syncAmbience(seconds = 1.2) {
+    const ctx = this.ctx;
+    if (!ctx || !this.master || typeof ctx.createBufferSource !== 'function') return;
+    const level = this.ambienceLevel();
+    const want = level > 0 ? AMBIENCE_OF[this.seq?.name] : null;
+    if (!this.ambBus) {
+      this.ambBus = ctx.createGain();
+      this.ambBus.gain.value = SILENT;
+      this.ambBus.connect(this.master);
+    }
+    const g = this.ambBus.gain;
+    const t = ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.max(SILENT, g.value), t);
+    g.exponentialRampToValueAtTime(Math.max(SILENT, level), t + seconds);
+    if (!want) return;
+    if (this.ambSource && this.ambName === want) return;
+    this.ambName = want;
+    void loadAmbience(ctx, want).then((buffer) => {
+      if (!buffer || this.ambName !== want || this.ambSource) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      // o mp3 pode trazer um respiro mudo nas pontas: o laço pula esses 30 ms
+      src.loopStart = 0.03;
+      src.loopEnd = Math.max(0.1, buffer.duration - 0.03);
+      src.connect(this.ambBus);
+      src.start(ctx.currentTime, 0.03 + Math.random() * Math.max(0, buffer.duration - 1));
+      this.ambSource = src;
+    });
   }
 
   rampMusic(level, seconds) {
@@ -1499,6 +1577,7 @@ export class SoundEngine {
     g.setValueAtTime(SILENT, start);
     g.exponentialRampToValueAtTime(Math.max(SILENT, this.musicVolume * TRACKS[name].level), start + 0.6);
     this.seqTimer = setInterval(() => this.tick(), TICK_MS);
+    this.syncAmbience();
   }
 
   tick() {
@@ -1970,6 +2049,7 @@ export class SoundEngine {
     }
     this.seq = null;
     if (this.ctx) this.releaseAll(true);
+    this.syncAmbience(0.8);
   }
 
   toggleMute() {

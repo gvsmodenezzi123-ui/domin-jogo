@@ -687,6 +687,10 @@ export default function App() {
   useEffect(() => {
     if (sound.ctx && !openingSound && !onlineOn) sound.playTrack(musicTrack);
   }, [musicTrack, openingSound, onlineOn, entered]);
+  // versão 4.1: o boteco ao vivo toca por baixo da música do mapa BOTECO (na tela inicial, não)
+  useEffect(() => {
+    sound.setAmbienceAllowed(state.phase !== 'title' || onlineOn);
+  }, [state.phase, onlineOn]);
 
   // Camada de tensão da trilha: alguém na mesa com 1 ou 2 corações.
   const tense =
