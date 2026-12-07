@@ -1,7 +1,7 @@
 import { memo, useLayoutEffect, useRef } from 'react';
 import { SCENE_PX, paintProp, paintScene, propSize } from './art/botecoScene.js';
 import { DAY_ROOMS, LAND_ROOM_IDS, paintDayLayers, paintLandRoom } from './art/landRooms.js';
-import { HD_H, hasRoomHD, loadRoomHD, roomCrop, roomHD, roomSway, subscribeRoomHD } from './art/roomHD.js';
+import { HD_H, HD_W, hasRoomHD, loadRoomHD, roomCrop, roomHD, roomSway, subscribeRoomHD } from './art/roomHD.js';
 import { mountSway } from './art/roomSway.js';
 
 /** Cenas já pintadas, por nome e tamanho (trocar de tela e voltar não pinta de novo). */
@@ -50,12 +50,14 @@ function StillBackdrop({ scene, seed, className, style }) {
         const key = `hd:${vis}`;
         if (key === last) return;
         last = key;
-        canvas.width = vis;
-        canvas.height = HD_H;
+        // versão 4.1: a sala pode vir em 2× (o boteco novo): o canvas fica com os pixels dela
+        const k = Math.max(1, Math.round(hd.width / HD_W));
+        canvas.width = vis * k;
+        canvas.height = HD_H * k;
         const g = canvas.getContext('2d');
         if (!g) return;
         g.imageSmoothingEnabled = false;
-        g.drawImage(hd, x0, 0, vis, HD_H, 0, 0, vis, HD_H);
+        g.drawImage(hd, x0 * k, 0, vis * k, HD_H * k, 0, 0, vis * k, HD_H * k);
         // versão 4.1: as copas e as bandeirinhas balançando por cima
         unsway();
         unsway = mountSway(swayRef.current, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H);
@@ -145,8 +147,9 @@ const putLayer = (canvas, layer) => {
 /** Versão 2.47: a frente da sala de dia em volume, com a vinheta do céu (em meia resolução) embaixo. */
 function putHD(canvas, shade, hd, box) {
   const [x0, vis] = roomCrop(box.width, box.height);
-  canvas.width = vis;
-  canvas.height = HD_H;
+  const k = Math.max(1, Math.round(hd.width / HD_W));
+  canvas.width = vis * k;
+  canvas.height = HD_H * k;
   const g = canvas.getContext('2d');
   if (!g) return;
   g.imageSmoothingEnabled = false;
@@ -155,9 +158,9 @@ function putHD(canvas, shade, hd, box) {
     sc.width = shade.w;
     sc.height = shade.h;
     sc.getContext('2d')?.putImageData(new ImageData(shade.data, shade.w, shade.h), 0, 0);
-    g.drawImage(sc, 0, 0, shade.w, shade.h, 0, 0, vis, HD_H);
+    g.drawImage(sc, 0, 0, shade.w, shade.h, 0, 0, vis * k, HD_H * k);
   }
-  g.drawImage(hd, x0, 0, vis, HD_H, 0, 0, vis, HD_H);
+  g.drawImage(hd, x0 * k, 0, vis * k, HD_H * k, 0, 0, vis * k, HD_H * k);
 }
 
 /**

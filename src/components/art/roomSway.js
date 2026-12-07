@@ -155,15 +155,18 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
   if (!host || !layers) return () => {};
   const L = typeof layers.width === 'number' ? { bottom: layers } : layers;
   const still = calm();
+  const k = L.scale || 1;
   for (const kind of ['bottom', 'top', 'swing', 'flame', 'glow']) {
     const img = L[kind];
     if (!img) continue;
-    swayPieces(img, kind === 'top' ? 1 : kind === 'swing' ? 3 : 2).forEach((p, i) => {
+    swayPieces(img, (kind === 'top' ? 1 : kind === 'swing' ? 3 : 2) * k).forEach((q, i) => {
+      // as medidas em px da sala (a camada pode vir em 2×: o canvas fica com os pixels dela)
+      const p = k === 1 ? q : { ...q, x: q.x / k, y: q.y / k, w: q.w / k, h: q.h / k, n: q.n / (k * k) };
       if (p.x + p.w < x0 || p.x > x0 + vis || p.n < 6) return;
       const el = document.createElement('canvas');
-      el.width = p.w;
-      el.height = p.h;
-      el.getContext('2d')?.drawImage(p.canvas, 0, 0);
+      el.width = q.w;
+      el.height = q.h;
+      el.getContext('2d')?.drawImage(q.canvas, 0, 0);
       el.className = `room-sway is-${kind}`;
       const m = motionOf(kind, p);
       Object.assign(el.style, { left: `${(p.x - x0) * sx}px`, top: `${p.y * sy}px`, width: `${p.w * sx}px`, height: `${p.h * sy}px`, transformOrigin: m.origin });
@@ -173,6 +176,25 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
       anims.push(el.animate(m.frames, { duration: m.ms, iterations: Infinity, direction: m.linear ? 'normal' : 'alternate', easing: m.linear ? 'linear' : 'ease-in-out', delay: -((i * 977) % m.ms) }));
     });
   }
+  // versão 4.1: `pulse`, a luz que respira (o halo da lâmpada e a poça de luz no chão): a camada
+  // inteira, somada por cima, ficando mais e menos acesa
+  if (L.pulse) {
+    const el = document.createElement('canvas');
+    el.width = Math.round(vis * k);
+    el.height = L.pulse.height;
+    const g = el.getContext('2d');
+    if (g) {
+      g.imageSmoothingEnabled = false;
+      g.drawImage(L.pulse, Math.round(x0 * k), 0, el.width, el.height, 0, 0, el.width, el.height);
+    }
+    el.className = 'room-sway is-pulse';
+    Object.assign(el.style, { left: '0px', top: '0px', width: `${vis * sx}px`, height: `${(L.pulse.height / k) * sy}px`, mixBlendMode: 'screen' });
+    host.appendChild(el);
+    els.push(el);
+    if (!still && typeof el.animate === 'function') {
+      anims.push(el.animate([{ opacity: 0.55 }, { opacity: 0.95, offset: 0.45 }, { opacity: 0.7, offset: 0.6 }, { opacity: 1 }], { duration: 4200, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }));
+    }
+  }
   return () => {
     for (const a of anims) a.cancel();
     for (const el of els) el.remove();
@@ -181,7 +203,7 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
 
 /** Versão 4.1: decodifica as camadas de um módulo de sala ou de tela ({ top, bottom, flame, swing, glow }). */
 export function decodeSwayLayers(m) {
-  const keys = { top: 'swayTop', bottom: 'swayBottom', flame: 'swayFlame', swing: 'swaySwing', glow: 'swayGlow' };
+  const keys = { top: 'swayTop', bottom: 'swayBottom', flame: 'swayFlame', swing: 'swaySwing', glow: 'swayGlow', pulse: 'swayPulse' };
   if (typeof Image === 'undefined' || !Object.values(keys).some((k) => m[k])) return Promise.resolve(null);
   const one = (url) =>
     new Promise((ok) => {
@@ -194,5 +216,6 @@ export function decodeSwayLayers(m) {
       img.onerror = () => ok(null);
       img.src = url;
     });
-  return Promise.all(Object.values(keys).map((k) => one(m[k]))).then((imgs) => Object.fromEntries(Object.keys(keys).map((k, i) => [k, imgs[i]])));
+  // versão 4.1: `swayScale` (a sala desenhada em 2×: as camadas vêm no tamanho da imagem dela)
+  return Promise.all(Object.values(keys).map((k) => one(m[k]))).then((imgs) => ({ ...Object.fromEntries(Object.keys(keys).map((k, i) => [k, imgs[i]])), scale: m.swayScale ?? 1 }));
 }
