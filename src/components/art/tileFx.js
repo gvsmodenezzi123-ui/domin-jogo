@@ -31,6 +31,9 @@ export const TILE_FX = Object.freeze({
   raio: { layer: 'tempestade', halo: 'raio', live: true, liveMs: 48 * 60 },
   carnaval: { layer: 'folia', halo: 'carnaval', live: true, liveMs: 48 * 60 },
   abismo: { layer: 'vortice', halo: 'abismo', live: true, liveMs: 48 * 60 },
+  // versão 4.1: a Pedra da Rainha (exclusiva, por código de resgate): laca rosa com veios de ouro,
+  // as pétalas caindo, o coração que bate no meio e a coroa de ouro em volta
+  rainha: { layer: 'realeza', halo: 'rainha', live: true, liveMs: 48 * 60 },
 });
 
 /** Versão 4.1: as pedras lendárias (os ids das skins). */
@@ -40,7 +43,7 @@ export const LEGEND_SKIN_IDS = Object.freeze(['fenix', 'galaxia', 'raio', 'carna
 const PLAIN_GLINT = [255, 255, 255];
 
 /** ms por quadro de cada efeito. */
-const FRAME_MS = { glint: 45, holo: 150, wisp: 140, beat: 120, breath: 140, slow: 170, ember: 110, wave: 130, nega: 60, revela: 60, prisma: 60, chama: 60, cosmos: 60, tempestade: 60, folia: 60, vortice: 60 };
+const FRAME_MS = { glint: 45, holo: 150, wisp: 140, beat: 120, breath: 140, slow: 170, ember: 110, wave: 130, nega: 60, revela: 60, prisma: 60, chama: 60, cosmos: 60, tempestade: 60, folia: 60, vortice: 60, realeza: 60 };
 
 /** Versão 4.1: as duas camadas e o halo da do criador andam juntos (a mesma volta). */
 const NEGA_PERIOD = 48;
@@ -447,6 +450,63 @@ const LEGEND_LAYERS = {
       }
     };
   },
+  // a Rainha: os veios de ouro correndo pela laca rosa, as pétalas caindo de lado e o coração que
+  // bate duas vezes no meio da volta (com a estrela de ouro no fim)
+  realeza: (shape, w, h) => {
+    const n = NEGA_PERIOD;
+    const cx = (w - 1) / 2;
+    const cy = (shape.faceTop + shape.faceBot) / 2;
+    const petals = Array.from({ length: 6 }, (_, i) => ({ x: 0.1 + 0.8 * hash3(i, 31), off: Math.floor(hash3(i, 32) * n), ph: hash3(i, 33) * TAU, pink: i % 3 !== 2 }));
+    const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+    const hs = Math.max(1, Math.round(Math.min(w, h) / 16));
+    return (data, W, f, x0) => {
+      const a = (f / n) * TAU;
+      // os veios de ouro: linhas finas tortas que acendem quando a luz passa por elas
+      for (let y = 0; y < h; y += 1)
+        for (let x = 0; x < w; x += 1) {
+          if (!shape.onFace(x, y)) continue;
+          const v = Math.sin(x * 0.5 + Math.sin(y * 0.33) * 2.2) + Math.sin((x + y) * 0.21 + 1.3);
+          if (Math.abs(v) < 0.09) {
+            const lit = 0.5 + 0.5 * Math.sin(a - (x + y) * 0.18);
+            plot(data, W, x0 + x, y, lit > 0.8 ? [255, 246, 200] : [255, 200, 90], 0.35 + 0.5 * lit);
+          }
+          // o brilho de laca subindo em diagonal
+          const band = (((x - y * 0.6 - (f / n) * (w + h)) % (w + h)) + (w + h)) % (w + h);
+          if (band < 2) plot(data, W, x0 + x, y, [255, 236, 244], 0.32);
+        }
+      // as pétalas: losangos de 2 px, rosa e creme, caindo e balançando
+      for (const p of petals) {
+        const k = (f + p.off) % n;
+        const y = Math.round(-2 + (k / n) * (h + 4));
+        const x = Math.round(p.x * (w - 1) + Math.sin(k * 0.35 + p.ph) * 2.5);
+        const c = p.pink ? [255, 120, 170] : [255, 228, 236];
+        const flip = (k + Math.floor(p.ph * 2)) % 6 < 3;
+        for (const [dx, dy, al] of flip ? [[0, 0, 1], [1, 0, 1], [1, 1, 0.85], [2, 1, 0.6]] : [[0, 0, 1], [0, 1, 1], [1, 1, 0.85], [1, 2, 0.6]])
+          if (shape.onFace(x + dx, y + dy)) plot(data, W, x0 + x + dx, y + dy, c, al);
+      }
+      // o coração: bate duas vezes (quadros 10 e 16) e some devagar
+      const beat = Math.max(0, 1 - Math.abs(f - 10) / 4, 1 - Math.abs(f - 16) / 5);
+      if (beat > 0.05) {
+        const big = beat > 0.7 ? 1 : 0;
+        const s = hs + big;
+        const ox = Math.round(cx - (7 * s) / 2);
+        const oy = Math.round(cy - (6 * s) / 2);
+        HEART.forEach((row, ry) =>
+          [...row].forEach((ch, rx) => {
+            if (ch !== '#') return;
+            for (let yy = 0; yy < s; yy += 1)
+              for (let xx = 0; xx < s; xx += 1) {
+                const px = ox + rx * s + xx;
+                const py = oy + ry * s + yy;
+                if (shape.onFace(px, py)) plot(data, W, x0 + px, py, ry === 0 && (rx === 1 || rx === 4) ? [255, 226, 238] : [255, 40, 110], Math.min(1, 1.15 * beat));
+              }
+          }),
+        );
+      }
+      const st = f - 30;
+      if (st >= 0 && st < 6) sparkle(data, W, shape, x0, Math.round(w * 0.72), Math.round(h * 0.2), [1, 2, 3, 3, 2, 1][st], [255, 240, 190]);
+    };
+  },
   // o Abismo: as ondas verdes saindo do meio, a névoa de veneno e o olho que acende
   vortice: (shape, w, h) => {
     const n = NEGA_PERIOD;
@@ -511,6 +571,19 @@ const LEGEND_HALOS = {
     const c = C[i].map((v, k) => Math.round(v + (C[i + 1][k] - v) * (at - i)));
     const breath = 0.8 + 0.2 * Math.cos((f / NEGA_PERIOD) * TAU * 3);
     return [c, [0.9, 0.5, 0.18][r - 1] * breath];
+  },
+  // a rainha: o ouro rosé respirando, as joias que correm em volta e o anel de fora em rosa
+  rainha: (r, turn, f, x, y) => {
+    const breath = 0.7 + 0.3 * Math.cos((f / NEGA_PERIOD) * TAU * 2);
+    const head = (f / NEGA_PERIOD) % 1;
+    for (const off of [0, 1 / 3, 2 / 3]) {
+      const t = (head + off) % 1;
+      const d = Math.min(Math.abs(turn - t), 1 - Math.abs(turn - t));
+      if (d < 0.025 && r <= 2) return [[255, 250, 225], 1];
+    }
+    if (r > 1 && hash3(x, y, Math.floor(f / 4)) > 0.95) return [[255, 236, 160], 0.95];
+    const c = r === 1 ? [255, 214, 120] : r === 2 ? [255, 150, 180] : [230, 80, 140];
+    return [c, [0.9, 0.55, 0.22][r - 1] * breath];
   },
   // o abismo: o verde de veneno respirando em ondas que vão de dentro para fora
   abismo: (r, turn, f, x, y, hw, hh) => {

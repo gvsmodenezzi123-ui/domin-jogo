@@ -67,8 +67,8 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
   const toggleCreatorSkin = () =>
     updateOnlineProfile(
       creatorSkinOwned
-        ? { specialSkins: [], equippedTileSkin: account.equippedTileSkin === CREATOR_SKIN_IDS[0] ? null : account.equippedTileSkin }
-        : { specialSkins: [...CREATOR_SKIN_IDS], equippedTileSkin: CREATOR_SKIN_IDS[0] },
+        ? { specialSkins: (account.specialSkins ?? []).filter((t) => t !== CREATOR_SKIN_IDS[0]), equippedTileSkin: account.equippedTileSkin === CREATOR_SKIN_IDS[0] ? null : account.equippedTileSkin }
+        : { specialSkins: [...new Set([...(account.specialSkins ?? []), CREATOR_SKIN_IDS[0]])], equippedTileSkin: CREATOR_SKIN_IDS[0] },
     );
   // versão 4.1: as lendárias e as roupas da loja (para conferir sem abrir baú)
   const LEGEND_ALL = [...LEGEND_SKIN_IDS.map((t) => `pedra:${t}`), ...LEGEND_FRAME_IDS.map((l) => `moldura:${l}`), ...WEARABLE_IDS];

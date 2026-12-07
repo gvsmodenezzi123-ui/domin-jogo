@@ -43,7 +43,7 @@ function skinHow(t, owned) {
   if (t.source === 'base') return 'Todo mundo começa com elas.';
   if (t.source === 'black') return owned ? 'Liberadas ao zerar a campanha.' : 'Zere a campanha.';
   if (t.source === 'silver') return owned ? 'Liberadas ao zerar a campanha no difícil.' : 'Zere a campanha no difícil.';
-  if (t.source === 'criador') return 'Feita pelo criador do jogo. Só existe uma.';
+  if (t.source === 'criador') return t.queen ? 'Feita pelo criador do jogo para a rainha dele. Só existe uma.' : 'Feita pelo criador do jogo. Só existe uma.';
   if (t.source === 'bau') return owned ? `Saiu no ${LEGEND_CHEST[t.id] ?? 'baú'}.` : LEGEND_CHEST[t.id] ? `Sai no ${LEGEND_CHEST[t.id]}, na loja.` : 'Lendária: vem num próximo baú da loja.';
   if (t.source === 'loja') return owned ? `Comprada na loja do online por ${t.price} moedas.` : 'À venda na loja do online.';
   const name = challengeOf(t.challenge)?.name ?? 'um desafio';
