@@ -174,6 +174,14 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 
 ### 4.0.0: cinco mapas, cinco desafios e o perfil novo
 
+- O boteco novo: a arte da sala desenhada à mão, em 2× (2080 × 828), com a placa do fiado
+  balançando no gancho, a lâmpada da prateleira piscando e a luz dela e do chão respirando
+  (art/rooms/landroom.js; roomSway: `swayScale` e a camada `pulse`).
+- A Pedra da Rainha: exclusiva, laca rosa com veios de ouro, pétalas caindo e o halo de ouro rosé
+  com as joias girando; sai pelo código de resgate dela (pvp/redeemCodes.js).
+- A tela inicial sorteia um cenário a cada vez que o jogo abre (nunca o mesmo da vez anterior) e
+  fica nele; sem troca automática e sem botão. As pedras da mesa do menu animam como na partida.
+- As músicas dos mapas e dos chefes no mesmo volume (medidas em LUFS e alinhadas pela do boteco).
 - Polimento (o pacote "v4.1"): a tela inicial passa por todos os cenários do jogo (o salão e as
   12 salas), sorteando um ao abrir e trocando sozinha a cada 18 a 25 s com 1,2 s de esmaecer; o
   botão de paisagem no canto troca na hora. Cada cenário vem com a mesa da partida de lá (o feltro
