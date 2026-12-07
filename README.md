@@ -177,9 +177,8 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 - A fogueira do Arraial viva, pintada pixel a pixel (art/fireArt.js, roomSway `fire`): o miolo
   branco e amarelo, as línguas balançando, as toras cruzadas com rachaduras em brasa, o braseiro,
   a fumaça e as faíscas voando; a luz em volta tremula junto. Sem a pilha de toras de trás.
-- O boteco novo: a arte da sala desenhada à mão, em 2× (2080 × 828), com a placa do fiado
-  balançando no gancho, a lâmpada da prateleira piscando e a luz dela e do chão respirando
-  (art/rooms/landroom.js; roomSway: `swayScale` e a camada `pulse`).
+- O boteco voltou a ser o de antes (a arte nova saiu); a sala em 2× continua suportada
+  (roomSway `swayScale`, camada `pulse`).
 - A Pedra da Rainha: exclusiva, laca rosa com veios de ouro, pétalas caindo e o halo de ouro rosé
   com as joias girando; sai pelo código de resgate dela (pvp/redeemCodes.js).
 - A tela inicial sorteia um cenário a cada vez que o jogo abre (nunca o mesmo da vez anterior) e
