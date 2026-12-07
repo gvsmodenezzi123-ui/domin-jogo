@@ -174,6 +174,9 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 
 ### 4.0.0: cinco mapas, cinco desafios e o perfil novo
 
+- A fogueira do Arraial viva, pintada pixel a pixel (art/fireArt.js, roomSway `fire`): o miolo
+  branco e amarelo, as línguas balançando, as toras cruzadas com rachaduras em brasa, o braseiro,
+  a fumaça e as faíscas voando; a luz em volta tremula junto. Sem a pilha de toras de trás.
 - O boteco novo: a arte da sala desenhada à mão, em 2× (2080 × 828), com a placa do fiado
   balançando no gancho, a lâmpada da prateleira piscando e a luz dela e do chão respirando
   (art/rooms/landroom.js; roomSway: `swayScale` e a camada `pulse`).
