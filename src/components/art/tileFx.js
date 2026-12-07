@@ -32,7 +32,7 @@ export const TILE_FX = Object.freeze({
   carnaval: { layer: 'folia', halo: 'carnaval', live: true, liveMs: 48 * 60 },
   abismo: { layer: 'vortice', halo: 'abismo', live: true, liveMs: 48 * 60 },
   // versão 4.1: a Pedra da Rainha (exclusiva, por código de resgate): laca rosa com veios de ouro,
-  // as pétalas caindo, o coração que bate no meio e a coroa de ouro em volta
+  // as pétalas caindo e a coroa de ouro em volta
   rainha: { layer: 'realeza', halo: 'rainha', live: true, liveMs: 48 * 60 },
 });
 
@@ -450,15 +450,11 @@ const LEGEND_LAYERS = {
       }
     };
   },
-  // a Rainha: os veios de ouro correndo pela laca rosa, as pétalas caindo de lado e o coração que
-  // bate duas vezes no meio da volta (com a estrela de ouro no fim)
+  // a Rainha: os veios de ouro correndo pela laca rosa, as pétalas caindo de lado e a estrela de
+  // ouro piscando no fim da volta
   realeza: (shape, w, h) => {
     const n = NEGA_PERIOD;
-    const cx = (w - 1) / 2;
-    const cy = (shape.faceTop + shape.faceBot) / 2;
     const petals = Array.from({ length: 6 }, (_, i) => ({ x: 0.1 + 0.8 * hash3(i, 31), off: Math.floor(hash3(i, 32) * n), ph: hash3(i, 33) * TAU, pink: i % 3 !== 2 }));
-    const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
-    const hs = Math.max(1, Math.round(Math.min(w, h) / 16));
     return (data, W, f, x0) => {
       const a = (f / n) * TAU;
       // os veios de ouro: linhas finas tortas que acendem quando a luz passa por elas
@@ -483,25 +479,6 @@ const LEGEND_LAYERS = {
         const flip = (k + Math.floor(p.ph * 2)) % 6 < 3;
         for (const [dx, dy, al] of flip ? [[0, 0, 1], [1, 0, 1], [1, 1, 0.85], [2, 1, 0.6]] : [[0, 0, 1], [0, 1, 1], [1, 1, 0.85], [1, 2, 0.6]])
           if (shape.onFace(x + dx, y + dy)) plot(data, W, x0 + x + dx, y + dy, c, al);
-      }
-      // o coração: bate duas vezes (quadros 10 e 16) e some devagar
-      const beat = Math.max(0, 1 - Math.abs(f - 10) / 4, 1 - Math.abs(f - 16) / 5);
-      if (beat > 0.05) {
-        const big = beat > 0.7 ? 1 : 0;
-        const s = hs + big;
-        const ox = Math.round(cx - (7 * s) / 2);
-        const oy = Math.round(cy - (6 * s) / 2);
-        HEART.forEach((row, ry) =>
-          [...row].forEach((ch, rx) => {
-            if (ch !== '#') return;
-            for (let yy = 0; yy < s; yy += 1)
-              for (let xx = 0; xx < s; xx += 1) {
-                const px = ox + rx * s + xx;
-                const py = oy + ry * s + yy;
-                if (shape.onFace(px, py)) plot(data, W, x0 + px, py, ry === 0 && (rx === 1 || rx === 4) ? [255, 226, 238] : [255, 40, 110], Math.min(1, 1.15 * beat));
-              }
-          }),
-        );
       }
       const st = f - 30;
       if (st >= 0 && st < 6) sparkle(data, W, shape, x0, Math.round(w * 0.72), Math.round(h * 0.2), [1, 2, 3, 3, 2, 1][st], [255, 240, 190]);

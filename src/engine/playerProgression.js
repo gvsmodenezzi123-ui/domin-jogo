@@ -106,7 +106,7 @@ export const CREATOR_FRAME_IDS = Object.freeze(CREATOR_FRAMES.map((f) => f.level
 export const CREATOR_SKINS = Object.freeze([
   { id: 'criador', name: 'Pedra do Criador', note: 'Laca preta com veios de ouro, faíscas e a coroa' },
   // versão 4.1: a da rainha (exclusiva, pelo código de resgate dela: pvp/redeemCodes.js)
-  { id: 'rainha', name: 'Pedra da Rainha', note: 'Laca rosa com veios de ouro, pétalas caindo e o coração que bate', queen: true },
+  { id: 'rainha', name: 'Pedra da Rainha', note: 'Laca rosa com veios de ouro e pétalas caindo', queen: true },
 ]);
 export const CREATOR_SKIN_IDS = Object.freeze(CREATOR_SKINS.map((t) => t.id));
 
