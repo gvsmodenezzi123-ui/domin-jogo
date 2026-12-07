@@ -183,14 +183,14 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
     if (fire.x + fire.w < x0 || fire.x - fire.w > x0 + vis) continue;
     const glow = document.createElement('span');
     glow.className = 'room-fire-glow';
-    const gr = fire.w * 1.6;
-    Object.assign(glow.style, { left: `${(fire.x - gr - x0) * sx}px`, top: `${(fire.y - fire.h * 0.55 - gr) * sy}px`, width: `${gr * 2 * sx}px`, height: `${gr * 2 * sy}px` });
+    const gr = (fire.fw ?? fire.w) * 1.6;
+    Object.assign(glow.style, { left: `${(fire.x - gr - x0) * sx}px`, top: `${(fire.y - (fire.fh ?? fire.h) * 0.55 - gr) * sy}px`, width: `${gr * 2 * sx}px`, height: `${gr * 2 * sy}px` });
     host.appendChild(glow);
     els.push(glow);
     const box = document.createElement('div');
     box.className = 'room-fire';
     Object.assign(box.style, { left: `${(fire.x - fire.w / 2 - x0) * sx}px`, top: `${(fire.y - fire.h) * sy}px`, width: `${fire.w * sx}px`, height: `${fire.h * sy}px` });
-    const strip = paintFireStrip(fire.w, fire.h, i + 1);
+    const strip = paintFireStrip(fire.w, fire.h, i + 1, { w: fire.fw, h: fire.fh });
     const el = document.createElement('canvas');
     el.width = strip.w;
     el.height = strip.h;
