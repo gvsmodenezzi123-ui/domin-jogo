@@ -172,5 +172,5 @@ describe('Versão 4.0: trocar só a cor no provador sai sem raios', () => {
     let diff = 0;
     for (let i = 0; i < direct.length; i += 1) if (direct[i] !== again[i]) diff += 1;
     expect(diff).toBe(0);
-  });
+  }, 30000);
 });

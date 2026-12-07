@@ -34,6 +34,11 @@ describe('Versão 2.47: as salas em volume (art/roomHD.js)', () => {
 
   it('cada sala é um PNG largo de 1040 × 414; as de dia têm buraco (transparente) para o céu e o mar', () => {
     for (const [id, url] of Object.entries(ROOMS)) {
+      // versão 4.1: o boteco novo é a arte desenhada à mão, em 2× e em WebP (art/rooms/landroom.js)
+      if (id === 'landroom') {
+        expect(url.startsWith('data:image/webp;base64,')).toBe(true);
+        continue;
+      }
       const png = pngInfo(url);
       expect([png.w, png.h]).toEqual([HD_W, HD_H]);
       expect(png.chunks.at(-1)).toBe('IEND');
@@ -44,13 +49,13 @@ describe('Versão 2.47: as salas em volume (art/roomHD.js)', () => {
     }
   });
 
-  it('o peso cabe: cada sala menos de 250 KB e todas juntas menos de 1,2 MB', () => {
+  it('o peso cabe: cada sala menos de 250 KB (o boteco novo, em 2×, 700 KB) e todas juntas menos de 1,8 MB', () => {
     let total = 0;
-    for (const url of Object.values(ROOMS)) {
-      expect(url.length).toBeLessThan(250 * 1024);
+    for (const [id, url] of Object.entries(ROOMS)) {
+      expect(url.length).toBeLessThan((id === 'landroom' ? 700 : 250) * 1024);
       total += url.length;
     }
-    expect(total).toBeLessThan(1.2 * 1024 * 1024);
+    expect(total).toBeLessThan(1.8 * 1024 * 1024);
   });
 
   it('o recorte de cada tela: a altura inteira, o meio no meio', () => {
