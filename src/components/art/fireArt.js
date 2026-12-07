@@ -4,8 +4,8 @@
  * nas bordas e as pontas que se soltam em xadrez; balança, sobe em línguas e solta fagulhas. A
  * volta fecha certinho (tudo em senos com múltiplos inteiros do quadro), então não pula.
  */
-export const FIRE_FRAMES = 32;
-export const FIRE_MS = 70;
+export const FIRE_FRAMES = 48;
+export const FIRE_MS = 60;
 
 const TAU = Math.PI * 2;
 const INK = [
@@ -14,6 +14,12 @@ const INK = [
   [0.42, [255, 150, 34], 1],
   [0.28, [232, 76, 26], 1],
   [0.17, [160, 30, 16], 0.92],
+];
+/** As toras: [x1, y1, x2, y2] (x em frações da largura a partir do meio; y a partir do pé do fogo). */
+const LOGS = [
+  [-0.4, 6, 0.1, -7],
+  [0.4, 6, -0.1, -7],
+  [-0.32, 8, 0.32, 7],
 ];
 const hash = (a, b) => {
   const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -37,7 +43,7 @@ export function paintFireStrip(w, h, seed = 1) {
     data[i + 3] = oa * 255;
   };
   const cx = (w - 1) / 2;
-  const base = h - 3;
+  const base = h - 9;
   const sparks = Array.from({ length: 9 }, (_, i) => ({ x: hash(i, seed) * 0.8 - 0.4, off: Math.floor(hash(i, seed + 7) * n), sway: hash(i, seed + 3) * TAU, top: 0.55 + hash(i, seed + 5) * 0.45 }));
   for (let f = 0; f < n; f += 1) {
     const t = (f / n) * TAU;
@@ -70,6 +76,45 @@ export function paintFireStrip(w, h, seed = 1) {
           put(x0 + x, y, rgb, a);
           break;
         }
+      }
+    }
+    // a fumaça: fiapos cinzentos subindo e se abrindo acima da chama, bem fracos
+    for (let k = 0; k < 3; k += 1) {
+      const ph = ((f / n + k / 3) % 1);
+      const y = Math.round(base - H * 0.75 - ph * h * 0.3);
+      const x = Math.round(cx + Math.sin(ph * 5 + k * 2) * (3 + ph * 6));
+      const a = 0.22 * Math.sin(ph * Math.PI);
+      for (const [dx, dy] of [[0, 0], [1, 0], [-1, 1], [0, 1], [1, -1]]) if ((x + dx + y + dy + f) % 2 === 0) put(x0 + x + dx, y + dy, [70, 52, 46], a);
+    }
+    // o braseiro: as brasas no pé do fogo, acendendo e apagando cada uma no seu tempo
+    for (let y = base - 1; y < base + 5; y += 1)
+      for (let x = Math.round(cx - w * 0.34); x <= Math.round(cx + w * 0.34); x += 1) {
+        const e = Math.abs(x - cx) / (w * 0.34) + Math.abs(y - base - 2) / 4;
+        if (e > 1) continue;
+        const glow = 0.5 + 0.5 * Math.sin(t * 2 + hash(x, y) * TAU);
+        const c = hash(x * 3, y * 7) > 0.55 ? (glow > 0.6 ? [255, 214, 90] : [235, 110, 30]) : glow > 0.7 ? [200, 60, 20] : [70, 26, 14];
+        put(x0 + x, y, c, 1);
+      }
+    // as toras cruzadas na frente (casca escura, a borda de cima pegando a luz, rachaduras em brasa)
+    for (const [ax, ay, bx, by] of LOGS) {
+      const x1 = cx + ax * w;
+      const x2 = cx + bx * w;
+      const y1 = base + ay;
+      const y2 = base + by;
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      for (let i = 0; i <= len; i += 0.5) {
+        const px = x1 + ((x2 - x1) * i) / len;
+        const py = y1 + ((y2 - y1) * i) / len;
+        for (let o = -2; o <= 3; o += 1) {
+          const X = Math.round(px);
+          const Y = Math.round(py + o);
+          const crack = (o === 0 || o === 1) && Math.round(i + o * 2) % 6 === 2;
+          const hot = 0.5 + 0.5 * Math.sin(t * 3 + i);
+          const c = crack ? (hot > 0.5 ? [255, 170, 50] : [220, 80, 24]) : o === -2 ? [176, 96, 46] : o === -1 ? [120, 64, 32] : o === 3 ? [28, 12, 8] : o === 2 ? [50, 26, 16] : [84, 44, 24];
+          put(x0 + X, Y, c, 1);
+        }
+        // a ponta cortada (anéis claros)
+        if (i < 1 || i > len - 1) for (let o = -2; o <= 3; o += 1) put(x0 + Math.round(px), Math.round(py + o), o === 0 || o === 1 ? [222, 170, 104] : [160, 100, 54], 1);
       }
     }
     // as fagulhas subindo em zigue-zague, apagando no alto
