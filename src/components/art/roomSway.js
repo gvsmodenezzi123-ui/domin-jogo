@@ -8,6 +8,7 @@
  * camisa, cada árvore) mexe sozinho, no seu tempo. Só `transform` (o navegador compõe: 60 FPS no
  * iPhone); com animações reduzidas, tudo fica parado no lugar.
  */
+import { FIRE_FRAMES, FIRE_MS, paintFireStrip } from './fireArt.js';
 const pieces = new WeakMap();
 
 /** Os pedaços de `img` ({ canvas, x, y, w, h } em px da imagem da sala); `R`: quanto junta vizinhos. */
@@ -176,6 +177,32 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
       anims.push(el.animate(m.frames, { duration: m.ms, iterations: Infinity, direction: m.linear ? 'normal' : 'alternate', easing: m.linear ? 'linear' : 'ease-in-out', delay: -((i * 977) % m.ms) }));
     });
   }
+  // versão 4.1: `fire`, as fogueiras vivas (art/fireArt.js): [{ x, y, w, h }] em px da sala (x, y:
+  // o pé do fogo, no meio); a tira passa em degraus e a luz em volta tremula junto
+  for (const [i, fire] of (L.fire ?? []).entries()) {
+    if (fire.x + fire.w < x0 || fire.x - fire.w > x0 + vis) continue;
+    const glow = document.createElement('span');
+    glow.className = 'room-fire-glow';
+    const gr = fire.w * 1.6;
+    Object.assign(glow.style, { left: `${(fire.x - gr - x0) * sx}px`, top: `${(fire.y - fire.h * 0.55 - gr) * sy}px`, width: `${gr * 2 * sx}px`, height: `${gr * 2 * sy}px` });
+    host.appendChild(glow);
+    els.push(glow);
+    const box = document.createElement('div');
+    box.className = 'room-fire';
+    Object.assign(box.style, { left: `${(fire.x - fire.w / 2 - x0) * sx}px`, top: `${(fire.y - fire.h) * sy}px`, width: `${fire.w * sx}px`, height: `${fire.h * sy}px` });
+    const strip = paintFireStrip(fire.w, fire.h, i + 1);
+    const el = document.createElement('canvas');
+    el.width = strip.w;
+    el.height = strip.h;
+    el.getContext('2d')?.putImageData(new ImageData(strip.data, strip.w, strip.h), 0, 0);
+    Object.assign(el.style, { width: `${FIRE_FRAMES * fire.w * sx}px`, height: `${fire.h * sy}px` });
+    box.appendChild(el);
+    host.appendChild(box);
+    els.push(box);
+    if (still || typeof el.animate !== 'function') continue;
+    anims.push(el.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${FIRE_FRAMES * fire.w * sx}px)` }], { duration: FIRE_FRAMES * FIRE_MS, iterations: Infinity, easing: `steps(${FIRE_FRAMES}, end)` }));
+    anims.push(glow.animate([{ opacity: 0.75, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.04)', offset: 0.18 }, { opacity: 0.7, transform: 'scale(0.98)', offset: 0.35 }, { opacity: 0.95, transform: 'scale(1.03)', offset: 0.6 }, { opacity: 0.8, transform: 'scale(1)', offset: 0.8 }, { opacity: 0.9, transform: 'scale(1.02)' }], { duration: 1300, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }));
+  }
   // versão 4.1: `pulse`, a luz que respira (o halo da lâmpada e a poça de luz no chão): a camada
   // inteira, somada por cima, ficando mais e menos acesa
   if (L.pulse) {
@@ -217,5 +244,5 @@ export function decodeSwayLayers(m) {
       img.src = url;
     });
   // versão 4.1: `swayScale` (a sala desenhada em 2×: as camadas vêm no tamanho da imagem dela)
-  return Promise.all(Object.values(keys).map((k) => one(m[k]))).then((imgs) => ({ ...Object.fromEntries(Object.keys(keys).map((k, i) => [k, imgs[i]])), scale: m.swayScale ?? 1 }));
+  return Promise.all(Object.values(keys).map((k) => one(m[k]))).then((imgs) => ({ ...Object.fromEntries(Object.keys(keys).map((k, i) => [k, imgs[i]])), scale: m.swayScale ?? 1, fire: m.swayFire ?? null }));
 }
