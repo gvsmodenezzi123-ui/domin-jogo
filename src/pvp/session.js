@@ -89,6 +89,9 @@ export function createSession({ role, code, me, transport, clock = realClock, re
     error: null,
     duelCount: 0,
     closedDuelId: 0, // o último duelo cujo resultado já foi para a run (não volta de novo)
+    // versão 4.1: a revanche (cada lado marca que quer; os dois querendo, a tela abre a mesa de novo)
+    myRematch: false,
+    oppRematch: false,
   };
   // só o anfitrião: o estado de verdade do duelo (o convidado recebe o espelho)
   let hostDuel = null; // { id, final, state, actor, deadline, done, nextReady: { me, opp } }
@@ -534,6 +537,11 @@ export function createSession({ role, code, me, transport, clock = realClock, re
         break;
       case MSG.BYE:
         if (s.stage !== 'over') finish({ winnerId: s.me.id, reason: 'quit' });
+        // (saiu da tela do fim: a revanche com ele não acontece mais)
+        if (p.reason === 'leave') set({ oppRematch: false, oppLeft: true });
+        break;
+      case MSG.REMATCH:
+        if (s.stage === 'over') set({ oppRematch: p.want });
         break;
       default:
         break;
@@ -699,6 +707,19 @@ export function createSession({ role, code, me, transport, clock = realClock, re
         send(MSG.GAME_OVER, { winnerId: s.opp.id, reason: 'quit' });
       }
       if (s.stage !== 'over') finish({ winnerId: s.opp?.id ?? null, reason: 'quit', self: true });
+    },
+
+    /** Versão 4.1: REVANCHE (ou desistir dela), depois do fim da noite. */
+    rematch(want = true) {
+      if (s.stage !== 'over' || s.oppLeft) return false;
+      set({ myRematch: Boolean(want) });
+      send(MSG.REMATCH, { want: Boolean(want) });
+      return true;
+    },
+
+    /** Saí da tela do fim (a revanche não vale mais). */
+    leave() {
+      if (s.stage === 'over') send(MSG.BYE, { reason: 'leave' });
     },
 
     /** O que a página guarda para voltar à mesa depois de recarregar. */

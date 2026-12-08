@@ -24,6 +24,7 @@
  *   GAME_OVER     { winnerId, reason }                  'hearts' · 'wo' · 'quit'
  *   BYE           { reason }                            saiu de propósito
  *   ROOM_FULL     {}                                    a mesa já tem dois
+ *   REMATCH       { want }                              (versão 4.1) quero a revanche (os dois querendo, a mesa reabre)
  */
 
 /**
@@ -59,6 +60,7 @@ export const MSG = Object.freeze({
   GAME_OVER: 'GAME_OVER',
   BYE: 'BYE',
   ROOM_FULL: 'ROOM_FULL',
+  REMATCH: 'REMATCH',
 });
 
 const TYPES = new Set(Object.values(MSG));
@@ -158,6 +160,7 @@ const CHECKS = {
   GAME_OVER: (p) => optStr(p.winnerId, 64) && isStr(p.reason, 20),
   BYE: (p) => optStr(p.reason, 40),
   ROOM_FULL: () => true,
+  REMATCH: (p) => typeof p.want === 'boolean',
 };
 
 /** A mensagem chegou inteira e no formato certo? (o resto é ignorado) */

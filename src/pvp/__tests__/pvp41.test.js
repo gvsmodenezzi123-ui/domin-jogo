@@ -127,3 +127,27 @@ describe('versão 4.1: a aposta retida', () => {
     }
   });
 });
+
+describe('versão 4.1: a revanche', () => {
+  it('os dois pedem e os dois ficam sabendo; quem sai desliga a revanche do outro', () => {
+    const clock = fakeClock();
+    const net = createLoopbackNetwork({ clock, delay: 10 });
+    const host = createSession({ role: 'host', code: 'T', me: { id: 'a', name: 'Ana' }, transport: net.transport('host'), clock });
+    const guest = createSession({ role: 'guest', code: 'T', me: { id: 'b', name: 'Bento' }, transport: net.transport('guest'), clock });
+    host.start();
+    guest.start();
+    clock.advance(500);
+    guest.quit();
+    clock.advance(100);
+    expect(host.getSnapshot().stage).toBe('over');
+    expect(host.rematch(true)).toBe(true);
+    clock.advance(100);
+    expect(guest.getSnapshot().oppRematch).toBe(true);
+    guest.rematch(true);
+    clock.advance(100);
+    expect(host.getSnapshot()).toMatchObject({ myRematch: true, oppRematch: true });
+    guest.leave();
+    clock.advance(100);
+    expect(host.getSnapshot().oppLeft).toBe(true);
+  });
+});

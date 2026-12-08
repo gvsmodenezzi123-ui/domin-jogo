@@ -101,9 +101,9 @@ function musicOf(view, rodaTrack) {
  * Noite. A rede mora em session.js; a ponte com a run, em controller.js; aqui só as telas.
  */
 /** A mesa (rede + ponte com a run), ainda sem ligar: quem liga é o efeito da tela. `room`: a configuração (só quem cria). */
-function makeTable(me, role, code, restore = null, room = null) {
+function makeTable(me, role, code, restore = null, room = null, again = false) {
   const clean = cleanName(me.name) || 'Jogador';
-  const transport = createPeerTransport({ role, code, keepId: Boolean(restore) });
+  const transport = createPeerTransport({ role, code, keepId: Boolean(restore) || again });
   const session = createSession({ role, code, me: { id: me.id, name: clean, profile: myNetProfile() }, transport, restore: restore?.session ? { ...restore.session, savedAt: restore.savedAt ?? null } : null, online: () => navigator.onLine !== false, room });
   return createController({ session, restore });
 }
@@ -144,6 +144,24 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
   useEffect(() => {
     if (inRun && escrowKey && stakeBet > 0) holdStake(escrowKey, stakeBet);
   }, [inRun, escrowKey, stakeBet]);
+  // versão 4.1: REVANCHE: os dois querendo, a mesma mesa (código e configuração) abre de novo; o
+  // anfitrião reabre primeiro e quem entrou puxa a cadeira logo depois
+  const rematchNow = net?.stage === 'over' && net.myRematch && net.oppRematch;
+  useEffect(() => {
+    if (!rematchNow || !ctl) return undefined;
+    const { role, code, room } = ctl.session.getSnapshot();
+    const t = setTimeout(
+      () => {
+        ctl.destroy();
+        ctl.session.destroy();
+        clearSavedTable();
+        setEndSeen(null);
+        setCtl(makeTable(loadMe(), role, code, null, role === 'host' ? room : null, true));
+      },
+      role === 'host' ? 250 : 1800,
+    );
+    return () => clearTimeout(t);
+  }, [rematchNow, ctl]);
 
   // avisos da mesa (o outro fechou o baralho na loja, jogada recusada)
   useEffect(() => {
@@ -400,13 +418,20 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
           rewardKey={net.over?.winnerId ? `duelo:${net.code}:${net.seed ?? 'sem-semente'}` : null}
           escrowKey={escrowKey}
           bet={net.room?.bet ?? 0}
+          rematch={{ mine: net.myRematch, theirs: net.oppRematch, gone: Boolean(net.oppLeft) }}
+          onRematch={() => {
+            tap();
+            ctl.session.rematch(!net.myRematch);
+          }}
           onLobby={() => {
             tap();
+            ctl.session.leave();
             clearSavedTable();
             closeTable();
           }}
           onMenu={() => {
             tap();
+            ctl.session.leave();
             clearSavedTable();
             closeTable('menu');
           }}

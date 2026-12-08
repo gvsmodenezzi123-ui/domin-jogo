@@ -77,7 +77,7 @@ export function lateralShake(el, px = 3, ms = 200) {
  * cai com gravidade até a pedra, bate achatando, quica duas vezes cada vez mais baixo e, no
  * 1º impacto, solta faíscas; depois sobe sumindo. Versão 2.14: `sub` (o +$) vem embaixo dele.
  */
-export function goldPop(at, text, { tone = 'player', sub = null } = {}) {
+export function goldPop(at, text, { tone = 'player', sub = null, big = 1 } = {}) {
   const root = juiceLayer();
   if (!root || !at || off()) return;
   const el = document.createElement('span');
@@ -97,7 +97,8 @@ export function goldPop(at, text, { tone = 'player', sub = null } = {}) {
   const FALL = 0.24;
   const fall = 'cubic-bezier(0.55, 0, 1, 0.45)';
   const rise = 'cubic-bezier(0, 0.55, 0.45, 1)';
-  const at0 = (dy, sx = 1, sy = sx) => `translate(-50%, calc(-50% - ${dy}px)) scale(${sx}, ${sy})`;
+  // versão 4.1: `big`: o número cresce com o valor (o 30 pula maior que o 5)
+  const at0 = (dy, sx = 1, sy = sx) => `translate(-50%, calc(-50% - ${dy}px)) scale(${sx * big}, ${sy * big})`;
   const anim = el.animate(
     [
       { transform: at0(54, 1.45), opacity: 0, easing: fall },

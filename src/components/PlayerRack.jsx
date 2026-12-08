@@ -372,6 +372,12 @@ function useHandArrange({ hand, dealKey, areaRef }) {
       const g = { id, x0: event.clientX, y0: event.clientY, pointerId: event.pointerId, started: false, cancelPress, el: event.currentTarget, scale, lastX: event.clientX, lastT: performance.now(), tilt: 0 };
       grab.current = g;
       setTouched(id);
+      // versão 4.1: a pedra responde ao dedo na hora (ela já sobe com o toque; e um toquinho na mão)
+      try {
+        navigator.vibrate?.(5);
+      } catch {
+        /* sem vibração */
+      }
       g.move = (e) => {
         if (e.pointerId !== g.pointerId) return;
         const dx = (e.clientX - g.x0) / g.scale;

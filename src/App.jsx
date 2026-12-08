@@ -207,7 +207,8 @@ const PLAYER_FLIGHT_MS = landTime(FLIGHT_PLAYER);
 /** Da jogada do rival até a pedra dele bater na ponta (vira, desliza e cai), em ms. */
 const AI_FLIGHT_MS = landTime(FLIGHT_RIVAL);
 /** Destaque da jogada do rival depois que a pedra pousa (anel amarelo + [a|b]). */
-const AI_SPOTLIGHT_MS = 800;
+// versão 4.1: a pedra do rival fica menos tempo em destaque (o ritmo da vez dele)
+const AI_SPOTLIGHT_MS = 550;
 /** Anel de impacto da sua bucha depois do pouso (ms). */
 const PLAYER_LANDED_MS = 280;
 /** Tremida da mesa quando a pedra assenta (ms). */
@@ -769,7 +770,9 @@ export default function App() {
   const tutorialHold = Boolean(state.tutorial) && (tutorialExpect?.type !== 'rival' || coachReady !== tutorialIndex);
   useEffect(() => {
     if (menuOpen || devOpen || animBusy || showBossIntro || tutorialHold || state.phase !== 'playing' || state.turn !== 'tioZe' || state.pending) return undefined;
-    return scheduleTioZeTurn(dispatch, rivalOf(state).reflexMs);
+    // versão 4.1: comprando em sequência (nada encaixa), ele não "pensa" de novo a cada pedra
+    const reflex = rivalOf(state).reflexMs;
+    return scheduleTioZeTurn(dispatch, state.drawsThisTurn > 0 ? Math.min(reflex ?? 380, 380) : reflex);
   }, [state, menuOpen, devOpen, animBusy, showBossIntro, tutorialHold]);
 
   // Turno sem saída (3 compras sem encaixe): o banner fica na mesa e o passe vai sozinho para o rival.
@@ -892,7 +895,10 @@ export default function App() {
           if (!from) return null;
           const targetEl = document.querySelector(`[data-coin-target="${info.to}"]`);
           const to = centerOf(targetEl);
-          goldPop({ x: from.x, y: from.y - 26 }, `${ev.sum}`, { tone: info.tone, sub: `+$${ev.amount}` });
+          // versão 4.1: o múltiplo de 5 maior pula maior e vibra mais (5 → 1x, 30 → 1,6x)
+          const big = 1 + Math.min(0.6, Math.max(0, (ev.sum - 5) / 40));
+          goldPop({ x: from.x, y: from.y - 26 }, `${ev.sum}`, { tone: info.tone, sub: `+$${ev.amount}`, big });
+          if (info.tone === 'player') haptic(ev.sum >= 20 ? [25, 30, 45] : ev.sum >= 10 ? [20, 25, 30] : 18);
           if (to) coinRain(from, to, { count: 3 + Math.min(6, ev.amount * 2), targetEl, onArrive: (i) => sound.playCoinTing(i) });
           // (versão 2.14: sem o rótulo à parte; o +$ vem no próprio número)
           return null;

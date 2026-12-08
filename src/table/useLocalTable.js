@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { botAction, createTable, tableReducer, viewFor } from './tableEngine.js';
 
 /** Quanto o bot "pensa" antes de jogar (ms): espera o voo da pedra anterior e varia um pouco. */
-const BOT_THINK_MS = 1150;
-const BOT_DRAW_MS = 650;
+// versão 4.1: a mesa com bots anda mais (era 1150/650)
+const BOT_THINK_MS = 850;
+const BOT_DRAW_MS = 420;
 
 const turnKeyOf = (s) => (s.phase === 'playing' ? `${s.round}:${s.turn}` : null);
 

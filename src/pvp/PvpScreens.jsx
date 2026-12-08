@@ -171,7 +171,7 @@ const REASON = {
 };
 
 /** Patch PvP: o fim da noite online — o sobrevivente é O Dono da Noite. */
-export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu, rewardKey = null, escrowKey = null, bet = 0 }) {
+export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu, rewardKey = null, escrowKey = null, bet = 0, rematch = null, onRematch = null }) {
   const mine = over.winnerId === me.id;
   // versão 2.51: a partida rende XP e as moedas da aposta (uma vez só por partida). Versão 4.1: a
   // aposta já estava retida; partida sem vencedor (a ligação caiu dos dois lados) devolve ela
@@ -203,7 +203,13 @@ export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu, reward
           <RewardSummary summary={reward} />
         </div>
         <div className="mt-auto grid w-full gap-2 pb-2">
-          <button type="button" data-tone="play" className="btn-pixel" onClick={onLobby}>
+          {/* versão 4.1: a revanche direto, sem passar o código de novo */}
+          {onRematch && rematch && !rematch.gone && (
+            <button type="button" data-tone="play" className={`btn-pixel ${rematch.mine ? 'is-waiting' : ''}`} onClick={onRematch}>
+              {rematch.mine ? (rematch.theirs ? 'ABRINDO A MESA...' : `ESPERANDO ${oppName.split(' ')[0].toUpperCase()}...`) : rematch.theirs ? `${oppName.split(' ')[0].toUpperCase()} QUER REVANCHE!` : 'REVANCHE'}
+            </button>
+          )}
+          <button type="button" data-tone={onRematch && rematch && !rematch.gone ? undefined : 'play'} className="btn-pixel" onClick={onLobby}>
             NOVA MESA
           </button>
           <button type="button" className="btn-pixel" onClick={onMenu}>
