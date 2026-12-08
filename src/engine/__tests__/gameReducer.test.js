@@ -62,14 +62,17 @@ describe('controle de ritmo', () => {
     expect(gameReducer(s, { type: 'DRAW', actor: 'player' })).toBe(s);
   });
 
-  it('dois passes seguidos encerram a rodada por tranca na hora', () => {
+  it('dois passes seguidos com o dorme vazio encerram a rodada por tranca na hora', () => {
     let s = start();
     s = gameReducer(s, { type: 'PLAY', actor: 'player', tileId: '6-6', side: 'root' });
     s = gameReducer(s, { type: 'PASS', actor: 'tioZe' });
     expect(s.phase).toBe('playing');
     // nada encaixa no 6: compra a grátis e só então passa (Patch 0.5.4)
     s = gameReducer(s, { type: 'DRAW', actor: 'player' });
-    s = gameReducer(s, { type: 'PASS', actor: 'player' });
+    // versão 4.1: com pedra no dorme, dois passes não trancam (a rodada segue)
+    const full = gameReducer(s, { type: 'PASS', actor: 'player' });
+    expect(full.phase).toBe('playing');
+    s = gameReducer({ ...s, boneyard: [] }, { type: 'PASS', actor: 'player' });
     expect(s.phase).toBe('roundOver');
     expect(s.roundResult).toMatchObject({ kind: 'tranca', reason: 'passes' });
     // menor soma vence: jogador tem 15 pontos, Tio Zé tem 44

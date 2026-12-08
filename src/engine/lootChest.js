@@ -7,8 +7,12 @@
  */
 import { LEGEND_FRAMES, LEGEND_SKINS, RARITY_LABEL, WEARABLES, sanitizeOnlineProfile } from './playerProgression.js';
 
-/** O troco de um prêmio repetido, em moedas. */
-export const DUP_REFUND = Object.freeze({ comum: 80, rara: 150, epica: 300, lendaria: 700 });
+/** O troco de um prêmio repetido, em moedas (versão 4.1: metade, junto com o baú pela metade). */
+export const DUP_REFUND = Object.freeze({ comum: 40, rara: 75, epica: 150, lendaria: 350 });
+/** Versão 4.1: o preço de cada baú (era 1000, ~5 campanhas inteiras). */
+export const CHEST_PRICE = 500;
+/** Versão 4.1: a garantia: o 20º baú seguido sem lendária traz uma lendária que você ainda não tem. */
+export const PITY_EVERY = 20;
 
 /**
  * O peso de cada raridade num baú (soma 100): as lendárias 5 (a pedra 2, a moldura 3), a épica
@@ -27,7 +31,7 @@ function makeChest(id, name, note, wearIds) {
   return Object.freeze({
     id,
     name,
-    price: 1000,
+    price: CHEST_PRICE,
     note,
     pool: Object.freeze([
       { id: `pedra:${skin.id}`, kind: 'pedra', skin: skin.id, name: skin.name, rarity: 'lendaria', weight: 2 },
@@ -37,7 +41,7 @@ function makeChest(id, name, note, wearIds) {
   });
 }
 
-/** Versão 4.1: os cinco baús, um para cada par de lendárias (a pedra e a moldura), 1000 moedas cada. */
+/** Versão 4.1: os cinco baús, um para cada par de lendárias (a pedra e a moldura), 500 moedas cada. */
 export const CHESTS = Object.freeze([
   makeChest('fenix', 'BAÚ DA FÊNIX', 'A Pedra e a Moldura da Fênix, lendárias, e as roupas do boteco.', WEARABLES.filter((w) => !w.chest).map((w) => w.id)),
   makeChest('galaxia', 'BAÚ DA VIA LÁCTEA', 'A Pedra e a Moldura da Via Láctea, lendárias, os óculos de estrela, a camisa estrelada e o colar de lua.', [...WEARABLES.filter((w) => w.chest === 'galaxia').map((w) => w.id), ...COMMONS]),
@@ -83,14 +87,24 @@ export function drawFrom(pool, r) {
  * Abre o baú `id` (paga o preço): { ok, profile, prize, duplicate, refund, reason }. reason:
  * 'unknown' ou 'coins'. O prêmio novo entra em `ownedItems`; o repetido vira o troco em moedas.
  */
+/** Quantos baús faltam para a garantia de lendária (no baú `id`). */
+export function pityLeft(profile, id) {
+  return PITY_EVERY - (sanitizeOnlineProfile(profile).chestPity?.[id] ?? 0);
+}
+
 export function openChest(profile, id, rand = cryptoRandom) {
   const p = sanitizeOnlineProfile(profile);
   const chest = chestOf(id);
   if (!chest) return { ok: false, profile: p, prize: null, duplicate: false, refund: 0, reason: 'unknown' };
   if (p.coins < chest.price) return { ok: false, profile: p, prize: null, duplicate: false, refund: 0, reason: 'coins' };
-  const prize = drawFrom(chest.pool, rand());
+  // versão 4.1: a garantia (a 20ª abertura seguida sem lendária traz uma que falta)
+  const dry = (p.chestPity?.[id] ?? 0) + 1;
+  const missing = chest.pool.filter((x) => x.rarity === 'lendaria' && !p.ownedItems.includes(x.id));
+  const pity = dry >= PITY_EVERY && missing.length > 0;
+  const prize = pity ? drawFrom(missing, rand()) : drawFrom(chest.pool, rand());
   const duplicate = p.ownedItems.includes(prize.id);
   const refund = duplicate ? DUP_REFUND[prize.rarity] ?? 0 : 0;
-  const next = { ...p, coins: p.coins - chest.price + refund, ownedItems: duplicate ? p.ownedItems : [...p.ownedItems, prize.id] };
-  return { ok: true, profile: sanitizeOnlineProfile(next), prize, duplicate, refund, reason: null };
+  const chestPity = { ...p.chestPity, [id]: prize.rarity === 'lendaria' ? 0 : dry };
+  const next = { ...p, coins: p.coins - chest.price + refund, ownedItems: duplicate ? p.ownedItems : [...p.ownedItems, prize.id], chestPity };
+  return { ok: true, profile: sanitizeOnlineProfile(next), prize, duplicate, refund, reason: null, pity, untilPity: pity ? PITY_EVERY : PITY_EVERY - (chestPity[id] ?? 0) };
 }

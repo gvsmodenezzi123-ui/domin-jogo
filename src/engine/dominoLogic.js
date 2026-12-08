@@ -306,10 +306,17 @@ export function countValueOnBoard(board, value) {
  * Tranca fechada: as duas pontas têm o mesmo número e as 7 pedras desse número
  * já estão na mesa. Ninguém consegue jogar, nem comprando.
  */
-export function isTrancaFechada(board) {
+export function isTrancaFechada(board, pools = null) {
   const ends = getOpenEnds(board);
   if (!ends || ends.left !== ends.right) return false;
-  return countValueOnBoard(board, ends.left) === MAX_PIP + 1;
+  // versão 4.1: com as mãos e o dorme à vista, "fechada" é nenhuma pedra do número fora da mesa (o
+  // Canivete faz cópia de bucha e some com outra pedra: contar 7 na mesa falhava)
+  if (pools) {
+    const out = [...Object.values(pools.hands ?? {}).flat(), ...(pools.boneyard ?? [])];
+    // (e quase todas na mesa: o Canivete some com no máximo uma de cada lado)
+    return !out.some((t) => t && hasValue(t, ends.left)) && countValueOnBoard(board, ends.left) >= MAX_PIP - 1;
+  }
+  return countValueOnBoard(board, ends.left) >= MAX_PIP + 1;
 }
 
 /**
@@ -322,7 +329,7 @@ export function getTrancaReason({ board, hands, boneyard }, rules = {}) {
   if (!board.root) return null;
   // `rules` = poderes permanentes de cada lado (ex.: Bucha de Aço ainda encaixa numa mesa fechada)
   const stuck = () => !hasAnyPlay(hands.player, board, rules.player) && !hasAnyPlay(hands.tioZe, board, rules.tioZe);
-  if (isTrancaFechada(board) && stuck()) return 'fechada';
+  if (isTrancaFechada(board, { hands, boneyard }) && stuck()) return 'fechada';
   if (boneyard.length === 0 && stuck()) return 'bloqueio';
   return null;
 }

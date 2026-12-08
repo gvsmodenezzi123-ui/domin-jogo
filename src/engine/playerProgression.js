@@ -30,9 +30,13 @@ export const FRIENDLY_PRIZE = 0;
 /** O estado inicial (o do pedido, ao pé da letra). */
 export const DEFAULT_ONLINE_PROFILE = Object.freeze({ coins: START_COINS, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: Object.freeze([]), ownedItems: Object.freeze([]), equippedTileSkin: null, challengeFrames: Object.freeze([]), challengeSkins: Object.freeze([]), char: null });
 
-/** XP para sair de `level` para o próximo (0 no nível máximo). */
+/**
+ * XP para sair de `level` para o próximo (0 no nível máximo). Versão 4.1: a curva ficou ~3x mais
+ * curta (o 50 saía com ~8 mil vitórias; agora ~2.500). Quem tinha XP acima do novo limite fica a 1
+ * ponto de subir (o nível de ninguém cai).
+ */
 export function getXpForNextLevel(level) {
-  return level >= MAX_LEVEL ? 0 : Math.floor(100 * Math.pow(level, 1.32));
+  return level >= MAX_LEVEL ? 0 : Math.max(50, Math.floor(34 * Math.pow(level, 1.32)));
 }
 
 /** As molduras: uma a cada 5 níveis. `dynamic`: animada (CSS acelerado, de 10 em diante). */
@@ -282,7 +286,9 @@ export function sanitizeOnlineProfile(raw) {
   const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
   // versão 4.0: o personagem do criador (o código curto; sem ele, o jogo pede para criar)
   const char = isCharCode(p.char) ? p.char : null;
-  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames, challengeSkins, specialFrames, specialSkins, char };
+  // versão 4.1: quantos baús de cada tipo já abriu sem sair lendária (a garantia a cada 20)
+  const chestPity = Object.fromEntries(Object.entries(p.chestPity && typeof p.chestPity === 'object' ? p.chestPity : {}).filter(([k, v]) => /^[a-z]{1,16}$/.test(k) && Number.isInteger(v) && v >= 0 && v < 1000));
+  return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames, challengeSkins, specialFrames, specialSkins, char, chestPity };
 }
 
 export function loadOnlineProfile() {

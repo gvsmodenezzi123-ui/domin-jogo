@@ -80,7 +80,10 @@ export const ENHANCEMENTS = Object.freeze({
     color: '#8d949c',
     description: 'Trava a ponta onde foi jogada durante a próxima vez inteira do rival.',
     onPlay(state, { owner, foe, side }) {
-      const frozen = { ...state.fx.frozen, [foe]: [...new Set([...state.fx.frozen[foe], ...endsTouched(side)])] };
+      // versão 4.1: abrindo a mesa ela fica nas duas pontas: trava só a direita, como o Âmbar (as duas
+      // travariam a mesa inteira e o rival compraria sem chance nenhuma de jogar)
+      const sides = side === 'root' ? ['right'] : endsTouched(side);
+      const frozen = { ...state.fx.frozen, [foe]: [...new Set([...state.fx.frozen[foe], ...sides])] };
       const next = patchFx(state, { frozen });
       return tileProc(next, owner, 'chumbo', owner === 'player' ? 'CHUMBO: PONTA TRAVADA' : 'CHUMBO DELE: PONTA TRAVADA');
     },

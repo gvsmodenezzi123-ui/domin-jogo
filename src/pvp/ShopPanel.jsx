@@ -4,7 +4,7 @@ import DominoKey from '../components/DominoKey.jsx';
 import RarityTag from '../components/RarityTag.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
 import { SHOP_ITEMS, buyShopItem, frameRarity, skinRarity, wearableOf } from '../engine/onlineProgression.js';
-import { CHESTS, chestOdds, openChest } from '../engine/lootChest.js';
+import { CHESTS, chestOdds, openChest, pityLeft } from '../engine/lootChest.js';
 import { sound } from '../engine/audioSynth.js';
 import { haptic } from '../engine/progress.js';
 import { DEFAULT_CHAR, applyPatch, decodeChar } from '../character/charModel.js';
@@ -237,7 +237,13 @@ export default function ShopPanel({ onClose, onTap }) {
                           </span>
                         ))}
                       </div>
-                      <p className="lj-chest-dup">Repetido vira moedas de volta.</p>
+                      {/* versão 4.1: a garantia (some quando já tem as duas lendárias do baú) */}
+                      <p className="lj-chest-dup">
+                        Repetido vira moedas de volta.
+                        {chest.pool.some((it) => it.rarity === 'lendaria' && !p.ownedItems.includes(it.id)) && (
+                          <> Lendária garantida em {pityLeft(p, chest.id)} {pityLeft(p, chest.id) === 1 ? 'baú' : 'baús'}.</>
+                        )}
+                      </p>
                       {short > 0 ? (
                         <button type="button" className="lj-btn font-pixel is-short" disabled>
                           <i className="online-coin" aria-hidden="true" />

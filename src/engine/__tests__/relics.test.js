@@ -275,7 +275,7 @@ describe('talismãs (seus)', () => {
     expect(withKey.roundResult).toMatchObject({ winner: 'player', sums: { player: 0, tioZe: 1 } });
   });
 
-  it('Dedal de Chumbo e Espelho Retrovisor: 2 compras seguidas do rival custam 1 coração; a pedra comprada aparece', () => {
+  it('Espelho Retrovisor: a pedra que o rival compra aparece; comprar não aciona o Dedal (versão 4.1)', () => {
     let s = scenario({
       player: [t(0, 0)],
       tioZe: [t(6, 6)],
@@ -288,9 +288,27 @@ describe('talismãs (seus)', () => {
     expect(revealedTioZeTiles(s).map((x) => x.id)).toEqual(['1-1']);
     expect(lastOf(s, 'proc').text).toContain('1|1');
     s = gameReducer(s, { type: 'TIO_ZE_ACT' });
+    expect(s.hearts.tioZe).toBe(RIVAL_HEARTS);
+    expect(revealedTioZeTiles(s).map((x) => x.id)).toEqual(['2-2']);
+  });
+
+  it('Dedal de Chumbo: 2 vezes seguidas do rival sem jogar (passando) custam 1 coração', () => {
+    const board = boardFrom(t(3, 4), [t(3, 6)]); // pontas 6 e 4
+    let s = scenario({ player: [t(4, 1), t(6, 2), t(0, 0)], tioZe: [t(5, 5)], boneyard: [], board, relics: ['dedal'], turn: 'tioZe' });
+    // sem jogada: o aviso "sem jogadas" e, no passo seguinte, o passe
+    const rivalTurn = (x) => {
+      let y = gameReducer(x, { type: 'TIO_ZE_ACT' });
+      for (let i = 0; i < 3 && y.turn === 'tioZe' && y.phase === 'playing'; i += 1) y = gameReducer(y, { type: 'TIO_ZE_ACT' });
+      return y;
+    };
+    s = rivalTurn(s);
+    expect(s.turn).toBe('player');
+    expect(s.hearts.tioZe).toBe(RIVAL_HEARTS);
+    s = play(s, '1-4', 'right');
+    expect(s.turn).toBe('tioZe');
+    s = rivalTurn(s);
     expect(s.hearts.tioZe).toBe(RIVAL_HEARTS - 1);
     expect(lastOf(s, 'heartLost')).toMatchObject({ reason: 'dedal' });
-    expect(revealedTioZeTiles(s).map((x) => x.id)).toEqual(['2-2']);
   });
 
   it('Anel do Bicheiro: pontas iguais tiram $3 do rival, ou 1 coração se ele não tiver', () => {
@@ -407,13 +425,11 @@ describe('talismãs e pedras dos rivais', () => {
     expect(lastOf(s, 'proc')).toMatchObject({ id: 'cinzeiro', tone: 'enemy' });
   });
 
-  it('Dedal da Dona Neide: duas compras seguidas suas custam 1 coração seu', () => {
+  it('Dedal da Dona Neide: duas vezes seguidas suas sem jogar custam 1 coração seu (comprar não conta)', () => {
     let s = scenario({ player: [t(0, 0)], tioZe: [t(6, 6)], boneyard: [t(1, 1), t(2, 2), t(1, 2)], rivalId: 'neide' });
     s = gameReducer(s, { type: 'DRAW', actor: 'player' });
-    expect(s.hearts.player).toBe(MAX_HEARTS);
     s = gameReducer(s, { type: 'DRAW', actor: 'player' });
-    expect(s.hearts.player).toBe(MAX_HEARTS - 1);
-    expect(lastOf(s, 'heartLost')).toMatchObject({ who: 'player', reason: 'dedal' });
+    expect(s.hearts.player).toBe(MAX_HEARTS);
   });
 
   it('Anel do Beto: se a jogada dele deixa as pontas iguais, você perde $3', () => {

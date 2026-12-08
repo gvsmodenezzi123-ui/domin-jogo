@@ -368,7 +368,7 @@ export const RELICS = Object.freeze({
     art: 'dedal',
     rarity: 'lendario',
     price: 14,
-    description: 'Se o rival passar ou comprar 2 vezes seguidas, ele perde 1 coração.',
+    description: 'Se o rival passar 2 vezes seguidas sem jogar, ele perde 1 coração.',
     onFoeMiss(state, { owner, foe }) {
       if (state.fx.misses[foe] < 2) return state;
       const reset = patchFx(state, { misses: { ...state.fx.misses, [foe]: 0 } });
@@ -430,9 +430,10 @@ export const RELICS = Object.freeze({
     art: 'carteira',
     rarity: 'lendario',
     price: 16,
-    description: 'Para cada $15 que você tiver, suas batidas causam +1 de dano.',
+    description: 'Para cada $15 que você tiver, suas batidas causam +1 de dano (até +4).',
     order: 1,
-    batidaDamage: (damage, state, { owner }) => damage + Math.floor(state.coins[owner] / 15),
+    // versão 4.1: no máximo +4 (com $60), senão a carteira gorda virava dano sem fim
+    batidaDamage: (damage, state, { owner }) => damage + Math.min(4, Math.floor(state.coins[owner] / 15)),
     palette: { k: K, g: '#4f9a45', G: '#9fe08a', b: '#7a4a26', B: '#a8703f', d: '#4a2a12', y: '#d4a64a' },
     icon: [
       '............',
@@ -574,7 +575,8 @@ export const RELICS = Object.freeze({
     rarity: 'necrotico',
     price: 22,
     description: 'Toda batida sua dá +2 de dano. Em troca, a 3ª compra do dorme no mesmo turno custa 2 corações.',
-    order: 5,
+    // versão 4.1: soma, então entra antes da Mão Grande (×2), como diz a regra "somas antes, multiplicações depois"
+    order: 1,
     batidaDamage: (damage) => damage + 2,
     heartDrawCost: 2,
     palette: { k: K, w: '#8a5a32', m: '#c9cfd4', r: '#a3121b' },

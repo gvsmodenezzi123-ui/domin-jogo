@@ -27,10 +27,10 @@ describe('versão 4.1: as lendárias, a raridade e o baú', () => {
   });
 
   it('abrir paga, guarda o prêmio e o repetido vira moedas', () => {
-    const p = sanitizeOnlineProfile({ coins: 1000 });
+    const p = sanitizeOnlineProfile({ coins: 500 });
     expect(CHESTS).toHaveLength(5);
     for (const c of CHESTS) {
-      expect(c.price).toBe(1000);
+      expect(c.price).toBe(500);
       expect(chestOdds(c).reduce((a, o) => a + o.pct, 0)).toBeCloseTo(100, 0);
     }
     const a = openChest(p, 'fenix', () => 0.03);
@@ -41,7 +41,7 @@ describe('versão 4.1: as lendárias, a raridade e o baú', () => {
     // a lendária vale para equipar e passa pela rede
     expect(sanitizeOnlineProfile({ ...a.profile, equippedFrameLevel: 311 }).equippedFrameLevel).toBe(311);
     expect(sanitizePeerProfile({ level: 3, frame: 311 }).frame).toBe(311);
-    const b = openChest({ ...a.profile, coins: 1000 }, 'fenix', () => 0.03);
+    const b = openChest({ ...a.profile, coins: 500 }, 'fenix', () => 0.03);
     expect(b.duplicate).toBe(true);
     expect(b.profile.coins).toBe(DUP_REFUND.lendaria);
     expect(openChest(sanitizeOnlineProfile({ coins: 10 }), 'fenix').reason).toBe('coins');
@@ -62,5 +62,24 @@ describe('versão 4.1: as lendárias, a raridade e o baú', () => {
       const r = randomChar();
       for (const [k, list] of Object.entries(PAID)) expect(list).not.toContain(r[k]);
     }
+  });
+});
+
+describe('versão 4.1: a garantia de lendária', () => {
+  it('o 20º baú seguido sem lendária traz uma que falta; a contagem zera', async () => {
+    const { PITY_EVERY, pityLeft } = await import('../lootChest.js');
+    let p = sanitizeOnlineProfile({ coins: 500 * 40 });
+    let got = null;
+    for (let i = 1; i <= PITY_EVERY; i += 1) {
+      // sorteio sempre no fim do monte (uma comum)
+      const r = openChest(p, 'fenix', () => 0.999);
+      p = r.profile;
+      if (r.prize.rarity === 'lendaria') {
+        got = { i, pity: r.pity };
+        break;
+      }
+    }
+    expect(got).toEqual({ i: PITY_EVERY, pity: true });
+    expect(pityLeft(p, 'fenix')).toBe(PITY_EVERY);
   });
 });

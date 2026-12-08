@@ -59,6 +59,13 @@ export const DEFAULT_TABLE_RULES = Object.freeze({
   teams: false,
   /** Versão 2.7: 'coracoes' (perde quem zera) · 'tentos' (vence quem chegar primeiro à meta). */
   scoring: 'coracoes',
+  /**
+   * Versão 4.1: o dominó clássico de verdade. Sem jogada, compra de graça até encaixar; passa só
+   * quem não encaixa e não tem o que comprar (sem passe pago, sem compra com moeda ou coração); e
+   * cada rodada vale 1 coração (ou 1 tento), qualquer que seja a batida. Mesa guardada de antes
+   * (sem o campo) segue com as regras da Buxaria.
+   */
+  classic: true,
 });
 
 /** As duas duplas: a cadeira de número par é da A, a ímpar da B (parceiros sentam de frente). */
@@ -232,7 +239,12 @@ const boneyardCountOf = (state) => state.boneyardCount ?? state.boneyard.length;
  * A compra da vez: a escada de sempre (grátis, $3, 1 coração). Versão 2.7: com tentos, o
  * coração vira 1 tento (só compra quem tem um para dar).
  */
-function drawRule(state, me) {
+function drawRule(state, me, hasPlay = false) {
+  if (state.rules?.classic) {
+    if (boneyardCountOf(state) <= 0) return { allowed: false, reason: 'empty', cost: null };
+    if (hasPlay) return { allowed: false, reason: 'hasPlay', cost: null };
+    return { allowed: true, reason: null, cost: { type: 'free', amount: 0 } };
+  }
   if (!usesTentos(state)) return getDrawAvailability({ drawsThisTurn: state.drawsThisTurn, boneyardCount: boneyardCountOf(state), coins: me.coins, hearts: me.hearts });
   // a regra do coração exige sobrar 1 (hearts > 1): com tentos, basta ter 1 (tentos + 1 > 1)
   const rule = getDrawAvailability({ drawsThisTurn: state.drawsThisTurn, boneyardCount: boneyardCountOf(state), coins: me.coins, hearts: me.tentos + 1 });
@@ -247,7 +259,13 @@ export function turnOptions(state, seat = state.turn) {
   const hand = state.hands[seat];
   const required = !state.board.root ? state.openingTileId : null;
   const moves = getPlayableMoves(hand, state.board, required);
-  const draw = state.board.root ? drawRule(state, me) : { allowed: false, reason: 'opening', cost: null };
+  const draw = state.board.root ? drawRule(state, me, moves.length > 0) : { allowed: false, reason: 'opening', cost: null };
+  if (state.rules?.classic) {
+    // o clássico: passa (de graça) só quem não encaixa e não tem o que comprar
+    const stuck = Boolean(state.board.root) && !moves.length && !draw.allowed;
+    const pass = state.board.root ? { allowed: stuck, cost: 0, reason: stuck ? null : moves.length ? 'hasPlay' : 'mustDraw' } : { allowed: false, cost: 0, reason: 'opening' };
+    return { moves, draw, pass, exhausted: stuck };
+  }
   const pass = state.board.root
     ? getPassAvailability({ hasPlay: moves.length > 0, drawsThisTurn: state.drawsThisTurn, boneyardCount: boneyardCountOf(state), coins: me.coins })
     : { allowed: false, cost: 0, reason: 'opening' };
@@ -309,7 +327,8 @@ function playTile(state, { seat, tileId, side }) {
 function drawTile(state, { seat }) {
   if (!canAct(state, seat) || !state.board.root) return state;
   const me = seatOf(state, seat);
-  const rule = drawRule(state, me);
+  // versão 4.1: no clássico só compra quem não encaixa (o turnOptions já sabe as jogadas)
+  const rule = state.rules?.classic ? turnOptions(state, seat).draw : drawRule(state, me);
   if (!rule.allowed) return state;
   const { cost } = rule;
   const [tile, ...boneyard] = state.boneyard;
@@ -334,8 +353,10 @@ function passTurn(state, { seat }) {
   if (rule.cost > 0) next = patchSeat(next, seat, { coins: me.coins - rule.cost });
   next = { ...next, lastAction: { ...next.lastAction, [seat]: { kind: 'pass', cost: rule.cost } } };
   const events = [{ type: 'pass', by: seat, cost: rule.cost }];
-  // uma volta inteira de passes: ninguém quis (ou pôde) jogar
-  if (next.passStreak >= aliveSeats(next).length) return finishRound(next, { kind: 'tranca', reason: 'passes' }, events);
+  // uma volta inteira de passes: ninguém quis (ou pôde) jogar. Versão 4.1: só com o dorme vazio (com
+  // pedra para comprar, a volta de passes pagos não tranca); duas voltas encerram de qualquer jeito
+  const lap = aliveSeats(next).length;
+  if (next.passStreak >= lap * 2 || (next.passStreak >= lap && !next.boneyard.length)) return finishRound(next, { kind: 'tranca', reason: 'passes' }, events);
   return commit(advance(next, seat), events);
 }
 
@@ -346,7 +367,8 @@ function passTurn(state, { seat }) {
  */
 function roundOutcome(state, outcome, sums) {
   const alive = aliveSeats(state);
-  const amount = outcome.kind === 'batida' ? (DAMAGE[outcome.batida] ?? DAMAGE.normal) : DAMAGE.tranca;
+  // versão 4.1: no clássico, toda rodada vale 1 (a batida especial segue com o grito, sem dano a mais)
+  const amount = state.rules.classic ? 1 : outcome.kind === 'batida' ? (DAMAGE[outcome.batida] ?? DAMAGE.normal) : DAMAGE.tranca;
   if (state.rules.teams) {
     let team = null;
     if (outcome.kind === 'batida') team = seatOf(state, outcome.by).team;

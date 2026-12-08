@@ -106,7 +106,7 @@ export function createRoundFx() {
     frozen: bySeat([], []), // pontas que cada lado não pode usar na próxima vez (Chumbo do adversário)
     wild: null, // { seat, tileId, sides }: curinga do Cristal, só na próxima jogada do dono
     ruby: null, // cadeira que toma dano se comprar/passar em seguida (Rubi do adversário)
-    misses: bySeat(0, 0), // compras/passes seguidos (Dedal de Chumbo)
+    misses: bySeat(0, 0), // vezes seguidas sem jogar (Dedal de Chumbo; versão 4.1: só o passe conta)
     used: bySeat([], []), // talismãs de uso único já gastos na rodada (Borracha, Relógio)
     wetUsed: false, // Mesa Úmida (Patch 0.9.4): a 1ª pedra sua da rodada já ganhou o +1
     undo: null, // Relógio: como estava antes da última jogada do rival
@@ -715,7 +715,9 @@ function highTide(state) {
 function afterMiss(state, seat, ctx) {
   const { fx } = state;
   let next = patchFx(state, {
-    misses: { ...fx.misses, [seat]: fx.misses[seat] + 1 },
+    // versão 4.1: o Dedal conta as vezes que terminaram sem jogar (o passe), não cada compra: duas
+    // compras na mesma vez já não tiram coração de quem ainda vai jogar
+    misses: ctx.kind === 'pass' ? { ...fx.misses, [seat]: fx.misses[seat] + 1 } : fx.misses,
     passes: ctx.kind === 'pass' ? { ...fx.passes, [seat]: (fx.passes?.[seat] ?? 0) + 1 } : fx.passes,
     lastDraw: ctx.kind === 'draw' && ctx.tileId ? { ...fx.lastDraw, [seat]: ctx.tileId } : fx.lastDraw,
   });
@@ -1136,7 +1138,9 @@ function passTurn(state, { actor, intent }) {
   }
   const knockout = checkKnockout(next);
   if (knockout) return knockout;
-  if (consecutivePasses >= 2) return finishRound(next, trancaResult(next, 'passes'));
+  // versão 4.1: a tranca por passes só com o dorme vazio (com pedra para comprar, dois passes pagos
+  // seguidos encerravam a rodada de propósito); duas voltas inteiras de passes encerram de qualquer jeito
+  if (consecutivePasses >= 4 || (consecutivePasses >= 2 && !next.boneyard?.length)) return finishRound(next, trancaResult(next, 'passes'));
   return endTurn(next, actor);
 }
 

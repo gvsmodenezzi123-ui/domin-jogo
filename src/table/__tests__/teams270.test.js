@@ -13,7 +13,8 @@ function midRound({ n = 4, hands, board = [], boneyard = [], turn = 's0', rules,
   board.forEach(([tile, side], i) => {
     b = placeTile(b, tile, i === 0 ? SIDES.ROOT : side);
   });
-  const base = createTable({ seed: 1, seats: seatsOf(n), hearts, rules });
+  // (versão 4.1: estes testes são das regras da Buxaria; o clássico tem os seus em classic41)
+  const base = createTable({ seed: 1, seats: seatsOf(n), hearts, rules: { classic: false, ...rules } });
   return { ...base, phase: 'playing', round: 1, hands, board: b, boneyard, turn };
 }
 

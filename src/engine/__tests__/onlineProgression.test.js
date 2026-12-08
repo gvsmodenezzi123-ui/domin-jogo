@@ -22,11 +22,15 @@ describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () =
     expect(loadOnlineProfile()).toEqual(sanitizeOnlineProfile(DEFAULT_ONLINE_PROFILE));
   });
 
-  it('a conta do XP é a do pedido e para no 50', () => {
-    expect(getXpForNextLevel(1)).toBe(100);
-    expect(getXpForNextLevel(2)).toBe(Math.floor(100 * 2 ** 1.32));
-    expect(getXpForNextLevel(49)).toBe(Math.floor(100 * 49 ** 1.32));
+  it('a conta do XP (versão 4.1: ~3x mais curta, o 50 com ~2.500 vitórias) e para no 50', () => {
+    expect(getXpForNextLevel(1)).toBe(50);
+    expect(getXpForNextLevel(2)).toBe(Math.max(50, Math.floor(34 * 2 ** 1.32)));
+    expect(getXpForNextLevel(49)).toBe(Math.floor(34 * 49 ** 1.32));
     expect(getXpForNextLevel(50)).toBe(0);
+    let total = 0;
+    for (let l = 1; l < 50; l += 1) total += getXpForNextLevel(l);
+    expect(total / 50).toBeGreaterThan(2000);
+    expect(total / 50).toBeLessThan(3000);
   });
 
   it('dez molduras, uma a cada 5 níveis; só a de madeira é parada', () => {
@@ -64,7 +68,7 @@ describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () =
   });
 
   it('sobe mais de um nível de uma vez e libera a moldura do 5', () => {
-    const r = applyMatchReward(DEFAULT_ONLINE_PROFILE, { xp: 100 + getXpForNextLevel(2) + getXpForNextLevel(3) + getXpForNextLevel(4) + 7, coinsDelta: 30 });
+    const r = applyMatchReward(DEFAULT_ONLINE_PROFILE, { xp: getXpForNextLevel(1) + getXpForNextLevel(2) + getXpForNextLevel(3) + getXpForNextLevel(4) + 7, coinsDelta: 30 });
     expect(r.profile.level).toBe(5);
     expect(r.profile.xp).toBe(7);
     expect(r.levelsGained).toBe(4);
