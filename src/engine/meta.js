@@ -205,7 +205,7 @@ export function addTrancaWin() {
 /** Talismã comprado na run `seed`: devolve quantos diferentes já foram comprados nela. */
 export function addRunRelic(seed, relicId) {
   const saved = readJson(KEYS.runRelics, null);
-  const ids = saved && saved.seed === seed ? saved.ids : [];
+  const ids = saved && saved.seed === seed && Array.isArray(saved.ids) ? saved.ids : [];
   const next = ids.includes(relicId) ? ids : [...ids, relicId];
   writeJson(KEYS.runRelics, { seed, ids: next });
   return next.length;

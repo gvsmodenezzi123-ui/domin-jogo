@@ -31,9 +31,25 @@ export function profileOf(run, maleta = run?.maleta) {
   };
 }
 
-/** O baralho embaralhado de cada rodada de cada duelo (sai da semente da partida). */
-export function duelDeck(seed, duelId, round) {
-  return shuffle(FULL_SET, createSeededRng(mixSeed(seed ?? 0, `pvp-${duelId}-${round}`)));
+/**
+ * O baralho embaralhado de cada rodada de cada duelo (sai da semente da partida). Versão 4.1:
+ * `salt` é um segredo só do anfitrião (a semente da partida o convidado conhece, porque a teia
+ * sai dela; sem o sal, ele conseguiria refazer o embaralho e ver a mão do anfitrião).
+ */
+export function duelDeck(seed, duelId, round, salt = 0) {
+  const key = salt ? `pvp-${salt}-${duelId}-${round}` : `pvp-${duelId}-${round}`;
+  return shuffle(FULL_SET, createSeededRng(mixSeed(seed ?? 0, key)));
+}
+
+/** Versão 4.1: o sal secreto do anfitrião (32 bits do sorteio do aparelho). */
+export function randomSalt() {
+  try {
+    const a = new Uint32Array(1);
+    globalThis.crypto.getRandomValues(a);
+    return a[0] || 1;
+  } catch {
+    return Math.floor(Math.random() * 0xffffffff) || 1;
+  }
 }
 
 /** Maleta do Bicheiro: o adversário dele senta com 1 pedra de grife a mais (como os rivais do solo). */
@@ -54,12 +70,12 @@ function withBicheiroDebuff(deck, foeMaleta, seed, key) {
  * A mesa nova: `host` senta na cadeira 'player', `guest` na 'tioZe'. `final`: a mesa só acaba
  * quando alguém zerar (a rota online tem um duelo só, sempre final).
  */
-export function buildDuel({ host, guest, seed, duelId, final = false }) {
+export function buildDuel({ host, guest, seed, duelId, final = false, salt = 0 }) {
   const seats = {
     player: { ...host, deck: withBicheiroDebuff(host.deck, guest.maleta, seed, `${duelId}-a`) },
     tioZe: { ...guest, deck: withBicheiroDebuff(guest.deck, host.maleta, seed, `${duelId}-b`) },
   };
-  return gameReducer(createInitialState(), { type: 'PVP_START_DUEL', deck: duelDeck(seed, duelId, 1), seats, final });
+  return gameReducer(createInitialState(), { type: 'PVP_START_DUEL', deck: duelDeck(seed, duelId, 1, salt), seats, final });
 }
 
 /** Quem precisa agir agora: a cadeira da vez ou a dona da escolha pendente (ou ninguém). */

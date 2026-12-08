@@ -18,12 +18,14 @@ import { gameReducer } from '../engine/gameReducer.js';
 import { generateRandomSeed, seedNumberOf } from '../engine/seedEngine.js';
 import { DEFAULT_ROOM, isRoom, sanitizeRoom } from '../data/pvpRoom.js';
 import { sanitizePeerProfile } from '../engine/onlineProgression.js';
-import { NO_MOVES_MS, REPLAY_MS, actorOf, applyIntent, autoIntent, buildDuel, duelDeck, roundOutcome } from './duelHost.js';
+import { NO_MOVES_MS, REPLAY_MS, actorOf, applyIntent, autoIntent, buildDuel, duelDeck, randomSalt, roundOutcome } from './duelHost.js';
 import { mirrorState, redactFor } from './mirror.js';
 import { MSG, PROTOCOL_VERSION, makeMessage, validateMessage } from './protocol.js';
 
 /** Tolerância de uma queda antes do W.O. */
 export const GRACE_MS = 60000;
+/** Versão 4.1: quem volta de uma queda tem pelo menos isto para jogar (o resto do tempo dele é mantido). */
+export const REJOIN_MIN_MS = 5000;
 /** Intervalo do PING (o indicador de conexão). */
 export const PING_MS = 2000;
 /** Sem notícia do outro lado por este tempo: a conexão caiu. */
@@ -93,12 +95,17 @@ export function createSession({ role, code, me, transport, clock = realClock, re
   let activeConn = null;
   let lastHeard = 0;
   let destroyed = false;
+  // versão 4.1: o segredo do embaralho (só o anfitrião, nunca vai pela rede)
+  let deckSalt = 0;
+  // versão 4.1 (convidado): o servidor de sinalização disse que a mesa do anfitrião não existe mais
+  let hostGoneAt = 0;
   /** O tempo de cada jogada (a mesa escolheu 15 a 60 s). */
   const turnMs = () => sanitizeRoom(s.room ?? DEFAULT_ROOM).turn * 1000;
 
   if (restore && restore.role === role && restore.code === code) {
     s = { ...s, ...restore.s, link: 'idle', ping: null, lostAt: null, graceEndsAt: null };
     hostDuel = restore.hostDuel ?? null;
+    deckSalt = Number(restore.deckSalt) || 0;
   }
 
   // -------------------------------------------------------------------------
@@ -150,14 +157,17 @@ export function createSession({ role, code, me, transport, clock = realClock, re
     startPing();
   }
 
-  function linkLost() {
+  function linkLost(since = null) {
     if (s.link === 'lost' || s.stage === 'over' || destroyed) return;
     stop('ping');
     stop('turn');
     stop('next');
-    const at = clock.now();
+    const now = clock.now();
+    const at = since != null && since <= now ? since : now;
+    // versão 4.1: o relógio da vez para onde estava (derrubar a rede não ganha tempo novo)
+    if (hostDuel?.actor && hostDuel.deadline != null && hostDuel.pausedLeft == null) hostDuel.pausedLeft = Math.max(0, hostDuel.deadline - now);
     set({ link: 'lost', lostAt: at, graceEndsAt: at + GRACE_MS, ping: null });
-    timers.grace = clock.setTimeout(graceOver, GRACE_MS);
+    timers.grace = clock.setTimeout(graceOver, Math.max(0, at + GRACE_MS - now));
     if (role === 'guest') {
       stop('retry');
       timers.retry = clock.setInterval(() => {
@@ -166,12 +176,19 @@ export function createSession({ role, code, me, transport, clock = realClock, re
     }
   }
 
-  /** 60 s sem volta: W.O. para quem ficou conectado (quem caiu perde). */
+  /**
+   * 60 s sem volta: W.O. para quem ficou conectado (quem caiu perde). Versão 4.1: os dois lados
+   * nunca ganham o mesmo W.O. O anfitrião é o dono da mesa: se ele segue no ar, quem sumiu foi o
+   * convidado. O convidado só ganha se o servidor confirmou que a mesa do anfitrião sumiu; se a
+   * mesa segue lá e só a ligação entre os dois caiu, a noite não vale (ninguém ganha, a aposta volta).
+   */
   function graceOver() {
     timers.grace = null;
     if (s.stage === 'over' || s.link !== 'lost') return;
     const selfDown = !transport.isSignalUp() || !online();
-    finish({ winnerId: selfDown ? (s.opp?.id ?? null) : s.me.id, reason: 'wo', self: selfDown });
+    if (selfDown) return finish({ winnerId: s.opp?.id ?? null, reason: 'wo', self: true });
+    if (role === 'host' || (hostGoneAt && hostGoneAt >= (s.lostAt ?? 0))) return finish({ winnerId: s.me.id, reason: 'wo', self: false });
+    finish({ winnerId: null, reason: 'wo', self: false });
   }
 
   function finish(over) {
@@ -225,6 +242,7 @@ export function createSession({ role, code, me, transport, clock = realClock, re
     const actor = actorOf(hostDuel.state);
     hostDuel.actor = actor;
     hostDuel.deadline = actor ? clock.now() + turnMs() : null;
+    hostDuel.pausedLeft = null;
     publishDuel();
     const outcome = roundOutcome(hostDuel.state);
     if (outcome) roundEnded(outcome);
@@ -269,7 +287,7 @@ export function createSession({ role, code, me, transport, clock = realClock, re
     timers.next = null;
     if (!hostDuel || hostDuel.state.phase !== 'roundOver') return;
     const round = hostDuel.state.round + 1;
-    hostDuel.state = gameReducer(hostDuel.state, { type: 'NEXT_ROUND', deck: duelDeck(s.seed, hostDuel.id, round) });
+    hostDuel.state = gameReducer(hostDuel.state, { type: 'NEXT_ROUND', deck: duelDeck(s.seed, hostDuel.id, round, deckSalt) });
     hostDuel.done = false;
     set({ duel: { ...s.duel, result: null, nextSent: false } });
     duelChanged();
@@ -288,7 +306,8 @@ export function createSession({ role, code, me, transport, clock = realClock, re
     const id = s.duelCount + 1;
     // a rota online tem um duelo só: vale até alguém zerar
     const final = true;
-    const state = buildDuel({ host: s.myReady.profile, guest: s.oppReady.profile, seed: s.seed, duelId: id, final });
+    if (!deckSalt) deckSalt = randomSalt();
+    const state = buildDuel({ host: s.myReady.profile, guest: s.oppReady.profile, seed: s.seed, duelId: id, final, salt: deckSalt });
     hostDuel = { id, final, state, actor: null, deadline: null, done: false, nextReady: { me: false, opp: false }, nodes: { me: s.myReady, opp: s.oppReady } };
     set({ duelCount: id, myReady: null, oppReady: null, duel: null });
     const actor = actorOf(state);
@@ -400,8 +419,10 @@ export function createSession({ role, code, me, transport, clock = realClock, re
       if (rejoin) send(MSG.SYNC, syncPayload());
       if (s.over) send(MSG.GAME_OVER, s.over);
       else if (hostDuel && !hostDuel.done && hostDuel.actor) {
-        // quem volta ganha os 30 s da jogada de novo
-        hostDuel.deadline = clock.now() + turnMs();
+        // versão 4.1: o relógio volta de onde parou (no mínimo 5 s para quem voltou se achar)
+        const left = hostDuel.pausedLeft ?? turnMs();
+        hostDuel.pausedLeft = null;
+        hostDuel.deadline = clock.now() + Math.max(REJOIN_MIN_MS, Math.min(left, turnMs()));
         publishDuel();
         scheduleTurn();
       }
@@ -505,7 +526,11 @@ export function createSession({ role, code, me, transport, clock = realClock, re
         if (role === 'guest') onSync(p);
         break;
       case MSG.GAME_OVER:
-        if (s.stage !== 'over') finish({ winnerId: p.winnerId ?? null, reason: p.reason });
+        // versão 4.1: quem decide o fim é o anfitrião (ele roda a mesa). Do convidado, o anfitrião
+        // só aceita a desistência (o convidado entregando a vitória), nunca um "eu ganhei"
+        if (s.stage === 'over') break;
+        if (role === 'host' && p.winnerId !== s.me.id) break;
+        finish({ winnerId: p.winnerId ?? null, reason: p.reason });
         break;
       case MSG.BYE:
         if (s.stage !== 'over') finish({ winnerId: s.me.id, reason: 'quit' });
@@ -560,6 +585,7 @@ export function createSession({ role, code, me, transport, clock = realClock, re
   });
   transport.on('error', (err) => {
     if (destroyed) return;
+    if (err?.type === 'peer-unavailable' && role === 'guest' && s.stage !== 'lobby') hostGoneAt = clock.now();
     if (err?.type === 'peer-unavailable' && role === 'guest' && s.stage === 'lobby') set({ error: 'notFound', link: 'closed' });
     else if (err?.type === 'unavailable-id' && role === 'host' && s.stage === 'lobby' && !restore) set({ error: 'taken', link: 'closed' });
     else if (s.link === 'connecting' && s.stage === 'lobby') set({ error: err?.type ?? 'network' });
@@ -588,8 +614,13 @@ export function createSession({ role, code, me, transport, clock = realClock, re
     start() {
       set({ link: 'connecting', error: null });
       transport.start();
-      // voltou de uma página recarregada: conta a tolerância desde já (o convidado tenta de novo sozinho)
-      if (restore && s.stage !== 'lobby' && s.stage !== 'over') linkLost();
+      // voltou de uma página recarregada: a tolerância conta desde a última vez que o aparelho estava
+      // na mesa (versão 4.1: quem ficou fora mais que ela já perdeu por W.O.; o outro lado já levou)
+      if (restore && s.stage !== 'lobby' && s.stage !== 'over') {
+        const away = Number(restore.savedAt);
+        if (Number.isFinite(away) && away > 0 && clock.now() - away >= GRACE_MS) finish({ winnerId: s.opp?.id ?? null, reason: 'wo', self: true });
+        else linkLost(Number.isFinite(away) && away > 0 ? away : null);
+      }
     },
 
     /** Maleta escolhida: vai junto o baralho inicial dela. */
@@ -675,7 +706,10 @@ export function createSession({ role, code, me, transport, clock = realClock, re
       const keep = { ...s };
       delete keep.link;
       delete keep.ping;
-      return { v: 1, role, code, s: keep, hostDuel };
+      // versão 4.1: a foto do outro (até ~100 KB) não vai junto a cada 2 s; ela chega de novo no HELLO
+      if (keep.opp?.photo) keep.opp = { ...keep.opp, photo: null };
+      if (keep.me?.profile?.photo) keep.me = { ...keep.me, profile: { ...keep.me.profile, photo: undefined } };
+      return { v: 1, role, code, s: keep, hostDuel, deckSalt };
     },
 
     destroy() {

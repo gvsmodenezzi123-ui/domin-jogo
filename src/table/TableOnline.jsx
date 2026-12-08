@@ -11,7 +11,7 @@ import { TABLE_MAPS, mapOf } from '../data/tableMaps.js';
 import { tableNote } from './seats.js';
 import { formatTableId, tablePeerId } from './tableProtocol.js';
 import { createRoamingTable } from './tableRoaming.js';
-import { claimMatchReward, myNetProfile, netFace } from '../pvp/onlineProfile.js';
+import { claimMatchReward, holdStake, myNetProfile, netFace } from '../pvp/onlineProfile.js';
 import { getNetPhoto, setPhotoUse, usePhotoUse, useRawPhoto } from '../pvp/profilePhoto.js';
 import { SeatPhotoContext } from './seatPhotos.js';
 import { betTableOf } from '../engine/onlineProgression.js';
@@ -143,6 +143,21 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
   const photoUse = usePhotoUse();
   const lobbySeats = snap?.lobby?.seats;
   const photos = useMemo(() => Object.fromEntries((lobbySeats ?? []).filter((s) => s?.photo).map((s) => [s.id, s.photo])), [lobbySeats]);
+  // versão 4.1: a aposta de cada partida da roda fica retida quando as pedras são dadas (quem fecha
+  // o app no meio já pagou); a revanche é outra partida, com outra retenção
+  const phase = snap?.view?.phase ?? null;
+  const [match, setMatch] = useState({ n: 0, over: false, phase: null });
+  if (phase !== match.phase) {
+    if (phase === 'matchOver') setMatch({ n: match.n, over: true, phase });
+    else if (phase === 'playing' && match.over) setMatch({ n: match.n + 1, over: false, phase });
+    else setMatch({ ...match, phase });
+  }
+  const escrowKey = `roda-pote:${stamp}:${match.n}`;
+  const stakeBet = snap?.lobby?.config?.bet ?? 0;
+  const humanCount = (snap?.view?.seats ?? []).filter((x) => !x.bot).length;
+  useEffect(() => {
+    if (phase === 'playing' && stakeBet > 0 && humanCount >= 2) holdStake(escrowKey, stakeBet);
+  }, [phase, stakeBet, humanCount, escrowKey]);
   // versão 2.13: a roda toca a trilha da sala que o anfitrião escolheu (o PvpApp toca)
   const track = mapOf(snap?.lobby?.config?.map).music;
   useEffect(() => onTrack?.(track), [onTrack, track]);
@@ -157,7 +172,7 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
     const v = snap?.view;
     const bet = snap?.lobby?.config?.bet ?? 0;
     if (v && v.phase !== 'matchOver' && bet > 0 && v.seats.filter((x) => !x.bot).length >= 2) {
-      claimMatchReward(`roda:${stamp}:saiu`, { won: false, mode: 'classic', playerCount: v.seats.filter((x) => !x.bot).length, betAmount: bet });
+      claimMatchReward(`roda:${stamp}:saiu`, { won: false, mode: 'classic', playerCount: v.seats.filter((x) => !x.bot).length, betAmount: bet, escrowKey });
     }
     session?.leave();
     onExit();
@@ -280,7 +295,7 @@ export default function TableOnline({ role, code, me, bet = 0, config = null, on
           links={snap.links}
           ready={snap.ready}
           canRematch={host}
-          reward={{ key: stamp, bet: snap.lobby?.config?.bet ?? 0 }}
+          reward={{ key: stamp, bet: snap.lobby?.config?.bet ?? 0, escrowKey }}
           onIntent={(action) => session.intent(action)}
           emotes={snap.emotes}
           onEmote={(id) => session.emote(id)}

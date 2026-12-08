@@ -35897,3 +35897,108 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
   pointer-events: none;
   z-index: 1;
 }
+
+/* versão 4.1: a tela de erro (nunca mais tela preta) */
+.crash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: grid;
+  place-items: center;
+  background: var(--color-ink);
+  padding: 16px;
+}
+.crash-box {
+  max-width: 420px;
+  text-align: center;
+  border: 4px solid var(--color-wood-600);
+  background: var(--color-soot);
+  padding: 20px 18px;
+  box-shadow: 0 0 0 4px var(--color-ink);
+}
+.crash-title {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: var(--color-blood-400);
+  margin: 0 0 12px;
+}
+.crash-text,
+.crash-note {
+  font-family: var(--font-term);
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--color-bone-100);
+  margin: 0 0 14px;
+}
+.crash-note {
+  font-size: 18px;
+  color: var(--color-bone-300);
+  margin: 8px 0 0;
+}
+.crash-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.crash-btn {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--color-ink);
+  background: var(--color-brass-400);
+  border: 3px solid var(--color-brass-600);
+  cursor: pointer;
+}
+.crash-btn-alt {
+  background: var(--color-bone-100);
+  border-color: var(--color-bone-400);
+}
+.crash-btn:disabled {
+  opacity: 0.5;
+}
+.crash-code {
+  font-family: var(--font-term);
+  font-size: 14px;
+  color: var(--color-bone-400);
+  margin: 12px 0 0;
+  word-break: break-word;
+}
+
+/* versão 4.1: o aviso de versão nova */
+.update-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 8500;
+  display: flex;
+  align-items: stretch;
+  border: 3px solid var(--color-brass-600);
+  background: var(--color-soot);
+  box-shadow: 0 0 0 3px var(--color-ink);
+  animation: update-toast-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.update-toast-go,
+.update-toast-x {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--color-brass-300);
+  background: transparent;
+  border: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.update-toast-x {
+  font-size: 16px;
+  min-width: 44px;
+  border-left: 3px solid var(--color-wood-600);
+  color: var(--color-bone-300);
+}
+@keyframes update-toast-in {
+  from {
+    transform: translate(-50%, 140%);
+  }
+}

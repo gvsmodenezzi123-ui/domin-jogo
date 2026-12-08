@@ -32,6 +32,12 @@ export function registerServiceWorker() {
   } catch {
     return; // iframe de outra origem: nem dá para perguntar
   }
+  // versão 4.1: chegou versão nova enquanto o jogo estava aberto: um aviso pequeno, e o jogador
+  // atualiza quando quiser (nunca no meio da mão)
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) showUpdateToast();
+  });
   window.addEventListener('load', () => {
     try {
       navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => {
@@ -41,6 +47,57 @@ export function registerServiceWorker() {
       // páginas em iframe isolado (ex.: prévias) não permitem service worker
       console.warn('Service worker indisponível aqui:', error);
     }
+  });
+}
+
+let toastShown = false;
+
+/** O aviso de versão nova: toque para recarregar, ou o X para seguir jogando. */
+export function showUpdateToast() {
+  if (toastShown || typeof document === 'undefined') return;
+  toastShown = true;
+  const box = document.createElement('div');
+  box.className = 'update-toast';
+  box.setAttribute('role', 'status');
+  const go = document.createElement('button');
+  go.type = 'button';
+  go.className = 'update-toast-go';
+  go.textContent = 'NOVA VERSÃO · TOQUE PARA ATUALIZAR';
+  go.addEventListener('click', () => window.location.reload());
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'update-toast-x';
+  close.setAttribute('aria-label', 'Fechar');
+  close.textContent = '×';
+  close.addEventListener('click', () => box.remove());
+  box.append(go, close);
+  document.body.append(box);
+}
+
+const CHUNK_RELOAD = 'buxaria:chunk-reload';
+
+/**
+ * Versão 4.1: aba aberta de antes de um deploy pede um pedaço do jogo que não existe mais (o nome
+ * leva a marca do build): recarrega uma vez, em vez de quebrar. Se já recarregou há pouco, deixa o
+ * erro seguir para a tela de erro (sem laço).
+ */
+export function installChunkRecovery() {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('vite:preloadError', (event) => {
+    let last = 0;
+    try {
+      last = Number(sessionStorage.getItem(CHUNK_RELOAD)) || 0;
+    } catch {
+      return;
+    }
+    if (Date.now() - last < 30000) return;
+    event.preventDefault();
+    try {
+      sessionStorage.setItem(CHUNK_RELOAD, String(Date.now()));
+    } catch {
+      return;
+    }
+    window.location.reload();
   });
 }
 

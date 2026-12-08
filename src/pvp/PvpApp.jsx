@@ -24,7 +24,7 @@ import PvpDuel from './PvpDuel.jsx';
 import { DisconnectOverlay, PvpEnd, PvpMaletaWait, PvpMenu, PvpToast, PvpWaiting } from './PvpScreens.jsx';
 import { cleanName, generateRoomCode, parseRoomInput } from './protocol.js';
 import { createSession } from './session.js';
-import { myNetProfile } from './onlineProfile.js';
+import { holdStake, myNetProfile } from './onlineProfile.js';
 import { createPeerTransport } from './transport.js';
 import TableOnline from '../table/TableOnline.jsx';
 import TablePreview from '../table/TablePreview.jsx';
@@ -104,7 +104,7 @@ function musicOf(view, rodaTrack) {
 function makeTable(me, role, code, restore = null, room = null) {
   const clean = cleanName(me.name) || 'Jogador';
   const transport = createPeerTransport({ role, code, keepId: Boolean(restore) });
-  const session = createSession({ role, code, me: { id: me.id, name: clean, profile: myNetProfile() }, transport, restore: restore?.session ?? null, online: () => navigator.onLine !== false, room });
+  const session = createSession({ role, code, me: { id: me.id, name: clean, profile: myNetProfile() }, transport, restore: restore?.session ? { ...restore.session, savedAt: restore.savedAt ?? null } : null, online: () => navigator.onLine !== false, room });
   return createController({ session, restore });
 }
 
@@ -137,6 +137,13 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
   usePrepareChars([{ char: net?.opp?.char ?? null, parts: ['front'] }]);
   const run = view?.run ?? null;
   const frame = useMemo(() => loadEquippedFrame(), []);
+  // versão 4.1: a aposta sai da carteira quando a partida começa (quem fecha o app no meio paga)
+  const escrowKey = net?.seed != null ? `duelo:${net.code}:${net.seed}` : null;
+  const stakeBet = net?.room?.bet ?? 0;
+  const inRun = net?.stage === 'run';
+  useEffect(() => {
+    if (inRun && escrowKey && stakeBet > 0) holdStake(escrowKey, stakeBet);
+  }, [inRun, escrowKey, stakeBet]);
 
   // avisos da mesa (o outro fechou o baralho na loja, jogada recusada)
   useEffect(() => {
@@ -391,6 +398,7 @@ export default function PvpApp({ settings, onSettings, muted, onToggleMute, onEx
           run={shownRun.phase === 'title' ? { ...shownRun, maleta: net.myHandshake?.suitcase ?? 'classica' } : shownRun}
           rounds={net.duel?.view?.round ?? 0}
           rewardKey={net.over?.winnerId ? `duelo:${net.code}:${net.seed ?? 'sem-semente'}` : null}
+          escrowKey={escrowKey}
           bet={net.room?.bet ?? 0}
           onLobby={() => {
             tap();

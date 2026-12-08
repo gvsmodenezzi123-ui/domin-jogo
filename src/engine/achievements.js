@@ -363,8 +363,8 @@ function pipsOf(tileId) {
 function bumpRunCounter(state, key) {
   const seed = state?.seed ?? null;
   const saved = readJson(KEYS.run, null);
-  const counters = saved && saved.seed === seed ? saved : { seed };
-  const total = (counters[key] ?? 0) + 1;
+  const counters = saved && typeof saved === 'object' && saved.seed === seed ? saved : { seed };
+  const total = (Number.isFinite(counters[key]) ? counters[key] : 0) + 1;
   writeJson(KEYS.run, { ...counters, seed, [key]: total });
   return total;
 }
@@ -396,7 +396,7 @@ function trackCommons(state) {
 function trackShop(state) {
   const seed = state?.seed ?? null;
   const saved = readJson(KEYS.shops, null);
-  const nodes = saved && saved.seed === seed ? saved.nodes : [];
+  const nodes = saved && saved.seed === seed && Array.isArray(saved.nodes) ? saved.nodes : [];
   const node = state?.run?.node ?? 'avulsa';
   const next = nodes.includes(node) ? nodes : [...nodes, node];
   if (next !== nodes || !saved || saved.seed !== seed) writeJson(KEYS.shops, { seed, nodes: next });

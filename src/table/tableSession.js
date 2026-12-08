@@ -29,6 +29,8 @@ const BOT_DRAW_MS = 650;
 /** Quem caiu e está na vez: o relógio joga por ele mais cedo (não segura a mesa inteira). */
 const LOST_TURN_MS = 4000;
 const RETRY_MS = 3000;
+/** Versão 4.1 (convidado): sem nenhuma mensagem do anfitrião por isto (ele manda PING a cada 3 s), a ligação caiu. */
+const GUEST_SILENCE_MS = 10000;
 
 /** Quem senta nas cadeiras de bot (o anfitrião põe com + BOT). */
 export const TABLE_BOTS = Object.freeze([
@@ -231,9 +233,13 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
      */
     const heirSeat = () => humans().find((s) => !s.lost && s.connId != null) ?? null;
     let lastHeir = null;
-    const backupOf = (extra = {}) => ({
+    // versão 4.1: as fotos (até ~100 KB cada) vão para o herdeiro só quando mudam ou o herdeiro muda;
+    // nas outras cópias, a cadeira vai sem o campo `photo` e o herdeiro mantém a que já tinha
+    let lastPhotoSig = null;
+    const photoSig = () => seats.map((s) => (s?.photo ? `${s.id}:${s.photo.length}:${s.photo.slice(-24)}` : '')).join('|');
+    const backupOf = (extra = {}, withPhotos = true) => ({
       cfg: { ...cfg },
-      seats: seats.map((s) => s && { id: s.id, playerId: s.playerId, name: s.name, face: s.face, char: s.char ?? null, level: s.level, frame: s.frame, photo: s.photo ?? null, bot: s.bot, ready: s.ready }),
+      seats: seats.map((s) => s && { id: s.id, playerId: s.playerId, name: s.name, face: s.face, char: s.char ?? null, level: s.level, frame: s.frame, ...(withPhotos ? { photo: s.photo ?? null } : {}), bot: s.bot, ready: s.ready }),
       engine,
       ready: [...nextReady],
       hostSeat: mine,
@@ -242,8 +248,13 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
     function sendBackup() {
       const heir = heirSeat();
       if (lastHeir && lastHeir !== heir && !lastHeir.lost) send(lastHeir.connId, TMSG.BACKUP, { state: null });
+      const sig = photoSig();
+      const full = heir !== lastHeir || sig !== lastPhotoSig;
       lastHeir = heir;
-      if (heir) send(heir.connId, TMSG.BACKUP, { state: backupOf() });
+      if (heir) {
+        send(heir.connId, TMSG.BACKUP, { state: backupOf({}, full) });
+        lastPhotoSig = sig;
+      } else lastPhotoSig = null;
     }
 
     function publishLobby() {
@@ -629,6 +640,22 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
     // versão 2.42: a cópia da mesa (só o herdeiro tem) e se o anfitrião avisou que está saindo
     let backup = null;
     let handoff = false;
+    // versão 4.1: o anfitrião que some sem fechar a ligação (o celular dormiu, a rede travou) também é queda
+    let lastHeard = 0;
+    function watchSilence() {
+      if (destroyed || leaving || hostConn == null) return;
+      if (clock.now() - lastHeard > GUEST_SILENCE_MS) {
+        const conn = hostConn;
+        hostLost();
+        try {
+          transport.drop?.(conn);
+        } catch {
+          /* o transporte já fechou */
+        }
+        return;
+      }
+      later('silence', watchSilence, PING_MS);
+    }
     function takeover() {
       if (destroyed || leaving || !backup || !onTakeover || !snap.you) return false;
       leaving = true;
@@ -654,12 +681,15 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
       hostConn = connId;
       everConnected = true;
       lostSince = null;
+      lastHeard = clock.now();
+      later('silence', watchSilence, PING_MS);
       cancel('retry');
       set({ link: 'ok', lostAt: null, graceEndsAt: null, error: null });
       hello();
     });
     transport.on('message', (connId, msg) => {
       if (destroyed || !validateTableMessage(msg)) return;
+      if (connId === hostConn) lastHeard = clock.now();
       const p = msg.payload;
       switch (msg.type) {
         case TMSG.LOBBY:
@@ -681,10 +711,21 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
         case TMSG.REJECT:
           // (versão 2.42: sem aviso: a mesa de agora chega em seguida e a tela se acerta sozinha)
           break;
-        case TMSG.BACKUP:
-          backup = p.state ?? null;
+        case TMSG.BACKUP: {
+          // versão 4.1: cadeira sem `photo` = a mesma foto da cópia anterior
+          const prev = backup;
+          const next = p.state ?? null;
+          if (next && Array.isArray(next.seats) && prev && Array.isArray(prev.seats)) {
+            next.seats = next.seats.map((seat) => {
+              if (!seat || 'photo' in seat) return seat;
+              const old = prev.seats.find((x) => x && x.id === seat.id);
+              return { ...seat, photo: old?.photo ?? null };
+            });
+          }
+          backup = next;
           handoff = Boolean(p.state?.left);
           break;
+        }
         case TMSG.EMOTE:
           if (p.seat) showEmote(p.seat, p.emote);
           break;
@@ -703,15 +744,18 @@ export function createTableSession({ role, code, me, transport, clock = realCloc
           break;
       }
     });
-    transport.on('disconnect', () => {
+    transport.on('disconnect', () => hostLost());
+    function hostLost() {
+      if (hostConn == null && lostSince != null) return;
       hostConn = null;
+      cancel('silence');
       if (destroyed || leaving) return;
       // o anfitrião avisou que saiu e deixou a mesa comigo: assumo já
       if (handoff && takeover()) return;
       lostSince = clock.now();
       set({ link: 'lost', lostAt: lostSince, graceEndsAt: lostSince + HOST_WAIT_MS });
       later('retry', retry, RETRY_MS);
-    });
+    }
     transport.on('error', (err) => {
       if (destroyed || leaving) return;
       const type = err?.type ?? 'network';

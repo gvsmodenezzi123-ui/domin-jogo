@@ -90,8 +90,9 @@ export async function startLocalBackup({ reload = () => globalThis.location?.rel
   } catch {
     restored = false;
   }
-  if (saved?.snap && !isBlank(saved.snap) && isBlank(local) && !restored) {
-    applySnapshot(saved.snap);
+  // versão 4.1: só recarrega se o save voltou mesmo (sem espaço, ou sem sessionStorage para lembrar
+  // que já tentou, não fica recarregando em volta)
+  if (saved?.snap && !isBlank(saved.snap) && isBlank(local) && !restored && applySnapshot(saved.snap) && !isBlank(takeSnapshot())) {
     try {
       globalThis.sessionStorage?.setItem(RESTORED, '1');
     } catch {
@@ -108,4 +109,24 @@ export async function startLocalBackup({ reload = () => globalThis.location?.rel
   });
   globalThis.addEventListener?.('pagehide', () => backupNow());
   return false;
+}
+
+/**
+ * Versão 4.1: a tela de erro (RESTAURAR BACKUP) põe de volta a última cópia do aparelho. Devolve
+ * true se havia cópia e ela voltou.
+ */
+export async function restoreLatestBackup() {
+  const base = db ?? (await openDb());
+  if (!base) return false;
+  const saved = await read(base);
+  if (!saved?.snap || isBlank(saved.snap)) return false;
+  return applySnapshot(saved.snap);
+}
+
+/** Quando foi a última cópia (ms), para a tela de erro mostrar; null se não há. */
+export async function latestBackupAt() {
+  const base = db ?? (await openDb());
+  if (!base) return null;
+  const saved = await read(base);
+  return saved?.snap && !isBlank(saved.snap) ? (saved.at ?? null) : null;
 }

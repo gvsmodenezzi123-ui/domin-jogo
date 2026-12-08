@@ -8,7 +8,8 @@ import App from './App.jsx';
 import WideRoom from './components/WideRoom.jsx';
 import { applyReducedMotion, applyVisual } from './components/motion.js';
 import { loadSettings } from './engine/progress.js';
-import { installTouchGuards, installViewportFit, registerServiceWorker } from './pwa.js';
+import { installChunkRecovery, installTouchGuards, installViewportFit, registerServiceWorker } from './pwa.js';
+import CrashBoundary from './components/CrashScreen.jsx';
 import { installBoneGrain } from './components/art/boneTexture.js';
 import { canForceLandscape, enterLandscape } from './components/landscapeLock.js';
 import { installPixelSkins } from './components/art/uiPixels.js';
@@ -24,11 +25,14 @@ import { startCloud } from './cloud/cloudSync.js';
 import { startLocalBackup } from './cloud/localBackup.js';
 
 installTouchGuards();
+installChunkRecovery();
 // versão 4.1: o save protegido. Primeiro a cópia do próprio aparelho (se o save sumiu, volta com
 // ela); depois a nuvem (entra sozinha, junta e grava o que mudar)
-startLocalBackup().then((reloading) => {
-  if (!reloading) startCloud();
-});
+startLocalBackup()
+  .then((reloading) => {
+    if (!reloading) startCloud();
+  })
+  .catch(() => startCloud());
 installViewportFit();
 installBoneGrain();
 installPixelSkins();
@@ -74,7 +78,9 @@ if (loadSettings().visual !== 'classico') {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <WideRoom />
-    <App />
+    <CrashBoundary>
+      <App />
+    </CrashBoundary>
     {/* versão 2.10: o jogo é deitado; em pé no celular, o aviso pede para girar (2.12: onde o
         sistema deixa, o botão trava a tela deitada de novo, se alguém saiu da tela cheia) */}
     <div className="rotate-hint" role="alert" aria-live="polite">

@@ -8,7 +8,7 @@ import { describeRoom } from '../data/pvpRoom.js';
 import NetBadge from './NetBadge.jsx';
 import OpponentStrip from './OpponentStrip.jsx';
 import { formatRoomId } from './protocol.js';
-import { claimMatchReward } from './onlineProfile.js';
+import { claimMatchReward, refundStake } from './onlineProfile.js';
 import { RewardSummary } from './OnlineAvatar.jsx';
 import { useSecondsLeft } from './useNow.js';
 
@@ -166,15 +166,23 @@ const REASON = {
   hearts: (mine, opp) => (mine ? `${opp} zerou os corações.` : 'Os seus corações acabaram.'),
   wo: (mine, opp) => (mine ? `${opp} não voltou para a mesa: vitória por W.O.` : 'A conexão não voltou a tempo: W.O.'),
   quit: (mine, opp) => (mine ? `${opp} saiu da mesa: vitória por W.O.` : 'Você saiu da mesa: W.O.'),
+  // versão 4.1: a ligação caiu e ninguém sabe quem saiu: a noite não vale e a aposta volta
+  nulo: () => 'A ligação entre os dois caiu. A noite não valeu e a aposta voltou.',
 };
 
 /** Patch PvP: o fim da noite online — o sobrevivente é O Dono da Noite. */
-export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu, rewardKey = null, bet = 0 }) {
+export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu, rewardKey = null, escrowKey = null, bet = 0 }) {
   const mine = over.winnerId === me.id;
-  // versão 2.51: a partida rende XP e as moedas da aposta (uma vez só por partida)
-  const [reward] = useState(() => (rewardKey ? claimMatchReward(rewardKey, { won: mine, mode: '1v1', playerCount: 2, betAmount: bet }) : null));
+  // versão 2.51: a partida rende XP e as moedas da aposta (uma vez só por partida). Versão 4.1: a
+  // aposta já estava retida; partida sem vencedor (a ligação caiu dos dois lados) devolve ela
+  const [reward] = useState(() => {
+    if (rewardKey) return claimMatchReward(rewardKey, { won: mine, mode: '1v1', playerCount: 2, betAmount: bet, escrowKey });
+    if (escrowKey) refundStake(escrowKey);
+    return null;
+  });
   const oppName = opp?.name ?? 'O oponente';
-  const why = (REASON[over.reason] ?? REASON.hearts)(mine, oppName);
+  const nobody = over.winnerId == null;
+  const why = (nobody ? REASON.nulo : (REASON[over.reason] ?? REASON.hearts))(mine, oppName);
   return (
     <main className={`pvp-end fixed inset-0 z-[60] flex flex-col items-center px-5 text-center ${mine ? 'pvp-end-win' : 'pvp-end-lose'}`} role="main" aria-label="Fim da noite">
       <LampRig part="light" lamp={60} cord={26} beamWidth={380} className="z-[1]" />
@@ -184,7 +192,7 @@ export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu, reward
         <div className="pvp-end-case" aria-hidden="true">
           <MaletaSprite id={mine ? run.maleta : (opp?.maleta ?? 'classica')} open className="h-20 w-20" />
         </div>
-        <h1 className="pvp-end-title">{mine ? 'VOCÊ É O DONO DA NOITE' : `${oppName.toUpperCase()} É O DONO DA NOITE`}</h1>
+        <h1 className="pvp-end-title">{nobody ? 'NINGUÉM LEVOU A NOITE' : mine ? 'VOCÊ É O DONO DA NOITE' : `${oppName.toUpperCase()} É O DONO DA NOITE`}</h1>
         <p className="pvp-end-why">{why}</p>
         {/* versão 2.51: o que a noite rendeu fica na mesma linha dos corações (cabe deitado) */}
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">

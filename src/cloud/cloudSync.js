@@ -74,14 +74,28 @@ export function takeSnapshot() {
 /** Troca o save do aparelho pela fotografia (as chaves de sincronia que não vieram somem). */
 export function applySnapshot(snap) {
   const ls = store();
-  if (!ls || !snap?.keys) return;
-  const drop = [];
-  for (let i = 0; i < ls.length; i += 1) {
-    const k = ls.key(i);
-    if (isSyncedKey(k) && !(k in snap.keys)) drop.push(k);
+  if (!ls || !snap?.keys || typeof snap.keys !== 'object') return false;
+  // versão 4.1: tudo ou nada. Se o aparelho encher no meio (o Safari dá ~5 MB), o save de antes
+  // volta inteiro, em vez de ficar meio save novo e meio velho
+  const before = takeSnapshot();
+  try {
+    const drop = [];
+    for (let i = 0; i < ls.length; i += 1) {
+      const k = ls.key(i);
+      if (isSyncedKey(k) && !(k in snap.keys)) drop.push(k);
+    }
+    for (const k of drop) ls.removeItem(k);
+    for (const [k, v] of Object.entries(snap.keys)) if (isSyncedKey(k) && typeof v === 'string') ls.setItem(k, v);
+    return true;
+  } catch {
+    try {
+      for (const k of Object.keys(snap.keys)) if (isSyncedKey(k) && !(k in before.keys)) ls.removeItem(k);
+      for (const [k, v] of Object.entries(before.keys)) ls.setItem(k, v);
+    } catch {
+      /* nem a volta coube: o backup do IndexedDB segue com o save inteiro */
+    }
+    return false;
   }
-  for (const k of drop) ls.removeItem(k);
-  for (const [k, v] of Object.entries(snap.keys)) if (isSyncedKey(k) && typeof v === 'string') ls.setItem(k, v);
 }
 
 /** A marca da fotografia (FNV-1a de 32 bits do texto): igual = o mesmo save. */

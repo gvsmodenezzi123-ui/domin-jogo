@@ -14,6 +14,8 @@ import { setOwnChar } from '../character/charRender.js';
 
 const LEGACY_FACE_KEY = 'buxaria:mesa:face';
 const CLAIMED_KEY = 'buxaria:online:pagas';
+/** Versão 4.1: as apostas retidas (a aposta sai da carteira quando a partida começa). */
+const ESCROW_KEY = 'buxaria:online:pote';
 
 let current = null;
 const listeners = new Set();
@@ -120,9 +122,67 @@ export function claimReward(key, reward, extra = {}) {
   return summary;
 }
 
-/** Paga a partida online (a conta das apostas) uma vez por `key`. */
-export function claimMatchReward(key, { won, mode, playerCount, betAmount, winners = 1 }) {
-  return claimReward(key, calculateMatchReward({ won, mode, playerCount, betAmount, winners }), { won, betAmount });
+function loadEscrow() {
+  const e = readJson(ESCROW_KEY, {});
+  return e && typeof e === 'object' && !Array.isArray(e) ? e : {};
+}
+
+/**
+ * Versão 4.1: a aposta fica retida no começo da partida (sai da carteira na hora). Quem fecha o
+ * app no meio já pagou; quem ganha recebe a própria aposta de volta mais o prêmio. Uma vez por
+ * `key` (voltar à mesa não cobra de novo). Devolve quanto ficou retido.
+ */
+export function holdStake(key, bet) {
+  const amount = Math.max(0, Math.floor(Number(bet) || 0));
+  if (!key || amount <= 0) return 0;
+  const escrow = loadEscrow();
+  if (escrow[key]) return escrow[key].amount;
+  const held = Math.min(amount, get().coins);
+  if (held <= 0) return 0;
+  updateOnlineProfile({ coins: get().coins - held });
+  // as últimas 20 apostas bastam (as antigas já foram pagas ou perdidas)
+  const keep = Object.entries(escrow)
+    .sort((a, b) => (a[1].at ?? 0) - (b[1].at ?? 0))
+    .slice(-19);
+  writeJson(ESCROW_KEY, { ...Object.fromEntries(keep), [key]: { amount: held, at: Date.now(), settled: false } });
+  return held;
+}
+
+/** A aposta retida e ainda não paga (0 se não há). */
+export function heldStake(key) {
+  const e = loadEscrow()[key];
+  return e && !e.settled ? e.amount : 0;
+}
+
+function settleStake(key) {
+  const escrow = loadEscrow();
+  if (!escrow[key]) return;
+  writeJson(ESCROW_KEY, { ...escrow, [key]: { ...escrow[key], settled: true } });
+}
+
+/** A partida não valeu (ninguém ganhou o W.O.): a aposta retida volta inteira. */
+export function refundStake(key) {
+  const held = heldStake(key);
+  if (held <= 0) return 0;
+  settleStake(key);
+  updateOnlineProfile({ coins: get().coins + held });
+  return held;
+}
+
+/**
+ * Paga a partida online (a conta das apostas) uma vez por `key`. Versão 4.1: com `escrowKey` (a
+ * aposta já saiu da carteira no começo), quem ganha recebe a aposta de volta mais o prêmio e quem
+ * perde não paga de novo; sem retenção (partida de antes da 4.1), a conta antiga.
+ */
+export function claimMatchReward(key, { won, mode, playerCount, betAmount, winners = 1, escrowKey = null }) {
+  const reward = calculateMatchReward({ won, mode, playerCount, betAmount, winners });
+  const held = escrowKey ? heldStake(escrowKey) : 0;
+  if (held > 0) {
+    const claimed = readJson(CLAIMED_KEY, {});
+    if (!claimed[key]) settleStake(escrowKey);
+    return claimReward(key, { ...reward, coinsDelta: won ? held + Math.max(0, reward.coinsDelta) : 0 }, { won, betAmount });
+  }
+  return claimReward(key, reward, { won, betAmount });
 }
 
 /** Versão 3.0: a última recompensa paga (o aviso que aparece por cima da partida). */

@@ -227,9 +227,11 @@ function icon(size, { padding = 0 } = {}) {
 function splash(width, height) {
   const image = createImage(width, height, C.bg);
   const art = drawArt();
-  const scale = Math.max(4, Math.floor((width * 0.42) / 32));
+  // versão 4.1: o lado menor manda (a splash deitada usa a mesma arte, centralizada)
+  const side = Math.min(width, height);
+  const scale = Math.max(4, Math.floor((side * 0.42) / 32));
   const artSize = scale * 32;
-  const textScale = Math.max(4, Math.floor((width * 0.62) / (7 * 6 - 1)));
+  const textScale = Math.max(4, Math.floor((side * 0.62) / (7 * 6 - 1)));
   const gap = scale * 4;
   const total = artSize + gap + textScale * 7;
   const top = Math.floor((height - total) / 2);
@@ -261,11 +263,16 @@ write(join(PUBLIC, 'icons/favicon-32.png'), icon(32));
 
 for (const [w, h, ratio] of IOS_SPLASHES) {
   write(join(PUBLIC, `splash/splash-${w * ratio}x${h * ratio}.png`), splash(w * ratio, h * ratio));
+  // versão 4.1: o Buxaria é jogado deitado; a splash deitada também
+  write(join(PUBLIC, `splash/splash-${h * ratio}x${w * ratio}.png`), splash(h * ratio, w * ratio));
 }
 
 console.log('\nTags <link> das splash screens:');
 for (const [w, h, ratio] of IOS_SPLASHES) {
   console.log(
     `    <link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait)" href="/splash/splash-${w * ratio}x${h * ratio}.png" />`,
+  );
+  console.log(
+    `    <link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: landscape)" href="/splash/splash-${h * ratio}x${w * ratio}.png" />`,
   );
 }

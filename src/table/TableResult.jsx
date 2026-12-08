@@ -28,6 +28,7 @@ function useTableReward(view, me, reward, winners) {
       mode: 'classic',
       playerCount: humans.length,
       betAmount: reward.bet ?? 0,
+      escrowKey: reward.escrowKey ?? null,
       winners: Math.max(1, humanWinners),
     });
   });
