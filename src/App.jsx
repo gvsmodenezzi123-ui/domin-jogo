@@ -982,16 +982,27 @@ export default function App() {
     return () => window.removeEventListener('pointerdown', click);
   }, []);
 
-  // iOS suspende o áudio quando o app vai para o fundo.
+  // iOS suspende o áudio quando o app vai para o fundo. Versão 4.1: o jogo mesmo suspende ao sair
+  // (sem processar som escondido) e religa ao voltar; e o destravar escuta também o toque que
+  // termina e o clique (no iOS, o `pointerdown` sozinho não conta como gesto para liberar o som)
   useEffect(() => {
+    const vis = () => {
+      if (!sound.ctx) return;
+      if (document.visibilityState === 'hidden') sound.pause();
+      else sound.wake();
+    };
     const resume = () => {
       if (document.visibilityState === 'visible' && sound.ctx) sound.init();
     };
-    document.addEventListener('visibilitychange', resume);
+    document.addEventListener('visibilitychange', vis);
     window.addEventListener('pointerdown', resume, { passive: true });
+    window.addEventListener('touchend', resume, { passive: true });
+    window.addEventListener('click', resume, { passive: true });
     return () => {
-      document.removeEventListener('visibilitychange', resume);
+      document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('pointerdown', resume);
+      window.removeEventListener('touchend', resume);
+      window.removeEventListener('click', resume);
     };
   }, []);
 

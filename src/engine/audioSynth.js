@@ -866,6 +866,21 @@ export class SoundEngine {
       this.ctx = new AudioCtx();
       this.buildGraph();
       this.warmHurtSound();
+      // versão 4.1: no iPhone, o jogo toca mesmo com a chave do silencioso (como os jogos de
+      // celular), e volta sozinho depois de uma ligação ou de trocar de app
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      } catch {
+        /* sem a API (Safari antigo, Chrome) */
+      }
+      this.ctx.onstatechange = () => {
+        const st = this.ctx.state;
+        if (st === 'running' && this.wasInterrupted) {
+          this.wasInterrupted = false;
+          if (!this.isMuted && this.currentTrack && !this.isPlayingMusic) this.playTrack(this.currentTrack);
+          this.syncAmbience(0.4);
+        } else if (st === 'interrupted' || st === 'suspended') this.wasInterrupted = true;
+      };
     }
     if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
       this.ctx.resume().catch(() => {});
@@ -899,7 +914,23 @@ export class SoundEngine {
     this.muffle.connect(this.warmth);
     this.sfxBus.connect(this.warmth);
     this.warmth.connect(this.master);
-    this.master.connect(ctx.destination);
+    // versão 4.1: o limitador na saída. As batidas somavam picos acima de 2 e estouravam (a
+    // distorção digital do alto-falante do celular); agora o que passa de -6 dB é segurado
+    if (typeof ctx.createDynamicsCompressor === 'function') {
+      this.limiter = ctx.createDynamicsCompressor();
+      this.limiter.threshold.value = -6;
+      this.limiter.knee.value = 4;
+      this.limiter.ratio.value = 16;
+      this.limiter.attack.value = 0.002;
+      this.limiter.release.value = 0.12;
+      this.master.connect(this.limiter);
+      this.limiter.connect(ctx.destination);
+    } else this.master.connect(ctx.destination);
+  }
+
+  /** Versão 4.1: um tiquinho de variação de tom (±`cents`), para o som repetido não soar de máquina. */
+  jitter(cents = 40) {
+    return 2 ** (((Math.random() * 2 - 1) * cents) / 1200);
   }
 
   /** Volume da música agora (0 no mudo e enquanto a fanfarra segura a trilha). */
@@ -978,7 +1009,20 @@ export class SoundEngine {
     g.cancelScheduledValues(t);
     g.setValueAtTime(Math.max(SILENT, g.value), t);
     g.exponentialRampToValueAtTime(Math.max(SILENT, level), t + seconds);
-    if (!want) return;
+    if (!want) {
+      // versão 4.1: calado, o laço para de vez depois da rampa (não fica tocando em volume zero)
+      const src = this.ambSource;
+      if (src) {
+        this.ambSource = null;
+        this.ambName = null;
+        try {
+          src.stop(t + seconds + 0.05);
+        } catch {
+          /* já parou */
+        }
+      }
+      return;
+    }
     if (this.ambSource && this.ambName === want) return;
     this.ambName = want;
     void loadAmbience(ctx, want).then((buffer) => {
@@ -1452,13 +1496,12 @@ export class SoundEngine {
   playFinalSlam() {
     if (this.isMuted || !this.ready()) return;
     this.duck();
+    // versão 4.1: cabe nas 6 vozes (eram 8+: o próprio ataque era cortado) e sem picos acima de 1
     this.playTileSlam(true);
-    this.tone({ type: 'triangle', freq: 82, freqEnd: 26, peak: 1.1, dur: 0.24, attack: 0.001 });
-    this.tone({ type: 'sine', freq: 52, freqEnd: 30, peak: 0.9, dur: 0.3, attack: 0.002 });
-    this.noise({ freq: 420, filter: 'lowpass', q: 0.8, peak: 0.7, dur: 0.12, attack: 0.001 });
-    this.noise({ freq: 2400, q: 2, peak: 0.32, dur: 0.025, attack: 0.001 });
+    this.tone({ type: 'triangle', freq: 82, freqEnd: 26, peak: 0.8, dur: 0.26, attack: 0.001 });
+    this.noise({ freq: 420, filter: 'lowpass', q: 0.8, peak: 0.55, dur: 0.12, attack: 0.001 });
     // as pedras pulando no pano
-    [0.07, 0.11, 0.16, 0.22].forEach((delay, i) => this.noise({ freq: 1700 + i * 260, q: 3, peak: 0.12 - i * 0.02, dur: 0.018, delay }));
+    [0.08, 0.17].forEach((delay, i) => this.noise({ freq: (1700 + i * 400) * this.jitter(60), q: 3, peak: 0.11 - i * 0.03, dur: 0.018, delay }));
   }
 
   /** Pedra assentando na mesa (sua ou do rival). */
@@ -2051,6 +2094,22 @@ export class SoundEngine {
     this.syncAmbience(0.8);
   }
 
+  /**
+   * Versão 4.1: o app foi para o fundo: o áudio para de vez (não gasta bateria nem processa nada);
+   * voltando, ele religa (o iOS às vezes deixa o contexto "interrompido" e mudo se ninguém pede).
+   */
+  pause() {
+    if (this.ctx && this.ctx.state === 'running') {
+      this.wasInterrupted = true;
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  wake() {
+    if (!this.ctx) return;
+    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+  }
+
   toggleMute() {
     this.isMuted = !this.isMuted;
     writeMuted(this.isMuted);
@@ -2059,8 +2118,15 @@ export class SoundEngine {
       this.stopSpeech?.();
       this.clearTimers();
       if (this.ctx) this.releaseAll();
+      // versão 4.1: o coração de fundo para de agendar (antes seguia rodando calado)
+      if (this.heartTimer) clearInterval(this.heartTimer);
+      this.heartTimer = null;
+      this.syncAmbience(0.1);
     } else {
       this.playTrack(this.currentTrack ?? 'botecoJazz');
+      const lvl = this.heartLevel;
+      this.heartLevel = 0;
+      if (lvl) this.setHeartbeat(lvl);
     }
     return this.isMuted;
   }
@@ -2078,7 +2144,7 @@ export class SoundEngine {
    * (o timbre de metal) e nada mais: com as moedas espaçadas, cabe no orçamento de vozes.
    */
   playCoinTing(step = 0) {
-    const freq = 880 * 2 ** (Math.min(step, 18) / 12);
+    const freq = 880 * 2 ** (Math.min(step, 18) / 12) * this.jitter(18);
     this.tone({ type: 'triangle', freq, peak: 0.16 + Math.min(step, 12) * 0.006, dur: 0.09, attack: 0.002 });
     this.tone({ freq: freq * 2.76, peak: 0.05, dur: 0.06, attack: 0.001 });
   }
@@ -2387,8 +2453,8 @@ export class SoundEngine {
   playCoinBurst() {
     if (this.isMuted || !this.ready()) return;
     for (let i = 0; i < 6; i += 1) {
-      const freq = 1320 * 2 ** ((i * 2 + (i % 2)) / 12);
-      this.tone({ type: 'triangle', freq, peak: 0.12, dur: 0.08, attack: 0.002, delay: i * 0.045 });
+      const freq = 1320 * 2 ** ((i * 2 + (i % 2)) / 12) * this.jitter(25);
+      this.tone({ type: 'triangle', freq, peak: 0.12, dur: 0.08, attack: 0.002, delay: i * 0.045 + Math.random() * 0.012 });
     }
   }
 
@@ -2415,8 +2481,9 @@ export class SoundEngine {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     if (now - (this.lastTickAt ?? -1e9) < 50) return;
     this.lastTickAt = now;
-    this.noise({ freq: lift ? 2900 : 2500, filter: 'bandpass', q: 7, peak: 0.24, dur: 0.018 });
-    this.tone({ type: 'triangle', freq: lift ? 1250 : 1050, freqEnd: lift ? 980 : 820, peak: 0.07, dur: 0.02, attack: 0.001 });
+    const j = this.jitter(70);
+    this.noise({ freq: (lift ? 2900 : 2500) * j, filter: 'bandpass', q: 7, peak: 0.24, dur: 0.018 });
+    this.tone({ type: 'triangle', freq: (lift ? 1250 : 1050) * j, freqEnd: (lift ? 980 : 820) * j, peak: 0.07, dur: 0.02, attack: 0.001 });
     this.tone({ type: 'sine', freq: 180, freqEnd: 120, peak: 0.12, dur: 0.03, attack: 0.001, delay: 0.004 });
   }
 
@@ -2424,9 +2491,10 @@ export class SoundEngine {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     if (now - (this.lastClickAt ?? -1e9) < 60) return;
     this.lastClickAt = now;
-    this.noise({ freq: 3400, filter: 'highpass', q: 0.8, peak: 0.22, dur: 0.012 });
-    this.tone({ type: 'square', freq: 1900, freqEnd: 900, peak: 0.05, dur: 0.008, attack: 0.001 });
-    this.tone({ type: 'triangle', freq: 210, freqEnd: 120, peak: 0.22, dur: 0.035, attack: 0.001, delay: 0.012 });
+    const j = this.jitter(50);
+    this.noise({ freq: 3400 * j, filter: 'highpass', q: 0.8, peak: 0.22, dur: 0.012 });
+    this.tone({ type: 'square', freq: 1900 * j, freqEnd: 900 * j, peak: 0.05, dur: 0.008, attack: 0.001 });
+    this.tone({ type: 'triangle', freq: 210 * j, freqEnd: 120 * j, peak: 0.22, dur: 0.035, attack: 0.001, delay: 0.012 });
   }
 
   /**
