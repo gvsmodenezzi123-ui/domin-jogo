@@ -429,7 +429,8 @@ function runEventFx(ev, shell, table, offset = 0) {
             haptic([90, 40, 140]);
           });
         });
-      } else at(() => sound.playTileSlam(true));
+      } else if (!isSlamFinale(ev.result)) at(() => sound.playTileSlam(true));
+      // (versão 4.1: na bucha/carretão final a pancada é uma só, a da mesa: TableBoard)
       break;
     case 'heartLost':
       at(() => {
@@ -787,7 +788,7 @@ export default function App() {
    * A do rival fica 800 ms em destaque antes de liberar a sua vez.
    */
   const stagePlay = useCallback(
-    (ev) => {
+    (ev, { slam = false } = {}) => {
       animTimers.current.forEach((id) => clearTimeout(id));
       animTimers.current = [];
       cancelFlight.current?.();
@@ -815,6 +816,12 @@ export default function App() {
         arc: rival ? 24 : 54,
         flip: rival,
         onLand: () => {
+          // versão 4.1: a última bucha (a que bate a rodada) só encosta aqui: a pancada de verdade
+          // vem logo depois, quando ela sobe e desce com tudo (um golpe só, não três)
+          if (slam) {
+            sound.playBoneSlam(false, ev.enhancement);
+            return;
+          }
           sound.playBoneSlam(ev.double, ev.enhancement);
           kickLamp(ev.double ? 1.4 : 1);
           if (ev.double) {
@@ -869,7 +876,8 @@ export default function App() {
       if (ev.type === 'tilePlaced') {
         lastTileId = ev.tileId;
         if (state.phase !== 'title') {
-          stagePlay(ev);
+          const ends = fresh.find((e) => e.type === 'roundEnd' && e.seq > ev.seq);
+          stagePlay(ev, { slam: Boolean(ends && isSlamFinale(ends.result)) });
           offset = ev.by === 'player' ? PLAYER_FLIGHT_MS : AI_FLIGHT_MS;
         }
       }

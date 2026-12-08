@@ -14,7 +14,7 @@ import { clearPhoto, importPhoto, setPhotoUse, usePhoto, usePhotoUse, useRawPhot
 const TABS = [
   { id: 'molduras', label: 'MOLDURAS' },
   { id: 'pedras', label: 'PEDRAS' },
-  { id: 'stats', label: 'ESTATISTICAS' },
+  { id: 'stats', label: 'ESTATÍSTICAS' },
 ];
 const FRAMES_PER_PAGE = 10;
 

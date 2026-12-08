@@ -37,7 +37,7 @@
      guardava uma camada própria na placa de vídeo */
   --animate-tile-drop: tile-drop 300ms cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
   /* bucha: salta, bate (~62% = 290ms) e assenta */
-  --animate-tile-slam: tile-slam 470ms cubic-bezier(0.3, 0.7, 0.4, 1) backwards;
+  --animate-tile-slam: tile-slam 470ms linear backwards;
   --animate-power-wiggle: power-wiggle 420ms ease-in-out both;
   /* Versão 1.5: a mão chega em cascata, com um quique no fim */
   --animate-tile-in: tile-in 350ms cubic-bezier(0.18, 0.89, 0.32, 1.28) backwards;
@@ -62,20 +62,23 @@
     }
   }
 
+  /* versão 4.1: a queda é um movimento só, acelerando até o feltro (antes freava no meio) */
   @keyframes tile-slam {
     0% {
       opacity: 0;
       transform: translateY(-22px) scale(1.25);
+      animation-timing-function: cubic-bezier(0.55, 0.05, 0.9, 0.5);
     }
     35% {
       opacity: 1;
-      transform: translateY(-8px) scale(1.14);
     }
     62% {
       transform: translateY(2px) scale(0.93);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
     }
     80% {
       transform: translateY(-2px) scale(1.03);
+      animation-timing-function: ease-in-out;
     }
     100% {
       opacity: 1;
@@ -11976,20 +11979,24 @@
 
 /* Versão 2.0: a mão chega caindo do centro da mesa, inclinada (rotateX), uma pedra por vez */
 .animate-deal-fall {
-  animation: dealFall 340ms cubic-bezier(0.25, 0.9, 0.35, 1.15) both;
+  animation: dealFall 340ms linear both;
 }
 
 @keyframes dealFall {
+  /* versão 4.1: cai acelerando, quica e assenta (cada trecho com a sua curva) */
   0% {
     opacity: 0;
     transform: perspective(260px) translate3d(var(--deal-x, 0), -150px, 0) rotateX(62deg) rotate(var(--deal-r, 0deg)) scale(0.62);
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.75, 0.6);
   }
   55% {
     opacity: 1;
     transform: perspective(260px) translate3d(0, 5px, 0) rotateX(10deg) rotate(0deg) scale(1.04);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
   }
   78% {
     transform: perspective(260px) translate3d(0, -3px, 0) rotateX(0deg) scale(0.99);
+    animation-timing-function: ease-in-out;
   }
   100% {
     opacity: 1;
@@ -13029,7 +13036,7 @@
 }
 
 .hand-enter.from-dorme {
-  animation: fromDorme 620ms cubic-bezier(0.3, 0.7, 0.35, 1) both;
+  animation: fromDorme 620ms linear both;
   will-change: transform, opacity;
 }
 
@@ -13039,24 +13046,31 @@
 }
 
 @keyframes fromDorme {
+  /* versão 4.1: cada trecho com a sua curva (antes a mesma curva de freada em todos: a pedra parava
+     no meio do caminho, em cada quadro-chave) */
   0% {
     opacity: 0;
     transform: translate3d(var(--from-x, 0), var(--from-y, -120px), 0) rotate(var(--from-r, 0deg)) scale(0.45);
+    animation-timing-function: cubic-bezier(0.25, 0.5, 0.5, 1);
   }
   8% {
     opacity: 1;
   }
   45% {
     transform: translate3d(calc(var(--from-x, 0) * 0.35), calc(var(--from-y, -120px) * 0.35 - 34px), 0) rotate(calc(var(--from-r, 0deg) * 0.3)) scale(0.86);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.5);
   }
   64% {
     transform: translate3d(0, -14px, 0) scale(0.12, 0.96);
+    animation-timing-function: cubic-bezier(0.25, 0.5, 0.5, 1);
   }
   72% {
     transform: translate3d(0, -6px, 0) scale(1.02);
+    animation-timing-function: ease-in-out;
   }
   86% {
     transform: translate3d(0, 3px, 0) scale(1.03, 0.97);
+    animation-timing-function: ease-out;
   }
   100% {
     opacity: 1;
@@ -35628,11 +35642,18 @@ html[data-topview] .emote-pick {
 }
 /* a última pedra sobe alto e desce com tudo */
 @keyframes finalBuchaSlam {
+  /* versão 4.1: a pedra sobe da mesa (antecipação) em vez de aparecer lá no alto de uma vez */
   0% {
+    transform: scale(1) translateY(0);
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7));
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  40% {
     transform: scale(1.5) translateY(-42px);
     filter: drop-shadow(0 28px 18px rgba(0, 0, 0, 0.65));
+    animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19);
   }
-  75% {
+  85% {
     transform: scale(0.92) translateY(3px);
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
   }
@@ -35643,7 +35664,7 @@ html[data-topview] .emote-pick {
 }
 .tile-final-slam {
   z-index: 30;
-  animation: finalBuchaSlam 0.24s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+  animation: finalBuchaSlam 0.4s linear forwards;
 }
 /* as outras pedras escorregam e ficam tortas */
 .board-tile.is-scattered,
@@ -35809,6 +35830,9 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
   position: absolute;
   left: 50%;
   top: calc(100% - 61.2dvh);
+  /* versão 4.1: pela altura da cena (com a tela de 16:9 ou mais alta, a cena tem faixas e o dvh
+     punha o aviso atrás das pedras do rival) */
+  top: calc(100% - 0.612 * var(--scene-h, 100dvh));
   translate: -50% 0;
   margin: 0;
   z-index: 3;
@@ -36079,4 +36103,93 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
   88.5% {
     opacity: 0.64;
   }
+}
+
+/* versão 4.1: as maiúsculas acentuadas da fonte pixel (À Á Â Ã É Ê Í Ó Ô Õ Ú Ç...) com o acento por
+   cima da letra inteira. No Press Start 2P original o Á é um A achatado e o acento some nos
+   tamanhos do jogo ("GAS", "GRATIS"); esta face cobre só essas letras (tools/font/accents.py) */
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(data:font/woff2;base64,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) format('woff2');
+  unicode-range: U+00C0-00DD;
+}
+
+/* versão 4.1: as letras do armário legíveis. A fonte pixel só fica nítida em múltiplos de 8 px (em
+   5 ou 7 px ela borra e come os acentos); as legendas miúdas vão para a VT323, que nasceu pequena */
+.nv-key-title {
+  font-size: 8px;
+}
+.nv-key-cost,
+.nv-slate .ends-sum.is-cab .ends-sum-label,
+.ends-sum.is-cab .ends-sum-label {
+  font-family: var(--font-term);
+  font-size: 12px;
+  line-height: 0.8;
+  letter-spacing: 0.5px;
+}
+/* e a área de toque passa da tecla (a de cima cresce para cima, a de baixo para baixo) */
+.nv-acts .nv-key {
+  position: relative;
+}
+.nv-acts .nv-key::after {
+  content: '';
+  position: absolute;
+  inset: -4px -6px;
+}
+.nv-acts .nv-key:first-child::after {
+  top: -10px;
+}
+.nv-acts .nv-key:last-child::after {
+  bottom: -10px;
+}
+
+/* versão 4.1: a vaga da jogada e a plaquinha da ponta pegam o toque em pelo menos 44 px de tela
+   (o --hit vem da câmera: 44 px divididos pelo zoom da mesa) */
+.slot-ghost::before,
+.end-badge-active::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--hit, 44px));
+  height: max(100%, var(--hit, 44px));
+  translate: -50% -50%;
+}
+/* versão 4.1: o nome cortado em 2 linhas (overflow) não come o acento das maiúsculas */
+.app-shell .nv-sign-name.rival-name {
+  padding-top: 0.25em;
+  margin-top: -0.25em;
+}
+
+/* versão 4.1: a saia e os pés da mesa tremem junto com o tampo (só o deslocamento: girar a saia em
+   volta do centro dela descolava do tampo) */
+@keyframes apronHeavyShake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  15% {
+    translate: -8px 6px;
+  }
+  30% {
+    translate: 8px -5px;
+  }
+  45% {
+    translate: -6px 4px;
+  }
+  60% {
+    translate: 5px -3px;
+  }
+  75% {
+    translate: -3px 2px;
+  }
+}
+.apron-slam-shake {
+  animation: apronHeavyShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+.reduce-motion .apron-slam-shake {
+  animation: none;
 }

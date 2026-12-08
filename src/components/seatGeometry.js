@@ -76,10 +76,22 @@ export const seatUnit = (h) => Math.max(8, Math.min(16, Math.round((h || 390) * 
  * tampo) e a altura da boca a partir do alto da cena (`mouth`). A linha dos ombros (BUST_RAIL
  * do desenho) fica acima da beirada: aparecem a cabeça, os ombros e o alto do peito.
  */
+/**
+ * Versão 4.1: a altura do busto que cai num número inteiro de pixels do aparelho por pixel do
+ * desenho em dobro (2×BUST_H). Fora disso a pixel art sai com pixels de larguras diferentes; o
+ * ajuste fica dentro de 15% (se não couber, vale a altura pedida).
+ */
+export function crispBust(bh, dpr = globalThis.devicePixelRatio || 1) {
+  const art = BUST_H * 2;
+  const k = Math.max(1, Math.round((bh * dpr) / art));
+  const snapped = Math.round((k * art) / dpr);
+  return Math.abs(snapped - bh) / bh <= 0.15 ? snapped : bh;
+}
+
 export function seatBust(h, size = 0.36, lift = 0.035) {
   const H = h || 390;
   const rail = H * SEAT_RAIL;
-  const bh = Math.round(H * size);
+  const bh = crispBust(Math.round(H * size));
   const bw = Math.round((bh * BUST_W) / BUST_H);
   const top = Math.round(rail - H * lift - (bh * BUST_RAIL) / BUST_H);
   return { w: bw, h: bh, drop: top + bh - Math.round(rail), mouth: Math.round(top + (bh * BUST_MOUTH) / BUST_H) };

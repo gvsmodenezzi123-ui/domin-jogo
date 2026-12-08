@@ -36,7 +36,8 @@ const BOARD_PADDING = Math.round(RAIL_WOOD_W * TABLE_PX) + 2;
 /** O tamanho da pintura da mesa anda de 8 em 8 pixels (a barra do Safari não repinta a mesa). */
 const PLANE_STEP = 8;
 /** Versão 4.1: a última pedra da batida pesada cai em 240 ms (a pancada é no fim da queda). */
-const SLAM_FALL_MS = 240;
+// versão 4.1: a pedra sobe (40%) e desce: o golpe é aos 85% dos 400 ms da animação
+const SLAM_FALL_MS = 340;
 /** Quanto cada pedra pula com a pancada (px da tela): o deslocamento e o giro máximos. */
 const SCATTER = Object.freeze({ x: 14, y: 10, r: 16 });
 /** As faíscas da pancada: para onde cada uma voa (px da tela, a partir do meio da pedra). */
@@ -651,7 +652,7 @@ function TableBoard({
                       onClick={() => onPlaySide?.(side)}
                       aria-label={`Jogar na ponta ${SIDE_LABEL[side]}`}
                       className="slot-ghost absolute z-20"
-                      style={box}
+                      style={{ ...box, '--hit': `${44 / camera.scale}px` }}
                     />
                   )}
                   {!active && side === 'root' && <div className="slot-empty pointer-events-none absolute" style={box} />}
@@ -670,6 +671,7 @@ function TableBoard({
                         height: badgeSize,
                         fontSize: (badgeScreen * 0.46) / camera.scale,
                         borderWidth: 3 / camera.scale,
+                        '--hit': `${44 / camera.scale}px`,
                       }}
                     >
                       {slot.value}
@@ -700,14 +702,14 @@ function TableBoard({
           paint={() => paintApron(planeW, { mahogany, candles, material })}
           w={planeW}
           h={APRON_H}
-          className="table-apron pointer-events-none absolute inset-x-0 bottom-0"
+          className={`table-apron pointer-events-none absolute inset-x-0 bottom-0 ${shaking ? 'apron-slam-shake' : ''}`}
           style={{ width: '100%', height: APRON_PX }}
         />
       )}
       {/* Versão 2.1: sem copo, cinzeiro e tampinhas em cima da mesa: ela fica só com o jogo */}
       {/* versão 2.9: deitada, a frente da mesa aparece: a saia de madeira e os dois pés */}
       {land && planeW > 0 && (
-        <div aria-hidden="true" className={`land-table-front pointer-events-none absolute table-${kind}`} style={{ left: land.style.left, width: land.width, top: land.yNear }}>
+        <div aria-hidden="true" className={`land-table-front pointer-events-none absolute table-${kind} ${shaking ? 'apron-slam-shake' : ''}`} style={{ left: land.style.left, width: land.width, top: land.yNear }}>
           <PixelCanvas
             cacheKey={`saia-${planeW}-${kind}${candles ? '-velas' : ''}`}
             paint={() => paintApron(planeW, { mahogany, candles, material })}
