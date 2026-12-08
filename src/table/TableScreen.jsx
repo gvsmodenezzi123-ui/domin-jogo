@@ -15,7 +15,7 @@ import { cancelSweep, dealRivalsFromDorme, sweepToDorme } from '../components/ta
 import { haptic } from '../engine/progress.js';
 import { prefersReducedMotion } from '../components/motion.js';
 import { shake } from '../pvp/duelFx.js';
-import { useNow, useSecondsLeft } from '../pvp/useNow.js';
+import { readNow, useNowWhile, useSecondsLeft } from '../pvp/useNow.js';
 import DangerFx from '../components/DangerFx.jsx';
 import { dangerOf } from '../engine/danger.js';
 import SeatBench from './SeatBench.jsx';
@@ -339,7 +339,9 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
   const lastBy = view.events.find((e) => e.type === 'play' || e.type === 'draw' || e.type === 'pass')?.by ?? null;
   const batedor = view.result?.kind === 'batida' ? view.result.by : null;
   // online: quem caiu (contagem dos 60 s) e o ping de cada um
-  const now = useNow();
+  // versão 4.1: o relógio só anda enquanto alguém está caído (antes, a mesa inteira redesenhava 4x/s)
+  const anyLost = Boolean(links && Object.values(links).some((l) => l?.lost));
+  const now = useNowWhile(anyLost);
   const benchNow = ordered.slice(1).map((s) => {
     const link = links?.[s.id];
     return {
@@ -371,7 +373,7 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
   const totalMs = clock?.totalMs ?? 30000;
   const turnKey = `${view.round}:${actor}:${clock?.deadline ?? 0}`;
   // o anel conta o tempo que faltava quando a vez começou (fixo durante a vez, para não pular)
-  const turnMs = useStableValue(clock?.deadline ? Math.max(0, clock.deadline - now) : totalMs, turnKey);
+  const turnMs = useStableValue(clock?.deadline ? Math.max(0, clock.deadline - readNow()) : totalMs, turnKey);
   const clockMine = actor === me && !(flying && flying.by !== me);
   const urgent = secondsLeft != null && secondsLeft <= 10;
   const hint = spectating ? '' : hintFor({ view, me, opts, selected: selectedTile, names, partner });

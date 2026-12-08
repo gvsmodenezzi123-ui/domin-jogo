@@ -12,9 +12,13 @@ import { useSyncExternalStore } from 'react';
 export const PHOTO_KEY = 'buxaria:online:foto';
 export const NET_PHOTO_KEY = 'buxaria:online:foto-rede';
 export const PHOTO_USE_KEY = 'buxaria:online:foto-uso';
-export const PHOTO_SIZE = 192;
+// versão 4.1: 128×128 e no máximo ~20 KB (a foto vai no save, no backup e na nuvem); a de 192 que
+// já estava guardada continua valendo (o limite de leitura segue o antigo)
+export const PHOTO_SIZE = 128;
 export const NET_PHOTO_SIZE = 96;
 const MAX_LEN = 160000;
+/** O teto da foto nova (o texto da data URL: ~20 KB de JPEG). */
+export const NEW_PHOTO_MAX_LEN = 27000;
 export const NET_MAX_LEN = 16000;
 
 const listeners = new Set();
@@ -135,7 +139,7 @@ function squareTo(img, size, quality) {
   return canvas.toDataURL('image/jpeg', quality);
 }
 
-/** Abre o arquivo escolhido, recorta o quadrado do meio e faz as duas cópias (192 e 96). */
+/** Abre o arquivo escolhido, recorta o quadrado do meio e faz as duas cópias (128 e 96). */
 export async function importPhoto(file) {
   if (!file || !/^image\//.test(file.type || 'image/')) throw new Error('not-image');
   const url = URL.createObjectURL(file);
@@ -147,7 +151,8 @@ export async function importPhoto(file) {
       el.src = url;
     });
     if (!Math.min(img.naturalWidth, img.naturalHeight)) throw new Error('decode');
-    const big = squareTo(img, PHOTO_SIZE, 0.9);
+    let big = squareTo(img, PHOTO_SIZE, 0.86);
+    for (const q of [0.75, 0.6, 0.45]) if (big.length > NEW_PHOTO_MAX_LEN) big = squareTo(img, PHOTO_SIZE, q);
     let small = squareTo(img, NET_PHOTO_SIZE, 0.82);
     if (!isNetPhoto(small)) small = squareTo(img, NET_PHOTO_SIZE, 0.6);
     if (!savePhoto(big, small)) throw new Error('size');

@@ -3034,6 +3034,8 @@
 .tile-enh-rest *::before,
 .tile-enh-rest *::after {
   animation: none !important;
+  /* versão 4.1: parada, sem camada própria na GPU (cada pedra de grife segurava a sua) */
+  will-change: auto !important;
 }
 
 .tile-enh-rest.tile-enh-rubi .tile-enh-glow,
@@ -24243,6 +24245,9 @@
 .tile-halo.is-still .tile-fx-strip,
 .reduce-motion .tile-fx-strip {
   animation: none !important;
+  /* versão 4.1: a fita parada não precisa de camada (a tira inteira, com todos os quadros, ia
+     para a GPU em cada pedra da mão e da mesa) */
+  will-change: auto;
 }
 @keyframes tileFxRun {
   to {
@@ -36000,5 +36005,78 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
 @keyframes update-toast-in {
   from {
     transform: translate(-50%, 140%);
+  }
+}
+
+/* ==========================================================================================
+   Versão 4.1: os brilhos que pulsam sem repintar. box-shadow e filter animados repintam a área a
+   cada quadro (no iPhone, o leque da mão e a lâmpada rodando o tempo todo); agora o brilho fica
+   parado numa camada própria e só a opacidade dela anda (o compositor faz sozinho).
+   ========================================================================================== */
+.rival-foreseen {
+  animation: none;
+}
+.rival-foreseen::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  box-shadow: 0 0 10px 2px rgba(242, 184, 75, 0.75);
+  animation: glow-breathe-alt 700ms ease-in-out infinite alternate;
+}
+.lamp-flicker-sprite {
+  filter: drop-shadow(0 6px 14px rgba(255, 217, 138, 0.6));
+  animation: lamp-flicker-op 7s linear infinite;
+}
+.reduce-motion .rival-foreseen::after,
+.reduce-motion .lamp-flicker-sprite {
+  animation: none;
+}
+@keyframes glow-breathe-alt {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lamp-flicker-op {
+  0%,
+  11.9%,
+  13.2%,
+  14.8%,
+  46.5%,
+  70.8%,
+  76.8%,
+  100% {
+    opacity: 1;
+  }
+  12.4% {
+    opacity: 0.54;
+  }
+  14% {
+    opacity: 0.68;
+  }
+  45% {
+    opacity: 0.94;
+  }
+  71.4% {
+    opacity: 0.41;
+  }
+  74.6% {
+    opacity: 0.43;
+  }
+  75.2% {
+    opacity: 0.9;
+  }
+  75.9% {
+    opacity: 0.51;
+  }
+  88%,
+  89.2% {
+    opacity: 1;
+  }
+  88.5% {
+    opacity: 0.64;
   }
 }

@@ -357,6 +357,8 @@ function useHandArrange({ hand, dealKey, areaRef }) {
     window.removeEventListener('pointerup', g.up);
     window.removeEventListener('pointercancel', g.cancel);
     clearTimeout(g.settle);
+    if (g.raf) cancelAnimationFrame(g.raf);
+    g.raf = 0;
   }, []);
 
   useEffect(() => end, [end]);
@@ -390,7 +392,15 @@ function useHandArrange({ hand, dealKey, areaRef }) {
         g.lastT = now;
         // a pedra balança para o lado contrário do embalo (como pendurada pelo dedo)
         g.tilt = Math.max(-16, Math.min(16, g.tilt * 0.5 + vx * 9));
-        setDrag({ id: g.id, dx, tilt: g.tilt });
+        // versão 4.1: no máximo um redesenho por quadro (o dedo manda 120 eventos/s no iPhone);
+        // a ordem já calculada fica (só muda quando a pedra passa de uma vaga para outra)
+        g.next = { id: g.id, dx, tilt: g.tilt };
+        if (!g.raf)
+          g.raf = requestAnimationFrame(() => {
+            g.raf = 0;
+            const nx = g.next;
+            if (nx && grab.current === g) setDrag((d) => ({ ...nx, order: d?.id === nx.id ? d.order : undefined }));
+          });
         clearTimeout(g.settle);
         g.settle = setTimeout(() => {
           if (!grab.current?.started) return;
@@ -400,6 +410,8 @@ function useHandArrange({ hand, dealKey, areaRef }) {
       };
       g.up = (e) => {
         if (e.pointerId !== g.pointerId) return;
+        if (g.raf) cancelAnimationFrame(g.raf);
+        g.raf = 0;
         if (g.started) {
           // o clique que vem depois de soltar não seleciona a pedra
           const swallow = (ev) => {
@@ -416,6 +428,8 @@ function useHandArrange({ hand, dealKey, areaRef }) {
       };
       g.cancel = (e) => {
         if (e.pointerId !== g.pointerId) return;
+        if (g.raf) cancelAnimationFrame(g.raf);
+        g.raf = 0;
         dragOrder.current = null;
         setDrag(null);
         end();

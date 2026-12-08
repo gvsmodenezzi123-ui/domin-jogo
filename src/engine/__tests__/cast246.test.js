@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NPC_PORTRAITS, PORTRAITS } from '../../components/art/portraitSpecs.js';
-import { castFront, castKeyOf, castOf, castSeated, castSpot, faceOf, preloadCast } from '../../components/art/castHD.js';
+import { castFront, castKeyOf, castOf, castSeated, castSpot, faceOf, loadAllCast } from '../../components/art/castHD.js';
 import { BUST_H, BUST_W, SEATED_H, SEATED_W, paintBust, paintSeatedBust } from '../../components/art/bustPixels.js';
 import { paintPortrait } from '../../components/art/portraitPixels.js';
 import { GESTURE_FRAMES } from '../../components/art/figGesture.js';
@@ -25,7 +25,7 @@ describe('Versão 2.46: os personagens em volume', () => {
   });
 
   it('todos os personagens chegam, com a frente, o corpo sentado, os humores e os 7 emotes', async () => {
-    await preloadCast();
+    await loadAllCast();
     for (const [key, spec] of Object.entries(ALL)) {
       expect(castKeyOf(spec)).toBe(key);
       const d = castOf(spec);
@@ -58,7 +58,7 @@ describe('Versão 2.46: os personagens em volume', () => {
   }, 60000);
 
   it('o busto em dobro: humores, boca falando, emotes quadro a quadro e a silhueta', async () => {
-    await preloadCast();
+    await loadAllCast();
     const spec = PORTRAITS.tioZe;
     const idle = paintBust(spec);
     expect([idle.w, idle.h, idle.S]).toEqual([BUST_W * 2, BUST_H * 2, 2]);
@@ -91,7 +91,7 @@ describe('Versão 2.46: os personagens em volume', () => {
   }, 60000);
 
   it('sentado de lado: a cadeira, as pernas e o corpo de cima em camadas, espelhado para a esquerda', async () => {
-    await preloadCast();
+    await loadAllCast();
     for (const key of ['tioZe', 'neide', 'sofia', 'corvo']) {
       const spec = ALL[key];
       for (const part of ['chair', 'legs', 'upper', 'all']) {
@@ -112,7 +112,7 @@ describe('Versão 2.46: os personagens em volume', () => {
   }, 60000);
 
   it('o retrato é o recorte do meio do busto, no dobro, com o fundo de cada um', async () => {
-    await preloadCast();
+    await loadAllCast();
     for (const key of ['tioZe', 'soro', 'valtinho']) {
       const p = paintPortrait(ALL[key]);
       expect([p.w, p.h]).toEqual([128, 128]);

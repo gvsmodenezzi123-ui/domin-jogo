@@ -112,29 +112,66 @@ function bump() {
   }, 200);
 }
 /**
- * Carrega os quadros de todos (em paralelo, cada um no seu pedaço): primeiro o parado e os humores
- * (leves), depois os emotes. Quem chega já aparece: a cada leva de chegadas, quem desenha
- * personagem repinta (`subscribeCast`).
+ * Versão 4.1: a carga sob demanda. Antes a abertura baixava os quadros de todos (~9,5 MB, 33
+ * personagens e os emotes deles), mesmo de quem nem ia aparecer. Agora a abertura baixa só as
+ * cadeiras; cada personagem chega quando alguém pede por ele (`castOf`/`castPending` na hora de
+ * desenhar, ou `warmCast` antes), e os emotes dele logo depois, com o aparelho folgado.
  */
+const asked = new Map();
+const idle = (fn) => {
+  const ric = globalThis.requestIdleCallback;
+  if (typeof ric === 'function') ric(fn, { timeout: 1500 });
+  else setTimeout(fn, 300);
+};
+function need(k) {
+  if (!started || asked.has(k) || !(k in LOADERS)) return;
+  const job = LOADERS[k]()
+    .then((m) => {
+      DATA.set(k, { ...(DATA.get(k) ?? {}), ...m.default });
+      bump();
+      // os emotes (o grosso) vêm depois, sem disputar com a tela
+      if (MOTION[k])
+        idle(() =>
+          MOTION[k]()
+            .then((g) => {
+              if (DATA.has(k)) Object.assign(DATA.get(k), g.default);
+              bump();
+            })
+            .catch(() => {}),
+        );
+    })
+    .catch(() => asked.delete(k));
+  asked.set(k, job);
+}
 export function preloadCast() {
   if (started) return started;
-  const each = (loaders, take) =>
+  started = Promise.resolve();
+  need('chairs');
+  started = asked.get('chairs') ?? started;
+  return started;
+}
+/** Tudo de uma vez, com os emotes (os testes e as ferramentas). */
+export function loadAllCast() {
+  preloadCast();
+  const all = Object.keys(LOADERS).map((k) => {
+    need(k);
+    return asked.get(k);
+  });
+  return Promise.all(all).then(() =>
     Promise.all(
-      Object.entries(loaders).map(([k, load]) =>
+      Object.entries(MOTION).map(([k, load]) =>
         load()
-          .then((m) => {
-            take(k, m.default);
-            bump();
+          .then((g) => {
+            if (DATA.has(k)) Object.assign(DATA.get(k), g.default);
           })
           .catch(() => {}),
       ),
-    );
-  started = each(LOADERS, (k, d) => DATA.set(k, { ...d })).then(() =>
-    each(MOTION, (k, d) => {
-      if (DATA.has(k)) Object.assign(DATA.get(k), d);
-    }),
+    ).then(() => bump()),
   );
-  return started;
+}
+/** Versão 4.1: pede já os quadros de quem vai aparecer (a mesa que vai abrir, o rival do mapa). */
+export function warmCast(keys) {
+  for (const k of keys ?? []) need(k);
 }
 /** Para os testes (e o servidor): põe os dados de um personagem direto. */
 export function setCastData(key, data) {
@@ -165,6 +202,7 @@ export function castPending(spec) {
   if (!started) return false;
   const k = castKeyOf(spec);
   if (!k || !(k in LOADERS || CUSTOM.has(k))) return false;
+  need(k);
   return !(DATA.has('chairs') && DATA.has(k));
 }
 /** A carga dos quadros já começou (no jogo; nos testes, não). */
@@ -175,6 +213,7 @@ export const blankBoard = (W, H) => boardOf(W, H, []);
 /** Os dados de `spec` (ou null, se ainda não chegaram; sem as cadeiras, também não). */
 export function castOf(spec) {
   const k = castKeyOf(spec);
+  if (k) need(k);
   return k && DATA.has('chairs') ? (DATA.get(k) ?? null) : null;
 }
 export function castSpot(spec, name) {

@@ -274,9 +274,23 @@ function drawCostLabel(draw) {
   return `${cost.amount}♥`;
 }
 
+/** Versão 4.1: os sons e tremidas agendados (voltar ao menu no meio cancela os que faltam). */
+const FX_TIMERS = new Set();
+function clearEventFx() {
+  for (const id of FX_TIMERS) clearTimeout(id);
+  FX_TIMERS.clear();
+}
+
 /** Som e tremida para cada evento emitido pelo reducer (`offset`: espera o voo da pedra). */
 function runEventFx(ev, shell, table, offset = 0) {
-  const at = (fn, extra = 0) => setTimeout(fn, offset + (FX_DELAY[ev.type] ?? 0) + extra);
+  const at = (fn, extra = 0) => {
+    const id = setTimeout(() => {
+      FX_TIMERS.delete(id);
+      fn();
+    }, offset + (FX_DELAY[ev.type] ?? 0) + extra);
+    FX_TIMERS.add(id);
+    return id;
+  };
   switch (ev.type) {
     case 'roundStart':
       COMBO.player = 0;
@@ -700,6 +714,7 @@ export default function App() {
   const clearTableAnim = useCallback(() => {
     animTimers.current.forEach((id) => clearTimeout(id));
     animTimers.current = [];
+    clearEventFx();
     cancelFlight.current?.();
     cancelFlight.current = null;
     setTableAnim(null);

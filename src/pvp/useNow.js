@@ -24,16 +24,33 @@ function subscribe(fn) {
   };
 }
 
-const read = () => now || Date.now();
+// (relógio parado: a hora de agora, não a do último tique de quando ele andava)
+const read = () => (timer ? now : Date.now());
 
 /** Agora (ms), atualizado a cada 250 ms. */
 export function useNow() {
   return useSyncExternalStore(subscribe, read, () => 0);
 }
 
-/** Segundos que faltam até `deadline` (null sem prazo). */
+const still = () => () => {};
+
+/**
+ * Versão 4.1: o relógio só quando precisa (`active`); parado, a tela não redesenha. Para as
+ * contagens que só existem às vezes (alguém caiu na mesa).
+ */
+const zero = () => 0;
+export function useNowWhile(active) {
+  return useSyncExternalStore(active ? subscribe : still, active ? read : zero, zero);
+}
+
+/** O agora do relógio compartilhado (sem assinar: para uma leitura só). */
+export const readNow = () => read();
+
+/**
+ * Segundos que faltam até `deadline` (null sem prazo). Versão 4.1: a tela redesenha só quando o
+ * número muda (1x por segundo), não a cada 250 ms do relógio.
+ */
 export function useSecondsLeft(deadline) {
-  const at = useNow();
-  if (deadline == null) return null;
-  return Math.max(0, Math.ceil((deadline - at) / 1000));
+  const snap = () => (deadline == null ? null : Math.max(0, Math.ceil((deadline - read()) / 1000)));
+  return useSyncExternalStore(deadline == null ? still : subscribe, snap, () => null);
 }
