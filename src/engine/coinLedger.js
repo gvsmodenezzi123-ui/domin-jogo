@@ -56,7 +56,7 @@ let cache = { raw: undefined, value: null };
 export function loadCoinLedger() {
   const raw = readRaw(COIN_LEDGER_KEY);
   if (cache.raw !== raw || !cache.value) {
-    let parsed = null;
+    let parsed;
     try {
       parsed = raw ? JSON.parse(raw) : null;
     } catch {
