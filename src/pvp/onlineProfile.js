@@ -254,8 +254,8 @@ export function settleAbandonedStakes(now = Date.now()) {
  * sair), a carteira não muda: nada de cobrar a aposta uma segunda vez nem de prêmio sem aposta.
  * Com só uma parte retida (o saldo não cobria tudo), o prêmio é proporcional ao que arriscou.
  */
-export function claimMatchReward(key, { won, mode, playerCount, betAmount, winners = 1, escrowKey = null }) {
-  const reward = calculateMatchReward({ won, mode, playerCount, betAmount, winners });
+export function claimMatchReward(key, { won, mode, playerCount, betAmount, winners = 1, escrowKey = null, played = true }) {
+  const reward = calculateMatchReward({ won, mode, playerCount, betAmount, winners, played });
   const claimed = readJson(CLAIMED_KEY, {});
   if (claimed && claimed[key]) return claimed[key];
   if (!escrowKey) return claimReward(key, reward, { won, betAmount, ledger: 'apostas' });

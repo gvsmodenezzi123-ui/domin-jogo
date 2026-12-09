@@ -308,13 +308,16 @@ export function saveOnlineProfile(profile) {
  *   vitória: base 60 no 1×1, 45 + 10 por jogador na roda; vezes o multiplicador da mesa; leva o
  *   pote (a aposta de cada um dos outros). Versão 3.0: na amistosa, só o XP (0 moedas).
  * `winners` (duplas): quantos dividem o pote (o pote dos perdedores é repartido entre eles).
+ * `played` (versão 4.1): falso quando a vitória veio por W.O. antes de uma rodada inteira.
  */
-export function calculateMatchReward({ won, mode, playerCount, betAmount, winners = 1 }) {
+export function calculateMatchReward({ won, mode, playerCount, betAmount, winners = 1, played = true }) {
   const bet = sanitizeBet(betAmount);
   const n = clampInt(playerCount, 2, 5, 2);
   if (!won) return { xp: 15, coinsDelta: bet === 0 ? 0 : -bet };
   const baseXp = mode === '1v1' ? 60 : 45 + n * 10;
-  const xp = Math.round(baseXp * betTableOf(bet).xp);
+  // versão 4.1: a vitória por W.O. sem nenhuma rodada jogada (o outro saiu antes) leva o pote, mas
+  // o XP de uma derrota: sem isso, dois amigos trocavam W.O. na Mesa Bicheiro a 300 XP cada
+  const xp = played ? Math.round(baseXp * betTableOf(bet).xp) : 15;
   const w = clampInt(winners, 1, n - 1, 1);
   const coinsDelta = bet === 0 ? FRIENDLY_PRIZE : Math.floor((bet * (n - w)) / w);
   return { xp, coinsDelta };

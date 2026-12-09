@@ -4,7 +4,7 @@ import DominoKey from '../components/DominoKey.jsx';
 import RarityTag from '../components/RarityTag.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
 import { SHOP_ITEMS, frameRarity, skinRarity, wearableOf } from '../engine/onlineProgression.js';
-import { CHESTS, chestOdds, pityLeft } from '../engine/lootChest.js';
+import { CHESTS, DUP_REFUND, chestOdds, pityLeft } from '../engine/lootChest.js';
 import { sound } from '../engine/audioSynth.js';
 import { haptic } from '../engine/progress.js';
 import { DEFAULT_CHAR, applyPatch, decodeChar } from '../character/charModel.js';
@@ -239,7 +239,8 @@ export default function ShopPanel({ onClose, onTap }) {
                       </div>
                       {/* versão 4.1: a garantia (some quando já tem as duas lendárias do baú) */}
                       <p className="lj-chest-dup">
-                        Repetido vira moedas de volta.
+                        {/* versão 4.1: o troco aparece antes de abrir (não só depois, na roleta) */}
+                        Repetido vira troco: {DUP_REFUND.comum} a {DUP_REFUND.lendaria} moedas.
                         {chest.pool.some((it) => it.rarity === 'lendaria' && !p.ownedItems.includes(it.id)) && (
                           <> Lendária garantida em {pityLeft(p, chest.id)} {pityLeft(p, chest.id) === 1 ? 'baú' : 'baús'}.</>
                         )}

@@ -36368,3 +36368,24 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
     font-size: 12px;
   }
 }
+
+/* versão 4.1: no celular baixo (iPhone SE deitado) a placa do baú não cabia e o botão ABRIR saía
+   dela, por baixo do FECHAR (o preço sumia). O monte encolhe e, no mais estreito, a descrição sai
+   (o monte já mostra o que vem). */
+@media (max-height: 400px) and (max-width: 760px) {
+  .lj-chest-note {
+    display: none;
+  }
+}
+@media (max-height: 400px) {
+  .lj-pool {
+    gap: 3px;
+  }
+  .lj-pool-it {
+    width: 25px;
+    height: 25px;
+  }
+  .lj-pool-it .wear-icon {
+    transform: scale(0.85);
+  }
+}

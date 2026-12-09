@@ -176,7 +176,8 @@ export function PvpEnd({ over, me, opp, run, rounds = 0, onLobby, onMenu, reward
   // versão 2.51: a partida rende XP e as moedas da aposta (uma vez só por partida). Versão 4.1: a
   // aposta já estava retida; partida sem vencedor (a ligação caiu dos dois lados) devolve ela
   const [reward] = useState(() => {
-    if (rewardKey) return claimMatchReward(rewardKey, { won: mine, mode: '1v1', playerCount: 2, betAmount: bet, escrowKey });
+    // versão 4.1: W.O. antes de fechar uma rodada do duelo vale o pote, mas o XP de uma derrota
+    if (rewardKey) return claimMatchReward(rewardKey, { won: mine, mode: '1v1', playerCount: 2, betAmount: bet, escrowKey, played: over.reason === 'hearts' || rounds > 1 });
     if (escrowKey) refundStake(escrowKey);
     return null;
   });

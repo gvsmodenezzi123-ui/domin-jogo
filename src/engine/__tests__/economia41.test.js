@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { COIN_LEDGER_KEY, emptyLedger, ledgerTotals, loadCoinLedger, sanitizeLedger } from '../coinLedger.js';
 import { LIFETIME_STATS_KEY, loadAccountStats, trackStatsEvents } from '../accountStats.js';
 import { CHESTS, DUP_REFUND, PITY_EVERY, openChest } from '../lootChest.js';
-import { DEFAULT_ONLINE_PROFILE, sanitizeOnlineProfile } from '../playerProgression.js';
+import { DEFAULT_ONLINE_PROFILE, calculateMatchReward, sanitizeOnlineProfile } from '../playerProgression.js';
 import { writeRaw } from '../storage.js';
 import { buyItem, claimMatchReward, claimReward, getOnlineProfile, heldStake, heldStakeTotal, holdStake, openChestNow, refundStake, settleAbandonedStakes, updateOnlineProfile } from '../../pvp/onlineProfile.js';
 import { redeemCode } from '../../pvp/redeemCodes.js';
@@ -236,5 +236,13 @@ describe('versão 4.1: o $ das runs por origem', () => {
     expect(s.goldSpentBy).toEqual({});
     expect(s.goldEarnedBy).toEqual({});
     expect(s.totalGoldTaken).toBe(0);
+  });
+});
+
+describe('versão 4.1: o W.O. sem rodada não vira fazenda de XP', () => {
+  it('leva o pote, mas o XP de uma derrota; com rodada jogada, o XP cheio da mesa', () => {
+    const wo = calculateMatchReward({ won: true, mode: '1v1', playerCount: 2, betAmount: 1000, played: false });
+    expect(wo).toEqual({ xp: 15, coinsDelta: 1000 });
+    expect(calculateMatchReward({ won: true, mode: '1v1', playerCount: 2, betAmount: 1000 })).toEqual({ xp: 300, coinsDelta: 1000 });
   });
 });
