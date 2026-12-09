@@ -84,7 +84,7 @@ const CHUNK_RELOAD = 'buxaria:chunk-reload';
 export function installChunkRecovery() {
   if (typeof window === 'undefined') return;
   window.addEventListener('vite:preloadError', (event) => {
-    let last = 0;
+    let last;
     try {
       last = Number(sessionStorage.getItem(CHUNK_RELOAD)) || 0;
     } catch {
