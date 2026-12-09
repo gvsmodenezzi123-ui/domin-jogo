@@ -25349,7 +25349,8 @@
 }
 
 .nv-pile .boneyard-stack-px {
-  transform: scale(0.66);
+  /* versão 4.1: 2/3 em vez de 0,66: no iPhone de 3x cada pixel da pilha cai em 2 pixels da tela */
+  transform: scale(0.6667);
   margin: -11px 0 -12px;
 }
 
@@ -35491,6 +35492,18 @@ html[data-topview] .emote-pick {
 .lj-pool-it {
   width: 30px;
   height: 30px;
+}
+/* versão 4.1: no quadradinho de 30 px do que pode sair, a vitrine da pedra (deitada + em pé, 36 px)
+   e as peças de fora das molduras lendárias (as asas da Fênix, a nuvem, a máscara, o olho, o
+   planeta, a coroa) passavam por cima dos vizinhos. Fica a pedra em pé e o aro da moldura. */
+.lj-pool-it .lj-tiles > :first-child,
+.lj-pool-it .online-frame-fx > :is(.of-wing, .of-cloud, .of-mask, .of-eye, .of-orbit, .of-crown) {
+  display: none;
+}
+/* o aro sai 5 px para fora da moldura: com 18 px ele fecha nos 28 de dentro do quadradinho */
+.lj-pool-it .online-avatar-frame {
+  width: 18px !important;
+  height: 18px !important;
 }
 
 /* versão 4.1: a peça vestida no nicho: o recorte do personagem inteiro dentro da grade, apoiado
