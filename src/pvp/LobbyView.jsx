@@ -65,7 +65,8 @@ const ERRORS = {
   network: 'Sem conexão com o servidor das mesas. Confira a internet.',
   'server-error': 'O servidor das mesas não respondeu. Tente de novo.',
   'socket-error': 'O servidor das mesas não respondeu. Tente de novo.',
-  bet: 'Seu saldo não cobre a aposta dessa mesa. Jogue uma amistosa para ganhar moedas.',
+  // versão 4.1: a amistosa não paga moedas desde a 3.0 (elas vêm da campanha e da partida rápida)
+  bet: 'Seu saldo não cobre a aposta dessa mesa. Ganhe moedas na campanha ou na partida rápida.',
   'browser-incompatible': 'Esta página não deixa fazer conexão direta entre aparelhos (WebRTC). Abra o Buxaria pelo site ou pelo app.',
 };
 

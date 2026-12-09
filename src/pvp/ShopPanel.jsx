@@ -3,8 +3,8 @@ import DominoTile from '../components/DominoTile.jsx';
 import DominoKey from '../components/DominoKey.jsx';
 import RarityTag from '../components/RarityTag.jsx';
 import { TileSkinContext } from '../components/tileSkin.js';
-import { SHOP_ITEMS, buyShopItem, frameRarity, skinRarity, wearableOf } from '../engine/onlineProgression.js';
-import { CHESTS, chestOdds, openChest, pityLeft } from '../engine/lootChest.js';
+import { SHOP_ITEMS, frameRarity, skinRarity, wearableOf } from '../engine/onlineProgression.js';
+import { CHESTS, chestOdds, pityLeft } from '../engine/lootChest.js';
 import { sound } from '../engine/audioSynth.js';
 import { haptic } from '../engine/progress.js';
 import { DEFAULT_CHAR, applyPatch, decodeChar } from '../character/charModel.js';
@@ -13,7 +13,7 @@ import { FW, useThumbs } from '../character/useCreatorRender.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
 import ChestRoulette from './ChestRoulette.jsx';
 import { WearIcon } from './wearIcons.jsx';
-import { getOnlineProfile, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
+import { buyItem, getOnlineProfile, openChestNow, updateOnlineProfile, useOnlineProfile } from './onlineProfile.js';
 import PixCanvas from './PixCanvas.jsx';
 
 const PER_PAGE = 6;
@@ -120,10 +120,10 @@ export default function ShopPanel({ onClose, onTap }) {
       setConfirm(item.id);
       return;
     }
-    const res = buyShopItem(getOnlineProfile(), item.id);
+    // versão 4.1: paga, guarda e anota o gasto no livro-caixa (ESTATÍSTICAS do perfil)
+    const res = buyItem(item.id);
     setConfirm(null);
     if (!res.ok) return;
-    updateOnlineProfile(res.profile);
     setBought(item.id);
     sound.playPurchase?.();
     haptic([12, 40, 18]);
@@ -141,10 +141,10 @@ export default function ShopPanel({ onClose, onTap }) {
       return;
     }
     setConfirm(null);
-    const res = openChest(getOnlineProfile(), chest.id);
+    // a conta já muda agora (o prêmio está garantido mesmo se fechar no meio da roleta); versão
+    // 4.1: o preço e o troco do repetido vão para o livro-caixa
+    const res = openChestNow(chest.id);
     if (!res.ok) return;
-    // a conta já muda agora (o prêmio está garantido mesmo se fechar no meio da roleta)
-    updateOnlineProfile(res.profile);
     sound.playPurchase?.();
     haptic([10, 30, 10]);
     setSpin((prev) => ({ chest, prize: res.prize, duplicate: res.duplicate, refund: res.refund, key: (prev?.key ?? 0) + 1 }));

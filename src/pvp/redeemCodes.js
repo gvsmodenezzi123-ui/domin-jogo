@@ -2,7 +2,8 @@
  * Versão 3.7: os códigos de resgate (CONFIGURAÇÕES → CÓDIGO DE RESGATE). Cada código vale uma vez
  * por aparelho. No jogo fica só o hash do código (FNV-1a, sem diferenciar maiúsculas, acentos
  * e espaços nas pontas), não a palavra.
- *  - BALNEÁRIO: todas as molduras (nível 50, as da loja e as dos desafios) e todas as pedras da loja.
+ *  - BALNEÁRIO: todas as molduras (nível 50, as da loja e as dos desafios) e tudo da loja (pedras,
+ *    molduras e, desde a 4.1, as roupas).
  *  - DELGADO: 5000 moedas na conta.
  *  - (versão 4.1) o da rainha: a Pedra da Rainha, já equipada.
  */
@@ -15,7 +16,7 @@ export const REDEEM_KEY = 'buxaria:resgates';
 const CODES = {
   '38f1aa8a': {
     id: 'balneario',
-    message: 'Tudo liberado: nível 50, todas as molduras e todas as pedras da loja.',
+    message: 'Tudo liberado: nível 50, todas as molduras e tudo da loja.',
     apply: (p) => ({ level: MAX_LEVEL, xp: 0, ownedItems: [...new Set([...p.ownedItems, ...SHOP_ITEMS.map((i) => i.id)])], challengeFrames: [...CHALLENGE_FRAME_IDS], challengeSkins: [...CHALLENGE_SKIN_IDS] }),
   },
   '76e6e0c7': {
@@ -64,7 +65,8 @@ export function redeemCode(text) {
   if (!code) return { ok: false, reason: 'invalid' };
   const used = loadUsed();
   if (used.includes(code.id)) return { ok: false, reason: 'used' };
-  updateOnlineProfile(code.apply(getOnlineProfile()));
+  // versão 4.1: as moedas do código entram no livro-caixa (CÓDIGOS)
+  updateOnlineProfile(code.apply(getOnlineProfile()), 'codigos');
   saveUsed([...used, code.id]);
   return { ok: true, id: code.id, message: code.message };
 }

@@ -95,16 +95,21 @@ export function pityLeft(profile, id) {
 export function openChest(profile, id, rand = cryptoRandom) {
   const p = sanitizeOnlineProfile(profile);
   const chest = chestOf(id);
-  if (!chest) return { ok: false, profile: p, prize: null, duplicate: false, refund: 0, reason: 'unknown' };
-  if (p.coins < chest.price) return { ok: false, profile: p, prize: null, duplicate: false, refund: 0, reason: 'coins' };
-  // versão 4.1: a garantia (a 20ª abertura seguida sem lendária traz uma que falta)
+  if (!chest) return { ok: false, profile: p, prize: null, duplicate: false, refund: 0, price: 0, reason: 'unknown' };
+  if (p.coins < chest.price) return { ok: false, profile: p, prize: null, duplicate: false, refund: 0, price: 0, reason: 'coins' };
+  // versão 4.1: a garantia (a 20ª abertura seguida sem lendária NOVA traz uma que falta)
   const dry = (p.chestPity?.[id] ?? 0) + 1;
   const missing = chest.pool.filter((x) => x.rarity === 'lendaria' && !p.ownedItems.includes(x.id));
   const pity = dry >= PITY_EVERY && missing.length > 0;
   const prize = pity ? drawFrom(missing, rand()) : drawFrom(chest.pool, rand());
   const duplicate = p.ownedItems.includes(prize.id);
-  const refund = duplicate ? DUP_REFUND[prize.rarity] ?? 0 : 0;
-  const chestPity = { ...p.chestPity, [id]: prize.rarity === 'lendaria' ? 0 : dry };
+  const refund = duplicate ? (DUP_REFUND[prize.rarity] ?? 0) : 0;
+  // versão 4.1: a lendária REPETIDA (vira troco) não zera a contagem: o que a placa promete é uma
+  // lendária que você ainda não tem (com uma das duas já na mão, a repetida vinha em ~44% das
+  // séries de 19 baús e empurrava a garantia para mais longe)
+  // (com as lendárias do baú todas na mão, a contagem para em 0: não há mais o que garantir)
+  const stillMissing = missing.some((x) => x.id !== prize.id);
+  const chestPity = { ...p.chestPity, [id]: !stillMissing || (prize.rarity === 'lendaria' && !duplicate) ? 0 : dry };
   const next = { ...p, coins: p.coins - chest.price + refund, ownedItems: duplicate ? p.ownedItems : [...p.ownedItems, prize.id], chestPity };
-  return { ok: true, profile: sanitizeOnlineProfile(next), prize, duplicate, refund, reason: null, pity, untilPity: pity ? PITY_EVERY : PITY_EVERY - (chestPity[id] ?? 0) };
+  return { ok: true, profile: sanitizeOnlineProfile(next), prize, duplicate, refund, price: chest.price, reason: null, pity, untilPity: pity ? PITY_EVERY : PITY_EVERY - (chestPity[id] ?? 0) };
 }

@@ -19,6 +19,14 @@
  *   biggestLossRival      o rival que mais encerrou runs suas (id)
  *   totalCapsEarned       Tampinhas Douradas ganhas na vida (o saldo de quem já tinha
  *                         tampinhas antes do 0.9.1 entra como ponto de partida)
+ *
+ * Versão 4.1 (o $ da run separado por origem; contas de antes começam do zero):
+ *   goldSpentBy           { loja, mercado, dorme, eventos } o mesmo $ do totalGoldSpent, por onde
+ *                         saiu (o dorme junta as compras pagas e o passe; os eventos, a propina
+ *                         e a aposta do cara ou coroa, que agora também contam como gasto)
+ *   goldEarnedBy          { premios, talismas, tiao, venda, eventos } o $ que entrou (fora o
+ *                         múltiplo de 5, que já tem a linha dele)
+ *   totalGoldTaken        $ que os rivais levaram (juros, mão leve, rifa, mesa de luxo, taxa)
  */
 
 import { loadGoldCaps } from './meta.js';
@@ -26,8 +34,24 @@ import { readRaw, writeJson } from './storage.js';
 
 export const LIFETIME_STATS_KEY = 'buxaria_lifetime_stats';
 
-/** De onde sai dinheiro que conta como "gasto" (eventos `coins` do reducer). */
-const SPEND_SOURCES = new Set(['shop', 'reroll', 'market', 'pass']);
+/**
+ * De onde sai dinheiro que conta como "gasto" (eventos `coins` do reducer) e em que linha entra.
+ * Versão 4.1: os eventos do mapa (propina, cara ou coroa) também são gasto.
+ */
+const SPEND_SOURCES = Object.freeze({ shop: 'loja', reroll: 'loja', market: 'mercado', pass: 'dorme', evento: 'eventos' });
+/** Versão 4.1: o que o rival tira de você (não é gasto seu: é a linha LEVADO PELOS RIVAIS). */
+const TAKEN_SOURCES = new Set(['juros', 'steal', 'rifa', 'luxo', 'fee']);
+/** Versão 4.1: de onde vem o $ que entra (o resto é dos talismãs e das pedras aprimoradas). */
+const EARN_SOURCES = Object.freeze({ prize: 'premios', tiao: 'tiao', sell: 'venda', evento: 'eventos' });
+/** As linhas de cada lado, na ordem da tela. */
+export const GOLD_SPENT_ROWS = Object.freeze(['loja', 'mercado', 'dorme', 'eventos']);
+export const GOLD_EARNED_ROWS = Object.freeze(['premios', 'talismas', 'tiao', 'venda', 'eventos']);
+/** Versão 4.1: as páginas da aba ESTATÍSTICAS do perfil (o rodapé mostra as setas e o nome). */
+export const STATS_PAGES = Object.freeze([
+  Object.freeze({ id: 'carreira', label: 'CARREIRA' }),
+  Object.freeze({ id: 'moedas', label: 'MOEDAS DA CONTA' }),
+  Object.freeze({ id: 'runs', label: '$ DAS RUNS' }),
+]);
 
 const emptyStats = () => ({
   v: 1,
@@ -44,6 +68,10 @@ const emptyStats = () => ({
   rivalsLostTo: {},
   biggestLossRival: null,
   totalCapsEarned: 0,
+  // versão 4.1
+  goldSpentBy: {},
+  goldEarnedBy: {},
+  totalGoldTaken: 0,
 });
 
 const count = (n) => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
@@ -104,6 +132,8 @@ function draft() {
     tilesPlayedCount: { ...current.tilesPlayedCount },
     rivalsDefeated: { ...current.rivalsDefeated },
     rivalsLostTo: { ...current.rivalsLostTo },
+    goldSpentBy: { ...current.goldSpentBy },
+    goldEarnedBy: { ...current.goldEarnedBy },
   };
 }
 
@@ -146,8 +176,28 @@ function applyTilePlay(stats, sideA, sideB) {
   if (a === b) stats.totalBuchasPlayed += 1;
 }
 
-function applyGoldSpent(stats, amount) {
+function applyGoldSpent(stats, amount, row = null) {
   stats.totalGoldSpent += count(amount);
+  // versão 4.1: e a linha de onde saiu
+  if (row && count(amount) > 0) bump(stats.goldSpentBy, row, count(amount));
+}
+
+/** Versão 4.1: um evento `coins` seu (gasto, ganho ou o que o rival levou). Devolve se contou. */
+function applyCoinsEvent(stats, ev) {
+  if (ev.who !== 'player' || !Number.isFinite(ev.amount) || ev.amount === 0 || ev.source === 'dev') return false;
+  if (ev.amount < 0) {
+    if (SPEND_SOURCES[ev.source]) {
+      applyGoldSpent(stats, -ev.amount, SPEND_SOURCES[ev.source]);
+      return true;
+    }
+    if (TAKEN_SOURCES.has(ev.source)) {
+      stats.totalGoldTaken += count(-ev.amount);
+      return true;
+    }
+    return false;
+  }
+  bump(stats.goldEarnedBy, EARN_SOURCES[ev.source] ?? 'talismas', count(ev.amount));
+  return true;
 }
 
 function applyMuggins(stats, amount) {
@@ -170,8 +220,8 @@ function applyRunEnd(stats, isVictory, rivalName) {
 export const trackRunStart = () => update(applyRunStart);
 /** Uma pedra [sideA|sideB] sua entrou na mesa (bucha também soma em totalBuchasPlayed). */
 export const trackTilePlay = (sideA, sideB) => update((s) => applyTilePlay(s, sideA, sideB));
-/** $ gastos na loja, no Mercado Negro, num passe ou numa compra paga do dorme. */
-export const trackGoldSpent = (amount) => update((s) => applyGoldSpent(s, amount));
+/** $ gastos na loja, no Mercado Negro, num passe ou numa compra paga do dorme (`row`: a linha). */
+export const trackGoldSpent = (amount, row = null) => update((s) => applyGoldSpent(s, amount, row));
 /** Você fechou as pontas num múltiplo de 5 e levou `amount`. */
 export const trackMuggins = (amount) => update((s) => applyMuggins(s, amount));
 /** Você venceu uma rodada por tranca. */
@@ -210,14 +260,13 @@ export function trackStatsEvents(events, state) {
         touched = true;
         break;
       case 'coins':
-        if (ev.who !== 'player' || !(ev.amount < 0) || !SPEND_SOURCES.has(ev.source)) break;
-        applyGoldSpent(stats, -ev.amount);
-        touched = true;
+        if (applyCoinsEvent(stats, ev)) touched = true;
         break;
       case 'drawTile':
       case 'drawPeek':
-        if (ev.by !== 'player' || ev.cost?.type !== 'coins') break;
-        applyGoldSpent(stats, ev.cost.amount);
+        // versão 4.1: a escolha do Barbante (`picked`) já pagou no drawPeek: não conta de novo
+        if (ev.by !== 'player' || ev.cost?.type !== 'coins' || ev.picked) break;
+        applyGoldSpent(stats, ev.cost.amount, 'dorme');
         touched = true;
         break;
       case 'bonus5':

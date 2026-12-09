@@ -33,7 +33,8 @@ const ERRORS = {
   version: 'Vocês estão em versões diferentes do Buxaria. Atualizem o jogo.',
   taken: 'Esse código já está em uso. Abra outra roda.',
   library: 'Não deu para carregar a conexão (PeerJS). Confira a internet.',
-  bet: 'Seu saldo não cobre a aposta dessa roda. Jogue uma amistosa para ganhar moedas.',
+  // versão 4.1: a amistosa não paga moedas desde a 3.0 (elas vêm da campanha e da partida rápida)
+  bet: 'Seu saldo não cobre a aposta dessa roda. Ganhe moedas na campanha ou na partida rápida.',
   'browser-incompatible': 'Esta página não deixa fazer conexão direta entre aparelhos (WebRTC). Abra o Buxaria pelo site ou pelo app.',
 };
 const ENDED = {

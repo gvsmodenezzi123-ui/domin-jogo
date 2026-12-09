@@ -10,10 +10,11 @@
  * jogo, até chegar o criador de personagem) e a moldura equipada. As moedas daqui não são as da
  * run nem as do duelo (essas vivem só dentro da partida).
  *
- *   - XP para o próximo nível: floor(100 · nível^1,32); no 50 não sobe mais.
+ *   - XP para o próximo nível: versão 4.1, max(50, floor(34 · nível^1,32)) (era 100 · nível^1,32);
+ *     no 50 não sobe mais (~125 mil de XP do 1 ao 50).
  *   - Uma moldura a cada 5 níveis (5 é de madeira, parada; de 10 em diante, animadas).
- *   - As mesas: Amistosa ($0, a vitória dá +10 fixas, para ninguém ficar travado com 0) e as
- *     apostadas ($10, $25, $50, $100): quem vence leva o pote; o XP sobe com o tamanho da aposta.
+ *   - As mesas: Amistosa ($0, só XP desde a 3.0) e as apostadas ($10 a $1000): quem vence leva o
+ *     pote; o XP sobe com o tamanho da aposta.
  *
  * O avatar fica pronto para receber retratos próprios no futuro: `selectedNpcId` é só um id de
  * retrato (o jogo resolve para os rostos da mesa em `npcFace`).

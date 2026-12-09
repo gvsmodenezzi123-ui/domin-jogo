@@ -17,7 +17,7 @@ import { installHudVolume } from './components/art/hudVolume.js';
 import { installNovoVolume } from './components/art/novoVolume.js';
 import { installMenuVolume } from './components/art/menuVolume.js';
 import { installOnlineArt } from './components/art/onlineArt.js';
-import { getOnlineProfile, updateOnlineProfile, watchChallengeFrames } from './pvp/onlineProfile.js';
+import { getOnlineProfile, settleAbandonedStakes, updateOnlineProfile, watchChallengeFrames } from './pvp/onlineProfile.js';
 import { loadNovoBack } from './components/art/novoBacks.js';
 import { preloadCast } from './components/art/castHD.js';
 import { prepareChar, setOwnChar } from './character/charRender.js';
@@ -42,6 +42,12 @@ installMenuVolume();
 installOnlineArt();
 // versão 3.1: as molduras dos desafios vencidos entram na conta (e as próximas, na hora)
 watchChallengeFrames();
+// versão 4.1: aposta retida de mesa que nunca voltou (o app fechou no meio) entra no livro-caixa
+try {
+  settleAbandonedStakes();
+} catch {
+  /* sem storage */
+}
 // versão 3.4: quem tinha escolhido Pretas/Prateadas nas OPÇÕES (que saiu de lá) segue com elas
 // no PERFIL, se ainda não tiver pedra equipada (abrir ou não continua valendo pela campanha)
 try {

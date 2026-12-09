@@ -73,6 +73,9 @@ export function addGoldCaps(amount) {
 
 export const loadUpgrades = () => readJson(KEYS.upgrades, []).filter((id) => UPGRADES[id]);
 
+/** Versão 4.1: as tampinhas gastas na Conta do Boteco (a soma do preço das melhorias compradas). */
+export const loadCapsSpent = () => [...new Set(loadUpgrades())].reduce((a, id) => a + (UPGRADES[id]?.cost ?? 0), 0);
+
 /** Compra a melhoria com tampinhas. Devolve { ok, caps, upgrades } (ok falso: já tem ou não tem saldo). */
 export function buyUpgrade(id) {
   const upgrade = UPGRADES[id];

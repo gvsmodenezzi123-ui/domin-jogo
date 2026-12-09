@@ -8,6 +8,7 @@ import { myFace, updateOnlineProfile, useOnlineProfile } from './onlineProfile.j
 import { openCreator } from '../character/creatorStore.js';
 import { ALL_FRAME_LIST, frameCaption, ownsFrame } from './frameCatalog.js';
 import ProfileStats from './ProfileStats.jsx';
+import { STATS_PAGES } from '../engine/accountStats.js';
 import { clearPhoto, importPhoto, setPhotoUse, usePhoto, usePhotoUse, useRawPhoto } from './profilePhoto.js';
 
 // versão 4.0: as molduras numa aba só (a legenda diz de onde veio) e as estatísticas da conta
@@ -94,6 +95,8 @@ export default function ProfilePanel({ onClose, onTap }) {
   const tilePage = tileList.slice(tileP * 6, tileP * 6 + 6);
   // versão 4.0: nível, loja e desafio juntos; da loja só as compradas (sem spoiler da vitrine)
   const [frameAt, setFrameAt] = useState(0);
+  // versão 4.1: as estatísticas em páginas (carreira, moedas da conta, $ das runs), sem rolar
+  const [statsAt, setStatsAt] = useState(0);
   const frameList = ALL_FRAME_LIST.filter((f) => (f.source !== 'loja' && f.source !== 'bau' && !f.hidden) || ownsFrame(p, f));
   const framePages = Math.max(1, Math.ceil(frameList.length / FRAMES_PER_PAGE));
   const frameP = Math.min(frameAt, framePages - 1);
@@ -180,7 +183,7 @@ export default function ProfilePanel({ onClose, onTap }) {
           <p className="op-xp font-pixel">{p.level >= MAX_LEVEL ? 'NV 50 · NO TOPO' : `${p.xp} / ${need} XP`}</p>
           <p className="op-coins font-pixel">
             <i className="online-coin" aria-hidden="true" />
-            {p.coins} MOEDAS
+            {p.coins.toLocaleString('pt-BR')} MOEDAS
           </p>
         </div>
         <div className="op-frames">
@@ -233,7 +236,7 @@ export default function ProfilePanel({ onClose, onTap }) {
               })}
             </div>
           )}
-          {tab === 'stats' && <ProfileStats />}
+          {tab === 'stats' && <ProfileStats page={statsAt} />}
           {tab === 'pedras' && (
             <div className="op-grid is-tiles" role="radiogroup" aria-label="Pedras">
               {tilePage.map((t) => {
@@ -275,7 +278,12 @@ export default function ProfilePanel({ onClose, onTap }) {
                 </button>
               </span>
             )}
-            {tab === 'stats' && <span className="op-hint">A sua carreira no boteco, anotada a lápis.</span>}
+            {tab === 'stats' && (
+              <span className="op-foot-l">
+                <Pager at={statsAt} pages={STATS_PAGES.length} label="Páginas das estatísticas" onTap={onTap} onGo={setStatsAt} />
+                <span className="op-hint ops-page font-pixel">{STATS_PAGES[statsAt].label}</span>
+              </span>
+            )}
             <button type="button" data-tone="play" className="btn-pixel op-close" onClick={onClose}>
               FECHAR
             </button>
