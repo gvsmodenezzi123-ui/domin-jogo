@@ -47,7 +47,7 @@ function sprite(name, W, H, scene, { decals = null, ss = 4, edge = true, amb = [
     decals,
   });
   if (DIR) writeFileSync(DIR + name + '.png', encodePNG(W, H, ctx.img));
-  sprites[name] = { w: W, h: H, png: encodePNG(W, H, ctx.img) };
+  sprites[name] = { w: W, h: H, img: ctx.img, png: encodePNG(W, H, ctx.img) };
   return ctx;
 }
 
@@ -72,6 +72,29 @@ function heartScene(s, mat) {
     add(Math.max(d, Math.abs(z) - puff - 0.5) * 0.8, mat);
     return acc.D;
   };
+}
+/**
+ * Versão 4.1: nos corações miúdos (até 13) os gomos encostam na borda da imagem e o contorno dos
+ * lados não cabe: o recheio vazava até a beirada, um tracinho saindo de cada lado. Fecha o contorno
+ * 1 pixel para dentro (a cor do contorno é a do primeiro pixel da linha de cima) e apaga a beirada.
+ */
+function closeHeartSides(name) {
+  const { w: W, h: H, img } = sprites[name];
+  let ink = null;
+  for (let p = 0; p < W * H && !ink; p += 1) if (img[p * 4 + 3]) ink = [img[p * 4], img[p * 4 + 1], img[p * 4 + 2], img[p * 4 + 3]];
+  for (let y = 0; y < H; y += 1) {
+    for (const [edge, inner] of [
+      [0, 1],
+      [W - 1, W - 2],
+    ]) {
+      const e = (y * W + edge) * 4;
+      if (!img[e + 3]) continue;
+      img.fill(0, e, e + 4);
+      img.set(ink, (y * W + inner) * 4);
+    }
+  }
+  sprites[name].png = encodePNG(W, H, img);
+  if (DIR) writeFileSync(DIR + name + '.png', sprites[name].png);
 }
 const HEART_SIZES = [7, 8, 9, 11, 12, 13, 14, 16, 18, 20, 24, 27];
 for (const s of HEART_SIZES) {
@@ -98,6 +121,8 @@ for (const s of HEART_SIZES) {
       }
     },
   });
+  closeHeartSides(`heart-${s}`);
+  closeHeartSides(`heartx-${s}`);
 }
 
 // ------------------------------------------------------------------ o nicho dos talismãs
