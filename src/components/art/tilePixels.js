@@ -194,6 +194,61 @@ const pipFit = (span) => Math.max(1, Math.round(span / 3.6));
 export const pipSize = (hw) => pipFit(hw - 3 - 2 * pipPad(hw));
 
 /**
+ * As duas metades da face (onde caem os pips), separadas pelo friso do meio: `mid` é a primeira
+ * coluna (deitada) ou linha (em pé) do friso, de `thick` pixels.
+ */
+function tileHalves(w, h, horizontal, depth) {
+  const { hw, faceTop, faceBot, faceRight } = tileShape(w, h, horizontal, depth);
+  const thick = hw >= 26 ? 2 : 1;
+  if (horizontal) {
+    const mid = Math.floor(w / 2) - Math.floor(thick / 2);
+    return {
+      thick,
+      mid,
+      halves: [
+        { x0: 1, x1: mid - 1, y0: faceTop, y1: faceBot },
+        { x0: mid + thick, x1: faceRight, y0: faceTop, y1: faceBot },
+      ],
+    };
+  }
+  const mid = Math.floor((faceTop + faceBot + 1) / 2) - Math.floor(thick / 2);
+  return {
+    thick,
+    mid,
+    halves: [
+      { x0: 1, x1: faceRight, y0: faceTop, y1: mid - 1 },
+      { x0: 1, x1: faceRight, y0: mid + thick, y1: faceBot },
+    ],
+  };
+}
+
+/**
+ * Versão 4.1: o diâmetro do pip de uma pedra de metade `hw` é o mesmo deitada e em pé (antes cada
+ * orientação media a própria metade e, com hw 20, 22, 26, 29, 32 ou 36, a em pé saía com o pip 1
+ * pixel maior que a deitada ao lado dela, na vitrine da loja e no livro). Vale o maior que cabe
+ * nas duas com 1 pixel de folga da borda e 1 pixel entre um pip e outro (as três pintas da coluna
+ * do 6 no comprido da metade, `along`; as duas no atravessado, `across`).
+ */
+function halfAxes(hw, horizontal, depth) {
+  return tileHalves(horizontal ? hw * 2 : hw, horizontal ? hw : hw * 2, horizontal, depth).halves.map((hf) => {
+    const dx = hf.x1 - hf.x0 + 1;
+    const dy = hf.y1 - hf.y0 + 1;
+    return horizontal ? { along: dx, across: dy } : { along: dy, across: dx };
+  });
+}
+function pipDiameter(hw, depth) {
+  const pad = pipPad(hw);
+  const both = [halfAxes(hw, false, depth), halfAxes(hw, true, depth)];
+  const fit = (axes) => Math.min(...axes.map((a) => pipFit(Math.min(a.along, a.across) - 2 * pad)));
+  const fits = (pd) => both.every((axes) => axes.every((a) => a.along >= 3 * pd + 4 && a.across >= 2 * pd + 3));
+  for (let pd = Math.max(fit(both[0]), fit(both[1])); pd > 1; pd -= 1) if (fits(pd)) return pd;
+  return 1;
+}
+
+/** A folga da borda num eixo da metade: a de sempre, menos o que faltar para os pips não grudarem. */
+const pipPadIn = (pad, size, pd, count) => Math.max(1, Math.min(pad, Math.floor((size - count * pd - (count - 1)) / 2)));
+
+/**
  * Pinta a pedra. `w`×`h` em pixels; `depth`: linhas de lateral embaixo. `frame` pinta só a
  * moldura (contorno, lateral e quinas de luz), com a face transparente.
  */
@@ -299,43 +354,39 @@ export function paintTileArt({ w, h, horizontal = false, values = [0, 0], mat = 
   const div = hexRgba(M.divider);
   const gold = (M.rivet ?? ['#d8a83a', '#fff0a8', '#8a5e14']).map(hexRgba);
   const rivet = hw >= 24 ? 3 : hw >= 12 ? 2 : 1;
-  const thick = hw >= 26 ? 2 : 1;
-  let halves;
+  const { thick, mid, halves } = tileHalves(w, h, horizontal, depth);
   if (horizontal) {
-    const mx = Math.floor(w / 2) - Math.floor(thick / 2);
+    const mx = mid;
     for (let y = faceTop + 2; y <= faceBot - 2; y += 1) for (let k = 0; k < thick; k += 1) put(mx + k, y, div);
     const ry = Math.round((faceTop + faceBot) / 2 - rivet / 2 + 0.01);
     const rx = mx + Math.floor(thick / 2) - Math.floor(rivet / 2);
     for (let j = 0; j < rivet; j += 1) for (let i = 0; i < rivet; i += 1) put(rx + i, ry + j, rivet === 1 ? gold[0] : i + j === 0 ? gold[1] : i + j === 2 ? gold[2] : gold[0]);
-    halves = [
-      { x0: 1, x1: mx - 1, y0: faceTop, y1: faceBot },
-      { x0: mx + thick, x1: faceRight, y0: faceTop, y1: faceBot },
-    ];
   } else {
-    const my = Math.floor((faceTop + faceBot + 1) / 2) - Math.floor(thick / 2);
+    const my = mid;
     for (let x = 2; x <= faceRight; x += 1) for (let k = 0; k < thick; k += 1) put(x, my + k, div);
     const ry = my + Math.floor(thick / 2) - Math.floor(rivet / 2);
     const rx = Math.floor((faceRight + 2 - rivet) / 2);
     for (let j = 0; j < rivet; j += 1) for (let i = 0; i < rivet; i += 1) put(rx + i, ry + j, rivet === 1 ? gold[0] : i + j === 0 ? gold[1] : i + j === 2 ? gold[2] : gold[0]);
-    halves = [
-      { x0: 1, x1: faceRight, y0: faceTop, y1: my - 1 },
-      { x0: 1, x1: faceRight, y0: my + thick, y1: faceBot },
-    ];
   }
 
   // os pips: discos chapados, numa grade 3×3 dentro de cada metade
   const pad = pipPad(hw);
-  const pd = Math.min(...halves.map((hf) => pipFit(Math.min(hf.x1 - hf.x0 + 1, hf.y1 - hf.y0 + 1) - 2 * pad)));
+  const pd = pipDiameter(hw, depth);
   const disc = pixelDisc(pd);
   const pip = hexRgba(M.pip);
   halves.forEach((half, i) => {
     const value = values[i] ?? 0;
     const cells = (PIP_GRID[value] ?? []).map(([r, c]) => (horizontal ? [c, r] : [r, c]));
-    const spanX = half.x1 - half.x0 + 1 - pad * 2 - pd;
-    const spanY = half.y1 - half.y0 + 1 - pad * 2 - pd;
+    // versão 4.1: nas pedras miúdas a folga da borda encolhe até sobrar 1 pixel entre um pip e
+    // outro (o 6 em pé virava duas barras: as três pintas de cada coluna grudavam); o comprido da
+    // metade leva 3 pips, o atravessado 2
+    const padX = pipPadIn(pad, half.x1 - half.x0 + 1, pd, horizontal ? 3 : 2);
+    const padY = pipPadIn(pad, half.y1 - half.y0 + 1, pd, horizontal ? 2 : 3);
+    const spanX = half.x1 - half.x0 + 1 - padX * 2 - pd;
+    const spanY = half.y1 - half.y0 + 1 - padY * 2 - pd;
     for (const [r, c] of cells) {
-      const px = Math.round(half.x0 + pad + (c * spanX) / 2);
-      const py = Math.round(half.y0 + pad + (r * spanY) / 2);
+      const px = Math.round(half.x0 + padX + (c * spanX) / 2);
+      const py = Math.round(half.y0 + padY + (r * spanY) / 2);
       for (const [dx, dy] of disc) put(px + dx, py + dy, pip);
     }
   });

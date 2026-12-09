@@ -6,12 +6,22 @@ import LampRig from './LampRig.jsx';
 import RivalAvatar from './RivalAvatar.jsx';
 import RivalBust from './RivalBust.jsx';
 import { useNovo } from './useVisual.js';
+import { useLandscape } from './useLandscape.js';
 import RivalHand from './RivalHand.jsx';
 import RivalSpeech from './RivalSpeech.jsx';
 import { SEAT_RAIL, seatBust, seatUnit } from './seatGeometry.js';
 import { shortRivalName } from '../engine/rivalInfo.js';
 import { HEARTBEAT_BPM } from '../engine/audioSynth.js';
 import { useTalk } from './useTalk.js';
+
+/**
+ * Versão 4.1: os tamanhos das peças da placa pendurada (o visual novo). Em pé, como sempre; deitado,
+ * ~82% (o que o scale(0.82) do CSS fazia), escolhidos entre os tamanhos que a arte tem pronta: o
+ * coração de 11 e o nicho de 24 (art/hudVolume.js). A foto pinta 37 e a polaroide mostra 30 (o
+ * mesmo recorte do rosto de antes, 36 de 44).
+ */
+const PLATE_BIG = Object.freeze({ photo: 44, heart: 13, coin: 11, niche: 26 });
+const PLATE_SMALL = Object.freeze({ photo: 37, heart: 11, coin: 9, niche: 24 });
 
 /**
  * Versão 2.9: o rival SENTADO do outro lado da mesa deitada (16:9), no lugar do cabeçalho.
@@ -65,6 +75,10 @@ function RivalSeat({
   }, []);
   // versão 2.20: no visual novo o canto de cima é a placa pendurada (com a polaroide)
   const novo = useNovo();
+  // versão 4.1: deitado, a placa do rival saía de um scale(0.82) no CSS, que reamostrava os
+  // pixels (corações, moeda, nichos, tábua e polaroide borrados, de larguras diferentes); agora
+  // ela é desenhada no tamanho final, com as peças no tamanho em que a arte foi pintada
+  const plate = useLandscape() ? PLATE_SMALL : PLATE_BIG;
   const unit = seatUnit(size.h);
   const bust = seatBust(size.h);
   const room = Math.max(80, Math.min(bust.w * 1.3, 15 * (unit + 3)));
@@ -118,7 +132,7 @@ function RivalSeat({
             <span className="nv-chain is-r" aria-hidden="true" />
             <span className="nv-polaroid" aria-hidden="true">
               <span className="nv-polaroid-pic">
-                <RivalAvatar rival={rival} mood={mood} size={44} smoke={false} bare />
+                <RivalAvatar rival={rival} mood={mood} size={plate.photo} smoke={false} bare />
               </span>
             </span>
             <div className="nv-sign-text">
@@ -127,12 +141,12 @@ function RivalSeat({
                 {String(rival.name ?? '').toUpperCase()}
               </h2>
               <div className="nv-sign-stats">
-                <HeartsBar current={hearts} max={maxHearts} size={13} label={`${rival.name}: ${hearts} de ${maxHearts} corações`} />
+                <HeartsBar current={hearts} max={maxHearts} size={plate.heart} label={`${rival.name}: ${hearts} de ${maxHearts} corações`} />
               </div>
-              <CoinCount value={coins} target="tioZe" className="nv-sign-coins" size={11} />
+              <CoinCount value={coins} target="tioZe" className="nv-sign-coins" size={plate.coin} />
             </div>
           </div>
-          <Hotbar relics={relics} size={26} cols={Math.max(4, relics.length)} flashes={flashes} press={press} owner="tioZe" niche label={`Talismãs de ${rival.name}`} className="nv-charms" />
+          <Hotbar relics={relics} size={plate.niche} cols={Math.max(4, relics.length)} flashes={flashes} press={press} owner="tioZe" niche label={`Talismãs de ${rival.name}`} className="nv-charms" />
           <span className={`rival-status seat-status nv-sign-status font-pixel ${thinking ? 'rival-status-on' : ''}`} role="status" aria-live="polite">
             {thinking ? <span className="thinking-dots">PENSANDO</span> : status}
           </span>
