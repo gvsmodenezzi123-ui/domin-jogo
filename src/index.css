@@ -28857,10 +28857,11 @@ html[data-topview] .emote-pick {
     radial-gradient(circle, rgba(255, 246, 200, 0.75) 0%, rgba(255, 236, 160, 0.3) 28%, transparent 62%);
   mix-blend-mode: screen;
 }
-/* o luminoso apagado: uma sombra por cima da placa e do clarão dela */
+/* o luminoso apagado: uma sombra por cima da placa e do clarão dela (versão 4.1: uma sombra
+   comum no lugar do backdrop-filter, que o Safari refazia a cada degrau da falha, por cima das
+   luzes que piscam; o escuro é o mesmo: 0,32 da luz) */
 .amb-outage {
-  -webkit-backdrop-filter: brightness(0.32) saturate(0.45);
-  backdrop-filter: brightness(0.32) saturate(0.45);
+  background: rgba(6, 4, 10, 0.68);
 }
 .amb-spark {
   width: 2px;

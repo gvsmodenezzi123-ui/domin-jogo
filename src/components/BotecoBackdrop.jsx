@@ -1,7 +1,7 @@
 import { memo, useLayoutEffect, useRef } from 'react';
 import { SCENE_PX, paintProp, paintScene, propSize } from './art/botecoScene.js';
 import { DAY_ROOMS, LAND_ROOM_IDS, paintDayLayers, paintLandRoom } from './art/landRooms.js';
-import { HD_H, HD_W, hasRoomHD, loadRoomHD, roomCrop, roomHD, roomSway, subscribeRoomHD } from './art/roomHD.js';
+import { HD_H, HD_W, hasRoomHD, loadRoomHD, roomCrop, roomHD, roomScale, roomSway, subscribeRoomHD } from './art/roomHD.js';
 import { mountSway } from './art/roomSway.js';
 
 /** Cenas já pintadas, por nome e tamanho (trocar de tela e voltar não pinta de novo). */
@@ -47,20 +47,23 @@ function StillBackdrop({ scene, seed, className, style }) {
       const hd = roomHD(scene);
       if (hd) {
         const [x0, vis] = roomCrop(box.width, box.height);
-        const key = `hd:${vis}`;
-        if (key === last) return;
-        last = key;
         // versão 4.1: a sala pode vir em 2× (o boteco novo): o canvas fica com os pixels dela
         const k = Math.max(1, Math.round(hd.width / HD_W));
-        canvas.width = vis * k;
-        canvas.height = HD_H * k;
+        // versão 4.1: e em pixels inteiros do aparelho (art/roomHD.js roomScale): sem pixel salteado
+        const dev = roomScale(box.height, k);
+        const key = `hd:${vis}:${dev.n}`;
+        if (key === last) return;
+        last = key;
+        canvas.width = vis * dev.n;
+        canvas.height = HD_H * dev.n;
+        canvas.style.imageRendering = dev.exact ? '' : 'auto';
         const g = canvas.getContext('2d');
         if (!g) return;
         g.imageSmoothingEnabled = false;
-        g.drawImage(hd, x0 * k, 0, vis * k, HD_H * k, 0, 0, vis * k, HD_H * k);
+        g.drawImage(hd, x0 * k, 0, vis * k, HD_H * k, 0, 0, vis * dev.n, HD_H * dev.n);
         // versão 4.1: as copas e as bandeirinhas balançando por cima
         unsway();
-        unsway = mountSway(swayRef.current, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H);
+        unsway = mountSway(swayRef.current, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H, dev);
         return;
       }
       const w = Math.max(8, Math.ceil(box.width / SCENE_PX));
@@ -148,19 +151,23 @@ const putLayer = (canvas, layer) => {
 function putHD(canvas, shade, hd, box) {
   const [x0, vis] = roomCrop(box.width, box.height);
   const k = Math.max(1, Math.round(hd.width / HD_W));
-  canvas.width = vis * k;
-  canvas.height = HD_H * k;
+  // versão 4.1: em pixels inteiros do aparelho, como a sala da noite (roomScale)
+  const dev = roomScale(box.height, k);
+  canvas.width = vis * dev.n;
+  canvas.height = HD_H * dev.n;
+  canvas.style.imageRendering = dev.exact ? '' : 'auto';
   const g = canvas.getContext('2d');
-  if (!g) return;
+  if (!g) return dev;
   g.imageSmoothingEnabled = false;
   if (shade?.w) {
     const sc = document.createElement('canvas');
     sc.width = shade.w;
     sc.height = shade.h;
     sc.getContext('2d')?.putImageData(new ImageData(shade.data, shade.w, shade.h), 0, 0);
-    g.drawImage(sc, 0, 0, shade.w, shade.h, 0, 0, vis * k, HD_H * k);
+    g.drawImage(sc, 0, 0, shade.w, shade.h, 0, 0, vis * dev.n, HD_H * dev.n);
   }
-  g.drawImage(hd, x0 * k, 0, vis * k, HD_H * k, 0, 0, vis * k, HD_H * k);
+  g.drawImage(hd, x0 * k, 0, vis * k, HD_H * k, 0, 0, vis * dev.n, HD_H * dev.n);
+  return dev;
 }
 
 /**
@@ -210,14 +217,17 @@ function DayBackdrop({ scene, seed, className, style }) {
       const hd = roomHD(scene);
       unsway();
       if (hd) {
-        putHD(front, L.shade, hd, box);
+        const dev = putHD(front, L.shade, hd, box);
         // versão 4.1: as copas e as palmas da sala em volume balançam de novo, por cima dela
         const [x0, vis] = roomCrop(box.width, box.height);
-        unsway = mountSway(root, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H);
+        unsway = mountSway(root, roomSway(scene), x0, vis, box.width / vis, box.height / HD_H, dev);
       }
       // versão 2.45.1: a vinheta e a sala num canvas só (a sala por cima da vinheta, como era):
       // uma camada de tela cheia a menos para a placa de vídeo compor
-      else putLayer(front, overlay(L.shade, L.front));
+      else {
+        front.style.imageRendering = '';
+        putLayer(front, overlay(L.shade, L.front));
+      }
       const sx = box.width / w;
       const sy = box.height / h;
       putLayer(clouds, L.clouds);

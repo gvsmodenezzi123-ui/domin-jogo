@@ -2760,9 +2760,16 @@ const pick = (b) => ({ w: b.w, h: b.h, data: b.data });
  * 3 lâmpada, 4 facho com poeira, 5 coração), a fumaça (cor, quanto e a faixa onde ela fica),
  * o luar da janela e a persiana. `candles`: a mesa das velas (sem a lâmpada do teto).
  */
-export function roomFx(name, w, h, { candles = false } = {}) {
+export function roomFx(name, w, h, { candles = false, hd = false } = {}) {
   const g = geometry(w, h);
-  const { M, L, R, Y, S, u, cx } = g;
+  const { M, Y, S, u, cx } = g;
+  // versão 4.1: `hd`, a sala em volume (art/roomHD.js): a imagem fica presa no meio da tela, então
+  // a luz do que está nela (a fogueira, as lâmpadas da sinuca, os corações) também fica; presa nas
+  // bordas, numa tela mais estreita ou mais comprida que a de referência, a luz saía do lugar
+  // (no iPhone SE a luz da fogueira caía no chão vazio, longe do fogo). O céu continua na pintura
+  // de sempre (o sol da calçada fica preso na borda, como o céu dela).
+  const L = hd ? M : g.L;
+  const R = hd ? M : g.R;
   const lights = [];
   // versão 2.30: de dia não tem a lâmpada (nem o facho com poeira dela)
   const day = DAY_ROOMS.includes(name) || STILL_LIT_ROOMS.includes(name);
@@ -2773,7 +2780,7 @@ export function roomFx(name, w, h, { candles = false } = {}) {
     for (const c of landCandleSpots(w * 2, h * 2)) lights.push({ x: c.x / 2, y: (c.y - CANDLE_FLAME * c.s) / 2, r: 90 * u, c: [1, 0.6, 0.26], k: 0.75, kind: 2 });
   const fx = { lights, haze: null, hazeBand: null, moon: null, stripe: null };
   // versão 2.30: os cenários de dia (o sol, o brilho na água, a luz pela copa das árvores)
-  if (name === 'landcalcada') fx.sun = { x: L(128), y: Y(7), r: S(5), a: 0.8 };
+  if (name === 'landcalcada') fx.sun = { x: g.L(128), y: Y(7), r: S(5), a: 0.8 };
   if (name === 'landpraia') {
     fx.sun = { x: M(268), y: Y(16), r: S(7), a: 0.9 };
     fx.glint = { y0: Y(60), y1: Y(80), x: M(268), a: 0.9 };
@@ -2794,23 +2801,27 @@ export function roomFx(name, w, h, { candles = false } = {}) {
     lights.push(
       { x: M(258) + nw / 2, y: Y(20), r: 80 * u, c: [1, 0.24, 0.62], k: 0.85, kind: 1 },
       { x: M(258) + nw + S(12), y: Y(20), r: 34 * u, c: [0.25, 0.8, 1], k: 0.8, kind: 1 },
-      { x: L(41), y: Y(68), r: 64 * u, c: [1, 0.95, 0.75], k: 0.8, kind: 4 },
-      { x: R(383), y: Y(64), r: 64 * u, c: [1, 0.95, 0.75], k: 0.8, kind: 4 },
+      // (versão 4.1: na sala em volume, o facho no meio das três cúpulas de cada mesa de bilhar e o
+      // vermelho em cima da placa de SAÍDA, onde a arte nova pôs as duas)
+      { x: hd ? M(8) : L(41), y: Y(68), r: 64 * u, c: [1, 0.95, 0.75], k: 0.8, kind: 4 },
+      { x: hd ? M(407) : R(383), y: Y(64), r: 64 * u, c: [1, 0.95, 0.75], k: 0.8, kind: 4 },
       { x: M(128), y: Y(34), r: 40 * u, c: [1, 0.78, 0.45], k: 0.6, kind: 3 },
-      { x: L(49), y: Y(36), r: 18 * u, c: [1, 0.15, 0.1], k: 0.6, kind: 1 },
+      { x: hd ? M(79) : L(49), y: Y(hd ? 38 : 36), r: 18 * u, c: [1, 0.15, 0.1], k: 0.6, kind: 1 },
     );
     fx.haze = { c: [0.62, 0.48, 0.78], a: 0.75 };
   } else if (name === 'landbicho') {
     lights.push(
       { x: R(349), y: Y(90), r: 46 * u, c: [0.75, 1, 0.6], k: 0.7, kind: 4 },
-      { x: L(80), y: Y(62), r: 50 * u, c: [1, 0.66, 0.34], k: 0.7, kind: 3 },
+      // (versão 4.1: na sala em volume, no meio da cúpula do abajur)
+      { x: hd ? M(81) : L(80), y: Y(hd ? 68 : 62), r: 50 * u, c: [1, 0.66, 0.34], k: 0.7, kind: 3 },
       { x: M(160), y: Y(10), r: 30 * u, c: [1, 0.86, 0.6], k: 0.5, kind: 4 },
       { x: M(294), y: Y(10), r: 46 * u, c: [1, 0.86, 0.6], k: 0.5, kind: 4 },
     );
     fx.haze = { c: [0.75, 0.6, 0.55], a: 0.5 };
     fx.stripe = { x0: L(10), y0: Y(10), x1: M(180), a: 0.32 };
   } else if (name === 'landnoite') {
-    for (let k = 0; k < 4; k += 1) lights.push({ x: L(34) + (k + 0.5) * S(16) - S(3) + S(4.5), y: Y(68) - S(8), r: 14 * u, c: [1, 0.12, 0.2], k: 0.7, kind: 5 });
+    // (versão 4.1: na sala em volume, a luz no meio de cada coração dentro da redoma)
+    for (let k = 0; k < 4; k += 1) lights.push({ x: L(34) + (k + 0.5) * S(16) - S(3) + (hd ? 0 : S(4.5)), y: Y(68) - S(hd ? 4 : 8), r: 14 * u, c: [1, 0.12, 0.2], k: 0.7, kind: 5 });
     fx.moon = { x: cx, y: Y(30), r: S(17), a: 0.32 };
     fx.haze = { c: [0.45, 0.38, 0.75], a: 0.9 };
     fx.hazeBand = [g.floor - 14 * u, h];
