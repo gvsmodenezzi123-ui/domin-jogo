@@ -12,7 +12,8 @@ export const DUP_REFUND = Object.freeze({ comum: 40, rara: 75, epica: 150, lenda
 /** Versão 4.1: o preço de cada baú (era 1000, ~5 campanhas inteiras). */
 export const CHEST_PRICE = 500;
 /** Versão 4.1: a garantia: o 20º baú seguido sem lendária traz uma lendária que você ainda não tem. */
-export const PITY_EVERY = 20;
+// versão 4.1: a cada 12 (com 20, a pior série custava ~8.600 moedas por lendária, umas 50 campanhas)
+export const PITY_EVERY = 12;
 
 /**
  * O peso de cada raridade num baú (soma 100): as lendárias 5 (a pedra 2, a moldura 3), a épica

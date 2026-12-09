@@ -55,16 +55,16 @@ describe('versão 2.51: a recompensa paga uma vez só', () => {
     const a = claimMatchReward('teste:1', { won: true, mode: 'classic', playerCount: 3, betAmount: 25 });
     expect(a.coinsDelta).toBe(50);
     expect(a.xp).toBe(Math.round((45 + 30) * 1.6));
-    expect(getOnlineProfile().coins).toBe(150);
+    expect(getOnlineProfile().coins).toBe(350);
     const b = claimMatchReward('teste:1', { won: true, mode: 'classic', playerCount: 3, betAmount: 25 });
     expect(b).toEqual(a);
-    expect(getOnlineProfile().coins).toBe(150);
+    expect(getOnlineProfile().coins).toBe(350);
   });
 
   it('derrota apostada tira a aposta e dá 15 de XP', () => {
     const r = claimMatchReward('teste:2', { won: false, mode: '1v1', playerCount: 2, betAmount: 10 });
     expect(r).toMatchObject({ xp: 15, coinsDelta: -10 });
-    expect(getOnlineProfile().coins).toBe(90);
+    expect(getOnlineProfile().coins).toBe(290);
   });
 });
 

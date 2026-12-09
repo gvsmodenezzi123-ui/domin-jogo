@@ -24,7 +24,8 @@ import { isCharCode } from '../character/charModel.js';
 
 export const ONLINE_PROFILE_KEY = 'buxaria:online:perfil';
 export const MAX_LEVEL = 50;
-export const START_COINS = 100;
+// versão 4.1: 300 (com 100 não dava para comprar nada: o item mais barato custa 300)
+export const START_COINS = 300;
 /** Versão 3.0: a amistosa online não paga moedas (só XP); antes eram +10. */
 export const FRIENDLY_PRIZE = 0;
 
@@ -287,7 +288,7 @@ export function sanitizeOnlineProfile(raw) {
   const npc = typeof p.selectedNpcId === 'string' && p.selectedNpcId.length <= 32 ? p.selectedNpcId : DEFAULT_ONLINE_PROFILE.selectedNpcId;
   // versão 4.0: o personagem do criador (o código curto; sem ele, o jogo pede para criar)
   const char = isCharCode(p.char) ? p.char : null;
-  // versão 4.1: quantos baús de cada tipo já abriu sem sair lendária (a garantia a cada 20)
+  // versão 4.1: quantos baús de cada tipo já abriu sem sair lendária (a garantia a cada 12)
   const chestPity = Object.fromEntries(Object.entries(p.chestPity && typeof p.chestPity === 'object' ? p.chestPity : {}).filter(([k, v]) => /^[a-z]{1,16}$/.test(k) && Number.isInteger(v) && v >= 0 && v < 1000));
   return { coins: clampInt(p.coins, 0, 1e9, START_COINS), level, xp, selectedNpcId: npc, equippedFrameLevel: equipped, unlockedFrames, ownedItems, equippedTileSkin: skin, challengeFrames, challengeSkins, specialFrames, specialSkins, char, chestPity };
 }

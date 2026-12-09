@@ -174,6 +174,16 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 
 ### 4.0.0: cinco mapas, cinco desafios e o perfil novo
 
+- Pixel art e economia (3 especialistas):
+  - Estatísticas com todas as moedas: baús, loja, apostas, troco, códigos e o $ das runs por
+    origem (livro-caixa novo, páginas CARREIRA / MOEDAS DA CONTA / $ DAS RUNS).
+  - Correções: compra com Barbante contada uma vez, aposta resolvida não cobra de novo, garantia
+    só zera com lendária nova, W.O. antes da 1ª rodada dá XP de derrota, textos de amistosa.
+  - Lendária garantida a cada 12 baús; perfil novo começa com 300 moedas.
+  - Cenários: luzes presas na arte em qualquer tela, fundo em escala inteira, piscadas de neon e
+    TV no lugar certo, apagão da sinuca sem backdrop-filter.
+  - Sprites: placa do rival nítida (sem scale), corações pequenos sem vazamento, pintas iguais em
+    pé e deitada, prêmios do baú sem sobrepor, dorme em 2/3 exato.
 - Revisão geral (os 8 especialistas):
   - Tela de erro com RECARREGAR e RESTAURAR BACKUP (nunca mais tela preta); aba antiga recarrega
     sozinha depois de um deploy; saves com checagem de tipo; aviso de versão nova; splash deitada.

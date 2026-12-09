@@ -16,9 +16,9 @@ import {
 } from '../onlineProgression.js';
 
 describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () => {
-  it('começa com 100 moedas, nível 1 e sem moldura', () => {
+  it('começa com 300 moedas (versão 4.1), nível 1 e sem moldura', () => {
     // (versão 4.0: `char`, o personagem do criador, que ninguém tem antes de passar por ele)
-    expect(DEFAULT_ONLINE_PROFILE).toEqual({ coins: 100, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: [], ownedItems: [], equippedTileSkin: null, challengeFrames: [], challengeSkins: [], char: null });
+    expect(DEFAULT_ONLINE_PROFILE).toEqual({ coins: 300, level: 1, xp: 0, selectedNpcId: 'default_npc', equippedFrameLevel: 0, unlockedFrames: [], ownedItems: [], equippedTileSkin: null, challengeFrames: [], challengeSkins: [], char: null });
     expect(loadOnlineProfile()).toEqual(sanitizeOnlineProfile(DEFAULT_ONLINE_PROFILE));
   });
 
@@ -74,7 +74,7 @@ describe('Versão 2.51: o perfil online (level 1–50, moedas e molduras)', () =
     expect(r.levelsGained).toBe(4);
     expect(r.newFrames).toEqual([5]);
     expect(r.profile.unlockedFrames).toEqual([5]);
-    expect(r.profile.coins).toBe(130);
+    expect(r.profile.coins).toBe(330);
   });
 
   it('no 50 o XP para e as moedas nunca ficam negativas', () => {
