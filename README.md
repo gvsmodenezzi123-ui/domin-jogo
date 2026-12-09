@@ -174,6 +174,23 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 
 ### 4.0.0: cinco mapas, cinco desafios e o perfil novo
 
+- Revisão geral (os 8 especialistas):
+  - Tela de erro com RECARREGAR e RESTAURAR BACKUP (nunca mais tela preta); aba antiga recarrega
+    sozinha depois de um deploy; saves com checagem de tipo; aviso de versão nova; splash deitada.
+  - Online: a aposta fica retida no começo (quem fecha o app paga), só o anfitrião decide o fim,
+    a mão do anfitrião não sai da semente, um W.O. só por partida, cair a rede não zera o tempo da
+    vez, backup sem fotos a cada jogada, REVANCHE no fim da noite.
+  - Regras: Chumbo trava uma ponta, Dedal conta passes, tranca por passes só com o dorme vazio,
+    Carteira até +4, Pacto soma antes da Mão Grande, Canivete não quebra a tranca fechada.
+  - O Clássico de verdade na roda: compra de graça até encaixar, sem passe pago, 1 coração por rodada.
+  - Economia: nível 50 com ~2.500 vitórias; baú a 500 com lendária garantida a cada 20.
+  - Desempenho: personagens sob demanda, relógio online leve, arrasto por quadro, brilhos sem
+    repintar, foto de 128 px.
+  - Visual: acentos da fonte pixel, aviso visível no iPhone pequeno, toque de 44 px, mão maior,
+    busto nítido; slam com antecipação, um golpe só, mesa e saia tremendo juntas; festa ao subir
+    de nível; rival mais ágil.
+  - Som: limitador na saída, toca no silencioso do iPhone e volta depois de ligação, variação nos
+    sons repetidos, mudo desliga tudo.
 - A fogueira do Arraial viva, pintada pixel a pixel (art/fireArt.js, roomSway `fire`): o miolo
   branco e amarelo, as línguas balançando, as toras cruzadas com rachaduras em brasa, o braseiro,
   a fumaça e as faíscas voando; a luz em volta tremula junto. Sem a pilha de toras de trás.
