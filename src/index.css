@@ -25460,6 +25460,73 @@
   margin: 5px 0 0 6px;
 }
 
+/* versão 4.1: deitada, a placa do rival no tamanho final (era o scale(0.82) acima, que reamostrava
+   a tábua, os corações, a moeda e os nichos: pixels borrados e de larguras diferentes). Cada medida
+   é ~82% da de cima; as peças de arte vêm no tamanho pintado (RivalSeat.jsx, PLATE_SMALL) e a
+   moldura da tábua fica nos 10 px dela. */
+.app-shell.is-landscape .seat-hud.nv-sign-wrap {
+  transform: none;
+  padding-top: 7px;
+}
+.app-shell.is-landscape .nv-sign {
+  min-width: 156px;
+  max-width: 197px;
+  gap: 7px;
+  padding: 8px 11px 8px 8px;
+}
+.app-shell.is-landscape .nv-chain {
+  height: 13px;
+}
+.app-shell.is-landscape .nv-chain.is-l {
+  left: 18px;
+}
+.app-shell.is-landscape .nv-chain.is-r {
+  right: 18px;
+}
+.app-shell.is-landscape .nv-polaroid {
+  padding: 2px 2px 5px;
+}
+.app-shell.is-landscape .nv-polaroid-pic,
+.app-shell.is-landscape .nv-polaroid-pic > * {
+  width: 30px !important;
+  height: 30px !important;
+}
+.app-shell.is-landscape .nv-polaroid::after {
+  top: -3px;
+  width: 12px;
+  height: 5px;
+  margin-left: -6px;
+}
+.app-shell.is-landscape .nv-sign-text {
+  gap: 4px;
+}
+.app-shell.is-landscape .nv-sign-name.rival-name {
+  font-size: clamp(8.2px, 1.066vw, 10.66px);
+}
+.app-shell.is-landscape .nv-sign-stats {
+  font-size: 13px;
+  line-height: 20px;
+}
+.app-shell.is-landscape .nv-sign-coins {
+  gap: 3px;
+  font-size: 6.5px;
+  line-height: 10px;
+}
+.app-shell.is-landscape .nv-charms {
+  gap: 3px;
+  margin: 4px 0 0 5px;
+}
+.app-shell.is-landscape .nv-sign-status {
+  height: 7.5px;
+  min-height: 7.5px;
+  font-size: 5.75px;
+  line-height: 7.5px;
+}
+.app-shell.is-landscape .nv-sign-wrap .rival-counts {
+  gap: 2px;
+  font-size: 5px;
+}
+
 /* Versão 2.23: o MENU no canto de cima à direita; a caixa da esquerda fica mais curta */
 .nv-menu-key.nv-menu-top {
   position: fixed;
