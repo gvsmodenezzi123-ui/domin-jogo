@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef } from 'react';
 import { prefersReducedMotion } from './motion.js';
+import { hasRoomHD } from './art/roomHD.js';
 
 /**
  * Versão 2.40: a vida das salas. Coisas pequenas que acontecem no fundo de tempos em tempos, por
@@ -14,18 +15,22 @@ import { prefersReducedMotion } from './motion.js';
  *
  * As posições usam a régua das salas (art/landRooms.js): uma tela de referência de 422 × 195,
  * presa ao meio (M), à esquerda (L) ou à direita (R).
+ *
+ * Versão 4.1: nas salas em volume (art/roomHD.js) a imagem fica presa no meio da tela: as folhas
+ * caem da copa (presa no meio também) e o luminoso que falha usa `neonHD`, a placa como a arte nova
+ * desenhou (antes o apagão da sinuca passava da placa e escurecia um quadrado de parede).
  */
 const SCENES = {
   landcalcada: { sky: [4, 30], sun: ['L', 128, 7], birds: true },
   landpraia: { sky: [6, 44], sun: ['M', 268, 16], birds: true, leaves: [['L', 92, 26, 22], ['R', 332, 32, 20]], gulls: true },
   landpraca: { sky: [4, 34], sun: ['M', 290, 10], birds: true, leaves: [['L', 34, 26, 60], ['R', 388, 30, 60]] },
-  landroom: { neon: ['M', 250, 5, 66, 14, '#ffb43a'] },
+  landroom: { neon: ['M', 250, 5, 66, 14, '#ffb43a'], neonHD: ['M', 248.7, 8, 68.3, 13.2] },
   // versão 4.0: os mapas novos com céu (os passarinhos; no quintal, as folhas da mangueira)
   landfeira: { sky: [2, 12], birds: true },
   landquintal: { sky: [2, 22], birds: true, leaves: [['L', 52, 20, 70]] },
   landconves: { sky: [3, 30], birds: true },
-  landsinuca: { neon: ['M', 253, 8, 108, 26, '#ff3d9e'] },
-  landbicho: { neon: ['M', 252, 11, 86, 13, '#ff5a3a'] },
+  landsinuca: { neon: ['M', 253, 8, 108, 26, '#ff3d9e'], neonHD: ['M', 251, 9.9, 96.1, 23.1] },
+  landbicho: { neon: ['M', 252, 11, 86, 13, '#ff5a3a'], neonHD: ['M', 252.4, 9.4, 78.2, 12.3] },
 };
 
 /** Os relógios (segundos): [primeira vez de, até] e [depois, a cada de, até]. */
@@ -85,9 +90,10 @@ function spawnBirds(layer, cfg, box) {
   }
 }
 
-function spawnLeaves(layer, cfg, box, at) {
+function spawnLeaves(layer, cfg, box, at, hd) {
   const u = box.height / 195;
-  const [anchor, x, y, spread] = cfg.leaves[Math.floor(Math.random() * cfg.leaves.length)];
+  const [side, x, y, spread] = cfg.leaves[Math.floor(Math.random() * cfg.leaves.length)];
+  const anchor = hd ? 'M' : side;
   const n = 1 + Math.floor(Math.random() * 3);
   for (let i = 0; i < n; i += 1) {
     const left = at(anchor, x) + between(-spread, spread) * u;
@@ -125,9 +131,10 @@ function spawnSun(layer, cfg, box, at) {
   );
 }
 
-function spawnNeon(layer, cfg, box, at) {
+function spawnNeon(layer, cfg, box, at, hd) {
   const u = box.height / 195;
-  const [anchor, x, y, w, h, color] = cfg.neon;
+  const color = cfg.neon[5];
+  const [anchor, x, y, w, h] = hd && cfg.neonHD ? cfg.neonHD : cfg.neon;
   const left = at(anchor, x);
   // versão 2.44.3: o apagão é um filtro escurecendo só o próprio luminoso (antes era uma mancha
   // preta maior que ele, e o que se via era um quadrado preto piscando)
@@ -228,9 +235,10 @@ function SceneAmbient({ scene }) {
       arm(first);
     };
     if (cfg.birds) every('birds', (box) => spawnBirds(layer, cfg, box));
-    if (cfg.leaves) every('leaves', (box, at) => spawnLeaves(layer, cfg, box, at));
+    const hd = hasRoomHD(scene);
+    if (cfg.leaves) every('leaves', (box, at) => spawnLeaves(layer, cfg, box, at, hd));
     if (cfg.sun) every('sun', (box, at) => spawnSun(layer, cfg, box, at));
-    if (cfg.neon) every('neon', (box, at) => spawnNeon(layer, cfg, box, at));
+    if (cfg.neon) every('neon', (box, at) => spawnNeon(layer, cfg, box, at, hd));
     return () => {
       alive = false;
       for (const id of timers) clearTimeout(id);

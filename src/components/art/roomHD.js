@@ -105,3 +105,19 @@ export function roomCrop(bw, bh) {
   const vis = Math.max(1, Math.min(HD_W, Math.round((bw / Math.max(1, bh)) * HD_H)));
   return [Math.round((HD_W - vis) / 2), vis];
 }
+
+/**
+ * Versão 4.1: a escala do canvas da sala no aparelho. A sala tem 414 px de altura e a tela quase
+ * nunca tem 414 × um número inteiro de pixels do aparelho (iPhone 12 a 16: 2,8 a 2,85; SE: 1,6):
+ * esticada direto, cada pixel da arte virava 2 ou 3 pixels do aparelho, salteado, e o pontilhado
+ * e os azulejos ficavam tortos. Agora a sala é desenhada `n` vezes maior (pixels inteiros, sem
+ * borrar) e o navegador só ajusta o resto (de 3 para 2,8: uma fração de pixel na borda de cada um,
+ * todos do mesmo tamanho). `exact`: a tela já é um múltiplo inteiro (896 × 414 em 2× e 3×): fica
+ * como era, pixel por pixel. `k`: a imagem da sala já vem em k× (o canvas fica em múltiplo dela).
+ */
+export function roomScale(boxH, k = 1) {
+  const dpr = typeof window !== 'undefined' && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
+  const dev = (Math.max(1, boxH) * dpr) / HD_H;
+  const n = Math.min(4, Math.max(1, Math.round(dev / k))) * k;
+  return { n, exact: Math.abs(dev - n) < 0.02 };
+}

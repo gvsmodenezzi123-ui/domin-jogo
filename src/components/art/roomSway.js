@@ -108,12 +108,20 @@ function motionOf(kind, p) {
   }
   if (kind === 'glow') {
     // o neon, a TV, a lâmpada fluorescente: a luz mais acesa por cima, piscando do jeito dela
-    const tv = p.w > 24 && p.h > 16;
+    // (versão 4.1: TV é a tela no formato de TV; antes todo brilho grande piscava como TV: o
+    // luminoso do boteco, a placa de SAÍDA, os LANCHES e as luminárias da rodoviária e até o abajur
+    // do bicho chiavam sem parar; agora a placa comprida pisca como neon e a cúpula alta respira)
+    const ratio = p.w / Math.max(1, p.h);
+    const tv = p.w > 24 && p.h > 16 && ratio > 1.05 && ratio < 1.9;
+    if (!tv && p.w > 24 && ratio <= 1.05) {
+      return { origin: '50% 50%', frames: [{ opacity: 0.72 }, { opacity: 0.95, offset: 0.55 }, { opacity: 0.82 }], ms: 2800 + r * 1600 };
+    }
     return {
       origin: '50% 50%',
       frames: tv
         ? [{ opacity: 0.15 }, { opacity: 0.7, offset: 0.2 }, { opacity: 0.3, offset: 0.35 }, { opacity: 0.85, offset: 0.55 }, { opacity: 0.2, offset: 0.75 }, { opacity: 0.6 }]
-        : [{ opacity: 0.85 }, { opacity: 0.85, offset: 0.7 }, { opacity: 0.1, offset: 0.72 }, { opacity: 0.9, offset: 0.75 }, { opacity: 0.2, offset: 0.78 }, { opacity: 0.8, offset: 0.82 }, { opacity: 0.55 }],
+        : // (versão 4.1: a volta termina onde começa; antes acabava em 0,55 e pulava para 0,85 a cada volta)
+          [{ opacity: 0.85 }, { opacity: 0.85, offset: 0.7 }, { opacity: 0.1, offset: 0.72 }, { opacity: 0.9, offset: 0.75 }, { opacity: 0.2, offset: 0.78 }, { opacity: 0.8, offset: 0.82 }, { opacity: 0.6, offset: 0.92 }, { opacity: 0.85 }],
       ms: tv ? 900 + r * 500 : 2600 + r * 2600,
       linear: true,
     };
@@ -148,15 +156,30 @@ function motionOf(kind, p) {
 /**
  * Põe as peças que mexem em `host` (por cima da sala), na mesma escala da sala desenhada: o recorte
  * começa em `x0` da imagem, `sx` e `sy` px de tela por px da imagem. `layers`: { top, bottom,
- * flame } (as imagens; uma imagem só vale como `bottom`). Devolve o desligar.
+ * flame } (as imagens; uma imagem só vale como `bottom`). `dev` (versão 4.1, art/roomHD.js
+ * roomScale): a escala inteira em que a sala foi desenhada; as peças vão na mesma, para a borda
+ * delas casar com a sala embaixo. Devolve o desligar.
  */
-export function mountSway(host, layers, x0, vis, sx, sy) {
+export function mountSway(host, layers, x0, vis, sx, sy, dev = null) {
   const els = [];
   const anims = [];
   if (!host || !layers) return () => {};
   const L = typeof layers.width === 'number' ? { bottom: layers } : layers;
   const still = calm();
   const k = L.scale || 1;
+  // quantos pixels do canvas por pixel da camada (inteiro: a camada vem em k×, a sala em dev.n×)
+  const f = dev ? Math.max(1, Math.round(dev.n / k)) : 1;
+  const soft = Boolean(dev && !dev.exact);
+  const sharpen = (el, src, w, h) => {
+    el.width = w * f;
+    el.height = h * f;
+    const g = el.getContext('2d');
+    if (g) {
+      g.imageSmoothingEnabled = false;
+      g.drawImage(src, 0, 0, w, h, 0, 0, w * f, h * f);
+    }
+    if (soft) el.style.imageRendering = 'auto';
+  };
   for (const kind of ['bottom', 'top', 'swing', 'flame', 'glow']) {
     const img = L[kind];
     if (!img) continue;
@@ -165,9 +188,7 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
       const p = k === 1 ? q : { ...q, x: q.x / k, y: q.y / k, w: q.w / k, h: q.h / k, n: q.n / (k * k) };
       if (p.x + p.w < x0 || p.x > x0 + vis || p.n < 6) return;
       const el = document.createElement('canvas');
-      el.width = q.w;
-      el.height = q.h;
-      el.getContext('2d')?.drawImage(q.canvas, 0, 0);
+      sharpen(el, q.canvas, q.w, q.h);
       el.className = `room-sway is-${kind}`;
       const m = motionOf(kind, p);
       Object.assign(el.style, { left: `${(p.x - x0) * sx}px`, top: `${p.y * sy}px`, width: `${p.w * sx}px`, height: `${p.h * sy}px`, transformOrigin: m.origin });
@@ -179,6 +200,8 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
   }
   // versão 4.1: `fire`, as fogueiras vivas (art/fireArt.js): [{ x, y, w, h }] em px da sala (x, y:
   // o pé do fogo, no meio); a tira passa em degraus e a luz em volta tremula junto
+  const dpr = typeof window !== 'undefined' && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
+  const snap = (v) => Math.round(v * dpr) / dpr;
   for (const [i, fire] of (L.fire ?? []).entries()) {
     if (fire.x + fire.w < x0 || fire.x - fire.w > x0 + vis) continue;
     const glow = document.createElement('span');
@@ -189,18 +212,22 @@ export function mountSway(host, layers, x0, vis, sx, sy) {
     els.push(glow);
     const box = document.createElement('div');
     box.className = 'room-fire';
-    Object.assign(box.style, { left: `${(fire.x - fire.w / 2 - x0) * sx}px`, top: `${(fire.y - fire.h) * sy}px`, width: `${fire.w * sx}px`, height: `${fire.h * sy}px` });
+    // versão 4.1: o quadro do fogo com largura inteira em pixels do aparelho: cada degrau da tira
+    // anda um número inteiro de pixels e o desenho de um quadro não treme em relação ao outro
+    const fwc = Math.max(1 / dpr, snap(fire.w * sx));
+    const fhc = Math.max(1 / dpr, snap(fire.h * sy));
+    Object.assign(box.style, { left: `${snap((fire.x - fire.w / 2 - x0) * sx)}px`, top: `${snap((fire.y - fire.h) * sy)}px`, width: `${fwc}px`, height: `${fhc}px` });
     const strip = paintFireStrip(fire.w, fire.h, i + 1, { w: fire.fw, h: fire.fh });
     const el = document.createElement('canvas');
     el.width = strip.w;
     el.height = strip.h;
     el.getContext('2d')?.putImageData(new ImageData(strip.data, strip.w, strip.h), 0, 0);
-    Object.assign(el.style, { width: `${FIRE_FRAMES * fire.w * sx}px`, height: `${fire.h * sy}px` });
+    Object.assign(el.style, { width: `${FIRE_FRAMES * fwc}px`, height: `${fhc}px` });
     box.appendChild(el);
     host.appendChild(box);
     els.push(box);
     if (still || typeof el.animate !== 'function') continue;
-    anims.push(el.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${FIRE_FRAMES * fire.w * sx}px)` }], { duration: FIRE_FRAMES * FIRE_MS, iterations: Infinity, easing: `steps(${FIRE_FRAMES}, end)` }));
+    anims.push(el.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${FIRE_FRAMES * fwc}px)` }], { duration: FIRE_FRAMES * FIRE_MS, iterations: Infinity, easing: `steps(${FIRE_FRAMES}, end)` }));
     anims.push(glow.animate([{ opacity: 0.75, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.04)', offset: 0.18 }, { opacity: 0.7, transform: 'scale(0.98)', offset: 0.35 }, { opacity: 0.95, transform: 'scale(1.03)', offset: 0.6 }, { opacity: 0.8, transform: 'scale(1)', offset: 0.8 }, { opacity: 0.9, transform: 'scale(1.02)' }], { duration: 1300, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }));
   }
   // versão 4.1: `pulse`, a luz que respira (o halo da lâmpada e a poça de luz no chão): a camada

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createFx, MAX_BURSTS } from './fx/fxShader.js';
 import { roomFx } from './art/landRooms.js';
+import { hasRoomHD } from './art/roomHD.js';
 import { prefersReducedMotion } from './motion.js';
 
 /** Cada pedra aprimorada vira um número no shader (fx/fxShader.js). */
@@ -63,7 +64,8 @@ export default function FxLayer({ scene, candles = false, rootRef }) {
       size = { w, h, cssW: box.width, cssH: box.height };
       canvas.width = w;
       canvas.height = h;
-      room = roomFx(scene, w, h, { candles });
+      // versão 4.1: nas salas em volume, as luzes presas no meio, como a imagem delas
+      room = roomFx(scene, w, h, { candles, hd: hasRoomHD(scene) });
     };
 
     // as pedras aprimoradas (na mesa e na mão) e as pedras novas na mesa (o clarão)
