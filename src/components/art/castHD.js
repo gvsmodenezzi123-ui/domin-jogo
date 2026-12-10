@@ -140,7 +140,15 @@ function need(k) {
             .catch(() => {}),
         );
     })
-    .catch(() => asked.delete(k));
+    .catch(() => {
+      // versão 4.1.1: falhou (rede caiu, versão nova no ar): tenta de novo sozinho, e avisa quem
+      // desenha para pedir outra vez (antes o personagem ficava em branco até algo redesenhar)
+      asked.delete(k);
+      setTimeout(() => {
+        need(k);
+        bump();
+      }, 1500);
+    });
   asked.set(k, job);
 }
 export function preloadCast() {
@@ -148,6 +156,18 @@ export function preloadCast() {
   started = Promise.resolve();
   need('chairs');
   started = asked.get('chairs') ?? started;
+  // versão 4.1.1: e o resto do elenco logo depois, aos poucos e sem disputar com a tela (como
+  // antes da 4.1, todo mundo chega no começo da sessão; a mesa online nunca espera por ninguém)
+  const rest = Object.keys(LOADERS).filter((k) => k !== 'chairs');
+  const next = () => {
+    const k = rest.shift();
+    if (!k) return;
+    need(k);
+    Promise.resolve(asked.get(k))
+      .catch(() => {})
+      .then(() => idle(next));
+  };
+  setTimeout(() => idle(next), 1200);
   return started;
 }
 /** Tudo de uma vez, com os emotes (os testes e as ferramentas). */

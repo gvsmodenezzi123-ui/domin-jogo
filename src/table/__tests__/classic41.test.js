@@ -10,13 +10,13 @@ function midRound({ n = 2, hands, board = [], boneyard = [], turn = 's0', hearts
   board.forEach(([tile, side], i) => {
     b = placeTile(b, tile, i === 0 ? SIDES.ROOT : side);
   });
-  const base = createTable({ seed: 1, seats: seatsOf(n), hearts });
+  const base = createTable({ seed: 1, seats: seatsOf(n), hearts, rules: { classic: true } });
   return { ...base, phase: 'playing', round: 1, hands, board: b, boneyard, turn };
 }
 
 describe('versão 4.1: o Clássico de verdade', () => {
-  it('é o padrão da roda', () => {
-    expect(createTable({ seed: 1, seats: seatsOf(2) }).rules.classic).toBe(true);
+  it('versão 4.1.1: fica desligado por padrão (a roda usa as regras da Buxaria)', () => {
+    expect(createTable({ seed: 1, seats: seatsOf(2) }).rules.classic).toBe(false);
   });
 
   it('sem jogada, compra de graça quantas vezes precisar (sem moeda, sem coração)', () => {
@@ -30,7 +30,7 @@ describe('versão 4.1: o Clássico de verdade', () => {
     }
     expect(s.hands.s0.map((x) => x.id)).toContain('4-5');
     const me = s.seats.find((x) => x.id === 's0');
-    expect(me.coins).toBe(createTable({ seed: 1, seats: seatsOf(2) }).seats[0].coins);
+    expect(me.coins).toBe(createTable({ seed: 1, seats: seatsOf(2), rules: { classic: true } }).seats[0].coins);
     expect(me.hearts).toBe(5);
   });
 
