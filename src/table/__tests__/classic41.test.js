@@ -15,8 +15,8 @@ function midRound({ n = 2, hands, board = [], boneyard = [], turn = 's0', hearts
 }
 
 describe('versão 4.1: o Clássico de verdade', () => {
-  it('versão 4.1.1: fica desligado por padrão (a roda usa as regras da Buxaria)', () => {
-    expect(createTable({ seed: 1, seats: seatsOf(2) }).rules.classic).toBe(false);
+  it('é o padrão da roda', () => {
+    expect(createTable({ seed: 1, seats: seatsOf(2) }).rules.classic).toBe(true);
   });
 
   it('sem jogada, compra de graça quantas vezes precisar (sem moeda, sem coração)', () => {

@@ -174,9 +174,9 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 
 ### 4.0.0: cinco mapas, cinco desafios e o perfil novo
 
-- Correção urgente do online: a roda volta às regras da Buxaria (comprar e passar pagando; o
-  clássico ficou desligado) e o elenco inteiro carrega em segundo plano no começo da sessão, com
-  nova tentativa sozinha se a carga falhar (personagens não somem mais da mesa).
+- Correção urgente do online: o elenco inteiro carrega em segundo plano no começo da sessão, com
+  nova tentativa sozinha se a carga falhar (personagens não somem mais da mesa). A roda segue com
+  as regras do clássico.
 - Pixel art e economia (3 especialistas):
   - Estatísticas com todas as moedas: baús, loja, apostas, troco, códigos e o $ das runs por
     origem (livro-caixa novo, páginas CARREIRA / MOEDAS DA CONTA / $ DAS RUNS).

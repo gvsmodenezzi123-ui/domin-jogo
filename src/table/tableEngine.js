@@ -64,10 +64,8 @@ export const DEFAULT_TABLE_RULES = Object.freeze({
    * quem não encaixa e não tem o que comprar (sem passe pago, sem compra com moeda ou coração); e
    * cada rodada vale 1 coração (ou 1 tento), qualquer que seja a batida. Mesa guardada de antes
    * (sem o campo) segue com as regras da Buxaria.
-   * Versão 4.1.1: desligado por padrão (a roda volta às regras da Buxaria: comprar e passar
-   * pagando, como os jogadores conhecem); o motor do clássico fica pronto para uma opção de mesa.
    */
-  classic: false,
+  classic: true,
 });
 
 /** As duas duplas: a cadeira de número par é da A, a ímpar da B (parceiros sentam de frente). */
