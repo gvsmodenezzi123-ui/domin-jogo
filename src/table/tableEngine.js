@@ -60,10 +60,10 @@ export const DEFAULT_TABLE_RULES = Object.freeze({
   /** Versão 2.7: 'coracoes' (perde quem zera) · 'tentos' (vence quem chegar primeiro à meta). */
   scoring: 'coracoes',
   /**
-   * Versão 4.1: o dominó clássico de verdade. Sem jogada, compra de graça até encaixar; passa só
-   * quem não encaixa e não tem o que comprar (sem passe pago, sem compra com moeda ou coração); e
-   * cada rodada vale 1 coração (ou 1 tento), qualquer que seja a batida. Mesa guardada de antes
-   * (sem o campo) segue com as regras da Buxaria.
+   * Versão 4.1: o dominó clássico. Versão 4.1.1: sem jogada, compra UMA pedra de graça; não
+   * encaixou (ou o dorme acabou), passa de graça. Sem passe pago nem compra com moeda ou coração.
+   * O dano é o da batida (normal 1, bucha 2, carretão 3; tranca 1). Mesa guardada de antes (sem
+   * o campo) segue com as regras da Buxaria.
    */
   classic: true,
 });
@@ -241,8 +241,10 @@ const boneyardCountOf = (state) => state.boneyardCount ?? state.boneyard.length;
  */
 function drawRule(state, me, hasPlay = false) {
   if (state.rules?.classic) {
+    // versão 4.1.1: sem jogada, compra UMA pedra de graça por vez; não encaixou, passa
     if (boneyardCountOf(state) <= 0) return { allowed: false, reason: 'empty', cost: null };
     if (hasPlay) return { allowed: false, reason: 'hasPlay', cost: null };
+    if (state.drawsThisTurn > 0) return { allowed: false, reason: 'limit', cost: null };
     return { allowed: true, reason: null, cost: { type: 'free', amount: 0 } };
   }
   if (!usesTentos(state)) return getDrawAvailability({ drawsThisTurn: state.drawsThisTurn, boneyardCount: boneyardCountOf(state), coins: me.coins, hearts: me.hearts });
@@ -367,8 +369,8 @@ function passTurn(state, { seat }) {
  */
 function roundOutcome(state, outcome, sums) {
   const alive = aliveSeats(state);
-  // versão 4.1: no clássico, toda rodada vale 1 (a batida especial segue com o grito, sem dano a mais)
-  const amount = state.rules.classic ? 1 : outcome.kind === 'batida' ? (DAMAGE[outcome.batida] ?? DAMAGE.normal) : DAMAGE.tranca;
+  // versão 4.1.1: o dano da batida vale no clássico também (normal 1, bucha 2, carretão 3; tranca 1)
+  const amount = outcome.kind === 'batida' ? (DAMAGE[outcome.batida] ?? DAMAGE.normal) : DAMAGE.tranca;
   if (state.rules.teams) {
     let team = null;
     if (outcome.kind === 'batida') team = seatOf(state, outcome.by).team;
