@@ -174,6 +174,12 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 
 ### 4.0.0: cinco mapas, cinco desafios e o perfil novo
 
+- Direção de arte da partida: uma camada global de luz e cor por cima da sala, do rival e da
+  mesa (cone da lâmpada, vinheta, tom de cada cenário; no arraial a luz vem da fogueira e tremula),
+  profundidade no fundo, sombras de contato atrás da mesa e no pé do busto, 12 partículas por
+  cenário (poeira, fagulha, pólen, maresia), granulação 16-bit leve e marcas de uso no feltro.
+- HUD: COMPRAR e PASSAR somem com fade fora da sua vez e o armário encolhe junto; a caixa da vida
+  fica compacta (corações e talismãs em miniatura) e abre ao tocar nos corações, fechando em 5 s.
 - Correção urgente do online: o elenco inteiro carrega em segundo plano no começo da sessão, com
   nova tentativa sozinha se a carga falhar (personagens não somem mais da mesa).
 - Roda (clássico): sem jogada, compra uma pedra de graça; não encaixou, passa de graça. Dano da
