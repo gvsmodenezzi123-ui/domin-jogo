@@ -130,3 +130,22 @@ jobs:
           - buxaria-$VERSION-jogo.apk: o jogo, sem painel DEV.
           - buxaria-$VERSION-dev.apk: Buxaria DEV, com o painel DEV liberado.
           Os dois instalam lado a lado. No Android, permita instalar apps desta fonte quando ele pedir."
+
+      # versão 4.2: o link fixo da página de download (/baixar/): a release "apk-atual" sempre tem o
+      # APK do jogo mais novo como buxaria.apk (o arquivo é trocado a cada build; o link não muda)
+      - name: Atualizar o APK da página de download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          cp apks/buxaria-$VERSION-jogo.apk buxaria.apk
+          if gh release view apk-atual >/dev/null 2>&1; then
+            gh release upload apk-atual buxaria.apk --clobber
+            gh release edit apk-atual --title "Buxaria $VERSION (versão atual, build ${{ github.run_number }})"
+          else
+            gh release create apk-atual buxaria.apk \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "Buxaria $VERSION (versão atual, build ${{ github.run_number }})" \
+              --notes "O APK do jogo mais novo, sempre no mesmo link (a página de download do site usa este)."
+          fi

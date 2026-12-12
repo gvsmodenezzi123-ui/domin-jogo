@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Buxaria · Baixar para Android</title>
+    <meta name="description" content="Buxaria: dominó roguelike de boteco. Baixe o APK para Android ou jogue no navegador." />
+    <meta name="theme-color" content="#1a0f08" />
+    <meta property="og:title" content="Buxaria · Dominó de boteco" />
+    <meta property="og:description" content="Baixe o Buxaria para Android: dominó roguelike com rivais, talismãs e mesa online." />
+    <meta property="og:image" content="arraial.webp" />
+    <link rel="icon" href="icone.png" />
+    <style>
+      /* as fontes do jogo, na própria página (com as maiúsculas acentuadas da fonte pixel) */
+      @font-face {
+        font-family: 'Press Start 2P';
+        src: url(fontes/pressstart2p.woff2) format('woff2');
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Press Start 2P';
+        src: url(fontes/ps2p-acentos.woff2) format('woff2');
+        unicode-range: U+00C0-00DD;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'VT323';
+        src: url(fontes/vt323.woff2) format('woff2');
+        font-display: swap;
+      }
+      /* versão 4.2: a página de download do APK (fica junto do site do jogo, em /baixar/) */
+      :root {
+        --ink: #120a05;
+        --wood: #6a3a18;
+        --wood-hi: #8a5026;
+        --wood-lo: #3e200c;
+        --brass: #e8b75a;
+        --brass-lo: #9a6a22;
+        --felt: #2f5a34;
+        --bone: #f4ecd2;
+        --bone-dim: #cbbf9e;
+        --red: #c8402e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--bone);
+        font-family: 'VT323', ui-monospace, monospace;
+        font-size: 22px;
+        line-height: 1.25;
+        -webkit-font-smoothing: none;
+      }
+      body {
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(255, 190, 90, 0.18), transparent 60%),
+          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 44px),
+          linear-gradient(180deg, #2a160a, #120a05 70%);
+        min-height: 100vh;
+      }
+      .pix {
+        font-family: 'Press Start 2P', ui-monospace, monospace;
+        letter-spacing: 0.5px;
+      }
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: max(env(safe-area-inset-top), 24px) 18px 40px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        justify-content: center;
+        margin: 8px 0 6px;
+      }
+      header img {
+        width: 64px;
+        height: 64px;
+        image-rendering: pixelated;
+        border: 4px solid var(--ink);
+        box-shadow: 0 0 0 3px var(--brass-lo);
+      }
+      h1 {
+        margin: 0;
+        font-size: 32px;
+        color: var(--brass);
+        text-shadow:
+          0 4px 0 var(--wood-lo),
+          0 0 18px rgba(255, 180, 70, 0.35);
+      }
+      .tag {
+        text-align: center;
+        color: var(--bone-dim);
+        margin: 10px 0 22px;
+        font-size: 24px;
+      }
+      .board {
+        position: relative;
+        padding: 22px 20px 20px;
+        background:
+          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 17px, rgba(255, 200, 140, 0.06) 17px 18px, transparent 18px 43px),
+          linear-gradient(180deg, var(--wood-hi), var(--wood) 50%, var(--wood-lo));
+        box-shadow:
+          0 0 0 3px #1c0d05,
+          inset 0 2px 0 rgba(255, 214, 150, 0.25),
+          0 10px 0 rgba(0, 0, 0, 0.35);
+        margin-bottom: 26px;
+      }
+      .board::before,
+      .board::after {
+        content: '';
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border: 4px solid var(--brass);
+        top: -6px;
+      }
+      .board::before {
+        left: -6px;
+        border-right: 0;
+        border-bottom: 0;
+      }
+      .board::after {
+        right: -6px;
+        border-left: 0;
+        border-bottom: 0;
+      }
+      .cta {
+        display: grid;
+        gap: 14px;
+        justify-items: center;
+        text-align: center;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-height: 64px;
+        padding: 0 28px;
+        text-decoration: none;
+        color: var(--ink);
+        background: linear-gradient(180deg, #ffd77e, var(--brass) 55%, #c98f2f);
+        border: 4px solid var(--ink);
+        box-shadow:
+          inset 0 3px 0 rgba(255, 255, 255, 0.45),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.25),
+          0 6px 0 var(--ink);
+        font-family: 'Press Start 2P', monospace;
+        font-size: 16px;
+        transition: transform 0.08s;
+      }
+      .btn:active {
+        transform: translateY(4px);
+        box-shadow:
+          inset 0 3px 0 rgba(255, 255, 255, 0.45),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.25),
+          0 2px 0 var(--ink);
+      }
+      .btn.alt {
+        min-height: 48px;
+        font-size: 11px;
+        color: var(--bone);
+        background: linear-gradient(180deg, #3f6e45, var(--felt) 60%, #1f3d23);
+      }
+      .meta {
+        color: var(--bone-dim);
+        font-size: 20px;
+      }
+      .shots {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 0 0 26px;
+      }
+      .shots figure {
+        margin: 0;
+        border: 4px solid var(--ink);
+        box-shadow: 0 0 0 3px var(--brass-lo);
+        background: #000;
+      }
+      .shots img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 896 / 414;
+      }
+      .shots figcaption {
+        font-size: 18px;
+        padding: 4px 8px 6px;
+        color: var(--bone-dim);
+        background: var(--wood-lo);
+      }
+      h2 {
+        font-size: 14px;
+        color: var(--brass);
+        margin: 0 0 14px;
+      }
+      .feats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 22px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .feats li::before {
+        content: '▪ ';
+        color: var(--brass);
+      }
+      ol.steps {
+        margin: 0;
+        padding-left: 28px;
+      }
+      ol.steps li {
+        margin: 0 0 6px;
+      }
+      .note {
+        color: var(--bone-dim);
+        font-size: 19px;
+        margin: 12px 0 0;
+      }
+      footer {
+        text-align: center;
+        color: var(--bone-dim);
+        font-size: 18px;
+      }
+      footer a,
+      .meta a,
+      .note a {
+        color: var(--brass);
+      }
+      @media (max-width: 720px) {
+        h1 {
+          font-size: 22px;
+        }
+        .shots {
+          grid-template-columns: 1fr;
+        }
+        .feats {
+          grid-template-columns: 1fr;
+        }
+        .btn {
+          font-size: 13px;
+          padding: 0 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="icone.png" alt="" width="64" height="64" />
+        <h1 class="pix">BUXARIA</h1>
+      </header>
+      <p class="tag">Dominó de boteco com rivais, talismãs e aposta na mesa.</p>
+
+      <section class="board cta" aria-label="Baixar">
+        <a id="apk" class="btn" href="https://github.com/gvsmodenezzi123-ui/domin-jogo/releases/download/apk-atual/buxaria.apk" download>
+          ⬇ BAIXAR PARA ANDROID
+        </a>
+        <span id="meta" class="meta">APK para Android · grátis</span>
+        <a class="btn alt" href="../">▶ JOGAR NO NAVEGADOR</a>
+        <span class="meta">No iPhone: abra o link do navegador no Safari e use "Adicionar à Tela de Início".</span>
+      </section>
+
+      <section class="shots" aria-label="Imagens do jogo">
+        <figure>
+          <img src="boteco.webp" alt="A roda no boteco, com quatro jogadores" loading="lazy" width="1200" height="554" />
+          <figcaption>A roda no boteco</figcaption>
+        </figure>
+        <figure>
+          <img src="arraial.webp" alt="A mesa no arraial, iluminada pela fogueira" loading="lazy" width="1200" height="554" />
+          <figcaption>O arraial à luz da fogueira</figcaption>
+        </figure>
+        <figure>
+          <img src="praca.webp" alt="A mesa de pedra na praça, de dia" loading="lazy" width="1200" height="554" />
+          <figcaption>A mesa da praça</figcaption>
+        </figure>
+      </section>
+
+      <section class="board" aria-labelledby="t-o-que">
+        <h2 id="t-o-que" class="pix">O QUE TEM NA MESA</h2>
+        <ul class="feats">
+          <li>Campanha roguelike, de mapa em mapa</li>
+          <li>Rivais com manha, falas e chefes</li>
+          <li>Talismãs e pedras aprimoradas</li>
+          <li>Roda online de 2 a 5 jogadores</li>
+          <li>Duelo 1x1 com aposta</li>
+          <li>Molduras, pedras raras e baús</li>
+        </ul>
+      </section>
+
+      <section class="board" aria-labelledby="t-como">
+        <h2 id="t-como" class="pix">COMO INSTALAR</h2>
+        <ol class="steps">
+          <li>Toque em <b>BAIXAR PARA ANDROID</b> e espere o download terminar.</li>
+          <li>Abra o arquivo <b>buxaria.apk</b> (na notificação ou na pasta Downloads).</li>
+          <li>Se o Android pedir, permita <b>instalar apps desta fonte</b> e volte.</li>
+          <li>Toque em <b>Instalar</b> e depois em <b>Abrir</b>.</li>
+        </ol>
+        <p class="note">Para atualizar, baixe de novo e instale por cima: o seu progresso continua.</p>
+      </section>
+
+      <footer>
+        <p><a href="../privacy.html">Privacidade</a> · <a href="https://github.com/gvsmodenezzi123-ui/domin-jogo/releases">Todas as versões</a></p>
+      </footer>
+    </main>
+    <script>
+      // versão 4.2: a data e o tamanho do APK atual (se o GitHub responder; senão fica o texto padrão)
+      (async () => {
+        try {
+          const r = await fetch('https://api.github.com/repos/gvsmodenezzi123-ui/domin-jogo/releases/tags/apk-atual');
+          if (!r.ok) return;
+          const rel = await r.json();
+          const asset = (rel.assets || []).find((a) => a.name === 'buxaria.apk');
+          if (!asset) return;
+          const mb = (asset.size / 1048576).toFixed(1).replace('.', ',');
+          const day = new Date(asset.updated_at).toLocaleDateString('pt-BR');
+          const ver = (rel.name || '').match(/\d+\.\d+\.\d+/);
+          document.getElementById('meta').textContent = `${ver ? `Versão ${ver[0]} · ` : ''}${mb} MB · atualizado em ${day}`;
+        } catch {
+          /* sem rede para a API: fica o texto padrão */
+        }
+      })();
+    </script>
+  </body>
+</html>
