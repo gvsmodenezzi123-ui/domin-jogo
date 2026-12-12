@@ -36875,3 +36875,42 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
 .reduce-motion .nv-fold {
   transition: none;
 }
+
+/* versão 4.2: compacta de verdade. A caixa inteira encolhe até caber nos corações e nas miniaturas:
+   a fileira dos nichos e da bolsa, fechada, não ocupa nem altura nem largura, e as bordas da caixa
+   apertam. Na interação tudo volta ao tamanho de sempre, na mesma curva */
+.nv-box-l.is-open,
+.nv-box-l.is-compact {
+  transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nv-box-l.is-compact {
+  gap: 4px;
+  padding: 6px 7px;
+}
+.nv-fold.is-full {
+  max-width: 0;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nv-box-l.is-open .nv-fold.is-full {
+  max-width: 340px;
+}
+.nv-box-l.is-compact .nv-life {
+  min-height: 24px;
+  padding: 2px 6px;
+}
+.nv-box-l.is-compact .nv-fold.is-mini {
+  margin-top: 0;
+}
+.nv-box-l.is-compact .nv-mini-relics {
+  max-width: none;
+  padding: 0 2px;
+}
+.reduce-motion .nv-box-l,
+.reduce-motion .nv-fold.is-full {
+  transition: none;
+}
