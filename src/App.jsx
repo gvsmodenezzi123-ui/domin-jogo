@@ -13,6 +13,7 @@ import InfoBalloon from './components/InfoBalloon.jsx';
 import PauseMenu from './components/PauseMenu.jsx';
 import PlayerRack from './components/PlayerRack.jsx';
 import RivalBench from './components/RivalBench.jsx';
+import AtmosphereOverlay from './components/AtmosphereOverlay.jsx';
 import RoundOverlay from './components/RoundOverlay.jsx';
 import TilesUnlockModal from './components/TilesUnlockModal.jsx';
 import { CoachBox, TutorialCard, TutorialFocus } from './components/TutorialCoach.jsx';
@@ -1828,6 +1829,8 @@ export default function App() {
         numberCounts={numberCounts}
         danger={dangerOn && danger.reason === 'last' ? danger.level : 0}
       />
+      {/* versão 4.2: a luz e a cor da sala por cima do rival e da mesa (abaixo da mão) */}
+      {landscape && <AtmosphereOverlay scene={rival.room ?? LAND_ROOMS[atmosphere] ?? 'landroom'} />}
       {state.tutorial && <div className="tut-spacer shrink-0" aria-hidden="true" />}
 
       <div className="match-stage relative flex min-h-0 flex-1 flex-col">

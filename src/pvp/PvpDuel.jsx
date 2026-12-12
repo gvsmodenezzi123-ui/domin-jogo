@@ -5,6 +5,7 @@ import InfoBalloon from '../components/InfoBalloon.jsx';
 import PlayerRack from '../components/PlayerRack.jsx';
 import RivalBench from '../components/RivalBench.jsx';
 import TableBoard from '../components/TableBoard.jsx';
+import AtmosphereOverlay from '../components/AtmosphereOverlay.jsx';
 import { mapTable } from '../data/tableMaps.js';
 import { OnlineAvatar } from './OnlineAvatar.jsx';
 import MaletaSprite from '../components/MaletaPixel.jsx';
@@ -409,6 +410,8 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
         press={press}
         danger={dangerOn && danger.reason === 'last' ? danger.level : 0}
       />
+      {/* versão 4.2: a luz e a cor da sala por cima do rival e da mesa */}
+      {landscape && <AtmosphereOverlay scene={sala.room ?? 'landroom'} />}
 
       <div className="relative min-h-0 flex-1 flex flex-col">
         {playing && actor && (

@@ -36470,3 +36470,260 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
     transform: scale(0.85);
   }
 }
+
+/* ==========================================================================================
+   Versão 4.2: direção de arte da partida (deitada).
+   Camadas: 1 a sala parada · 2 o que mexe nela (varal, bandeiras, fogo) · 3 o rival, atrás da
+   beirada de trás da mesa · 4 a mesa, o feltro, as pedras e as batidas · 5 a LUZ GLOBAL (esta
+   camada), que tinge sala, rival e mesa com a mesma temperatura. A sua mão e o HUD ficam por cima.
+   As cores de cada cenário: --env-light-color (o cone da lâmpada), --env-tint (o tom geral),
+   --env-fog (a névoa do fundo longe), --env-vignette (o escuro das bordas).
+   ========================================================================================== */
+[data-env] {
+  --env-light-color: rgba(255, 214, 130, 0.2);
+  --env-tint: rgba(255, 170, 90, 0.06);
+  --env-fog: rgba(26, 16, 10, 0.34);
+  --env-vignette: rgba(8, 5, 3, 0.6);
+  --env-mote: rgba(255, 228, 170, 0.75);
+}
+[data-env='landsinuca'] {
+  --env-light-color: rgba(255, 226, 150, 0.2);
+  --env-tint: rgba(80, 160, 120, 0.05);
+  --env-fog: rgba(8, 18, 14, 0.38);
+}
+[data-env='landbicho'] {
+  --env-light-color: rgba(255, 200, 120, 0.22);
+  --env-tint: rgba(200, 80, 60, 0.05);
+  --env-fog: rgba(30, 10, 8, 0.36);
+}
+[data-env='landnoite'] {
+  --env-light-color: rgba(255, 120, 190, 0.18);
+  --env-tint: rgba(140, 60, 200, 0.07);
+  --env-fog: rgba(14, 6, 26, 0.4);
+  --env-mote: rgba(255, 190, 240, 0.7);
+}
+[data-env='landarraial'] {
+  --env-light-color: rgba(255, 170, 80, 0.24);
+  --env-tint: rgba(255, 120, 40, 0.07);
+  --env-fog: rgba(20, 10, 18, 0.36);
+  --env-mote: rgba(255, 190, 90, 0.95);
+}
+[data-env='landrodoviaria'] {
+  --env-light-color: rgba(220, 240, 255, 0.16);
+  --env-tint: rgba(120, 170, 200, 0.05);
+  --env-fog: rgba(10, 16, 22, 0.36);
+  --env-mote: rgba(230, 240, 255, 0.6);
+}
+[data-env='landconves'] {
+  --env-light-color: rgba(255, 220, 150, 0.18);
+  --env-tint: rgba(60, 120, 170, 0.06);
+  --env-fog: rgba(8, 18, 30, 0.36);
+  --env-mote: rgba(220, 240, 255, 0.55);
+}
+[data-env='landcalcada'],
+[data-env='landpraca'],
+[data-env='landfeira'],
+[data-env='landquintal'] {
+  --env-light-color: rgba(255, 240, 190, 0.18);
+  --env-tint: rgba(255, 200, 120, 0.05);
+  --env-fog: rgba(150, 175, 200, 0.18);
+  --env-vignette: rgba(30, 20, 10, 0.4);
+  --env-mote: rgba(255, 250, 220, 0.75);
+}
+[data-env='landpraia'] {
+  --env-light-color: rgba(255, 245, 205, 0.18);
+  --env-tint: rgba(80, 180, 220, 0.05);
+  --env-fog: rgba(170, 210, 235, 0.2);
+  --env-vignette: rgba(20, 30, 40, 0.38);
+  --env-mote: rgba(255, 255, 255, 0.6);
+}
+
+/* a pilha de efeitos da camada 5 (acima do rival e da mesa, abaixo da mão) */
+.atmo-stack {
+  position: absolute;
+  inset: 0;
+  z-index: 31;
+  pointer-events: none;
+  overflow: hidden;
+}
+.global-atmosphere-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--env-light-color, rgba(255, 214, 130, 0.2)) 0%, transparent 58%),
+    linear-gradient(var(--env-tint, transparent), var(--env-tint, transparent)),
+    radial-gradient(circle at 50% 50%, transparent 55%, var(--env-vignette, rgba(8, 5, 3, 0.65)) 100%);
+  mix-blend-mode: soft-light;
+}
+/* a granulação 16-bit (parada, em pixels de 2): quebra o "digital limpo" de sala, rival e mesa */
+.atmo-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAACmElEQVR4Xs1Zy5LkIAxLpvr/fzlTEASykaH7hHXZTRqo2MjyY+6r4Lmu66Z/1buypqCsa7/XbXhmtPOeZyzHvvqO9vyZjQfwfkuzLrKIv9pbULfDKngy8qpAEg8osDW4dr4/5g3QeGQ8Kc5hryXzAHGhEr6xtbNZMV6wX8J5DI9JPIAYd3cZxry6V9IJExXVlSDRrDdJPBDFsmK/wxQZQ1a0StKZBec9UCxgxk9Q9w0zv4kK5pXYd94D/Qt9thOAt7pRd5AHdqBsmcADqhaQ5r8xvOXMDyhnJfAAg3nwjELJsF3lfNYRDxdFXjcSecDHu3jur8D+KiDDZJk1RS3Je4574BMqnaoFYE2rdqVIcnXNPGowe/JFwS/gGoI5IXjByskqWJT0OAc6h6d6P4pfrw+qEtqBzk7gAUll1ycuMPV/0XnBmQk8QF8Ga9DZqD5QgvoJ0y0H7/nc4x74TBbdTapdH4+MV8M8qIRu0V+oqjnZfGCVBVe53MFHAyznCkpx6jgHdGUvYtnkevp9Nz1RkZAqCvqMiKsd6D0YvwRyg5+ytTrRZMKJOCmyodLuQM/V3C8E9RFeHaG0BQmiwFetm1kBIDukhW6oijlfZ+SVKlKxlfXTfKiGUkyV4xz4sNX+Q3tsuyyHjsh4rG3uZ/i+QlVEeXSg3ZPigJmW7ianrIqE1bnHObDg51sZm/qwC/vM6kglVQ0wxCSFEorpBk/D/AxgdbdRXoFAcg4AjnOgVsWmyoVwecY3PmA932Nfi2G4q6jhxdGItt1puuMlU0U8y1mQWTgsVJ6CKpZlxzlgZ8XfTLyEBkTVT5Q1U1VEY0rmplvyb8IL6xW6hjhO9LMzKCEYaTP+s3mu6sl6Kc7hM9r/+x767XgU/ANhkFFuDDDMXQAAAABJRU5ErkJggg==) repeat;
+  background-size: 64px 64px;
+  image-rendering: pixelated;
+}
+/* as partículas (12, só transform + opacity): a poeira no facho, a fagulha, o pólen, a maresia */
+.atmo-motes {
+  position: absolute;
+  inset: 0;
+}
+.atmo-mote {
+  position: absolute;
+  left: var(--x);
+  top: 70%;
+  width: calc(2px * var(--s, 1));
+  height: calc(2px * var(--s, 1));
+  background: var(--env-mote);
+  opacity: 0;
+  animation: atmo-float var(--t, 10s) linear var(--d, 0s) infinite;
+}
+.atmo-motes.is-brasa .atmo-mote {
+  top: 78%;
+  left: calc(var(--x) * 0.45);
+  animation-name: atmo-ember;
+  animation-duration: calc(var(--t, 10s) * 0.45);
+}
+.atmo-motes.is-polen .atmo-mote {
+  top: 30%;
+  left: calc(var(--x) - 30%);
+  animation-name: atmo-breeze;
+}
+.atmo-motes.is-maresia .atmo-mote {
+  top: 55%;
+  left: calc(var(--x) - 25%);
+  width: calc(3px * var(--s, 1));
+  animation-name: atmo-breeze;
+  animation-duration: calc(var(--t, 10s) * 1.4);
+}
+@keyframes atmo-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 10px), -46vh, 0);
+  }
+}
+@keyframes atmo-ember {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  10% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--drift, 10px) * 2), -40vh, 0);
+  }
+}
+@keyframes atmo-breeze {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(60vw, calc(var(--drift, 10px) * 2), 0);
+  }
+}
+.reduce-motion .atmo-motes {
+  display: none;
+}
+/* a sua mão e o HUD de baixo ficam acima da luz global (a cor da sala não suja as suas pedras) */
+html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
+  z-index: 32;
+}
+
+/* separação de profundidade: o fundo longe (parede, rua, varal) escurece e desbota um pouco de
+   cima para baixo até a beirada de trás da mesa; a mesa e as pedras ficam na luz */
+.room-depth {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--rail-px, 40%) + 6px);
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--env-fog) 0%, color-mix(in srgb, var(--env-fog) 40%, transparent) 45%, transparent 85%);
+}
+/* oclusão: a sombra de contato onde a parede encontra a beirada de trás da mesa */
+.room-contact {
+  position: absolute;
+  left: 50%;
+  width: calc(var(--table-w, 70%) + 48px);
+  translate: -50% 0;
+  top: calc(var(--rail-px, 40%) - 18px);
+  height: 22px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.32) 80%, rgba(0, 0, 0, 0.42));
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+/* ... e o busto do rival assentado atrás da madeira (os últimos 15% escurecem) */
+.app-shell.is-landscape .seat-bust-clip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--bust-w, 180px) * 1.15);
+  height: calc(var(--bust-h, 160px) * 0.15);
+  translate: -50% 0;
+  pointer-events: none;
+  /* só em volta do busto (não uma faixa de parede a parede): escurece de cima para baixo até a madeira */
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(8, 4, 2, 0.55), rgba(8, 4, 2, 0.25) 60%, transparent 100%);
+}
+/* o feltro usado: dois anéis de copo e o gasto do meio; a granulação fica bem de leve por cima */
+.felt-wear {
+  background:
+    radial-gradient(circle at 18% 30%, transparent 5.2%, rgba(0, 0, 0, 0.1) 5.6%, rgba(0, 0, 0, 0.1) 6.4%, transparent 6.9%),
+    radial-gradient(circle at 81% 66%, transparent 4.2%, rgba(0, 0, 0, 0.08) 4.6%, rgba(0, 0, 0, 0.08) 5.3%, transparent 5.8%),
+    radial-gradient(ellipse at 50% 55%, rgba(255, 240, 200, 0.05), transparent 45%);
+}
+.felt-wear::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAACmElEQVR4Xs1Zy5LkIAxLpvr/fzlTEASykaH7hHXZTRqo2MjyY+6r4Lmu66Z/1buypqCsa7/XbXhmtPOeZyzHvvqO9vyZjQfwfkuzLrKIv9pbULfDKngy8qpAEg8osDW4dr4/5g3QeGQ8Kc5hryXzAHGhEr6xtbNZMV6wX8J5DI9JPIAYd3cZxry6V9IJExXVlSDRrDdJPBDFsmK/wxQZQ1a0StKZBec9UCxgxk9Q9w0zv4kK5pXYd94D/Qt9thOAt7pRd5AHdqBsmcADqhaQ5r8xvOXMDyhnJfAAg3nwjELJsF3lfNYRDxdFXjcSecDHu3jur8D+KiDDZJk1RS3Je4574BMqnaoFYE2rdqVIcnXNPGowe/JFwS/gGoI5IXjByskqWJT0OAc6h6d6P4pfrw+qEtqBzk7gAUll1ycuMPV/0XnBmQk8QF8Ga9DZqD5QgvoJ0y0H7/nc4x74TBbdTapdH4+MV8M8qIRu0V+oqjnZfGCVBVe53MFHAyznCkpx6jgHdGUvYtnkevp9Nz1RkZAqCvqMiKsd6D0YvwRyg5+ytTrRZMKJOCmyodLuQM/V3C8E9RFeHaG0BQmiwFetm1kBIDukhW6oijlfZ+SVKlKxlfXTfKiGUkyV4xz4sNX+Q3tsuyyHjsh4rG3uZ/i+QlVEeXSg3ZPigJmW7ianrIqE1bnHObDg51sZm/qwC/vM6kglVQ0wxCSFEorpBk/D/AxgdbdRXoFAcg4AjnOgVsWmyoVwecY3PmA932Nfi2G4q6jhxdGItt1puuMlU0U8y1mQWTgsVJ6CKpZlxzlgZ8XfTLyEBkTVT5Q1U1VEY0rmplvyb8IL6xW6hjhO9LMzKCEYaTP+s3mu6sl6Kc7hM9r/+x767XgU/ANhkFFuDDDMXQAAAABJRU5ErkJggg==) repeat;
+  background-size: 64px 64px;
+  image-rendering: pixelated;
+}
+
+/* HUD de turno: COMPRAR e PASSAR somem com fade e recuo fora da sua vez, e voltam na sua vez */
+.turn-action-controls {
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.turn-action-controls.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+}
+.turn-action-controls.is-hidden {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.95);
+  pointer-events: none;
+}
+/* o relógio da vez fica acima da luz global (HUD não se tinge) */
+.app-shell.is-landscape .pvp-clock {
+  z-index: 33;
+}

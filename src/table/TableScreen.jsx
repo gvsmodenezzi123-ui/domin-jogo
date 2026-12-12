@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import FloatingTexts from '../components/FloatingTexts.jsx';
 import PlayerRack from '../components/PlayerRack.jsx';
 import TableBoard from '../components/TableBoard.jsx';
+import AtmosphereOverlay from '../components/AtmosphereOverlay.jsx';
 import { mapTable } from '../data/tableMaps.js';
 import { kickLamp } from '../components/lampKick.js';
 import { goldPop } from '../components/juice.js';
@@ -427,6 +428,8 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
       style={{ '--felt-light': sala.felt.light, '--felt-mid': sala.felt.mid, '--felt-dark': sala.felt.dark, '--me': colorOf(view, me) }}
     >
       <SeatBench onSignal={handleSignal} landscape={landscape} emotes={emotes} chair={sala.material === 'plastico' ? 'plastico' : 'madeira'} seats={bench} maxHearts={view.maxHearts} target={tentosMode ? view.target : null} turnKey={turnKey} turnMs={turnMs} turnLeft={actor !== me ? secondsLeft : null} bubble={bubbleNow} hits={hits} roundKey={`mesa:${view.round}`} />
+      {/* versão 4.2: a luz e a cor da sala por cima de quem está sentado e da mesa */}
+      {landscape && <AtmosphereOverlay scene={sala.room ?? 'landroom'} />}
 
       <div className="relative min-h-0 flex-1 flex flex-col">
         {/* o relógio grande só na sua vez; a dos outros está no anel e nos segundos da cadeira */}

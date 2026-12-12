@@ -896,7 +896,9 @@ const NovoConsoles = memo(function NovoConsoles({
               )}
             </>
           )}
-          <div className="nv-acts">
+          {/* versão 4.2: COMPRAR e PASSAR só respondem na sua vez: fora dela somem com fade e recuo
+              (sem clique acidental); voltando a sua vez, reaparecem */}
+          <div className={`nv-acts turn-action-controls ${myTurn || discardMode ? 'is-active' : 'is-hidden'}`} aria-hidden={myTurn || discardMode ? undefined : true}>
             <NovoKey
               on={drawOn}
               tut={discardMode ? undefined : 'draw'}

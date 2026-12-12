@@ -503,6 +503,7 @@ function TableBoard({
         landscape ? 'is-landscape' : ''
       } ${candles ? 'is-candles' : ''} ${day ? 'is-day' : ''}`}
       data-luz={light ?? undefined}
+      data-env={landscape ? (roomScene ?? 'landroom') : undefined}
       style={land ? { ...feltVars, '--rail-px': `${land.yFar}px`, '--near-px': `${land.yNear}px`, '--table-w': `${land.width}px` } : feltVars}
       aria-label="Mesa"
     >
@@ -522,6 +523,10 @@ function TableBoard({
         <BotecoBackdrop scene={landscape ? (roomScene ?? 'landroom') : 'tableroom'} className="absolute inset-0" />
         {/* versão 2.40: a vida da sala (pássaros, folhas, o sol; o luminoso falhando, gente passando) */}
         {landscape && <SceneAmbient scene={roomScene ?? 'landroom'} />}
+        {/* versão 4.2: a profundidade (o fundo longe escurece e desbota, a mesa fica na luz) e a sombra
+            de contato onde a parede encontra a beirada de trás da mesa */}
+        {landscape && <span className="room-depth" />}
+        {landscape && <span className="room-contact" />}
         {/* versão 4.1: a luz da partida na sala (só opacidade: o navegador compõe) */}
         <span className="room-luz is-sombra" />
         <span className="room-luz is-ouro" />
@@ -562,6 +567,8 @@ function TableBoard({
         <div className={`atmo-layer atmo-${atmosphere} pointer-events-none absolute inset-0`} />
         <div className="felt-vignette pointer-events-none absolute inset-0" />
         <div aria-hidden="true" className="felt-corner-shade pointer-events-none absolute inset-0" />
+        {/* versão 4.2: o feltro usado (marcas de copo, gasto no meio) e a granulação 16-bit */}
+        {landscape && <div aria-hidden="true" className="felt-wear pointer-events-none absolute inset-0" />}
 
       <div className="board-clip absolute inset-x-0 bottom-0" style={{ top: clipTop, zIndex: 3 }}>
       <div ref={areaRef} className="absolute" style={{ top: BOARD_PADDING - clipTop, left: areaSide, right: areaSide, bottom: areaBottom }}>
