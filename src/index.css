@@ -36502,10 +36502,14 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
   --env-fog: rgba(14, 6, 26, 0.4);
   --env-mote: rgba(255, 190, 240, 0.7);
 }
+/* o arraial é aberto e de noite: quem ilumina é a fogueira (à esquerda), não uma lâmpada */
 [data-env='landarraial'] {
-  --env-light-color: rgba(255, 170, 80, 0.24);
-  --env-tint: rgba(255, 120, 40, 0.07);
-  --env-fog: rgba(20, 10, 18, 0.36);
+  --env-light-color: rgba(255, 150, 60, 0.34);
+  --env-light-pos: 6% 55%;
+  --env-light-reach: 70%;
+  --env-tint: rgba(255, 110, 40, 0.04);
+  --env-fog: rgba(16, 8, 20, 0.42);
+  --env-vignette: rgba(10, 4, 8, 0.7);
   --env-mote: rgba(255, 190, 90, 0.95);
 }
 [data-env='landrodoviaria'] {
@@ -36552,7 +36556,7 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
   z-index: 25;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 42%, var(--env-light-color, rgba(255, 214, 130, 0.2)) 0%, transparent 58%),
+    radial-gradient(ellipse at var(--env-light-pos, 50% 42%), var(--env-light-color, rgba(255, 214, 130, 0.2)) 0%, transparent var(--env-light-reach, 58%)),
     linear-gradient(var(--env-tint, transparent), var(--env-tint, transparent)),
     radial-gradient(circle at 50% 50%, transparent 55%, var(--env-vignette, rgba(8, 5, 3, 0.65)) 100%);
   mix-blend-mode: soft-light;
@@ -36561,7 +36565,8 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
 .atmo-grain {
   position: absolute;
   inset: 0;
-  opacity: 0.05;
+  /* versão 4.2: bem de leve (em 0,05 a tela ficava granulada demais) */
+  opacity: 0.022;
   background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAACmElEQVR4Xs1Zy5LkIAxLpvr/fzlTEASykaH7hHXZTRqo2MjyY+6r4Lmu66Z/1buypqCsa7/XbXhmtPOeZyzHvvqO9vyZjQfwfkuzLrKIv9pbULfDKngy8qpAEg8osDW4dr4/5g3QeGQ8Kc5hryXzAHGhEr6xtbNZMV6wX8J5DI9JPIAYd3cZxry6V9IJExXVlSDRrDdJPBDFsmK/wxQZQ1a0StKZBec9UCxgxk9Q9w0zv4kK5pXYd94D/Qt9thOAt7pRd5AHdqBsmcADqhaQ5r8xvOXMDyhnJfAAg3nwjELJsF3lfNYRDxdFXjcSecDHu3jur8D+KiDDZJk1RS3Je4574BMqnaoFYE2rdqVIcnXNPGowe/JFwS/gGoI5IXjByskqWJT0OAc6h6d6P4pfrw+qEtqBzk7gAUll1ycuMPV/0XnBmQk8QF8Ga9DZqD5QgvoJ0y0H7/nc4x74TBbdTapdH4+MV8M8qIRu0V+oqjnZfGCVBVe53MFHAyznCkpx6jgHdGUvYtnkevp9Nz1RkZAqCvqMiKsd6D0YvwRyg5+ytTrRZMKJOCmyodLuQM/V3C8E9RFeHaG0BQmiwFetm1kBIDukhW6oijlfZ+SVKlKxlfXTfKiGUkyV4xz4sNX+Q3tsuyyHjsh4rG3uZ/i+QlVEeXSg3ZPigJmW7ianrIqE1bnHObDg51sZm/qwC/vM6kglVQ0wxCSFEorpBk/D/AxgdbdRXoFAcg4AjnOgVsWmyoVwecY3PmA932Nfi2G4q6jhxdGItt1puuMlU0U8y1mQWTgsVJ6CKpZlxzlgZ8XfTLyEBkTVT5Q1U1VEY0rmplvyb8IL6xW6hjhO9LMzKCEYaTP+s3mu6sl6Kc7hM9r/+x767XgU/ANhkFFuDDDMXQAAAABJRU5ErkJggg==) repeat;
   background-size: 64px 64px;
   image-rendering: pixelated;
@@ -36700,7 +36705,7 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
   content: '';
   position: absolute;
   inset: 0;
-  opacity: 0.05;
+  opacity: 0.02;
   background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAACmElEQVR4Xs1Zy5LkIAxLpvr/fzlTEASykaH7hHXZTRqo2MjyY+6r4Lmu66Z/1buypqCsa7/XbXhmtPOeZyzHvvqO9vyZjQfwfkuzLrKIv9pbULfDKngy8qpAEg8osDW4dr4/5g3QeGQ8Kc5hryXzAHGhEr6xtbNZMV6wX8J5DI9JPIAYd3cZxry6V9IJExXVlSDRrDdJPBDFsmK/wxQZQ1a0StKZBec9UCxgxk9Q9w0zv4kK5pXYd94D/Qt9thOAt7pRd5AHdqBsmcADqhaQ5r8xvOXMDyhnJfAAg3nwjELJsF3lfNYRDxdFXjcSecDHu3jur8D+KiDDZJk1RS3Je4574BMqnaoFYE2rdqVIcnXNPGowe/JFwS/gGoI5IXjByskqWJT0OAc6h6d6P4pfrw+qEtqBzk7gAUll1ycuMPV/0XnBmQk8QF8Ga9DZqD5QgvoJ0y0H7/nc4x74TBbdTapdH4+MV8M8qIRu0V+oqjnZfGCVBVe53MFHAyznCkpx6jgHdGUvYtnkevp9Nz1RkZAqCvqMiKsd6D0YvwRyg5+ytTrRZMKJOCmyodLuQM/V3C8E9RFeHaG0BQmiwFetm1kBIDukhW6oijlfZ+SVKlKxlfXTfKiGUkyV4xz4sNX+Q3tsuyyHjsh4rG3uZ/i+QlVEeXSg3ZPigJmW7ianrIqE1bnHObDg51sZm/qwC/vM6kglVQ0wxCSFEorpBk/D/AxgdbdRXoFAcg4AjnOgVsWmyoVwecY3PmA932Nfi2G4q6jhxdGItt1puuMlU0U8y1mQWTgsVJ6CKpZlxzlgZ8XfTLyEBkTVT5Q1U1VEY0rmplvyb8IL6xW6hjhO9LMzKCEYaTP+s3mu6sl6Kc7hM9r/+x767XgU/ANhkFFuDDDMXQAAAABJRU5ErkJggg==) repeat;
   background-size: 64px 64px;
   image-rendering: pixelated;
@@ -36726,4 +36731,63 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
 /* o relógio da vez fica acima da luz global (HUD não se tinge) */
 .app-shell.is-landscape .pvp-clock {
   z-index: 33;
+}
+
+/* versão 4.2: a luz viva da fogueira (o arraial): um bafo laranja que respira e tremula em cima da
+   sala, do rival e da mesa, vindo do lado do fogo (só opacidade e escala: o compositor faz) */
+.atmo-fire {
+  position: absolute;
+  left: calc(6% - 55vw);
+  top: calc(55% - 55vw);
+  width: 110vw;
+  height: 110vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 140, 50, 0.38) 0%, rgba(255, 100, 30, 0.14) 30%, transparent 60%);
+  mix-blend-mode: soft-light;
+  animation: atmo-fire-flicker 2.6s steps(1, end) infinite;
+}
+.atmo-fire.is-glow {
+  mix-blend-mode: screen;
+  opacity: 0.18;
+  background: radial-gradient(circle, rgba(255, 150, 60, 0.5) 0%, rgba(255, 110, 40, 0.12) 12%, transparent 26%);
+  animation: atmo-fire-breathe 3.4s ease-in-out infinite alternate;
+}
+@keyframes atmo-fire-flicker {
+  0% {
+    opacity: 1;
+  }
+  12% {
+    opacity: 0.82;
+  }
+  20% {
+    opacity: 0.96;
+  }
+  37% {
+    opacity: 0.76;
+  }
+  45% {
+    opacity: 0.92;
+  }
+  63% {
+    opacity: 0.85;
+  }
+  71% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.8;
+  }
+}
+@keyframes atmo-fire-breathe {
+  from {
+    opacity: 0.1;
+    scale: 0.96;
+  }
+  to {
+    opacity: 0.2;
+    scale: 1.04;
+  }
+}
+.reduce-motion .atmo-fire {
+  animation: none;
 }

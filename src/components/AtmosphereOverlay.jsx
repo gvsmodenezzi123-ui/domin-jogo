@@ -22,6 +22,9 @@ const MOTES = {
   landconves: 'maresia',
 };
 
+/** Os cenários iluminados por fogo (a luz vem da fogueira e tremula). */
+const FIRE = new Set(['landarraial']);
+
 /** 12 partículas com posição, atraso, duração e deriva fixos (sem sorteio: o mesmo a cada abertura). */
 const SPOTS = [
   [38, 0, 9.5, 14],
@@ -44,6 +47,9 @@ function AtmosphereOverlay({ scene = 'landroom' }) {
     <div className="atmo-stack" data-env={scene} aria-hidden="true">
       {/* a luz e a vinheta tingem por soft-light; a granulação e as partículas ficam por cima, normais */}
       <span className="global-atmosphere-overlay" />
+      {/* o arraial: a fogueira ilumina tudo do lado dela, tremulando */}
+      {FIRE.has(scene) && <span className="atmo-fire" />}
+      {FIRE.has(scene) && <span className="atmo-fire is-glow" />}
       <span className="atmo-grain" />
       <span className={`atmo-motes is-${kind}`}>
         {SPOTS.map(([x, delay, dur, drift], i) => (
