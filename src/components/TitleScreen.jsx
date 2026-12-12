@@ -64,7 +64,8 @@ function waitingRival(save) {
 }
 
 /** A versão do jogo, no rodapé e nos créditos. */
-const GAME_VERSION = '4.0.0';
+// versão 1.0: o lançamento (a contagem recomeça do 1.0; o versionCode do Android segue subindo)
+const GAME_VERSION = '1.0.0';
 
 /** Chave das maletas e desafios liberados (muda quando a meta muda). */
 function metaSnapshot() {

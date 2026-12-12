@@ -1,5 +1,6 @@
 package __PACKAGE__;
 
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
@@ -15,10 +16,13 @@ import com.getcapacitor.BridgeActivity;
  * - O som da abertura toca sozinho, sem esperar o primeiro toque na tela.
  * - Versão 2.51: o tamanho da fonte do sistema (Acessibilidade → Tamanho da fonte) não estica o
  *   texto do jogo: as telas são desenhadas em medidas fixas e o texto ampliado saía das caixas.
+ * - Versão 1.0: sempre deitado. Além do sensorLandscape do manifesto, a própria tela pede a
+ *   horizontal antes de desenhar (vale mesmo onde o sistema ignora o manifesto).
  */
 public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
+    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
     super.onCreate(savedInstanceState);
     getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
     getBridge().getWebView().getSettings().setTextZoom(100);

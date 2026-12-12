@@ -1,4 +1,4 @@
-# Buxaria — Versão 2.2
+# Buxaria — Versão 1.0
 
 Duelo 1x1 tático de **dominó roguelike** numa campanha de 18 rivais, em dark pixel art
 (clima Inscryption / Buckshot Roulette). Roda como PWA (tela vertical de celular) e como app
@@ -34,30 +34,30 @@ O PWA precisa de HTTPS. Duas opções:
 - Importe o repositório pelo site deles (login com GitHub) e escolha a branch.
 - O Vite é detectado sozinho: build `npm run build`, pasta `dist`.
 
-## APK Android (teste)
+## APK Android
 
 O workflow `.github/workflows/android-apk.yml` roda a cada push em `main` e nesta branch.
-Ele gera dois APKs de teste com o Capacitor, que embrulha o build do jogo num app:
+Ele gera o APK do jogo com o Capacitor, que embrulha o build do jogo num app:
+`buxaria-X.Y.Z-jogo.apk`, **Buxaria** (`com.buxaria.domino`).
 
-| APK | App | Painel DEV |
-| --- | --- | --- |
-| `buxaria-X.Y.Z-jogo.apk` | **Buxaria** (`com.buxaria.domino`) | não existe (os 3 toques não fazem nada) |
-| `buxaria-X.Y.Z-dev.apk` | **Buxaria DEV** (`com.buxaria.domino.dev`, ícone com selo DEV) | já vem liberado |
-
-- **Onde baixar:** na Release "Buxaria X.Y.Z (APK, build N)" do repositório, ou nos
-  artefatos da execução na aba Actions.
-- **Como o app se comporta:** os dois instalam lado a lado, e ao lado do app da Play
-  (`com.buxaria.game`). O jogo vai inteiro dentro do APK (abre offline, sem service worker),
-  em tela cheia e em retrato. O botão voltar do Android manda o jogo para o fundo sem fechar a
-  partida.
-- **Painel DEV por build:** `VITE_DEV_PANEL=on|off`. Sem a variável (o site), o painel segue
-  escondido até os 3 toques.
+- **Sem painel DEV (versão 1.0):** o APK é gerado com `VITE_DEV_PANEL=off` (os 3 toques não
+  fazem nada). O painel DEV fica só no site, escondido até os 3 toques e o código.
+- **Onde baixar:** na página de download (`/baixar/`, link fixo da release `apk-atual`), na
+  Release "Buxaria X.Y.Z (APK, build N)" do repositório, ou nos artefatos da aba Actions.
+- **Como o app se comporta:** instala ao lado do app da Play (`com.buxaria.game`). O jogo vai
+  inteiro dentro do APK (abre offline, sem service worker), em tela cheia e **sempre deitado**
+  (`sensorLandscape` no manifesto e a própria tela pede a horizontal ao abrir). O botão voltar
+  do Android manda o jogo para o fundo sem fechar a partida.
+- **Novidades no site:** toda atualização ganha uma entrada no topo de
+  `public/baixar/novidades.json` (versão, título, data e itens); a página de download mostra a
+  mais nova aberta e as antigas fechadas. Um teste exige que a primeira entrada seja a versão do
+  `package.json`.
 - **Assinatura:** sempre a chave fixa e pública de `android-extras/debug.keystore`, a mesma em
   todo build: o APK novo instala por cima do antigo e o progresso fica. Essa chave nunca vai
   para a Play.
 - **Mesmo projeto do .aab:** Capacitor 8 (Android 16 / API 36, Java 21), ajustado por
-  `scripts/prepare-android.mjs` (tela cheia, retrato, permissões, versão).
-- **Ícones:** saem de `assets/` (e `assets/dev/` para o DEV) pelo `@capacitor/assets`.
+  `scripts/prepare-android.mjs` (tela cheia, deitado, permissões, versão).
+- **Ícones:** saem de `assets/` pelo `@capacitor/assets`.
 
 ## Publicar na Google Play (App Bundle)
 
@@ -171,6 +171,17 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 `components/art/botecoScene.js`) e mostrada num `<canvas>` ampliado sem suavização
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
+
+### 1.0.0: o lançamento
+
+- A contagem de versões recomeça: o jogo passa a ser a versão 1.0 (o `versionCode` do Android
+  segue subindo a cada build, então o APK novo instala por cima e o progresso fica).
+- O APK não tem mais painel DEV: sai um APK só, o do jogo. O painel segue no site, com o código.
+- O jogo abre obrigatoriamente deitado no Android: além do manifesto, a tela pede a horizontal
+  antes de desenhar, e o script troca qualquer outra orientação do projeto gerado.
+- Página de download nova (`/baixar/`): visual de boteco, só para Android por enquanto, imagens
+  feitas para ela (talismãs, pedras, lendárias, molduras, rivais, loja) e o painel de novidades,
+  lido de `public/baixar/novidades.json`, atualizado a cada versão.
 
 ### 4.0.0: cinco mapas, cinco desafios e o perfil novo
 

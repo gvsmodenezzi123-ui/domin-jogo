@@ -566,6 +566,92 @@
         border-top: 3px solid var(--wood-lo);
       }
 
+      /* versão 1.0: as novidades de cada atualização (novidades.json), na lousa do boteco */
+      .lousa {
+        position: relative;
+        padding: 30px 30px 24px;
+        background:
+          radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.05), transparent 60%),
+          linear-gradient(180deg, #23302a, #1a241f);
+        border: 14px solid var(--wood);
+        border-image: linear-gradient(180deg, var(--wood-hi), var(--wood-lo)) 1;
+        outline: 4px solid var(--ink);
+        box-shadow: 0 12px 0 rgba(0, 0, 0, 0.45), inset 0 0 60px rgba(0, 0, 0, 0.45);
+      }
+      .lousa .sign {
+        margin-top: 0;
+      }
+      .nv-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 14px;
+        margin: 0 0 12px;
+      }
+      .nv-ver {
+        font-family: 'Press Start 2P', monospace;
+        font-size: 14px;
+        color: #fff6d8;
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.25);
+      }
+      .nv-new {
+        padding: 3px 7px;
+        font-family: 'Press Start 2P', monospace;
+        font-size: 9px;
+        color: var(--ink);
+        background: var(--neon);
+        box-shadow: 0 0 14px rgba(255, 90, 138, 0.55);
+      }
+      .nv-date {
+        color: #9fb3a6;
+        font-size: 20px;
+      }
+      .nv-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        columns: 2;
+        column-gap: 34px;
+      }
+      .nv-list li {
+        break-inside: avoid;
+        position: relative;
+        margin: 0 0 8px;
+        padding-left: 22px;
+        color: #e8eee4;
+        font-size: 21px;
+      }
+      .nv-list li::before {
+        content: '';
+        position: absolute;
+        left: 3px;
+        top: 9px;
+        width: 9px;
+        height: 9px;
+        border: 2px solid #f6e7a8;
+      }
+      .lousa details {
+        margin: 14px 0 0;
+        background: rgba(0, 0, 0, 0.2);
+        border: 2px dashed rgba(232, 238, 228, 0.25);
+      }
+      .lousa details .nv-list {
+        padding: 0 16px 12px;
+      }
+      .lousa details summary {
+        color: #e8eee4;
+      }
+      .lousa .chalk {
+        position: absolute;
+        right: 22px;
+        bottom: -12px;
+        width: 46px;
+        height: 10px;
+        background: #f4f1e6;
+        border: 2px solid var(--ink);
+        rotate: -6deg;
+      }
+
       /* aparecer ao rolar */
       .reveal {
         opacity: 0;
@@ -612,6 +698,13 @@
         }
         .trio {
           grid-template-columns: 1fr;
+        }
+        .nv-list {
+          columns: 1;
+        }
+        .lousa {
+          padding: 24px 16px 18px;
+          border-width: 10px;
         }
         .btn {
           font-size: 13px;
@@ -675,6 +768,14 @@
         <div class="stat"><span class="n">12</span><span class="l">cenários</span></div>
         <div class="stat"><span class="n">2–5</span><span class="l">na roda online</span></div>
       </div>
+
+      <section class="feat" id="novidades" aria-labelledby="s-novas" hidden>
+        <div class="lousa reveal">
+          <h2 id="s-novas" class="sign pix">NOVIDADES</h2>
+          <div data-novidades></div>
+          <span class="chalk" aria-hidden="true"></span>
+        </div>
+      </section>
 
       <section class="feat" aria-labelledby="s-talisma">
         <div class="row">
@@ -809,6 +910,33 @@
       // aparecer ao rolar
       const io = 'IntersectionObserver' in window ? new IntersectionObserver((list) => list.forEach((e) => e.isIntersecting && (e.target.classList.add('on'), io.unobserve(e.target))), { threshold: 0.12 }) : null;
       document.querySelectorAll('.reveal').forEach((el) => (io ? io.observe(el) : el.classList.add('on')));
+
+      // versão 1.0: as novidades de cada atualização (novidades.json: a mais nova primeiro)
+      (async () => {
+        const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        const dia = (d) => {
+          const [y, m, dd] = String(d || '').split('-');
+          return y && m && dd ? `${dd}/${m}/${y}` : '';
+        };
+        const lista = (v) => `<ul class="nv-list">${(v.itens || []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+        try {
+          const r = await fetch('novidades.json', { cache: 'no-cache' });
+          if (!r.ok) return;
+          const all = await r.json();
+          if (!Array.isArray(all) || !all.length) return;
+          const [nova, ...antigas] = all;
+          let html = `<div class="nv-head"><span class="nv-ver">Versão ${esc(nova.versao)}${nova.titulo ? ` · ${esc(nova.titulo)}` : ''}</span><span class="nv-new">NOVO</span><span class="nv-date">${dia(nova.data)}</span></div>${lista(nova)}`;
+          html += antigas.map((v) => `<details><summary>Versão ${esc(v.versao)}${v.titulo ? ` · ${esc(v.titulo)}` : ''} <span class="nv-date">${dia(v.data)}</span></summary>${lista(v)}</details>`).join('');
+          document.querySelector('[data-novidades]').innerHTML = html;
+          const sec = document.getElementById('novidades');
+          sec.hidden = false;
+          const box = sec.querySelector('.reveal');
+          if (io) io.observe(box);
+          else box.classList.add('on');
+        } catch {
+          /* sem o arquivo: a seção fica escondida */
+        }
+      })();
 
       // a versão, o tamanho e a data do APK atual (se o GitHub responder; senão fica o texto padrão)
       (async () => {

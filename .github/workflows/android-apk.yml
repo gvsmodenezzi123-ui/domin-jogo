@@ -1,12 +1,11 @@
 name: APK Android
 
-# Gera dois APKs de TESTE do Buxaria a cada push (Capacitor embrulha o build do jogo num app):
-#   Buxaria      com.buxaria.domino      sem painel DEV
-#   Buxaria DEV  com.buxaria.domino.dev  painel DEV já liberado
-# Os dois instalam lado a lado (e ao lado do app da Play, com.buxaria.game, que sai do
-# workflow build-android.yml em .aab). Ficam na aba Actions (artefatos) e numa Release
-# "Buxaria X.Y.Z (APK, build N)". Versão 1.0: Capacitor 8 (Android 16 / API 36, Java 21), o
-# mesmo projeto do .aab, ajustado por scripts/prepare-android.mjs.
+# Gera o APK do Buxaria a cada push (Capacitor embrulha o build do jogo num app):
+#   Buxaria  com.buxaria.domino  sem painel DEV (versão 1.0: o APK não tem mais painel DEV; ele
+#   fica só no site, com o código, para os testes no iPhone)
+# O APK fica na aba Actions (artefato), numa Release "Buxaria X.Y.Z (APK, build N)" e no link fixo
+# da página de download (release apk-atual). Capacitor 8 (Android 16 / API 36, Java 21), o mesmo
+# projeto do .aab, ajustado por scripts/prepare-android.mjs. O jogo abre sempre deitado.
 # Assinatura: sempre a chave fixa e pública de android-extras/debug.keystore (a mesma em todo
 # build: o APK novo instala por cima do antigo e o progresso fica). Ela NUNCA vai para a Play:
 # o envio à loja é o .aab de build-android.yml, assinado com a sua chave de upload.
@@ -36,12 +35,6 @@ jobs:
             app_name: Buxaria
             dev_panel: 'off'
             assets: assets
-          - variant: dev
-            label: Buxaria DEV
-            app_id: com.buxaria.domino.dev
-            app_name: Buxaria DEV
-            dev_panel: 'on'
-            assets: assets/dev
     steps:
       - uses: actions/checkout@v5
 
@@ -78,7 +71,7 @@ jobs:
           --iconBackgroundColor '#0d0a07' --iconBackgroundColorDark '#0d0a07'
           --splashBackgroundColor '#0b0907' --splashBackgroundColorDark '#0b0907'
 
-      - name: Tela cheia, retrato, permissões e versão
+      - name: Tela cheia, deitado, permissões e versão
         run: |
           VERSION=$(node -p "require('./package.json').version")
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
@@ -104,7 +97,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Release com os dois APKs
+    name: Release do APK
     needs: apk
     runs-on: ubuntu-latest
     steps:
@@ -126,10 +119,8 @@ jobs:
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "Buxaria $VERSION (APK, build ${{ github.run_number }})" \
-            --notes "Dois APKs do Buxaria $VERSION (branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}):
-          - buxaria-$VERSION-jogo.apk: o jogo, sem painel DEV.
-          - buxaria-$VERSION-dev.apk: Buxaria DEV, com o painel DEV liberado.
-          Os dois instalam lado a lado. No Android, permita instalar apps desta fonte quando ele pedir."
+            --notes "Buxaria $VERSION (branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}): buxaria-$VERSION-jogo.apk.
+          Instala por cima da versão anterior sem perder o progresso. No Android, permita instalar apps desta fonte quando ele pedir."
 
       # versão 4.2: o link fixo da página de download (/baixar/): a release "apk-atual" sempre tem o
       # APK do jogo mais novo como buxaria.apk (o arquivo é trocado a cada build; o link não muda)

@@ -52,7 +52,10 @@ const manifestPath = join(android, 'app/src/main/AndroidManifest.xml');
 let manifest = readFileSync(manifestPath, 'utf8');
 if (!manifest.includes('xmlns:tools=')) manifest = manifest.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ');
 // versão 2.10: o jogo inteiro é deitado (16:9): abre deitado e vira entre os dois lados
-if (!manifest.includes('android:screenOrientation')) {
+// versão 1.0: obrigatório: se o projeto gerado já trouxer outra orientação, ela vira deitada
+if (manifest.includes('android:screenOrientation')) {
+  manifest = manifest.replace(/android:screenOrientation="[^"]*"/g, 'android:screenOrientation="sensorLandscape"');
+} else {
   manifest = manifest.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="sensorLandscape"');
 }
 // Android 16 ignora a trava de orientação em tela grande; esta propriedade mantém a escolha do jogo

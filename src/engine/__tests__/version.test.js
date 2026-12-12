@@ -50,11 +50,40 @@ const node = globalThis.process;
 const run = (dir, env) => spawnSync(node.execPath, ['scripts/prepare-android.mjs'], { cwd: dir, env: { ...node.env, ...env }, encoding: 'utf8' });
 
 describe('Versão 1.5: build de produção do Android', () => {
-  it('versão 4.0.0 e o pacote oficial no Capacitor', () => {
-    expect(JSON.parse(read('package.json')).version).toBe('4.0.0');
+  it('versão 1.0.0 e o pacote oficial no Capacitor', () => {
+    expect(JSON.parse(read('package.json')).version).toBe('1.0.0');
     const cap = JSON.parse(read('capacitor.config.json'));
     expect(cap).toMatchObject({ appId: 'com.buxaria.game', appName: 'Buxaria', webDir: 'dist' });
-    expect(read('public/sw.js')).toContain("'buxaria-v4.0.0'");
+    expect(read('public/sw.js')).toContain("'buxaria-v1.0.0'");
+  });
+
+  it('versão 1.0: o APK não tem painel DEV (um APK só, o do jogo, com o painel desligado)', () => {
+    const apk = read('.github/workflows/android-apk.yml');
+    expect(apk).not.toContain("dev_panel: 'on'");
+    expect(apk).not.toContain('com.buxaria.domino.dev');
+    expect(apk).toContain('VITE_DEV_PANEL: ${{ matrix.dev_panel }}');
+    expect([...apk.matchAll(/dev_panel: '(\w+)'/g)].map((m) => m[1])).toEqual(['off']);
+    expect(read('.github/workflows/build-android.yml')).toContain("VITE_DEV_PANEL: 'off'");
+  });
+
+  it('versão 1.0: toda atualização traz as novidades no site (a primeira é a versão do jogo)', () => {
+    const all = JSON.parse(read('public/baixar/novidades.json'));
+    expect(Array.isArray(all) && all.length > 0).toBe(true);
+    expect(all[0].versao).toBe(JSON.parse(read('package.json')).version);
+    for (const v of all) {
+      expect(v.versao).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(v.data).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(v.itens.length).toBeGreaterThan(0);
+    }
+    expect(new Set(all.map((v) => v.versao)).size).toBe(all.length);
+    expect(read('public/baixar/index.html')).toContain("fetch('novidades.json'");
+  });
+
+  it('versão 1.0: o app Android sempre deitado (manifesto e a própria tela)', () => {
+    const act = read('android-extras/MainActivity.java');
+    expect(act).toContain('setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)');
+    expect(act.indexOf('setRequestedOrientation')).toBeLessThan(act.indexOf('super.onCreate'));
+    expect(JSON.parse(read('public/manifest.json')).orientation).toBe('landscape');
   });
 
   it('o workflow do App Bundle: manual e na main, bundleRelease, assinatura pelos 4 segredos, .aab no Actions', () => {
@@ -98,7 +127,7 @@ describe('Versão 1.5: build de produção do Android', () => {
       expect(manifest).toContain('PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY');
       const gradle = readFileSync(join(dir, 'android/app/build.gradle'), 'utf8');
       expect(gradle).toContain('versionCode = 42');
-      expect(gradle).toContain('versionName = "4.0.0"');
+      expect(gradle).toContain('versionName = "1.0.0"');
       expect(gradle).not.toContain('signingConfigs');
       const activity = readFileSync(join(dir, 'android/app/src/main/java/com/buxaria/game/MainActivity.java'), 'utf8');
       expect(activity.startsWith('package com.buxaria.game;')).toBe(true);
