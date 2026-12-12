@@ -36791,3 +36791,25 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
 .reduce-motion .atmo-fire {
   animation: none;
 }
+
+/* versão 4.2: o armário da direita acompanha os botões. Fora da sua vez a coluna de COMPRAR/PASSAR
+   fecha (largura 0 e o vão some) e o armário encolhe junto, na mesma curva do fade; na sua vez ela
+   abre de novo e o armário volta ao tamanho normal. O recorte (clip-path) deixa a coluna aparecer
+   da esquerda para a direita enquanto abre, com folga de 12 px para a área de toque das teclas. */
+.nv-box-r .nv-acts.turn-action-controls {
+  flex: none;
+  min-width: 0;
+  clip-path: inset(-12px);
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nv-box-r .nv-acts.turn-action-controls.is-hidden {
+  width: 0;
+  margin-left: -6px;
+}
+.reduce-motion .nv-box-r .nv-acts.turn-action-controls {
+  transition: none;
+}
