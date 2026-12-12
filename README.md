@@ -184,6 +184,8 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
   lido de `public/baixar/novidades.json`, atualizado a cada versão.
 - Página de download: as skins (só visual, das comuns às lendárias) separadas das pedras
   aprimoradas (mecânica de jogo), e sem citar a lendária garantida dos baús.
+- Página de download: um vídeo de uma partida contra o Tio Zé (`img/partida.mp4`) no lugar
+  do print "AO VIVO", e o rodapé sem o link de todas as versões.
 
 ### 4.0.0: cinco mapas, cinco desafios e o perfil novo
 
