@@ -36813,3 +36813,65 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
 .reduce-motion .nv-box-r .nv-acts.turn-action-controls {
   transition: none;
 }
+
+/* versão 4.2: a caixa da vida compacta. Os corações viram botão (abrem a caixa inteira, com os
+   nichos dos talismãs e a bolsa); embaixo deles, os talismãs em miniatura. As duas partes dobram
+   na mesma curva do fade de COMPRAR/PASSAR (grade de 0fr a 1fr + opacidade + recuo) */
+.nv-life-toggle {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.nv-life-toggle:active {
+  filter: brightness(1.12);
+}
+.nv-fold {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  margin-top: -6px;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.95);
+  transform-origin: 50% 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nv-fold-in {
+  min-height: 0;
+  overflow: hidden;
+}
+/* aberta, a fileira dos nichos deixa o brilho dos talismãs passar da borda */
+.nv-box-l.is-open .nv-fold.is-full .nv-fold-in {
+  overflow: visible;
+}
+.nv-box-l.is-compact .nv-fold.is-mini,
+.nv-box-l.is-open .nv-fold.is-full {
+  grid-template-rows: minmax(0, 1fr);
+  margin-top: 0;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.nv-box-l.is-open .nv-fold.is-full {
+  pointer-events: auto;
+}
+.nv-mini-relics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  max-width: 132px;
+  margin: 0 auto;
+}
+.nv-mini-relics:empty {
+  display: none;
+}
+.reduce-motion .nv-fold {
+  transition: none;
+}

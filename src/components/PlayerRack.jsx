@@ -3,6 +3,8 @@ import CoinCount from './CoinCount.jsx';
 import DominoTile from './DominoTile.jsx';
 import { DEAL_STEP_MS, arrangeHand, computeFan, dropIndex, fanDrop, spreadOffset } from './handFan.js';
 import Hotbar from './Hotbar.jsx';
+import RelicIcon from './RelicIcon.jsx';
+import { getRelic } from '../data/relics.js';
 import { HeartsBar, PixelHeart } from './PixelHeart.jsx';
 import { TentoCap, TentosBar } from './TentoCap.jsx';
 import { CoinGlyph, EyeGlyph, MenuGlyph } from './UiGlyphs.jsx';
@@ -798,6 +800,7 @@ function NovoKey({ on, tone = 'gold', title, cost, label, tut, onClick }) {
 const NovoConsoles = memo(function NovoConsoles({
   sceneW = 0,
   relicRow,
+  relics = [],
   life,
   coins,
   onOpenMenu,
@@ -834,6 +837,20 @@ const NovoConsoles = memo(function NovoConsoles({
   const passOn = discardMode ? hasSelection : showPass && canPass;
   const scale = sceneW ? Math.max(0.72, Math.min(1, Math.round((sceneW / 896) * 40) / 40)) : 0.9;
   const tf = scale < 1 ? `scale(${scale})` : undefined;
+  // versão 4.2: a caixa da vida fica compacta (os corações e os talismãs em miniatura embaixo);
+  // tocar nos corações abre a caixa inteira (os nichos e a bolsa); 5 s sem mexer, ela fecha
+  const hasRow = Boolean(relicRow || coins !== null);
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef(0);
+  const poke = useCallback(() => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 5000);
+  }, []);
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  const toggle = useCallback(() => {
+    setOpen((was) => !was);
+    poke();
+  }, [poke]);
   return (
     <>
       {/* versão 2.23: o MENU saiu da caixa e mora no canto de cima à direita da tela */}
@@ -842,18 +859,37 @@ const NovoConsoles = memo(function NovoConsoles({
           <MenuGlyph size={16} />
         </button>
       )}
-      <div className="nv-box nv-box-l" style={{ transform: tf }}>
+      <div className={`nv-box nv-box-l ${hasRow ? (open ? 'is-open' : 'is-compact') : ''}`} style={{ transform: tf }} onPointerDownCapture={open ? poke : undefined}>
         <BrassCorners />
-        <div className="nv-felt nv-life">{life}</div>
+        {hasRow ? (
+          <button type="button" className="nv-felt nv-life nv-life-toggle" onClick={toggle} aria-expanded={open} aria-label={open ? 'Fechar a caixa da vida' : 'Abrir a caixa da vida (talismãs e dinheiro)'}>
+            {life}
+          </button>
+        ) : (
+          <div className="nv-felt nv-life">{life}</div>
+        )}
+        {/* compacta: os talismãs em miniatura embaixo dos corações */}
+        {hasRow && (
+          <div className="nv-fold is-mini" aria-hidden={open ? true : undefined}>
+            <div className="nv-fold-in nv-mini-relics">
+              {relics.map((id, i) => {
+                const relic = getRelic(id);
+                return relic ? <RelicIcon key={`${relic.id}-${i}`} relic={relic} size={16} /> : null;
+              })}
+            </div>
+          </div>
+        )}
         {/* versão 2.25: sem talismãs nem dinheiro (a mesa de 2 a 4), a caixa fica só com a vida */}
-        {(relicRow || coins !== null) && (
-          <div className="nv-row">
-            {relicRow && <div className="nv-relics">{relicRow}</div>}
-            {coins !== null && (
-              <span className="nv-pouch">
-                <CoinCount value={coins} target="player" className="nv-pouch-count" size={12} />
-              </span>
-            )}
+        {hasRow && (
+          <div className="nv-fold is-full" aria-hidden={open ? undefined : true}>
+            <div className="nv-fold-in nv-row">
+              {relicRow && <div className="nv-relics">{relicRow}</div>}
+              {coins !== null && (
+                <span className="nv-pouch">
+                  <CoinCount value={coins} target="player" className="nv-pouch-count" size={12} />
+                </span>
+              )}
+            </div>
           </div>
         )}
         {devUnlocked && (
@@ -1095,6 +1131,7 @@ function PlayerRack({
         <Consoles
           sceneW={sceneW}
           relicRow={relicSlots > 0 || relics.length > 0 ? relicRow : null}
+          relics={relics}
           slots={Math.max(relicSlots ?? 0, relics.length)}
           life={life}
           lifeMax={tentos ? tentos.max : maxHearts}
