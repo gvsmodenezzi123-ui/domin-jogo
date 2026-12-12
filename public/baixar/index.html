@@ -269,8 +269,12 @@
           0 14px 0 rgba(0, 0, 0, 0.45),
           0 30px 80px rgba(0, 0, 0, 0.6);
       }
-      .tv img {
+      .tv video {
+        display: block;
         width: 100%;
+        height: auto;
+        aspect-ratio: 1280 / 592;
+        background: #000;
         border: 4px solid #000;
       }
       .tv::before {
@@ -279,19 +283,6 @@
         inset: 20px;
         pointer-events: none;
         background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
-      }
-      .tv .tag {
-        position: absolute;
-        right: -10px;
-        top: -18px;
-        padding: 8px 10px;
-        font-size: 10px;
-        color: var(--ink);
-        background: var(--neon);
-        box-shadow:
-          0 0 0 3px var(--ink),
-          0 0 20px rgba(255, 90, 138, 0.6);
-        rotate: 4deg;
       }
 
       /* os rivais esperando atrás da mesa */
@@ -726,10 +717,6 @@
         .tv {
           padding: 8px;
         }
-        .tv .tag {
-          right: -4px;
-          font-size: 8px;
-        }
       }
     </style>
   </head>
@@ -749,8 +736,7 @@
         <p class="meta" data-meta>APK para Android · grátis</p>
 
         <div class="tv reveal">
-          <span class="tag pix">AO VIVO</span>
-          <img src="img/campanha.webp" width="1600" height="739" alt="Uma partida de campanha no boteco" />
+          <video src="img/partida.mp4" poster="img/partida.webp" width="1280" height="592" autoplay muted loop playsinline preload="metadata" aria-label="Uma partida contra o Tio Zé no boteco"></video>
         </div>
 
         <div class="crowd reveal">
