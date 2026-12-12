@@ -174,6 +174,8 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 
 ### 4.0.0: cinco mapas, cinco desafios e o perfil novo
 
+- Atmosfera: nos cenários abertos 40 partículas atravessam a cena inteira, em várias alturas; a
+  sombra de contato fica só na largura da mesa e a do busto só no corpo.
 - Direção de arte da partida: uma camada global de luz e cor por cima da sala, do rival e da
   mesa (cone da lâmpada, vinheta, tom de cada cenário; no arraial a luz vem da fogueira e tremula),
   profundidade no fundo, sombras de contato atrás da mesa e no pé do busto, 12 partículas por
