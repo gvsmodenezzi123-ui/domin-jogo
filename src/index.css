@@ -36579,7 +36579,7 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
 .atmo-mote {
   position: absolute;
   left: var(--x);
-  top: 70%;
+  top: var(--y, 70%);
   width: calc(2px * var(--s, 1));
   height: calc(2px * var(--s, 1));
   background: var(--env-mote);
@@ -36587,19 +36587,15 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
   animation: atmo-float var(--t, 10s) linear var(--d, 0s) infinite;
 }
 .atmo-motes.is-brasa .atmo-mote {
-  top: 78%;
-  left: calc(var(--x) * 0.45);
+  top: calc(var(--y, 70%) + 6%);
+  left: calc(var(--x) * 0.3 - 6%);
   animation-name: atmo-ember;
   animation-duration: calc(var(--t, 10s) * 0.45);
 }
 .atmo-motes.is-polen .atmo-mote {
-  top: 30%;
-  left: calc(var(--x) - 30%);
   animation-name: atmo-breeze;
 }
 .atmo-motes.is-maresia .atmo-mote {
-  top: 55%;
-  left: calc(var(--x) - 25%);
   width: calc(3px * var(--s, 1));
   animation-name: atmo-breeze;
   animation-duration: calc(var(--t, 10s) * 1.4);
@@ -36641,15 +36637,15 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
     opacity: 0;
     transform: translate3d(0, 0, 0);
   }
-  20% {
-    opacity: 0.7;
+  12% {
+    opacity: 0.95;
   }
-  80% {
-    opacity: 0.5;
+  85% {
+    opacity: 0.8;
   }
   100% {
     opacity: 0;
-    transform: translate3d(60vw, calc(var(--drift, 10px) * 2), 0);
+    transform: translate3d(118vw, calc(var(--drift, 10px) * 3), 0);
   }
 }
 .reduce-motion .atmo-motes {
@@ -36673,7 +36669,7 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
 .room-contact {
   position: absolute;
   left: 50%;
-  width: calc(var(--table-w, 70%) + 48px);
+  width: var(--table-w, 70%);
   translate: -50% 0;
   top: calc(var(--rail-px, 40%) - 18px);
   height: 22px;
@@ -36687,12 +36683,12 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: calc(var(--bust-w, 180px) * 1.15);
+  width: calc(var(--bust-w, 180px) * 0.82);
   height: calc(var(--bust-h, 160px) * 0.15);
   translate: -50% 0;
   pointer-events: none;
-  /* só em volta do busto (não uma faixa de parede a parede): escurece de cima para baixo até a madeira */
-  background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(8, 4, 2, 0.55), rgba(8, 4, 2, 0.25) 60%, transparent 100%);
+  /* só no corpo do busto (não passa dos ombros, nem escurece a parede do lado): escurece até a madeira */
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(8, 4, 2, 0.45), rgba(8, 4, 2, 0.18) 60%, transparent 100%);
 }
 /* o feltro usado: dois anéis de copo e o gasto do meio; a granulação fica bem de leve por cima */
 .felt-wear {
@@ -36913,4 +36909,12 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
 .reduce-motion .nv-box-l,
 .reduce-motion .nv-fold.is-full {
   transition: none;
+}
+/* versão 4.2: nos cenários abertos o pólen e a maresia são maiores e com uma sombrinha (no céu claro
+   os pontinhos de 2 px sumiam) */
+.atmo-motes.is-polen .atmo-mote,
+.atmo-motes.is-maresia .atmo-mote {
+  width: calc(2px * (var(--s, 1) + 1));
+  height: calc(2px * (var(--s, 1) + 1));
+  box-shadow: 1px 1px 0 rgba(40, 30, 20, 0.35);
 }
