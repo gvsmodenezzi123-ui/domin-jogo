@@ -81,6 +81,7 @@ function headOf(canvas, gw, facing) {
  * (mede a pintura de verdade: cabeças largas, cabelo, chapéu). De frente: uma em cada têmpora; de
  * lado: uma na testa e outra atrás, no alto da cabeça.
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function sweatSpots({ art, facing = null, canvas = null }) {
   const spec = PORTRAITS[art] ?? null;
   const gw = facing ? SEATED_W : BUST_W;
@@ -157,6 +158,7 @@ const RECOIL = [
  * também entra no pânico contínuo; `voice`: o perfil de voz do resmungo; `art`/`facing`: para
  * achar a testa.
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export const tiltHits = (fire, seat = null, next = false) => (seat == null ? true : fire.who === 'opponent' ? next : fire.who === seat);
 
 function TiltRig({ seat = null, next = false, panic: takesPanic = true, voice, art, facing = null, children }) {
@@ -210,14 +212,12 @@ function TiltRig({ seat = null, next = false, panic: takesPanic = true, voice, a
       clearTimeout(clear);
       anim?.cancel();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voice, takesPanic, seat, next]);
   // as gotas do pânico medem a testa quando ele começa
   useEffect(() => {
     if (!panic) return undefined;
     const id = requestAnimationFrame(() => setPanicSpots(measure()));
     return () => cancelAnimationFrame(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [panic, art, facing]);
   return (
     <div ref={ref} className={`tilt-rig ${panic ? 'is-panic' : ''}`}>

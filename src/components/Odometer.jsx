@@ -92,9 +92,10 @@ function Odometer({ value, ticks = false, delay = 0, delayDown = 0, memoKey = nu
   }, [target, numeric, width, ticks, delay, delayDown, memoKey]);
 
   if (!numeric) return <span className={className}>{value}</span>;
-  const cols = [];
-  for (let k = width - 1; k >= 0; k -= 1) {
-    cols.push(
+  // as colunas da casa mais alta para a unidade (k = width - 1 … 0)
+  const cols = Array.from({ length: width }, (_, i) => {
+    const k = width - 1 - i;
+    return (
       <span key={k} className="odo-digit" aria-hidden="true">
         <span
           ref={(el) => {
@@ -108,9 +109,9 @@ function Odometer({ value, ticks = false, delay = 0, delayDown = 0, memoKey = nu
             </span>
           ))}
         </span>
-      </span>,
+      </span>
     );
-  }
+  });
   return (
     <span className={`odometer ${className}`} role="img" aria-label={String(target)}>
       {cols}

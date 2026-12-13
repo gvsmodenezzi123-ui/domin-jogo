@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from './motion.js';
 import { FIRE_H, FIRE_W, createFire } from './pixelFire.js';
 
@@ -20,10 +20,10 @@ const FRAME_MS = 1000 / 30;
 
 function PixelFireCanvas({ tier, scale = 2, className = '' }) {
   const canvasRef = useRef(null);
-  const fireRef = useRef(null);
-  if (!fireRef.current) fireRef.current = createFire();
-  const fire = fireRef.current;
-  fire.setTier(tier);
+  const [fire] = useState(createFire);
+  useEffect(() => {
+    fire.setTier(tier);
+  }, [fire, tier]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
