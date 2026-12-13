@@ -101,7 +101,7 @@ function RivalBenchPortrait({
             {/* corações e dinheiro numa faixa escura só do tamanho deles */}
             <div ref={statsRef} className="rival-stats">
               <HeartsBar current={hearts} max={maxHearts} size={11} label={`${rival.name}: ${hearts} de ${maxHearts} corações`} />
-              <CoinCount value={coins} target="tioZe" className="text-[8px]" size={12} />
+              <CoinCount value={coins} target="tioZe" className="text-[8px]" size={12} roll="soft" />
             </div>
             <Hotbar relics={relics} size={20} cols={4} flashes={flashes} press={press} owner="tioZe" bare label={`Talismãs de ${rival.name}`} />
           </div>

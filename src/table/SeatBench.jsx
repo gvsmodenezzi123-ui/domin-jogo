@@ -169,7 +169,7 @@ function SeatCard({ seat, variant, maxHearts, target, turnKey, turnMs, turnLeft,
         </h3>
         <div className="seat-stats rival-stats">
           <SeatLife seat={seat} L={L} variant={variant} maxHearts={maxHearts} target={target} />
-          <CoinCount value={seat.coins} target={seat.id} className="seat-coins" size={L.coin} />
+          <CoinCount value={seat.coins} target={seat.id} className="seat-coins" size={L.coin} roll="soft" />
         </div>
         {!out && variant !== 'wide' && <TileFan id={seat.id} count={seat.count} size={L.tile} max={L.maxTiles} />}
       </div>

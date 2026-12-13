@@ -23,6 +23,7 @@ import { preloadCast } from './components/art/castHD.js';
 import { prepareChar, setOwnChar } from './character/charRender.js';
 import { startCloud } from './cloud/cloudSync.js';
 import { startLocalBackup } from './cloud/localBackup.js';
+import { installHitstop } from './components/hitstop.js';
 
 installTouchGuards();
 installChunkRecovery();
@@ -40,6 +41,8 @@ installHudVolume();
 installNovoVolume();
 installMenuVolume();
 installOnlineArt();
+// Versão 1.1: o congelamento da mesa nas jogadas de alto impacto escuta o canal de efeitos
+installHitstop();
 // versão 3.1: as molduras dos desafios vencidos entram na conta (e as próximas, na hora)
 watchChallengeFrames();
 // versão 4.1: aposta retida de mesa que nunca voltou (o app fechou no meio) entra no livro-caixa

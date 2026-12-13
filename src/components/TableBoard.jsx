@@ -19,6 +19,7 @@ import { LupaGlyph } from './UiGlyphs.jsx';
 import { sound } from '../engine/audioSynth.js';
 import { scaleMs } from '../engine/gameSpeed.js';
 import { haptic } from '../engine/progress.js';
+import { freezeTable, takeFinaleHitstop } from './hitstop.js';
 import { LAND, landSpanFor, landTable } from './seatGeometry.js';
 import {
   APRON_H,
@@ -402,12 +403,26 @@ function TableBoard({
   useEffect(() => {
     if (slamId == null) return undefined;
     // versão 1.1: a queda segue a velocidade da partida (a animação dela também, no CSS)
+    let hold = 0;
     const t = setTimeout(() => {
-      setSlamHit(slamId);
+      // Versão 1.1: a pancada soa no contato e a mesa congela (hitstop.js); o tremor e as faíscas
+      // (slamHit) saem quando ela solta
       sound.playFinalSlam?.();
       haptic([38, 30, 18]);
+      // a pedra que atrasou (aparelho ocupado) vai para o quadro do contato antes de congelar
+      document.querySelectorAll('.tile-final-slam').forEach((el) =>
+        el.getAnimations?.().forEach((anim) => {
+          if (anim.animationName === 'finalBuchaSlam' && anim.currentTime < scaleMs(SLAM_FALL_MS)) anim.currentTime = scaleMs(SLAM_FALL_MS);
+        }),
+      );
+      const ms = freezeTable(takeFinaleHitstop());
+      if (ms > 0) hold = setTimeout(() => setSlamHit(slamId), ms);
+      else setSlamHit(slamId);
     }, scaleMs(SLAM_FALL_MS));
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(hold);
+    };
   }, [slamId]);
   const setFelt = useCallback(
     (el) => {

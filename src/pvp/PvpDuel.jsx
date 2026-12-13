@@ -40,6 +40,7 @@ import { useLandscape } from '../components/useLandscape.js';
 import DeathFade from '../components/DeathFade.jsx';
 import HurtBlink from '../components/HurtBlink.jsx';
 import { useGameJuice } from '../components/useJuiceEvents.js';
+import { afterHitstop, fiveAfter, freezeTable, hitstopMsFor } from '../components/hitstop.js';
 
 const PLAYER_FLIGHT_MS = landTime(FLIGHT_PLAYER);
 const RIVAL_FLIGHT_MS = landTime(FLIGHT_RIVAL);
@@ -121,7 +122,7 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
   );
 
   const stagePlay = useCallback(
-    (ev) => {
+    (ev, points = 0) => {
       animTimers.current.forEach((id) => clearTimeout(id));
       animTimers.current = [];
       cancelFlight.current?.();
@@ -150,8 +151,12 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
         flip: rival,
         onLand: () => {
           sound.playBoneSlam(ev.double, ev.enhancement);
-          shake(tableRef.current, ev.double ? 4 : 3, SLAM_SHAKE_MS);
-          kickLamp(ev.double ? 1.4 : 1);
+          // Versão 1.1: hitstop no contato da jogada de alto impacto; o tremor e a lâmpada saem depois
+          freezeTable(hitstopMsFor({ mine: !rival, points }));
+          afterHitstop(() => {
+            shake(tableRef.current, ev.double ? 4 : 3, SLAM_SHAKE_MS);
+            kickLamp(ev.double ? 1.4 : 1);
+          });
           haptic(ev.double ? 22 : 12);
         },
         onDone: () => {
@@ -185,7 +190,7 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
     for (const ev of fresh) {
       if (ev.type === 'tilePlaced') {
         lastTileId = ev.tileId;
-        stagePlay(ev);
+        stagePlay(ev, fiveAfter(fresh, ev)?.sum ?? 0);
         offset = scaleMs(ev.by === 'player' ? PLAYER_FLIGHT_MS : RIVAL_FLIGHT_MS);
       }
       const link = relicChain.current.get(ev.seq);
@@ -475,6 +480,7 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
         landscape={landscape}
         onZoneHeight={setHandZone}
         hand={hand}
+        board={view.board}
         selectedId={selectedTile?.id ?? null}
         playableIds={playableIds}
         isTurn={isPlayerTurn}

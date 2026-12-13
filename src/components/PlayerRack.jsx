@@ -15,6 +15,7 @@ import { CabKey, CabSlot, Cabinet } from './LandCabinets.jsx';
 import { CAB_W, cabBox, leftCabinet, rightCabinet } from './landCabinets.js';
 import { useNovo } from './useVisual.js';
 import FiveStreakHud from './FiveStreakHud.jsx';
+import { useNoTalo } from './noTalo.js';
 
 /** Altura da área do leque (px). */
 const FAN_HEIGHT = 162;
@@ -697,7 +698,7 @@ const LandConsoles = memo(function LandConsoles({
       <Cabinet plan={left} side="left" seed={7} scale={scale}>
         {L.coins && (
           <CabSlot box={L.coins} className="cab-coins">
-            <CoinCount value={coins} target="player" className="cab-coins-count" size={12} />
+            <CoinCount value={coins} target="player" className="cab-coins-count" size={12} roll="loud" />
           </CabSlot>
         )}
         {relicRow && L.niches && (
@@ -896,7 +897,7 @@ const NovoConsoles = memo(function NovoConsoles({
               {relicRow && <div className="nv-relics">{relicRow}</div>}
               {coins !== null && (
                 <span className="nv-pouch">
-                  <CoinCount value={coins} target="player" className="nv-pouch-count" size={12} />
+                  <CoinCount value={coins} target="player" className="nv-pouch-count" size={12} roll="loud" />
                 </span>
               )}
             </div>
@@ -1037,7 +1038,10 @@ function PlayerRack({
   // na roda o dinheiro não aparece (lá ele não compra nada que importe)
   showCoins = true,
   signalId = null,
+  // Versão 1.1: a mesa (só para o NO TALO! ver as pontas)
+  board = null,
 }) {
+  useNoTalo({ hand, board, playableIds, isTurn, drawsThisTurn });
   // versão 2.20: no visual novo o HUD de baixo são as caixas de charuto (NovoConsoles)
   const novo = useNovo();
   const Consoles = novo ? NovoConsoles : LandConsoles;
@@ -1237,7 +1241,7 @@ function PlayerRack({
       <div className="player-life-row">{life}</div>
       <div className="player-coins-row">
         <span className="coins-led">
-          <CoinCount value={coins} target="player" className="player-coins" />
+          <CoinCount value={coins} target="player" className="player-coins" roll="loud" />
         </span>
       </div>
 

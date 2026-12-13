@@ -28,6 +28,7 @@ import EmoteBar, { SeatGesture } from './EmoteBar.jsx';
 import { useLiveEmote } from './useLiveEmote.js';
 import DeathFade from '../components/DeathFade.jsx';
 import HurtBlink from '../components/HurtBlink.jsx';
+import { afterHitstop, fiveAfter, freezeTable, hitstopMsFor } from '../components/hitstop.js';
 import { bubbleText, colorOf, plateName, seatsFrom } from './seats.js';
 import { partnerOf, turnOptions } from './tableEngine.js';
 import { useTableJuice } from '../components/useJuiceEvents.js';
@@ -154,7 +155,7 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
 
   /** A pedra voa da mão de quem jogou até a ponta da mesa. */
   const stagePlay = useCallback(
-    (ev, key) => {
+    (ev, key, points = 0) => {
       cancelFlight.current?.();
       const rival = ev.by !== me;
       let from = null;
@@ -182,8 +183,12 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
         flip: rival,
         onLand: () => {
           sound.playBoneSlam(double);
-          shake(tableRef.current, double ? 4 : 3, 150);
-          kickLamp(double ? 1.4 : 1);
+          // Versão 1.1: hitstop no contato da jogada de alto impacto; o tremor e a lâmpada saem depois
+          freezeTable(hitstopMsFor({ mine: !rival, points }));
+          afterHitstop(() => {
+            shake(tableRef.current, double ? 4 : 3, 150);
+            kickLamp(double ? 1.4 : 1);
+          });
           haptic(double ? 22 : 12);
         },
         onDone: () => {
@@ -222,7 +227,8 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
         tileId = ev.tileId;
         // o voo começa no próximo tique (o estado da animação muda fora do corpo do efeito)
         const key = view.seq;
-        later(() => stagePlay(ev, key), 0);
+        const ends = fiveAfter(view.events, ev, { play: 'play', five: 'five' }) ? getOpenEnds(view.board) : null;
+        later(() => stagePlay(ev, key, ends ? ends.left + ends.right : 0), 0);
         offset = scaleMs(ev.by === me ? PLAYER_FLIGHT_MS : RIVAL_FLIGHT_MS);
       }
       if (ev.type === 'draw') later(() => sound.playDraw(), 40);
@@ -502,6 +508,7 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
           landscape={landscape}
           onZoneHeight={setHandZone}
           hand={hand}
+          board={view.board}
           signalId={spectating ? null : (view.signals?.[me] ?? null)}
           selectedId={selectedTile?.id ?? null}
           playableIds={playableIds}

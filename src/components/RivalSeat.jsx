@@ -147,7 +147,7 @@ function RivalSeat({
               <div className="nv-sign-stats">
                 <HeartsBar current={hearts} max={maxHearts} size={plate.heart} label={`${rival.name}: ${hearts} de ${maxHearts} corações`} />
               </div>
-              <CoinCount value={coins} target="tioZe" className="nv-sign-coins" size={plate.coin} />
+              <CoinCount value={coins} target="tioZe" className="nv-sign-coins" size={plate.coin} roll="soft" />
             </div>
           </div>
           <Hotbar relics={relics} size={plate.niche} cols={Math.max(4, relics.length)} flashes={flashes} press={press} owner="tioZe" niche label={`Talismãs de ${rival.name}`} className="nv-charms" />
@@ -178,7 +178,7 @@ function RivalSeat({
         </div>
         <div className="rival-stats seat-stats">
           <HeartsBar current={hearts} max={maxHearts} size={12} label={`${rival.name}: ${hearts} de ${maxHearts} corações`} />
-          <CoinCount value={coins} target="tioZe" className="text-[8px]" size={12} />
+          <CoinCount value={coins} target="tioZe" className="text-[8px]" size={12} roll="soft" />
         </div>
         <span className={`rival-status seat-status font-pixel ${thinking ? 'rival-status-on' : ''}`} role="status" aria-live="polite">
           {thinking ? <span className="thinking-dots">PENSANDO</span> : status}
