@@ -18,9 +18,10 @@ function fakeDocument({ reduced = false } = {}) {
 describe('versão 1.1 · impacto: hitstop', () => {
   it('decide o congelamento pela jogada (55 a 90 ms) e ignora a jogada comum', () => {
     expect(hitstopMsFor(null)).toBe(0);
-    expect(hitstopMsFor({ mine: true, points: 10, streak: 2 })).toBe(0);
+    expect(hitstopMsFor({ mine: true, points: 5, streak: 2 })).toBe(0);
+    expect(hitstopMsFor({ mine: true, points: 10, streak: 2 })).toBe(60);
     expect(hitstopMsFor({ mine: true, points: 0, isDouble: true })).toBe(0);
-    expect(hitstopMsFor({ mine: true, points: 15 })).toBe(60);
+    expect(hitstopMsFor({ mine: true, points: 15 })).toBe(65);
     expect(hitstopMsFor({ mine: false, points: 30 })).toBe(75);
     expect(hitstopMsFor({ mine: true, points: 5, streak: 4 })).toBe(70);
     expect(hitstopMsFor({ mine: true, points: 5, streak: 6 })).toBe(90);

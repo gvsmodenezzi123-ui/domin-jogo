@@ -1,6 +1,6 @@
 /**
  * Versão 1.1 (pacote de gameplay, frente impacto): o HITSTOP. Na jogada de alto impacto (batida de
- * bucha ou carretão, múltiplo de 5 de 15 para cima, sequência de 4x ou mais) a mesa congela de 55 a
+ * bucha ou carretão, múltiplo de 5 de 10 para cima, sequência de 4x ou mais) a mesa congela de 55 a
  * 90 ms no quadro em que a pedra encosta no feltro; só depois saem o tremor, as faíscas e o tranco
  * da lâmpada que o jogo já tinha. O som da pancada sai na hora do contato (o congelamento é só da
  * imagem). Nunca atrasa a lógica, a vez nem a rede: quem chama só adia o próprio efeito visual
@@ -33,7 +33,7 @@ const clampMs = (ms) => Math.round(Math.min(HITSTOP_MAX_MS, Math.max(HITSTOP_MIN
  * os mesmos campos): { mine, points, mult5, finish, streak }.
  *  - batida de carretão (cruzada): 90; de bucha: 80
  *  - sequência do jogador: 4x → 70, 5x → 80, 6x ou mais → 90 (o hitstop estendido da 6x)
- *  - múltiplo de 5: 15 → 60, 20 → 65, 25 → 70, 30 ou mais → 75
+ *  - múltiplo de 5: 10 → 60, 15 → 65, 20 → 70, 25 ou mais → 75
  * Vale o maior dos três.
  */
 export function hitstopMsFor(play) {
@@ -47,7 +47,8 @@ export function hitstopMsFor(play) {
   else if (streak === 4) ms = Math.max(ms, 70);
   const points = Number(play.points) || 0;
   const five = play.mult5 ?? (points > 0 && points % 5 === 0);
-  if (five && points >= 15) ms = Math.max(ms, Math.min(75, 60 + (points - 15)));
+  // versão 1.1: a mesa tem 2 pontas (a soma vai até 12), então o alto impacto começa no 10
+  if (five && points >= 10) ms = Math.max(ms, Math.min(75, 60 + (points - 10)));
   return ms > 0 ? clampMs(ms) : 0;
 }
 

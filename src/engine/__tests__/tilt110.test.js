@@ -18,8 +18,9 @@ const run = (events) => {
 describe('versão 1.1: o tilt do rival', () => {
   beforeEach(() => juice.reset());
 
-  it('15+ pontos numa jogada sua: o rival entra em tilt (a dele, não)', () => {
-    expect(run([['play', { mine: true, points: 10 }]])).toEqual([]);
+  it('10+ pontos numa jogada sua: o rival entra em tilt (a dele, não)', () => {
+    expect(run([['play', { mine: true, points: 5 }]])).toEqual([]);
+    expect(run([['play', { mine: true, points: 10 }]])).toEqual([{ who: 'opponent', why: 'points' }]);
     expect(run([['play', { mine: true, points: 15 }]])).toEqual([{ who: 'opponent', why: 'points' }]);
     expect(run([['play', { mine: false, actor: 'rival', points: 20 }]])).toEqual([]);
   });

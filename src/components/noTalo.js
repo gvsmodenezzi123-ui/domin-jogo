@@ -15,6 +15,7 @@ import { haptic } from '../engine/progress.js';
 import { playNoTalo } from '../engine/sfx/impacto.js';
 import { sparkBurst } from './juice.js';
 import { prefersReducedMotion } from './motion.js';
+import { juice } from '../engine/juiceBus.js';
 
 /** Se a pedra ainda está voando do dorme até o leque, espera no máximo isto (ms). */
 const ENTER_WAIT_MS = 1600;
@@ -136,6 +137,15 @@ export function useNoTalo({ hand, board, playableIds, isTurn, drawsThisTurn }) {
     before.current = { ids: new Set(hand.map((t) => t.id)), draws: drawsThisTurn ?? 0, turn: Boolean(isTurn), playable: playableIds?.size ?? 0 };
     if (hit) celebrate(hit, timers.current);
   }, [hand, board, playableIds, isTurn, drawsThisTurn]);
+  // versão 1.1: o NO TALO DE TESTE do LABORATÓRIO do painel DEV (juice 'no-talo')
+  useEffect(
+    () =>
+      juice.on('no-talo', (p) => {
+        const tile = hand.find((t) => t.id === p.tileId);
+        if (tile) celebrate({ tile, five: p.five ?? 0 }, timers.current);
+      }),
+    [hand],
+  );
   useEffect(() => {
     const list = timers.current;
     return () => {

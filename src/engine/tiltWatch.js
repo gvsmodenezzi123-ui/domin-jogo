@@ -3,7 +3,7 @@
  * dos efeitos (juiceBus.js) e decide quem sua e treme; não mexe em nada do jogo (só efeito).
  *
  * Gatilhos:
- *   - você faz 15+ pontos numa jogada ('play' com mine e points >= 15);
+ *   - você faz 10+ pontos numa jogada ('play' com mine e points >= TILT_POINTS);
  *   - a sua sequência de múltiplos de 5 sobe e chega a 4+ ('streak' com n >= 4 e n > prev);
  *   - um rival compra 3+ pedras seguidas do dorme sem jogar ('draw' de quem não é você, somando
  *     `count` até ele jogar; a rodada nova zera). Passar a vez não zera: comprou e não jogou.
@@ -14,7 +14,8 @@
  */
 import { juice } from './juiceBus.js';
 
-export const TILT_POINTS = 15;
+// versão 1.1: a soma das 2 pontas vai até 12: o tilt vem no múltiplo de 10
+export const TILT_POINTS = 10;
 export const TILT_STREAK = 4;
 export const TILT_DRAWS = 3;
 
