@@ -1898,6 +1898,7 @@ export default function App() {
         tutorialAction={tutorialExpect?.type ?? null}
         tutorialFocus={tutorialStep?.focus ?? null}
         hand={hand}
+        board={state.board}
         selectedId={selectedTile?.id ?? null}
         playableIds={playableIds}
         isTurn={isPlayerTurn}

@@ -502,6 +502,7 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
           landscape={landscape}
           onZoneHeight={setHandZone}
           hand={hand}
+          board={view.board}
           signalId={spectating ? null : (view.signals?.[me] ?? null)}
           selectedId={selectedTile?.id ?? null}
           playableIds={playableIds}

@@ -464,6 +464,7 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
         landscape={landscape}
         onZoneHeight={setHandZone}
         hand={hand}
+        board={view.board}
         selectedId={selectedTile?.id ?? null}
         playableIds={playableIds}
         isTurn={isPlayerTurn}
