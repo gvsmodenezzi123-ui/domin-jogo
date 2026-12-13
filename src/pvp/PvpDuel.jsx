@@ -22,6 +22,7 @@ import { getOpenEnds, getPlayableMoves, getValidSides } from '../engine/dominoLo
 import { prefersReducedMotion } from '../components/motion.js';
 import { bonusFloat, buildPlayerHint } from '../engine/gameFeedback.js';
 import { haptic } from '../engine/progress.js';
+import { previewFives } from '../engine/playPreview.js';
 import { canUseCanivete, canUseGrampo, drawAvailabilityFor, endMarksFor, passAvailabilityFor, requiredOpeningFor, revealedTioZeTiles, rulesFor, spentRelicsOf } from '../engine/powers.js';
 import { actorOf } from './duelHost.js';
 import { deriveRelicFlashes, hurtKeyOf, procOrigin, runEventFx, shake, tileName } from './duelFx.js';
@@ -281,6 +282,8 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
 
   const selectedTile = isPlayerTurn || pickMode ? (hand.find((t) => t.id === selectedId && playableIds.has(t.id)) ?? null) : null;
   const selectedSides = useStableValue(selectedTile && !pickMode ? getValidSides(selectedTile, view.board, playerRules) : []);
+  // Versão 1.1: o preview tático da jogada (o duelo online não tem regra de mesa: sem o +1 da Mesa Úmida)
+  const fivePreview = useMemo(() => previewFives(selectedTile, view.board, selectedSides, playerRules), [selectedTile, view.board, selectedSides, playerRules]);
   const draw = useStableValue(drawAvailabilityFor(view, 'player'));
   const boardOpen = Boolean(view.board.root);
   const canDraw = isPlayerTurn && boardOpen && draw.allowed;
@@ -427,6 +430,7 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
           board={view.board}
           roundKey={roundKey}
           playableSides={selectedSides}
+          fivePreview={fivePreview}
           onPlaySide={handlePlaySide}
           dimmed={roundFinished && finaleOver && lastRound}
           previewDouble={Boolean(selectedTile && !pickMode && selectedTile.a === selectedTile.b)}

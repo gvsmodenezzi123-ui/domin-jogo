@@ -36918,3 +36918,64 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
   height: calc(2px * (var(--s, 1) + 1));
   box-shadow: 1px 1px 0 rgba(40, 30, 20, 0.35);
 }
+
+/* Versão 1.1 · preview */
+/* o preview tático: a vaga em que a pedra selecionada fecha múltiplo de 5 brilha em dourado (o
+   brilho é fixo; o pulso é só na opacidade) e ganha o selo "+N" com a soma que o jogo paga */
+.slot-ghost.slot-five {
+  border: 2px solid #ffd84a;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 246, 190, 0.22) 0 2px, transparent 2px 5px),
+    rgba(255, 196, 40, 0.42);
+  box-shadow:
+    inset 0 0 0 1px #fff3b0,
+    0 0 0 1px #6a4300,
+    0 0 8px 3px rgba(255, 206, 60, 0.9);
+  animation: slotFive 0.8s ease-in-out infinite;
+}
+
+@keyframes slotFive {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.five-chip {
+  transform: translate(-50%, -50%);
+  padding: calc(var(--px, 1px) * 2) calc(var(--px, 1px) * 3) calc(var(--px, 1px) * 1);
+  font-family: var(--font-pixel);
+  line-height: 1;
+  white-space: nowrap;
+  color: #2a1600;
+  background: #ffd84a;
+  border: var(--px, 1px) solid #2a1600;
+  box-shadow:
+    0 var(--px, 1px) 0 #000,
+    inset calc(var(--px, 1px) * -1) calc(var(--px, 1px) * -1) 0 #c88a10;
+  image-rendering: pixelated;
+}
+
+/* em cima da plaquinha da ponta, com a pontinha apontando para ela */
+.five-chip.is-tag {
+  transform: translate(-50%, -100%);
+}
+
+.five-chip.is-tag::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 0;
+  border: calc(var(--px, 1px) * 3) solid transparent;
+  border-top-color: #2a1600;
+  border-bottom: 0;
+}
+
+.reduce-motion .slot-ghost.slot-five {
+  animation: none !important;
+  opacity: 1;
+}
