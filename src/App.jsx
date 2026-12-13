@@ -127,6 +127,7 @@ import { sellPriceFor } from './engine/shop.js';
 import HurtBlink from './components/HurtBlink.jsx';
 import CreatorHost from './character/CreatorHost.jsx';
 import { backupNow } from './cloud/localBackup.js';
+import { afterHitstop, fiveAfter, freezeTable, hitstopMsFor } from './components/hitstop.js';
 
 // versão 2.45.1: em pedaços à parte (lazyIdle.js)
 const DevPanel = lazyIdle(() => import('./components/DevPanel.jsx'));
@@ -792,7 +793,7 @@ export default function App() {
    * A do rival fica 800 ms em destaque antes de liberar a sua vez.
    */
   const stagePlay = useCallback(
-    (ev, { slam = false } = {}) => {
+    (ev, { slam = false, points = 0 } = {}) => {
       animTimers.current.forEach((id) => clearTimeout(id));
       animTimers.current = [];
       cancelFlight.current?.();
@@ -827,20 +828,24 @@ export default function App() {
             return;
           }
           sound.playBoneSlam(ev.double, ev.enhancement);
-          kickLamp(ev.double ? 1.4 : 1);
-          if (ev.double) {
-            // Versão 2.0: bucha: a tela treme 3 px para os lados, a mão espalmada bate pesada na
-            // fórmica e o celular dá a vibração pesada. Versão 2.12: sem o clarão da mesa inteira
-            // (piscava branco); a batida solta um punhado de faíscas só em volta da pedra.
-            lateralShake(shellRef.current, 3, 220);
-            const box = document.querySelector(`[data-tile-id="${ev.tileId}"]`)?.getBoundingClientRect();
-            if (box) sparkBurst({ x: box.left + box.width / 2, y: box.top + box.height / 2 }, { count: 9, spread: Math.max(36, Math.min(70, box.width)) });
-            sound.playPalmSlap();
-            haptic([70, 30, 100]);
-          } else {
-            shake(tableRef.current, 3, SLAM_SHAKE_MS);
-            haptic(15);
-          }
+          // Versão 1.1: jogada de alto impacto congela a mesa no contato (hitstop.js); o tremor sai depois
+          freezeTable(hitstopMsFor({ mine: !rival, points, streak: !rival && points ? COMBO.player : 0 }));
+          afterHitstop(() => {
+            kickLamp(ev.double ? 1.4 : 1);
+            if (ev.double) {
+              // Versão 2.0: bucha: a tela treme 3 px para os lados, a mão espalmada bate pesada na
+              // fórmica e o celular dá a vibração pesada. Versão 2.12: sem o clarão da mesa inteira
+              // (piscava branco); a batida solta um punhado de faíscas só em volta da pedra.
+              lateralShake(shellRef.current, 3, 220);
+              const box = document.querySelector(`[data-tile-id="${ev.tileId}"]`)?.getBoundingClientRect();
+              if (box) sparkBurst({ x: box.left + box.width / 2, y: box.top + box.height / 2 }, { count: 9, spread: Math.max(36, Math.min(70, box.width)) });
+              sound.playPalmSlap();
+              haptic([70, 30, 100]);
+            } else {
+              shake(tableRef.current, 3, SLAM_SHAKE_MS);
+              haptic(15);
+            }
+          });
         },
         onDone: () => {
           cancelFlight.current = null;
@@ -881,7 +886,7 @@ export default function App() {
         lastTileId = ev.tileId;
         if (state.phase !== 'title') {
           const ends = fresh.find((e) => e.type === 'roundEnd' && e.seq > ev.seq);
-          stagePlay(ev, { slam: Boolean(ends && isSlamFinale(ends.result)) });
+          stagePlay(ev, { slam: Boolean(ends && isSlamFinale(ends.result)), points: fiveAfter(fresh, ev)?.sum ?? 0 });
           offset = ev.by === 'player' ? PLAYER_FLIGHT_MS : AI_FLIGHT_MS;
         }
       }

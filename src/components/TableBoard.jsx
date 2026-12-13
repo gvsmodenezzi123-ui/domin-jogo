@@ -17,6 +17,7 @@ import PixelCanvas from './PixelCanvas.jsx';
 import { LupaGlyph } from './UiGlyphs.jsx';
 import { sound } from '../engine/audioSynth.js';
 import { haptic } from '../engine/progress.js';
+import { freezeTable, takeFinaleHitstop } from './hitstop.js';
 import { LAND, landSpanFor, landTable } from './seatGeometry.js';
 import {
   APRON_H,
@@ -397,12 +398,20 @@ function TableBoard({
   const slamId = finaleSlam ? finaleId : null;
   useEffect(() => {
     if (slamId == null) return undefined;
+    let hold = 0;
     const t = setTimeout(() => {
-      setSlamHit(slamId);
+      // Versão 1.1: a pancada soa no contato e a mesa congela (hitstop.js); o tremor e as faíscas
+      // (slamHit) saem quando ela solta
       sound.playFinalSlam?.();
       haptic([38, 30, 18]);
+      const ms = freezeTable(takeFinaleHitstop());
+      if (ms > 0) hold = setTimeout(() => setSlamHit(slamId), ms);
+      else setSlamHit(slamId);
     }, SLAM_FALL_MS);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(hold);
+    };
   }, [slamId]);
   const setFelt = useCallback(
     (el) => {
