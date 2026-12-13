@@ -134,6 +134,8 @@ import CreatorHost from './character/CreatorHost.jsx';
 import { backupNow } from './cloud/localBackup.js';
 import { useGameJuice } from './components/useJuiceEvents.js';
 
+import { useDevLab } from './components/useDevLab.js';
+
 // versão 2.45.1: em pedaços à parte (lazyIdle.js)
 const DevPanel = lazyIdle(() => import('./components/DevPanel.jsx'));
 const DevCodePrompt = lazyIdle(() => import('./components/DevCodePrompt.jsx'));
@@ -605,6 +607,9 @@ export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, createInitialState);
   // Versão 1.1: as jogadas viram eventos do canal de efeitos (sequência de múltiplos de 5 e cia.)
   useGameJuice(state, { scope: 'solo' });
+
+  // Versão 1.1: os modos contínuos do LABORATÓRIO 1.1 do painel DEV (só offline; nada sem o painel)
+  useDevLab(state, dispatch, DEV_BUILD !== 'off');
   const [selectedId, setSelectedId] = useState(null);
   // Versão 2.0: a altura da faixa da mão, deitada na mesa (PlayerRack mede, a mesa reserva)
   const [handZone, setHandZone] = useState(0);
