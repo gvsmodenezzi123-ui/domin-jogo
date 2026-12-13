@@ -50,6 +50,32 @@ function rowAlpha(canvas, y) {
 }
 
 /**
+ * A cabeça de quem senta de lado, em pixels do quadro: o alto (`top`) e a frente do rosto
+ * (`front`, para o lado em que ele olha) na altura da testa.
+ */
+function headOf(canvas, gw, facing) {
+  try {
+    const { width: w, height: h } = canvas;
+    const data = canvas.getContext('2d').getImageData(0, 0, w, Math.round(h * 0.5)).data;
+    const s = w / gw;
+    const rows = Math.round(h * 0.5);
+    const solid = (x, y) => data[(y * w + x) * 4 + 3] > 40;
+    let top = -1;
+    for (let y = 0; y < rows && top < 0; y += 1) for (let x = 0; x < w; x += 1) if (solid(x, y)) { top = y; break; }
+    if (top < 0) return null;
+    // a frente do rosto na altura da testa (uns 18 pixels abaixo do alto da cabeça)
+    const y = Math.min(rows - 1, top + Math.round(18 * s));
+    let a = -1;
+    let b = -1;
+    for (let x = 0; x < w; x += 1) if (solid(x, y)) { if (a < 0) a = x; b = x; }
+    if (a < 0) return null;
+    return { top: top / s, front: (facing === 'left' ? a : b) / s };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Onde as gotas nascem, em pixels do quadro do busto (gw×gh): perto dos olhos do personagem, um
  * pouco acima (a testa/têmpora), e puxadas para dentro até caírem em cima da cabeça pintada
  * (mede a pintura de verdade: cabeças largas, cabelo, chapéu). De frente: uma em cada têmpora; de
@@ -60,7 +86,16 @@ export function sweatSpots({ art, facing = null, canvas = null }) {
   const gw = facing ? SEATED_W : BUST_W;
   const gh = facing ? SEATED_H : BUST_H;
   let spots;
-  if (facing) {
+  // de lado (o corpo inteiro na cadeira): a cabeça se acha na pintura (o alto dela e a frente
+  // do rosto), já que o quadro sentado não guarda a mancha do olho no mesmo lugar
+  const head = facing && canvas ? headOf(canvas, gw, facing) : null;
+  if (head) {
+    const dir = facing === 'left' ? -1 : 1;
+    spots = [
+      { x: head.front - dir * 5, y: head.top + 14, toward: -dir },
+      { x: head.front - dir * 12, y: head.top + 10, toward: -dir },
+    ];
+  } else if (facing) {
     const se = (spec && castSpot(spec, 'sideEye')) ?? [PROFILE_SPOTS.eye.x, PROFILE_SPOTS.eye.y];
     const dir = facing === 'left' ? -1 : 1;
     const ex = facing === 'left' ? SEATED_W - 1 - se[0] : se[0];
@@ -133,10 +168,16 @@ function TiltRig({ seat = null, next = false, panic: takesPanic = true, voice, a
   const [panicSpots, setPanicSpots] = useState(null);
   const last = useRef(0);
   const panicOn = useRef(panicAll);
+  // (a medida usa o personagem e o lado de agora: a roda só sabe o lado depois de medir a tela)
+  const who = useRef({ art, facing });
+  useEffect(() => {
+    who.current = { art, facing };
+  });
   const measure = () => {
     const el = ref.current;
-    const canvas = el?.querySelector(facing ? '.seated-upper canvas' : 'canvas.seat-bust-px') ?? null;
-    return sweatSpots({ art, facing, canvas });
+    const { art: a, facing: f } = who.current;
+    const canvas = el?.querySelector(f ? '.seated-upper canvas' : 'canvas.seat-bust-px') ?? null;
+    return sweatSpots({ art: a, facing: f, canvas });
   };
   useEffect(() => {
     let clear = null;
@@ -169,7 +210,6 @@ function TiltRig({ seat = null, next = false, panic: takesPanic = true, voice, a
       clearTimeout(clear);
       anim?.cancel();
     };
-    // (a medida usa art/facing do momento; trocar de rival remonta o busto)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voice, takesPanic, seat, next]);
   // as gotas do pânico medem a testa quando ele começa
