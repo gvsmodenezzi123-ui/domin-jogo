@@ -1,6 +1,7 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import BotecoBackdrop from '../components/BotecoBackdrop.jsx';
 import RivalBust from '../components/RivalBust.jsx';
+import TiltRig from '../components/RivalTilt.jsx';
 import { handGesture } from '../components/art/figGesture.js';
 import RivalHand from '../components/RivalHand.jsx';
 import DominoTile from '../components/DominoTile.jsx';
@@ -202,7 +203,7 @@ function SeatCard({ seat, variant, maxHearts, target, turnKey, turnMs, turnLeft,
  * fala da jogada ("JOGOU 4|3", "PASSOU") sai logo embaixo da vida. Os mesmos marcadores da
  * cadeira em pé (data-seat, data-seat-photo, data-seat-fan) para os voos e os efeitos.
  */
-function SeatChair({ seat, x, bust, unit, room, roundKey, solo, maxHearts, target, turnLeft, bubble, hit, anchor, side = null, chair = 'madeira', emote = null, onSignal }) {
+function SeatChair({ seat, x, bust, unit, room, roundKey, solo, maxHearts, target, turnLeft, bubble, hit, anchor, side = null, chair = 'madeira', emote = null, onSignal, next = false }) {
   const out = !seat.alive;
   // versão 2.36: quem perdeu as vidas não vira cinza com um X: desmaia ali mesmo, na cadeira
   // versão 2.41: enquanto faz um gesto (o emote), o rosto acompanha
@@ -255,14 +256,17 @@ function SeatChair({ seat, x, bust, unit, room, roundKey, solo, maxHearts, targe
             className={`chair-breath seat-breath ${hit ? 'seat-hit' : ''} ${laughing ? 'seat-laughing' : bubble && !out && !hit ? 'seat-acting' : ''}`}
             style={{ '--sway-dur': `${(6 + (seat.name.length % 5) * 0.7).toFixed(1)}s`, '--sway-delay': `${(-((seat.name.charCodeAt(0) ?? 0) % 9) * 0.6).toFixed(1)}s` }}
           >
-            <RivalBust
-              rival={{ art: face, name: seat.name }}
-              mood={mood}
-              profile={side ? side.facing : null}
-              seated={side ? chair : null}
-              talking={(Boolean(bubble) || laughing) && !out && !hit && !byHand}
-              gesture={byHand ? gesture.id : null}
-            />
+            {/* Versão 1.1: o tilt de quem sofreu a jogada (o próximo) ou de quem comprou */}
+            <TiltRig seat={out ? '' : seat.id} next={next && !out} panic={next && !out} voice={face} art={face} facing={side ? side.facing : null}>
+              <RivalBust
+                rival={{ art: face, name: seat.name }}
+                mood={mood}
+                profile={side ? side.facing : null}
+                seated={side ? chair : null}
+                talking={(Boolean(bubble) || laughing) && !out && !hit && !byHand}
+                gesture={byHand ? gesture.id : null}
+              />
+            </TiltRig>
           </span>
         </div>
       </div>
@@ -380,6 +384,8 @@ function SeatRow({ seats, maxHearts, target, turnLeft, bubble, hits, roundKey, c
   // quem senta na ponta passa da beirada de lá: o tampo esconde só o que fica atrás dele, e o
   // corpo de fora desce até a bancada (sumindo no escuro, sem o corte reto no meio do ar)
   const clip = size.w > 0 ? chairClip(size.w, size.h) : undefined;
+  // Versão 1.1: quem joga depois de você (a fila já vem na ordem da vez): é ele que sofre o tilt
+  const nextUp = seats.find((s) => s.alive)?.id;
   return (
     <header ref={ref} className={`seat-bench rival-bench roda-seats roda-n${n}`} style={{ '--rail-y': `${SEAT_RAIL * 100}%`, ...clip }}>
       {seats.map((seat, i) => (
@@ -402,6 +408,7 @@ function SeatRow({ seats, maxHearts, target, turnLeft, bubble, hits, roundKey, c
           chair={chair}
           emote={emotes?.[seat.id] ?? null}
           onSignal={onSignal}
+          next={seat.id === nextUp}
         />
       ))}
     </header>
