@@ -91,6 +91,8 @@ import { MAX_RELIC_SLOTS, challengeIs, relicSlotsFor, startCoinsFor } from './lo
 import { MAX_FREE_REROLLS, isValidSave } from './save.js';
 import { DEFAULT_ROOM, ROOM_RARITY_CHANCES } from '../data/pvpRoom.js';
 import { buildShop, freeFirstReroll, packBuyBlock, relicBuyBlock, rollPack, sellPriceFor, tileBuyBlock } from './shop.js';
+// Versão 1.1: o LABORATÓRIO 1.1 do painel DEV
+import { labScenario } from './devLab.js';
 
 export const SEATS = Object.freeze(['player', 'tioZe']);
 export const other = (seat) => (seat === 'player' ? 'tioZe' : 'player');
@@ -1959,6 +1961,9 @@ function devAction(state, action) {
     }
     case 'forceTranca':
       return finishRound(state, trancaResult(state, 'forcada'));
+    // Versão 1.1: o LABORATÓRIO 1.1 (src/engine/devLab.js)
+    case 'lab':
+      return labScenario(state, action);
     case 'secretReveal': {
       // atalho: pula direto para a revelação do Dono da Noite (como se o Comendador tivesse caído)
       const next = { ...state, phase: 'secretReveal', pending: null, roundResult: null, run: { ...state.run, secret: true } };

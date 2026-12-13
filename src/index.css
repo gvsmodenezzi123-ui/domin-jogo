@@ -36918,3 +36918,57 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
   height: calc(2px * (var(--s, 1) + 1));
   box-shadow: 1px 1px 0 rgba(40, 30, 20, 0.35);
 }
+
+/* Versão 1.1 · dev */
+/* o LABORATÓRIO 1.1 do painel DEV (DevLab.jsx): botões de dedo (44 px) no mesmo estilo do painel */
+.dev-lab-status {
+  min-height: 18px;
+  font-size: 16px;
+  line-height: 1.05;
+  color: var(--color-bone-300);
+}
+
+.dev-lab-hint {
+  font-size: 14px;
+  line-height: 1.05;
+  color: var(--color-bone-400);
+}
+
+.dev-lab-sub {
+  color: #bdf5da;
+}
+
+.dev-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dev-lab-grid.is-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.btn-pixel.dev-lab-btn {
+  min-height: 44px;
+  padding: 4px 6px;
+  font-size: 8px;
+  line-height: 1.3;
+}
+
+.dev-lab-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+  gap: 4px;
+}
+
+.dev-num.dev-lab-num {
+  height: 44px;
+}
+
+.dev-num.dev-lab-num.is-off {
+  color: #ff9a8a;
+}
+
+.dev-num.dev-lab-num:disabled {
+  opacity: 0.4;
+}

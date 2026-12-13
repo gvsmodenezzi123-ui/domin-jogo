@@ -15,6 +15,7 @@ import { TABLE_MODIFIERS, TABLE_MODIFIER_IDS } from '../data/tableModifiers.js';
 import DominoTile from './DominoTile.jsx';
 import { ACHIEVEMENT_IDS } from '../engine/achievements.js';
 import RelicIcon from './RelicIcon.jsx';
+import DevLab from './DevLab.jsx';
 
 const PIPS = [0, 1, 2, 3, 4, 5, 6];
 
@@ -100,6 +101,9 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
             FECHAR
           </button>
         </div>
+
+        {/* Versão 1.1: o laboratório das mecânicas novas (só na partida offline) */}
+        <DevLab state={state} onAction={onAction} onClose={onClose} />
 
         <section className="dev-section mt-3 pt-3" aria-labelledby="dev-tiles">
           <h3 id="dev-tiles" className="dev-label">
