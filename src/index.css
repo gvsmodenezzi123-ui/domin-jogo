@@ -36918,3 +36918,135 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
   height: calc(2px * (var(--s, 1) + 1));
   box-shadow: 1px 1px 0 rgba(40, 30, 20, 0.35);
 }
+
+/* Versão 1.1 · impacto */
+/* o odômetro do placar: cada dígito é uma janela de 1 em com a fita 0..9 dentro (só transform anda) */
+.odometer {
+  display: inline-flex;
+  vertical-align: baseline;
+  line-height: 1;
+}
+.odo-digit {
+  position: relative;
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+.odo-strip {
+  display: block;
+  will-change: transform;
+}
+.odo-cell {
+  display: block;
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+}
+
+/* NO TALO!: o brilho dourado na pedra comprada que encaixou (uma moldura + clarão só de opacidade) */
+.no-talo-flash {
+  position: absolute;
+  inset: -3px;
+  z-index: 5;
+  pointer-events: none;
+  border: 2px solid #ffd84a;
+  box-shadow:
+    0 0 0 2px #7a4a06,
+    inset 0 0 0 1px #fff3a8;
+  background: linear-gradient(180deg, rgba(255, 243, 168, 0.55), rgba(255, 196, 40, 0.2) 55%, rgba(255, 196, 40, 0));
+  image-rendering: pixelated;
+  animation: no-talo-flash 760ms steps(8, end) forwards;
+}
+.no-talo-flash.is-five {
+  border-color: #fff3a8;
+}
+@keyframes no-talo-flash {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0.45;
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.no-talo-callout {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+  translate: -50% -100%;
+  font-size: 13px;
+  line-height: 1;
+  color: #ffe27a;
+  white-space: nowrap;
+  text-shadow:
+    2px 0 0 #2a1404,
+    -2px 0 0 #2a1404,
+    0 2px 0 #2a1404,
+    0 -2px 0 #2a1404,
+    2px 2px 0 #2a1404,
+    -2px 2px 0 #2a1404,
+    0 4px 0 #2a1404;
+  will-change: transform, opacity;
+  animation: no-talo-pop 1100ms linear forwards;
+}
+.no-talo-callout small {
+  font-size: 9px;
+  color: #fff3a8;
+}
+.no-talo-callout.is-five {
+  font-size: 15px;
+  color: #ffd84a;
+}
+@keyframes no-talo-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.6);
+    animation-timing-function: cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.12);
+    animation-timing-function: ease-out;
+  }
+  28% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate3d(0, -8px, 0) scale(1);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -20px, 0) scale(0.96);
+  }
+}
+.reduce-motion .no-talo-flash {
+  animation-timing-function: linear;
+}
+.reduce-motion .no-talo-callout {
+  animation-name: no-talo-fade;
+}
+@keyframes no-talo-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+}
