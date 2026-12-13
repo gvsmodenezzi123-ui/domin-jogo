@@ -17,10 +17,10 @@ import { sparkBurst } from './juice.js';
 import { prefersReducedMotion } from './motion.js';
 
 /** Se a pedra ainda está voando do dorme até o leque, espera no máximo isto (ms). */
-const ENTER_WAIT_MS = 900;
-/** Quanto o aviso e o brilho ficam na tela (ms; a animação do CSS tem o mesmo tempo). */
-const CALLOUT_MS = 1100;
-const FLASH_MS = 760;
+const ENTER_WAIT_MS = 1600;
+/** O aviso e o brilho saem no fim da animação do CSS; se ela não acabar, saem depois disto (ms). */
+const CALLOUT_MS = 2600;
+const FLASH_MS = 2000;
 
 /**
  * Quanto a pedra faz nas pontas, no melhor encaixe (só se for múltiplo de 5), ou 0. As regras de
@@ -87,9 +87,10 @@ function celebrate(hit, timers) {
     flash.className = `no-talo-flash${hit.five ? ' is-five' : ''}`;
     flash.setAttribute('aria-hidden', 'true');
     host.appendChild(flash);
+    flash.addEventListener('animationend', () => flash.remove(), { once: true });
     later(() => flash.remove(), FLASH_MS);
-    // o aviso, por cima de tudo, acima da pedra
-    const r = host.getBoundingClientRect();
+    // o aviso, por cima de tudo, acima da vaga da pedra no leque (a vaga não voa: fica no lugar)
+    const r = (slot ?? host).getBoundingClientRect();
     const callout = document.createElement('span');
     callout.className = `no-talo-callout font-pixel${hit.five ? ' is-five' : ''}`;
     callout.setAttribute('role', 'status');
@@ -102,6 +103,7 @@ function celebrate(hit, timers) {
     callout.style.left = `${Math.round(r.left + r.width / 2)}px`;
     callout.style.top = `${Math.round(r.top - 6)}px`;
     document.body.appendChild(callout);
+    callout.addEventListener('animationend', () => callout.remove(), { once: true });
     later(() => callout.remove(), CALLOUT_MS);
     if (hit.five && !prefersReducedMotion()) sparkBurst({ x: r.left + r.width / 2, y: r.top + r.height * 0.3 }, { count: 8, spread: 46 });
   };
@@ -115,13 +117,12 @@ function celebrate(hit, timers) {
   const go = () => {
     if (done) return;
     done = true;
-    enter.removeEventListener('animationend', onEnd);
     show();
   };
-  const onEnd = (e) => {
-    if (e.target === enter) go();
-  };
-  enter.addEventListener('animationend', onEnd);
+  // espera a animação de entrada acabar de verdade (no aparelho lento ela atrasa)
+  const flying = typeof enter.getAnimations === 'function' ? enter.getAnimations() : [];
+  if (flying.length) Promise.all(flying.map((anim) => anim.finished)).then(go, go);
+  else enter.addEventListener('animationend', (e) => e.target === enter && go(), { once: true });
   later(go, ENTER_WAIT_MS);
 }
 

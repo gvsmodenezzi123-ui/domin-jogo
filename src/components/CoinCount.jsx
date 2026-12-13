@@ -13,7 +13,7 @@ function CoinCount({ value, className = '', target, size = 14, roll = false }) {
       <CoinGlyph size={size} />
       {roll ? (
         <span aria-label={`${value} moedas`}>
-          ${<Odometer value={value} ticks={roll === true ? false : roll} delay={ROLL_DELAY_MS} />}
+          ${<Odometer value={value} ticks={roll === true ? false : roll} delay={ROLL_DELAY_MS} memoKey={target ? `coins:${target}` : null} />}
         </span>
       ) : (
         <span aria-label={`${value} moedas`}>${value}</span>

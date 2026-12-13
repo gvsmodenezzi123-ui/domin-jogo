@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import PixelCanvas from './PixelCanvas.jsx';
 import Odometer from './Odometer.jsx';
+import { forgetOdometer } from './odometerMath.js';
 import { TableModIcon } from './art/TableModArt.jsx';
 import { BONEYARD_SIZE, paintBoneyard } from './art/tablePixels.js';
 
@@ -82,6 +83,10 @@ const SUM_ROLL_DELAY_MS = 520;
 
 /** Versão 2.0: a soma das pontas a giz, numa lousinha no canto da mesa (embaixo do dorme). */
 export const EndsSum = memo(function EndsSum({ sum, right = null, cab = false }) {
+  // Versão 1.1: mesa vazia (rodada nova): o odômetro do Σ começa do zero
+  useEffect(() => {
+    if (sum === null || sum === undefined) forgetOdometer('ends-sum');
+  }, [sum]);
   if (sum === null || sum === undefined) {
     // no armarinho a linha fica no lugar, apagada, até a primeira pedra
     return cab ? (
@@ -97,7 +102,7 @@ export const EndsSum = memo(function EndsSum({ sum, right = null, cab = false })
       <span className="ends-sum-label">PONTAS</span>
       {/* Versão 1.1: o Σ rola como odômetro quando a pedra pousa (tique só quando fecha múltiplo de 5) */}
       <span className="ends-sum-value">
-        Σ<Odometer value={sum} ticks={five ? 'loud' : false} delay={SUM_ROLL_DELAY_MS} delayDown={SUM_ROLL_DELAY_MS} />
+        Σ<Odometer value={sum} ticks={five ? 'loud' : false} delay={SUM_ROLL_DELAY_MS} delayDown={SUM_ROLL_DELAY_MS} memoKey="ends-sum" />
       </span>
     </span>
   );

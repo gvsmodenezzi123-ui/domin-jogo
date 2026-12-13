@@ -404,6 +404,12 @@ function TableBoard({
       // (slamHit) saem quando ela solta
       sound.playFinalSlam?.();
       haptic([38, 30, 18]);
+      // a pedra que atrasou (aparelho ocupado) vai para o quadro do contato antes de congelar
+      document.querySelectorAll('.tile-final-slam').forEach((el) =>
+        el.getAnimations?.().forEach((anim) => {
+          if (anim.animationName === 'finalBuchaSlam' && anim.currentTime < SLAM_FALL_MS) anim.currentTime = SLAM_FALL_MS;
+        }),
+      );
       const ms = freezeTable(takeFinaleHitstop());
       if (ms > 0) hold = setTimeout(() => setSlamHit(slamId), ms);
       else setSlamHit(slamId);

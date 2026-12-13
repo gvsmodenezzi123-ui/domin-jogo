@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { afterHitstop, fiveAfter, freezeTable, hitstopLeft, hitstopMsFor, installHitstop, resetHitstop, takeFinaleHitstop } from '../hitstop.js';
-import { digitPosition, leadOpacity, odometerMs } from '../Odometer.jsx';
+import { digitPosition, leadOpacity, odometerMs } from '../odometerMath.js';
 import { bestFive, noTaloPick } from '../noTalo.js';
 import { juice } from '../../engine/juiceBus.js';
 import { createEmptyBoard, makeTile, placeTile } from '../../engine/dominoLogic.js';
