@@ -203,6 +203,8 @@ export function createJuiceDetector({ emit = (type, payload) => juice.emit(type,
     feedGame,
     feedTable,
     dispose,
+    // versão 1.1: o LABORATÓRIO do painel DEV começa a sequência em N (a próxima de verdade sobe)
+    setStreak: (n) => setStreak(n, 'dev'),
     get streak() {
       return streak;
     },

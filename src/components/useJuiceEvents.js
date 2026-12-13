@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createJuiceDetector } from '../engine/juiceDetector.js';
+import { registerStreakSetter } from '../engine/devLabJuice.js';
 
 /**
  * Versão 1.1 (pacote de gameplay, frente SEQUÊNCIA): liga uma tela de partida ao canal de
@@ -27,6 +28,8 @@ export function useGameJuice(state, { scope = 'game', mode = 'buxaria', enabled 
   useEffect(() => {
     if (enabled) detector.feedGame(latest.current, { scope, mode });
   }, [detector, seq, scope, mode, enabled]);
+  // versão 1.1: o "COMEÇAR SEQUÊNCIA EM Nx" do LABORATÓRIO passa por este detector (só no solo)
+  useEffect(() => (enabled && scope === 'solo' ? registerStreakSetter((n) => detector.setStreak(n)) : undefined), [detector, enabled, scope]);
 }
 
 /** A roda de 2 a 5 (o espelho da sua cadeira, `me`). */
