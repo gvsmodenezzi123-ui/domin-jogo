@@ -186,6 +186,9 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 - Tilt do rival (`tiltWatch.js`, `RivalTilt`), velocidade 1x/1.5x/2x na mesa e nas configurações,
   limitador com teto no som, trilha tensa (+10%) e peso de chefe.
 - Painel DEV: LABORATÓRIO 1.1 para testar tudo isso offline sem depender da sorte.
+- Otimização: o FxLayer só mede a sala quando ela muda de tamanho (ResizeObserver), o hitstop
+  só pausa as pedras e os efeitos do pouso e encurta com a velocidade da partida, a vinheta da
+  sequência é uma camada só (sem mix-blend-mode no RGB) e o tilt mede a testa uma vez por rival.
 
 ### 1.0.0: o lançamento
 
