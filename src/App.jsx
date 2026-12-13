@@ -127,6 +127,7 @@ import { sellPriceFor } from './engine/shop.js';
 import HurtBlink from './components/HurtBlink.jsx';
 import CreatorHost from './character/CreatorHost.jsx';
 import { backupNow } from './cloud/localBackup.js';
+import { useGameJuice } from './components/useJuiceEvents.js';
 
 // versão 2.45.1: em pedaços à parte (lazyIdle.js)
 const DevPanel = lazyIdle(() => import('./components/DevPanel.jsx'));
@@ -592,6 +593,8 @@ export default function App() {
   // versão 2.45.1: os pedaços à parte vêm logo que o jogo fica ocioso
   useEffect(() => preloadLazy(), []);
   const [state, dispatch] = useReducer(gameReducer, undefined, createInitialState);
+  // Versão 1.1: as jogadas viram eventos do canal de efeitos (sequência de múltiplos de 5 e cia.)
+  useGameJuice(state, { scope: 'solo' });
   const [selectedId, setSelectedId] = useState(null);
   // Versão 2.0: a altura da faixa da mão, deitada na mesa (PlayerRack mede, a mesa reserva)
   const [handZone, setHandZone] = useState(0);

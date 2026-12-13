@@ -28,6 +28,7 @@ import DeathFade from '../components/DeathFade.jsx';
 import HurtBlink from '../components/HurtBlink.jsx';
 import { bubbleText, colorOf, plateName, seatsFrom } from './seats.js';
 import { partnerOf, turnOptions } from './tableEngine.js';
+import { useTableJuice } from '../components/useJuiceEvents.js';
 
 const PLAYER_FLIGHT_MS = landTime(FLIGHT_PLAYER);
 const RIVAL_FLIGHT_MS = landTime(FLIGHT_RIVAL);
@@ -105,6 +106,8 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
   const [watchPick, setWatchPick] = useState(null);
   const watchId = spectating ? (watchList.includes(watchPick) ? watchPick : (seatsFrom(view.seats, seatMe).find((s) => watchList.includes(s.id))?.id ?? watchList[0])) : null;
   const me = watchId ?? seatMe;
+  // Versão 1.1: as jogadas viram eventos do canal de efeitos (só a sua cadeira tem sequência)
+  useTableJuice(view, { me: seatMe, scope: `roda:${seatMe}` });
   const stepWatch = (dir) => {
     const ring = seatsFrom(view.seats, me).filter((s) => watchList.includes(s.id));
     if (ring.length < 2) return;

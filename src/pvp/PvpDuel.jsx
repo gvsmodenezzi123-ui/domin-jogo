@@ -35,6 +35,7 @@ import { useSecondsLeft } from './useNow.js';
 import { useLandscape } from '../components/useLandscape.js';
 import DeathFade from '../components/DeathFade.jsx';
 import HurtBlink from '../components/HurtBlink.jsx';
+import { useGameJuice } from '../components/useJuiceEvents.js';
 
 const PLAYER_FLIGHT_MS = landTime(FLIGHT_PLAYER);
 const RIVAL_FLIGHT_MS = landTime(FLIGHT_RIVAL);
@@ -70,6 +71,8 @@ function inspectInfo(payload, oppName) {
  */
 export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping, muted, onToggleMute, onIntent, onMenu, onNextRound, onFinish, frame = null }) {
   const view = duel.view;
+  // Versão 1.1: as jogadas viram eventos do canal de efeitos (a sua cadeira é sempre 'player')
+  useGameJuice(view, { scope: `duelo:${duel.id}` });
   const [selectedId, setSelectedId] = useState(null);
   // Versão 2.0: a altura da faixa da mão, deitada na mesa (PlayerRack mede, a mesa reserva)
   const [handZone, setHandZone] = useState(0);
