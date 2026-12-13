@@ -129,14 +129,10 @@ function FiveStreakHud({ className = '', style = undefined }) {
           <div ref={layerRef} className={`fs-screen ${screenTier ? `is-t${screenTier}` : ''}`} aria-hidden="true">
             {screenTier >= 4 && (
               <>
-                <i className="fs-vig is-top" />
-                <i className="fs-vig is-bottom" />
-                <i className="fs-vig is-left" />
-                <i className="fs-vig is-right" />
+                {/* versão 1.1.1: a vinheta é uma camada só (eram 4) e uma brasa por canto (eram 3) */}
+                <i className="fs-vig is-all" />
                 {['tl', 'tr', 'bl', 'br'].map((c) => (
                   <span key={c} className={`fs-corner is-${c}`}>
-                    <i />
-                    <i />
                     <i />
                   </span>
                 ))}
@@ -146,8 +142,6 @@ function FiveStreakHud({ className = '', style = undefined }) {
               <>
                 <i className="fs-arc is-top" />
                 <i className="fs-arc is-bottom" />
-                <i className="fs-arc is-left" />
-                <i className="fs-arc is-right" />
               </>
             )}
             {screenTier >= 6 && (
@@ -165,6 +159,7 @@ function FiveStreakHud({ className = '', style = undefined }) {
 }
 
 /** As fagulhas da base (6x+): posições fixas (nada de RNG do jogo), tempos desencontrados. */
-const RISE = Array.from({ length: 16 }, (_, k) => ({ k, x: 3 + ((k * 37) % 94), d: (k * 211) % 1700, t: 1500 + ((k * 173) % 900), gold: k % 2 === 0 }));
+// versão 1.1.1: 8 fagulhas (eram 16)
+const RISE = Array.from({ length: 8 }, (_, k) => ({ k, x: 3 + ((k * 37) % 94), d: (k * 211) % 1700, t: 1500 + ((k * 173) % 900), gold: k % 2 === 0 }));
 
 export default memo(FiveStreakHud);

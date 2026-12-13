@@ -69,10 +69,12 @@ export default function FxLayer({ scene, candles = false, rootRef }) {
     };
 
     // as pedras aprimoradas (na mesa e na mão) e as pedras novas na mesa (o clarão)
+    // versão 1.1.1: a caixa da sala só é lida quando aparece pedra nova (ler a cada 120 ms
+    // forçava o layout da tela inteira no meio das animações da partida)
     const measure = (now) => {
-      const box = root.getBoundingClientRect();
-      const kx = size.w / Math.max(1, box.width);
-      const ky = size.h / Math.max(1, box.height);
+      let box = null;
+      let kx = 1;
+      let ky = 1;
       // versão 2.15.2: o brilho das aprimoradas saiu daqui (o shader não fica na grade de pixels
       // da pedra); agora é pintado quadro a quadro na própria pedra (art/tileFx.js)
       const list = [];
@@ -83,6 +85,11 @@ export default function FxLayer({ scene, candles = false, rootRef }) {
         const id = el.getAttribute('data-tile-id');
         ids.add(id);
         if (seen && !seen.has(id)) {
+          if (!box) {
+            box = root.getBoundingClientRect();
+            kx = size.w / Math.max(1, box.width);
+            ky = size.h / Math.max(1, box.height);
+          }
           const face = el.querySelector('.domino-face');
           const r = (face ?? el).getBoundingClientRect();
           const enh = face ? enhOf(face.querySelector('.tile-enh') ?? face) : null;
@@ -137,11 +144,20 @@ export default function FxLayer({ scene, candles = false, rootRef }) {
       last = now;
       if (now - measured >= MEASURE_MS) {
         measured = now;
-        resize();
+        // versão 1.1.1: o tamanho só é relido quando a sala muda de tamanho (ResizeObserver)
+        if (dirty) {
+          dirty = false;
+          resize();
+        }
         measure(now);
       }
       draw(now);
     };
+    let dirty = true;
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => (dirty = true)) : null;
+    ro?.observe(root);
+    const onResize = () => (dirty = true);
+    if (!ro) window.addEventListener('resize', onResize);
     raf = requestAnimationFrame(loop);
     // versão 2.35.2: a tela quebrando copia este canvas; o WebGL só guarda o desenho até o fim
     // do quadro, então quem copia pede um redesenho na hora e copia em seguida
@@ -156,6 +172,8 @@ export default function FxLayer({ scene, candles = false, rootRef }) {
     canvas.addEventListener('webglcontextlost', onLost);
     return () => {
       cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener('resize', onResize);
       canvas.fxRedraw = null;
       canvas.removeEventListener('webglcontextlost', onLost);
       fx.dispose();

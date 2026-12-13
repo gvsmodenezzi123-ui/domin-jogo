@@ -15,6 +15,7 @@
  */
 import { juice } from '../engine/juiceBus.js';
 import { prefersReducedMotion } from './motion.js';
+import { getGameSpeed } from '../engine/gameSpeed.js';
 
 export const HITSTOP_MIN_MS = 55;
 export const HITSTOP_MAX_MS = 90;
@@ -23,7 +24,8 @@ export const HITSTOP_MERGE_MS = 220;
 /** A batida de bucha/carretão espera o contato da pancada final (TableBoard) por até isto. */
 const FINALE_WAIT_MS = 2500;
 /** O que congela: a mesa (feltro, pedras, sala) e a camada dos números dourados e faíscas. */
-const ROOTS = '.tableboard-viewport, .juice-layer';
+// versão 1.1.1: só as pedras e os efeitos do pouso (a sala, a lâmpada e o feltro seguem; varrer tudo pesava)
+const ROOTS = '.board-world, .juice-layer';
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const clampMs = (ms) => Math.round(Math.min(HITSTOP_MAX_MS, Math.max(HITSTOP_MIN_MS, ms)));
@@ -69,10 +71,11 @@ function pauseTable() {
   if (typeof document.getAnimations !== 'function') return;
   const roots = [...document.querySelectorAll(ROOTS)];
   if (!roots.length) return;
-  for (const anim of document.getAnimations()) {
+  // versão 1.1.1: só as animações da própria mesa (varrer as do documento inteiro, com a sala,
+  // as partículas e o HUD, pesava a cada batida)
+  const anims = roots.flatMap((root) => (typeof root.getAnimations === 'function' ? root.getAnimations({ subtree: true }) : []));
+  for (const anim of anims) {
     if (anim.playState !== 'running') continue;
-    const target = anim.effect?.target;
-    if (!target || !roots.some((root) => root.contains(target))) continue;
     try {
       anim.pause();
       paused.push(anim);
@@ -109,7 +112,8 @@ export function freezeTable(ms) {
   const want = Number(ms) || 0;
   if (want <= 0 || prefersReducedMotion() || typeof document === 'undefined') return 0;
   const t = now();
-  const hold = clampMs(want);
+  // versão 1.1.1: na partida acelerada o congelamento encurta junto (90 ms em 2x parecia travada)
+  const hold = Math.max(35, Math.round(clampMs(want) / getGameSpeed()));
   if (t - startedAt <= HITSTOP_MERGE_MS) {
     // o mesmo contato: estica a partir de quando começou (nunca congela duas vezes)
     holdUntil = Math.max(holdUntil, startedAt + hold);

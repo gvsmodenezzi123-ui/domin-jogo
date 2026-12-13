@@ -22,11 +22,13 @@ export function onTileLanded(tileId, fn, { maxMs = 1400 } = {}) {
   let raf = 0;
   let done = false;
   let hiddenAt = 0;
+  let found = null;
   const t0 = performance.now();
   const tick = (now) => {
     raf = 0;
     if (done) return;
-    const el = tileEl(tileId);
+    // versão 1.1.1: achou a pedra, guarda (não procura na mesa toda a cada quadro)
+    const el = found?.isConnected ? found : (found = tileEl(tileId));
     const hidden = !el || el.style.visibility === 'hidden';
     if (el && hidden && !hiddenAt) hiddenAt = now;
     const elapsed = now - t0;

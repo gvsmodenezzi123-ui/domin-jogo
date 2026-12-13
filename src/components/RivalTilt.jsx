@@ -30,6 +30,8 @@ const DROP_H = 7;
 const DROP_ROWS = ['..O..', '.OLO.', '.OWO.', 'OLWLO', 'OLLLO', 'OLLLO', '.OOO.'];
 const DROP_FILL = { O: '#1d4f86', L: '#7cc8ff', W: '#eefaff' };
 
+const SPOT_CACHE = new Map();
+
 function DropPx() {
   return (
     <svg viewBox={`0 0 ${DROP_W} ${DROP_H}`} width="100%" height="100%" style={{ shapeRendering: 'crispEdges', display: 'block' }}>
@@ -179,7 +181,13 @@ function TiltRig({ seat = null, next = false, panic: takesPanic = true, voice, a
     const el = ref.current;
     const { art: a, facing: f } = who.current;
     const canvas = el?.querySelector(f ? '.seated-upper canvas' : 'canvas.seat-bust-px') ?? null;
-    return sweatSpots({ art: a, facing: f, canvas });
+    // versão 1.1.1: ler a pintura (getImageData) uma vez por personagem e tamanho, não a cada tilt
+    const key = `${a}|${f}|${canvas ? `${canvas.width}x${canvas.height}` : '-'}`;
+    if (!SPOT_CACHE.has(key)) {
+      if (SPOT_CACHE.size > 40) SPOT_CACHE.clear();
+      SPOT_CACHE.set(key, sweatSpots({ art: a, facing: f, canvas }));
+    }
+    return SPOT_CACHE.get(key);
   };
   useEffect(() => {
     let clear = null;

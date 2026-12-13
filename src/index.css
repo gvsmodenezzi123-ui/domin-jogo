@@ -37069,6 +37069,25 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
   animation: fs-vig 1.1s ease-in-out infinite alternate;
 }
 
+/* versão 1.1.1: as 4 bordas numa camada só */
+.fs-vig.is-all {
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 119, 255, 0.6), rgba(0, 43, 128, 0) 6vh),
+    linear-gradient(0deg, rgba(0, 119, 255, 0.6), rgba(0, 43, 128, 0) 6vh),
+    linear-gradient(90deg, rgba(0, 119, 255, 0.6), rgba(0, 43, 128, 0) 4.5vw),
+    linear-gradient(270deg, rgba(0, 119, 255, 0.6), rgba(0, 43, 128, 0) 4.5vw);
+  will-change: opacity;
+}
+
+.fs-screen.is-t7 .fs-vig.is-all {
+  background:
+    linear-gradient(180deg, rgba(255, 210, 74, 0.55), rgba(255, 95, 210, 0) 6vh),
+    linear-gradient(0deg, rgba(255, 210, 74, 0.55), rgba(77, 238, 234, 0) 6vh),
+    linear-gradient(90deg, rgba(0, 119, 255, 0.6), rgba(0, 43, 128, 0) 4.5vw),
+    linear-gradient(270deg, rgba(0, 119, 255, 0.6), rgba(0, 43, 128, 0) 4.5vw);
+}
+
 .fs-vig.is-top,
 .fs-vig.is-bottom {
   left: 0;
@@ -37302,18 +37321,18 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
 }
 
 /* os golpes do pouso: RGB split (5x+), flash dourado (6x+), onda de choque (7x+) */
+/* versão 1.1.1: sem mix-blend-mode (no iPhone a mistura recompunha a tela inteira no pouso) */
 .fs-rgb {
   position: absolute;
-  mix-blend-mode: screen;
   animation: fs-blink 0.14s steps(2, end) both;
 }
 
 .fs-rgb.is-r {
-  background: rgba(255, 0, 60, 0.6);
+  background: rgba(255, 40, 90, 0.42);
 }
 
 .fs-rgb.is-c {
-  background: rgba(0, 240, 255, 0.6);
+  background: rgba(60, 240, 255, 0.42);
 }
 
 .fs-rgb-edge {
