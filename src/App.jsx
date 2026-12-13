@@ -24,6 +24,9 @@ import TableBoard from './components/TableBoard.jsx';
 import { DEAL_LAND_MS, DEAL_STEP_MS } from './components/handFan.js';
 import { PACKS } from './data/packs.js';
 import { FLIGHT_PLAYER, FLIGHT_RIVAL, flyTile, landTime } from './components/tileFlight.js';
+import { scaleMs } from './engine/gameSpeed.js';
+import { scaleFlight } from './engine/speedTiming.js';
+import SpeedToggle from './components/SpeedToggle.jsx';
 import { kickLamp } from './components/lampKick.js';
 import TitleScreen from './components/TitleScreen.jsx';
 import AccessGate from './opening/AccessGate.jsx';
@@ -211,7 +214,8 @@ const PLAYER_FLIGHT_MS = landTime(FLIGHT_PLAYER);
 /** Da jogada do rival até a pedra dele bater na ponta (vira, desliza e cai), em ms. */
 const AI_FLIGHT_MS = landTime(FLIGHT_RIVAL);
 /** Versão 1.1 · cadeia: o voo da pedra de cada lado (a cadeia dos talismãs espera ela pousar). */
-const flightOf = (by) => (by === 'player' ? PLAYER_FLIGHT_MS : AI_FLIGHT_MS);
+// versão 1.1: o voo na velocidade da partida (a cadeia de talismãs conta a partir do pouso)
+const flightOf = (by) => scaleMs(by === 'player' ? PLAYER_FLIGHT_MS : AI_FLIGHT_MS);
 /** Destaque da jogada do rival depois que a pedra pousa (anel amarelo + [a|b]). */
 // versão 4.1: a pedra do rival fica menos tempo em destaque (o ritmo da vez dele)
 const AI_SPOTLIGHT_MS = 550;
@@ -290,11 +294,12 @@ function clearEventFx() {
 
 /** Som e tremida para cada evento emitido pelo reducer (`offset`: espera o voo da pedra). */
 function runEventFx(ev, shell, table, offset = 0) {
+  // versão 1.1: o espaço entre os sons acompanha a velocidade da partida (o voo já vem nela)
   const at = (fn, extra = 0) => {
     const id = setTimeout(() => {
       FX_TIMERS.delete(id);
       fn();
-    }, offset + (FX_DELAY[ev.type] ?? 0) + extra);
+    }, offset + scaleMs((FX_DELAY[ev.type] ?? 0) + extra));
     FX_TIMERS.add(id);
     return id;
   };
@@ -306,7 +311,7 @@ function runEventFx(ev, shell, table, offset = 0) {
       // a mão chega em cascata (PlayerRack): um toque de pedra no feltro para cada uma, com o
       // tom subindo, e a vibração em cascata junto (Versão 2.0: o estalo sai quando a pedra assenta)
       for (let i = 0; i < 7; i += 1) at(() => sound.playDealTick(i), DEAL_LAND_MS + i * DEAL_STEP_MS);
-      at(() => haptic(Array.from({ length: 13 }, (_, i) => (i % 2 ? DEAL_STEP_MS - 9 : 9))), DEAL_LAND_MS);
+      at(() => haptic(Array.from({ length: 13 }, (_, i) => (i % 2 ? scaleMs(DEAL_STEP_MS) - 9 : 9))), DEAL_LAND_MS);
       break;
     case 'tilePlaced':
       // o som e a tremida saem no pouso do voo (App: stagePlay)
@@ -754,7 +759,7 @@ export default function App() {
   const finaleMs = state.phase === 'roundOver' ? FINALE_ROUND_MS : FINALE_MATCH_MS;
   useEffect(() => {
     if (!finaleKey) return undefined;
-    const id = setTimeout(() => setFinaleDone(finaleKey), prefersReducedMotion() ? 500 : finaleMs);
+    const id = setTimeout(() => setFinaleDone(finaleKey), prefersReducedMotion() ? 500 : scaleMs(finaleMs));
     return () => clearTimeout(id);
   }, [finaleKey, finaleMs]);
   const finaleHold = Boolean(finaleKey) && finaleDone !== finaleKey;
@@ -790,7 +795,7 @@ export default function App() {
   const forcedPassArmed = state.phase === 'playing' && state.pending?.type === 'forcedPass';
   useEffect(() => {
     if (!forcedPassArmed || menuOpen || devOpen) return undefined;
-    const timer = setTimeout(() => dispatch({ type: 'PASS', actor: 'player' }), NO_MOVES_MS);
+    const timer = setTimeout(() => dispatch({ type: 'PASS', actor: 'player' }), scaleMs(NO_MOVES_MS));
     return () => clearTimeout(timer);
   }, [forcedPassArmed, menuOpen, devOpen]);
 
@@ -826,7 +831,7 @@ export default function App() {
         tileId: ev.tileId,
         from,
         fromEl,
-        timing: rival ? FLIGHT_RIVAL : FLIGHT_PLAYER,
+        timing: scaleFlight(rival ? FLIGHT_RIVAL : FLIGHT_PLAYER),
         arc: rival ? 24 : 54,
         flip: rival,
         onLand: () => {
@@ -862,10 +867,10 @@ export default function App() {
               const tile = centerOf(`[data-tile-id="${ev.tileId}"]`, { edge: 'top' });
               return tile && { from: { x: tile.x, y: tile.y - 14 }, text: label, tone: 'enemy', kind: 'label' };
             });
-            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), AI_SPOTLIGHT_MS);
+            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), scaleMs(AI_SPOTLIGHT_MS));
           } else {
             setTableAnim((cur) => (cur?.key === key ? { ...cur, stage: 'landed' } : cur));
-            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), PLAYER_LANDED_MS);
+            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), scaleMs(PLAYER_LANDED_MS));
           }
         },
       });
@@ -892,7 +897,7 @@ export default function App() {
         if (state.phase !== 'title') {
           const ends = fresh.find((e) => e.type === 'roundEnd' && e.seq > ev.seq);
           stagePlay(ev, { slam: Boolean(ends && isSlamFinale(ends.result)) });
-          offset = ev.by === 'player' ? PLAYER_FLIGHT_MS : AI_FLIGHT_MS;
+          offset = scaleMs(ev.by === 'player' ? PLAYER_FLIGHT_MS : AI_FLIGHT_MS);
         }
       }
       const link = relicChain.current.get(ev.seq);
@@ -914,13 +919,13 @@ export default function App() {
           if (to) coinRain(from, to, { count: 3 + Math.min(6, ev.amount * 2), targetEl, onArrive: (i) => sound.playCoinTing(i) });
           // (versão 2.14: sem o rótulo à parte; o +$ vem no próprio número)
           return null;
-        }, offset + FX_DELAY.bonus5);
+        }, offset + scaleMs(FX_DELAY.bonus5));
       }
       if (ev.type === 'proc') {
         pushFloat(() => {
           const from = procOrigin(ev, tileId, tableRef.current);
           return from && { from, text: ev.text, tone: ev.tone };
-        }, offset + FX_DELAY.proc + (link?.delay ?? 0));
+        }, offset + scaleMs(FX_DELAY.proc) + (link?.delay ?? 0));
       }
       // "Nas duas pontas!": balão rápido no alto do feltro, logo que a pedra bate
       if (ev.type === 'callout') {
@@ -928,7 +933,7 @@ export default function App() {
           const felt = tableRef.current?.getBoundingClientRect();
           if (!felt) return null;
           return { from: { x: felt.left + felt.width / 2, y: felt.top + felt.height * 0.3 }, text: ev.text, tone: ev.by === 'player' ? 'player' : 'enemy', kind: 'callout' };
-        }, offset + FX_DELAY.callout);
+        }, offset + scaleMs(FX_DELAY.callout));
       }
     }
     // Patch 0.7.0: as conquistas conferem as metas nos eventos novos (ao vencer o Tio Zé,
@@ -1321,10 +1326,10 @@ export default function App() {
   useEffect(() => {
     if (!sweepKey) return undefined;
     let live = true;
-    sweepToDorme({ onTick: (i) => sound.playDealTick(i), onShuffle: () => sound.playShuffle() }).then(() => {
+    sweepToDorme({ onTick: (i) => sound.playDealTick(i), onShuffle: () => sound.playShuffle(), scale: scaleMs }).then(() => {
       if (!live) return;
       autoDeal();
-      requestAnimationFrame(() => requestAnimationFrame(() => dealRivalsFromDorme()));
+      requestAnimationFrame(() => requestAnimationFrame(() => dealRivalsFromDorme({ scale: scaleMs })));
     });
     return () => {
       live = false;
@@ -1965,6 +1970,8 @@ export default function App() {
 
       <DangerFx danger={danger} myHearts={myHeartsNow} active={dangerOn} />
       <FloatingTexts items={floatItems} onDone={floatDone} />
+      {/* versão 1.1: a velocidade da partida, embaixo do MENU */}
+      <SpeedToggle />
 
       {pending?.type === 'drawChoice' && <DrawChoice options={pending.options} onPick={handlePickDraw} />}
 

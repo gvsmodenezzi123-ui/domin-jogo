@@ -72,7 +72,7 @@ export function relicChainOf(events, { flightMs = null, step = scaleMs(CHAIN_STE
     ...link,
     index,
     delay: index * step,
-    at: base + CHAIN_PROC_DELAY + index * step,
+    at: base + scaleMs(CHAIN_PROC_DELAY) + index * step,
   }));
 }
 

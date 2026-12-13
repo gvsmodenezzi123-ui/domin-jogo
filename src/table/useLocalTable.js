@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { botAction, createTable, tableReducer, viewFor } from './tableEngine.js';
+import { scaleMs } from '../engine/gameSpeed.js';
 
 /** Quanto o bot "pensa" antes de jogar (ms): espera o voo da pedra anterior e varia um pouco. */
 // versão 4.1: a mesa com bots anda mais (era 1150/650)
@@ -45,7 +46,8 @@ export function useLocalTable({ seats, seed, hearts = 5, coins = 100, rules, tur
     const action = botAction(state);
     if (!action) return undefined;
     const wait = action.type === 'DRAW' ? BOT_DRAW_MS : BOT_THINK_MS + ((state.seq * 137) % 450);
-    const id = setTimeout(() => send(action), wait);
+    // versão 1.1: o treino com bots é local: o "pensando" segue a velocidade da partida (o seu relógio, não)
+    const id = setTimeout(() => send(action), scaleMs(wait));
     return () => clearTimeout(id);
   }, [state, send]);
 

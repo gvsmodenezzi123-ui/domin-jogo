@@ -12,6 +12,8 @@ import MaletaSprite from '../components/MaletaPixel.jsx';
 import { kickLamp } from '../components/lampKick.js';
 import { coinRain, goldPop } from '../components/juice.js';
 import { FLIGHT_PLAYER, FLIGHT_RIVAL, flyTile, landTime } from '../components/tileFlight.js';
+import { scaleMs } from '../engine/gameSpeed.js';
+import { scaleFlight } from '../engine/speedTiming.js';
 import { centerOf, useFloats } from '../components/useFloats.js';
 import { useLongPress } from '../components/useLongPress.js';
 import { useRelicChain } from '../components/useRelicChain.js';
@@ -142,7 +144,8 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
         tileId: ev.tileId,
         from,
         fromEl,
-        timing: rival ? FLIGHT_RIVAL : FLIGHT_PLAYER,
+        // versão 1.1: só a animação do voo segue a velocidade (o relógio e a rede, não)
+        timing: scaleFlight(rival ? FLIGHT_RIVAL : FLIGHT_PLAYER),
         arc: rival ? 24 : 54,
         flip: rival,
         onLand: () => {
@@ -160,10 +163,10 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
               const tile = centerOf(`[data-tile-id="${ev.tileId}"]`, { edge: 'top' });
               return tile && { from: { x: tile.x, y: tile.y - 14 }, text: tileName(ev.tileId), tone: 'enemy', kind: 'label' };
             });
-            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), SPOTLIGHT_MS);
+            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), scaleMs(SPOTLIGHT_MS));
           } else {
             setTableAnim((cur) => (cur?.key === key ? { ...cur, stage: 'landed' } : cur));
-            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), LANDED_MS);
+            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), scaleMs(LANDED_MS));
           }
         },
       });
@@ -183,7 +186,7 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
       if (ev.type === 'tilePlaced') {
         lastTileId = ev.tileId;
         stagePlay(ev);
-        offset = ev.by === 'player' ? PLAYER_FLIGHT_MS : RIVAL_FLIGHT_MS;
+        offset = scaleMs(ev.by === 'player' ? PLAYER_FLIGHT_MS : RIVAL_FLIGHT_MS);
       }
       const link = relicChain.current.get(ev.seq);
       fxTimers.current.push(...runEventFx(link ? { ...ev, chained: true } : ev, shellRef.current, offset));

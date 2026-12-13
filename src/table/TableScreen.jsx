@@ -7,6 +7,8 @@ import { mapTable } from '../data/tableMaps.js';
 import { kickLamp } from '../components/lampKick.js';
 import { goldPop } from '../components/juice.js';
 import { FLIGHT_PLAYER, FLIGHT_RIVAL, flyTile, landTime } from '../components/tileFlight.js';
+import { scaleMs } from '../engine/gameSpeed.js';
+import { scaleFlight } from '../engine/speedTiming.js';
 import { centerOf, useFloats } from '../components/useFloats.js';
 import { useStableHandler, useStableValue } from '../components/useStable.js';
 import { sound } from '../engine/audioSynth.js';
@@ -174,7 +176,8 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
         tileId: ev.tileId,
         from,
         fromEl,
-        timing: rival ? FLIGHT_RIVAL : FLIGHT_PLAYER,
+        // versão 1.1: só a animação do voo segue a velocidade (o relógio e a rede, não)
+        timing: scaleFlight(rival ? FLIGHT_RIVAL : FLIGHT_PLAYER),
         arc: rival ? 30 : 54,
         flip: rival,
         onLand: () => {
@@ -187,10 +190,10 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
           cancelFlight.current = null;
           if (rival) {
             setTableAnim((cur) => (cur?.key === key ? { ...cur, stage: 'spot' } : cur));
-            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), SPOTLIGHT_MS);
+            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), scaleMs(SPOTLIGHT_MS));
           } else {
             setTableAnim((cur) => (cur?.key === key ? { ...cur, stage: 'landed' } : cur));
-            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), LANDED_MS);
+            later(() => setTableAnim((cur) => (cur?.key === key ? null : cur)), scaleMs(LANDED_MS));
           }
         },
       });
@@ -220,7 +223,7 @@ export default function TableScreen({ view, me: seatMe, map = null, clock = null
         // o voo começa no próximo tique (o estado da animação muda fora do corpo do efeito)
         const key = view.seq;
         later(() => stagePlay(ev, key), 0);
-        offset = ev.by === me ? PLAYER_FLIGHT_MS : RIVAL_FLIGHT_MS;
+        offset = scaleMs(ev.by === me ? PLAYER_FLIGHT_MS : RIVAL_FLIGHT_MS);
       }
       if (ev.type === 'draw') later(() => sound.playDraw(), 40);
       if (ev.type === 'pass') later(() => sound.playPass(), 40);

@@ -23,7 +23,8 @@ const ANON_OFF_KEY = 'buxaria-cloud:anon-off';
 const ANON_RETRY_MS = 6 * 3600e3;
 
 /** O que é do aparelho e não viaja (a sala aberta, o servidor da mesa, o dev, som e opções). */
-const LOCAL_ONLY = new Set(['buxaria:pvp:room', 'buxaria:pvp-server', 'buxaria:muted', 'buxaria:settings']);
+// versão 1.1: a velocidade da partida é opção do aparelho, como o som (não vai para a nuvem)
+const LOCAL_ONLY = new Set(['buxaria:pvp:room', 'buxaria:pvp-server', 'buxaria:muted', 'buxaria:settings', 'buxaria:speed']);
 
 export function isSyncedKey(k) {
   return typeof k === 'string' && k.startsWith('buxaria') && !k.startsWith('buxaria-cloud') && !k.startsWith('buxaria:dev') && !LOCAL_ONLY.has(k);
