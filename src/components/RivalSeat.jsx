@@ -9,6 +9,7 @@ import { useNovo } from './useVisual.js';
 import { useLandscape } from './useLandscape.js';
 import RivalHand from './RivalHand.jsx';
 import RivalSpeech from './RivalSpeech.jsx';
+import TiltRig from './RivalTilt.jsx';
 import { SEAT_RAIL, seatBust, seatUnit } from './seatGeometry.js';
 import { shortRivalName } from '../engine/rivalInfo.js';
 import { HEARTBEAT_BPM } from '../engine/audioSynth.js';
@@ -98,9 +99,12 @@ function RivalSeat({
       {/* o busto, atrás da beirada de lá: a moldura corta tudo o que passa da linha da mesa */}
       <div className="seat-bust-clip" aria-hidden="true">
         <div key={hurtKey} className={`seat-bust is-${mood}`} data-rival-avatar>
-          <div className="seat-breath">
-            <RivalBust rival={rival} mood={mood} speaking={mouthOpen} />
-          </div>
+          {/* Versão 1.1: o tilt (recua, treme e sua) embrulha o busto */}
+          <TiltRig voice={rival.id} art={rival.art}>
+            <div className="seat-breath">
+              <RivalBust rival={rival} mood={mood} speaking={mouthOpen} />
+            </div>
+          </TiltRig>
         </div>
       </div>
 
