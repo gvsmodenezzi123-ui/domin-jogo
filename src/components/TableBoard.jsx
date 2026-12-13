@@ -16,6 +16,7 @@ import { BoneyardPile, EndsSum } from './BoneyardPile.jsx';
 import PixelCanvas from './PixelCanvas.jsx';
 import { LupaGlyph } from './UiGlyphs.jsx';
 import { sound } from '../engine/audioSynth.js';
+import { scaleMs } from '../engine/gameSpeed.js';
 import { haptic } from '../engine/progress.js';
 import { LAND, landSpanFor, landTable } from './seatGeometry.js';
 import {
@@ -397,11 +398,12 @@ function TableBoard({
   const slamId = finaleSlam ? finaleId : null;
   useEffect(() => {
     if (slamId == null) return undefined;
+    // versão 1.1: a queda segue a velocidade da partida (a animação dela também, no CSS)
     const t = setTimeout(() => {
       setSlamHit(slamId);
       sound.playFinalSlam?.();
       haptic([38, 30, 18]);
-    }, SLAM_FALL_MS);
+    }, scaleMs(SLAM_FALL_MS));
     return () => clearTimeout(t);
   }, [slamId]);
   const setFelt = useCallback(

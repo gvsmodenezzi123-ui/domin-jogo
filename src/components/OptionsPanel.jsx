@@ -6,6 +6,8 @@ import CloudAccount from './CloudAccount.jsx';
 import { cloudVisible } from '../cloud/cloudConfig.js';
 import MenuModal from './MenuModal.jsx';
 import { NovoLogo, NovoStage, SaloonBack } from './novo/NovoKit.jsx';
+import { useGameSpeed } from './useGameSpeed.js';
+import { speedLabel } from '../engine/speedTiming.js';
 
 function Slider({ id, label, value, onChange }) {
   const pct = Math.round(value * 100);
@@ -105,6 +107,7 @@ export default function OptionsPanel({ settings, onChange, onResetProgress, onTu
   const [privacy, setPrivacy] = useState(false);
   const [redeem, setRedeem] = useState(false);
   const [cloud, setCloud] = useState(false);
+  const [speed, cycleSpeed] = useGameSpeed();
   const set = (patch) => onChange({ ...settings, ...patch });
   if (privacy) return <PrivacyPolicy onBack={() => setPrivacy(false)} />;
   return (
@@ -128,6 +131,10 @@ export default function OptionsPanel({ settings, onChange, onResetProgress, onTu
         onClick={() => set({ reducedMotion: !settings.reducedMotion })}
       >
         ANIMAÇÕES: {settings.reducedMotion ? 'REDUZIDAS' : 'COMPLETAS'}
+      </button>
+      {/* versão 1.1: a velocidade da partida (a mesma do botão da mesa; guardada no aparelho) */}
+      <button type="button" className="btn-pixel w-full" data-tone={speed > 1 ? 'brass' : undefined} onClick={cycleSpeed}>
+        VELOCIDADE: {speedLabel(speed)}
       </button>
       {/* Versão 2.20: o visual novo (madeira) ou o clássico, para quem preferir o de antes */}
       <button
@@ -236,6 +243,7 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
   const [privacy, setPrivacy] = useState(false);
   const [redeem, setRedeem] = useState(false);
   const [cloud, setCloud] = useState(false);
+  const [speed, cycleSpeed] = useGameSpeed();
   const set = (patch) => onChange({ ...settings, ...patch });
   return (
     <>
@@ -261,6 +269,7 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
               <h4>JOGO</h4>
               <NovoSwitch label="VIBRAÇÃO" text={settings.haptics ? 'LIGADA' : 'DESLIGADA'} on={settings.haptics} onClick={() => set({ haptics: !settings.haptics })} />
               <NovoSwitch label="ANIMAÇÕES" text={settings.reducedMotion ? 'REDUZIDAS' : 'COMPLETAS'} on={!settings.reducedMotion} onClick={() => set({ reducedMotion: !settings.reducedMotion })} />
+              <NovoSwitch label="VELOCIDADE" text={speedLabel(speed)} on={speed > 1} onClick={cycleSpeed} />
               <NovoSwitch label="VISUAL" text={settings.visual === 'classico' ? 'CLÁSSICO' : 'NOVO'} on={settings.visual !== 'classico'} onClick={() => set({ visual: settings.visual === 'classico' ? 'novo' : 'classico' })} />
             </div>
           </div>

@@ -16,6 +16,8 @@ const MAX_STAGGER_MS = 26;
 /** O espaço total das saídas (com muita pedra, elas saem mais coladas). */
 const SPREAD_MS = 460;
 export const SHUFFLE_MS = 300;
+/** Versão 1.1: sem a velocidade da partida, os tempos ficam como estão. */
+const SAME = (ms) => ms;
 
 /** A varrida em curso: a camada das cópias, os relógios e as originais escondidas. */
 let current = null;
@@ -94,8 +96,9 @@ function ghostOf(el) {
 /**
  * Varre tudo para o dorme. Devolve uma Promise que resolve quando a última pedra entra e o
  * dorme termina de embaralhar. `onTick(i)` toca a cada pedra que chega (o som do osso).
+ * Versão 1.1: `scale(ms)` é a velocidade da partida (a campanha passa scaleMs; o online não passa).
  */
-export function sweepToDorme({ onTick = null, onShuffle = null } = {}) {
+export function sweepToDorme({ onTick = null, onShuffle = null, scale = SAME } = {}) {
   if (typeof document === 'undefined') return Promise.resolve();
   cancelSweep();
   const els = [...document.querySelectorAll(SWEEP_SELECTOR)].filter((el) => el.getBoundingClientRect().width > 0);
@@ -110,7 +113,9 @@ export function sweepToDorme({ onTick = null, onShuffle = null } = {}) {
   }
   const pile = pileCenter();
   const root = layer();
-  const stagger = Math.min(MAX_STAGGER_MS, SPREAD_MS / els.length);
+  const stagger = (Math.min(MAX_STAGGER_MS, SPREAD_MS / els.length) * scale(1000)) / 1000;
+  const flyMs = scale(FLY_MS);
+  const shuffleMs = scale(SHUFFLE_MS);
   let last = 0;
   els.forEach((el, i) => {
     const g = ghostOf(el);
@@ -121,14 +126,14 @@ export function sweepToDorme({ onTick = null, onShuffle = null } = {}) {
     const dy = pile.y - g.cy;
     const spin = (i % 2 ? 1 : -1) * (120 + ((i * 47) % 120));
     const delay = Math.round(i * stagger);
-    last = Math.max(last, delay + FLY_MS);
+    last = Math.max(last, delay + flyMs);
     const anim = g.box.animate(
       [
         { transform: `translate3d(0, 0, 0) rotate(${g.angle}deg) scale(${g.scale})`, opacity: 1 },
         { transform: `translate3d(${dx * 0.35}px, ${dy * 0.35 - 34}px, 0) rotate(${g.angle + spin * 0.4}deg) scale(${g.scale * 1.05})`, opacity: 1, offset: 0.35 },
         { transform: `translate3d(${dx}px, ${dy}px, 0) rotate(${g.angle + spin}deg) scale(${g.scale * 0.32})`, opacity: 0.25 },
       ],
-      { duration: FLY_MS, delay, easing: 'cubic-bezier(0.45, 0, 0.6, 1)', fill: 'both' },
+      { duration: flyMs, delay, easing: 'cubic-bezier(0.45, 0, 0.6, 1)', fill: 'both' },
     );
     anim.onfinish = () => {
       g.box.remove();
@@ -147,9 +152,9 @@ export function sweepToDorme({ onTick = null, onShuffle = null } = {}) {
         onShuffle?.();
         pile.el?.animate?.(
           [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-6deg) scale(1.06)' }, { transform: 'rotate(5deg) scale(1.04)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(0deg)' }],
-          { duration: SHUFFLE_MS, easing: 'ease-in-out' },
+          { duration: shuffleMs, easing: 'ease-in-out' },
         );
-        run.timers.push(setTimeout(() => finish(run), SHUFFLE_MS));
+        run.timers.push(setTimeout(() => finish(run), shuffleMs));
       }, last),
     );
   });
@@ -165,7 +170,7 @@ function finish(run) {
  * As pedras novas do rival saem do dorme para a régua dele (ou para a cadeira, na roda), em
  * cascata. Chame logo depois que a rodada nova aparece na tela.
  */
-export function dealRivalsFromDorme({ stepMs = 70 } = {}) {
+export function dealRivalsFromDorme({ stepMs = 70, scale = SAME } = {}) {
   if (typeof document === 'undefined') return;
   releaseSwept();
   if (prefersReducedMotion()) return;
@@ -182,7 +187,7 @@ export function dealRivalsFromDorme({ stepMs = 70 } = {}) {
         { transform: `translate(${dx * 0.4}px, ${dy * 0.4 - 18}px) scale(0.9)`, opacity: 1, offset: 0.55 },
         { transform: 'none', opacity: 1 },
       ],
-      { duration: 420, delay: i * stepMs, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'backwards' },
+      { duration: scale(420), delay: scale(i * stepMs), easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'backwards' },
     );
   });
 }

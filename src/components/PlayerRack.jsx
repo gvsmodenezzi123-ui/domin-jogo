@@ -9,6 +9,7 @@ import { HeartsBar, PixelHeart } from './PixelHeart.jsx';
 import { TentoCap, TentosBar } from './TentoCap.jsx';
 import { CoinGlyph, EyeGlyph, MenuGlyph } from './UiGlyphs.jsx';
 import { prefersReducedMotion } from './motion.js';
+import { scaleMs } from '../engine/gameSpeed.js';
 import { BoneyardPile, EndsSum } from './BoneyardPile.jsx';
 import { CabKey, CabSlot, Cabinet } from './LandCabinets.jsx';
 import { CAB_W, cabBox, leftCabinet, rightCabinet } from './landCabinets.js';
@@ -182,7 +183,8 @@ function useEnterFromDorme(x, angle) {
       entryBatch.at = now;
       entryBatch.n = 0;
     } else entryBatch.n += 1;
-    const delay = Math.min(entryBatch.n, 9) * DEAL_STEP_MS;
+    // versão 1.1: a cascata da mão na velocidade da partida (a duração vem do CSS, --game-speed)
+    const delay = Math.min(entryBatch.n, 9) * scaleMs(DEAL_STEP_MS);
     el.style.animationDelay = `${delay}ms`;
     const pile = document.querySelector('.boneyard-pile');
     if (!pile) {

@@ -43,6 +43,7 @@ import {
   placeTile,
 } from '../engine/dominoLogic.js';
 import { DEFAULT_STYLE, playStyleOf } from '../data/rivals.js';
+import { scaleMs } from '../engine/gameSpeed.js';
 import { heartDrawCostFor, knownPlayerTiles, passAvailabilityFor, requiredOpeningFor, rulesFor } from '../engine/powers.js';
 
 /** Delay reflexivo entre cada ação do Tio Zé. */
@@ -214,9 +215,12 @@ export function decideTioZeAction(view) {
   return { type: 'PASS', actor };
 }
 
-/** Agenda a próxima ação do rival (cada um tem seu tempo, ver `reflexMs`). Retorna a função que cancela. */
+/**
+ * Agenda a próxima ação do rival (cada um tem seu tempo, ver `reflexMs`). Retorna a função que cancela.
+ * Versão 1.1: o "pensando" passa pela velocidade da partida (só a espera; a jogada é a mesma).
+ */
 export function scheduleTioZeTurn(dispatch, delay = TIO_ZE_REFLEX_MS) {
-  const timer = setTimeout(() => dispatch({ type: 'TIO_ZE_ACT' }), delay);
+  const timer = setTimeout(() => dispatch({ type: 'TIO_ZE_ACT' }), scaleMs(delay));
   return () => clearTimeout(timer);
 }
 
