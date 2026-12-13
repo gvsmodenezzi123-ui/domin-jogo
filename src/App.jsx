@@ -728,6 +728,9 @@ export default function App() {
   const tense =
     !state.tutorial && (state.phase === 'playing' || state.phase === 'roundOver') && Math.min(state.hearts.player, state.hearts.tioZe) <= 2;
   useEffect(() => sound.setTension(tense), [tense]);
+  // Versão 1.1: mesa de chefe: a trilha ganha peso no grave e escurece um pouco
+  const bossMatch = (state.phase === 'playing' || state.phase === 'roundOver') && Boolean(getRival(state.rivalId)?.boss);
+  useEffect(() => sound.setBoss(bossMatch), [bossMatch]);
 
   const clearTableAnim = useCallback(() => {
     animTimers.current.forEach((id) => clearTimeout(id));

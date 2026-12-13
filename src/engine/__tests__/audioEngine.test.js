@@ -101,6 +101,7 @@ class FakeAudioContext {
     const n = new FakeNode(this, 'filter');
     n.frequency = new FakeParam(350);
     n.Q = new FakeParam(1);
+    n.gain = new FakeParam(0);
     n.type = 'lowpass';
     return n;
   }
@@ -161,7 +162,10 @@ describe('direção de áudio (Patch 0.5.4)', () => {
     // música e efeitos entram no filtro; o filtro vai ao master e o master à saída
     // (versão 2.35: a música passa antes pelo abafador do dano, aberto e transparente)
     expect(engine.musicBus.outputs.has(engine.muffle)).toBe(true);
-    expect(engine.muffle.outputs.has(engine.warmth)).toBe(true);
+    // (Versão 1.1: e pelo peso do chefe, duas prateleiras em 0 dB fora do chefe)
+    expect(engine.muffle.outputs.has(engine.bossLow)).toBe(true);
+    expect(engine.bossLow.outputs.has(engine.bossHigh)).toBe(true);
+    expect(engine.bossHigh.outputs.has(engine.warmth)).toBe(true);
     expect(engine.muffle.frequency.value).toBe(20000);
     expect(engine.sfxBus.outputs.has(engine.warmth)).toBe(true);
     expect(engine.warmth.outputs.has(engine.master)).toBe(true);

@@ -1,8 +1,10 @@
 // src/engine/audioSynth.js
 // Motor de áudio procedural do Buxaria (Patch 0.5.4: direção de áudio nova).
 //
-// Grafo:   vozes da música → musicBus ─┐
-//          vozes dos efeitos → sfxBus ─┼→ warmth (passa-baixa 2800 Hz, leve ressonância) → master → saída
+// Grafo:   vozes da música → musicBus → muffle → bossLow → bossHigh ─┐
+//          vozes dos efeitos → sfxBus ──────────────────────────────┼→ warmth (passa-baixa 2800 Hz) → master → limiter → ceiling → saída
+//          ambiente (ambBus), som do dano e a abertura ────────────────────────────────────→ master
+//          (Versão 1.1: bossLow/bossHigh só pesam na partida de chefe; o limiter segura tudo em -6 dB)
 //
 // - Textura analógica quente: tudo passa por um passa-baixa em 2800 Hz (abre para 4500 Hz na tensão).
 // - Ducking: pedra batendo, dano de coração e a voz do rival abaixam a música 30% por 200 ms e ela volta suave.
@@ -16,6 +18,7 @@
 //   são 3 vozes). Estourou: a voz mais velha e menos importante (música antes de efeito) sai com fade de 15 ms.
 //   Cada nota termina com .stop() + .disconnect() de todos os nós e as referências zeradas.
 
+import { juice } from './juiceBus.js';
 
 const MUTE_KEY = 'buxaria:muted';
 
@@ -80,6 +83,28 @@ export const FLICKER_OUT = 1.42;
 /** Andamento base e o empurrão da camada de tensão. */
 export const BASE_BPM = 128;
 const TENSION_TEMPO = 1.08;
+/**
+ * Versão 1.1: o aperto da partida (a última pedra do rival, o seu último coração ou a sequência
+ * de múltiplos de 5 em 4x ou mais): a trilha anda 10% mais rápida, com o chimbal da tensão e o
+ * bumbo marcando os quatro tempos. O andamento desliza até o alvo (TEMPO_GLIDE por semicolcheia,
+ * ~1 compasso), sem degrau.
+ */
+export const RUSH_TEMPO = 1.1;
+export const RUSH_STREAK = 4;
+const TEMPO_GLIDE = 0.1;
+/**
+ * Versão 1.1: a partida de chefe pesa mais: prateleira grave (+5 dB abaixo de 120 Hz) e o agudo
+ * um pouco mais escuro (-3 dB acima de 3,2 kHz), só na trilha. Fora do chefe os dois filtros
+ * ficam em 0 dB (transparentes).
+ */
+export const BOSS_WEIGHT = Object.freeze({ lowFreq: 120, lowGain: 5, highFreq: 3200, highGain: -3 });
+/**
+ * Versão 1.1: o limitador da saída (transparente: só age nos picos de combo somados). O
+ * compressor do Web Audio soma sozinho um ganho de compensação (~+3,4 dB com estes valores);
+ * `ceiling` (-1 dB) é a folga depois dele: o ataque de 3 ms deixa escapar um fio de pico e
+ * o teto garante que nem esse fio chegue a 0 dBFS.
+ */
+export const LIMITER = Object.freeze({ threshold: -6, knee: 3, ratio: 16, attack: 0.003, release: 0.15, ceiling: 0.89 });
 /** Fanfarra da vitória: a música fica parada esse tempo e a próxima faixa entra depois (s). */
 const FANFARE_HOLD = 2.2;
 /** Sequenciador: agenda notas com antecedência (s) a cada tique (ms). */
@@ -825,6 +850,13 @@ export class SoundEngine {
     this.currentTrack = null;
     this.isPlayingMusic = false;
     this.tension = false;
+    // Versão 1.1: quem está apertando a trilha agora ('danger', 'streak') e se a mesa é de chefe
+    this.rush = new Set();
+    this.boss = false;
+    this.limiter = null;
+    this.ceiling = null;
+    this.bossLow = null;
+    this.bossHigh = null;
     // versão 2.5: o coração de fundo (nível 0 a 3) e quanto a trilha abaixa por causa dele
     this.heartLevel = 0;
     this.heartTimer = null;
@@ -911,20 +943,31 @@ export class SoundEngine {
     this.muffle.frequency.value = MUFFLE_OPEN;
     this.muffle.Q.value = 0.7;
     this.musicBus.connect(this.muffle);
-    this.muffle.connect(this.warmth);
+    // Versão 1.1: o peso do chefe (prateleiras em 0 dB fora do chefe: passam direto)
+    this.bossLow = ctx.createBiquadFilter();
+    this.bossLow.type = 'lowshelf';
+    this.bossLow.frequency.value = BOSS_WEIGHT.lowFreq;
+    if (this.bossLow.gain) this.bossLow.gain.value = this.boss ? BOSS_WEIGHT.lowGain : 0;
+    this.bossHigh = ctx.createBiquadFilter();
+    this.bossHigh.type = 'highshelf';
+    this.bossHigh.frequency.value = BOSS_WEIGHT.highFreq;
+    if (this.bossHigh.gain) this.bossHigh.gain.value = this.boss ? BOSS_WEIGHT.highGain : 0;
+    this.muffle.connect(this.bossLow);
+    this.bossLow.connect(this.bossHigh);
+    this.bossHigh.connect(this.warmth);
     this.sfxBus.connect(this.warmth);
     this.warmth.connect(this.master);
     // versão 4.1: o limitador na saída. As batidas somavam picos acima de 2 e estouravam (a
-    // distorção digital do alto-falante do celular); agora o que passa de -6 dB é segurado
+    // distorção digital do alto-falante do celular); agora o que passa de -6 dB é segurado.
+    // Versão 1.1: tudo (trilha, efeitos, ambiente, dano, abertura) chega aqui pelo master
     if (typeof ctx.createDynamicsCompressor === 'function') {
       this.limiter = ctx.createDynamicsCompressor();
-      this.limiter.threshold.value = -6;
-      this.limiter.knee.value = 4;
-      this.limiter.ratio.value = 16;
-      this.limiter.attack.value = 0.002;
-      this.limiter.release.value = 0.12;
+      for (const key of ['threshold', 'knee', 'ratio', 'attack', 'release']) this.limiter[key].value = LIMITER[key];
+      this.ceiling = ctx.createGain();
+      this.ceiling.gain.value = LIMITER.ceiling;
       this.master.connect(this.limiter);
-      this.limiter.connect(ctx.destination);
+      this.limiter.connect(this.ceiling);
+      this.ceiling.connect(ctx.destination);
     } else this.master.connect(ctx.destination);
   }
 
@@ -1094,6 +1137,50 @@ export class SoundEngine {
       f.cancelScheduledValues(t);
       f.setValueAtTime(f.value, t);
       f.setTargetAtTime(this.cutoffNow(), t, 0.25);
+    }
+  }
+
+  /**
+   * Versão 1.1: liga/desliga um motivo de aperto da trilha (`source`: 'danger' = última pedra do
+   * rival ou o seu último coração; 'streak' = sequência de múltiplos de 5 em 4x+). Com qualquer
+   * um ligado ela acelera (RUSH_TEMPO) e reforça bumbo e chimbal; o andamento desliza no tick.
+   */
+  setRush(source, on) {
+    if (on) this.rush.add(source);
+    else this.rush.delete(source);
+  }
+
+  /** Versão 1.1: a trilha está apertada agora? */
+  rushing() {
+    return this.rush.size > 0;
+  }
+
+  /** Versão 1.1: o andamento que a trilha procura (1, a tensão dos corações ou o aperto). */
+  tempoTarget() {
+    if (this.rushing()) return RUSH_TEMPO;
+    return this.tension ? TENSION_TEMPO : 1;
+  }
+
+  /** Versão 1.1: a camada de chimbal rápido entra na tensão dos corações e no aperto. */
+  layered() {
+    return this.tension || this.rushing();
+  }
+
+  /** Versão 1.1: partida contra chefe: a trilha ganha peso no grave e escurece um pouco (suave). */
+  setBoss(on) {
+    const next = Boolean(on);
+    if (next === this.boss) return;
+    this.boss = next;
+    if (!this.bossLow?.gain || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    for (const [node, gain] of [
+      [this.bossLow, next ? BOSS_WEIGHT.lowGain : 0],
+      [this.bossHigh, next ? BOSS_WEIGHT.highGain : 0],
+    ]) {
+      const g = node.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.setTargetAtTime(gain, t, 0.4);
     }
   }
 
@@ -1610,7 +1697,8 @@ export class SoundEngine {
     this.isPlayingMusic = true;
     const t = this.ctx.currentTime;
     const start = Math.max(t + 0.08, this.musicHoldUntil);
-    this.seq = { name, step: 0, next: start };
+    // Versão 1.1: a faixa nova já entra no andamento do momento (sem deslizar do zero)
+    this.seq = { name, step: 0, next: start, tempo: this.tempoTarget() };
     this.applyCutoff();
     // entrada limpa: a trilha nova sobe do silêncio
     const g = this.musicBus.gain;
@@ -1633,8 +1721,12 @@ export class SoundEngine {
     }
     if (seq.next < now - 0.05) seq.next = now + 0.02;
     const track = TRACKS[seq.name];
-    const tempo = this.tension ? TENSION_TEMPO : 1;
     while (seq.next < now + LOOKAHEAD) {
+      // Versão 1.1: o andamento desliza até o alvo a cada semicolcheia (sem degrau no ritmo)
+      const target = this.tempoTarget();
+      const from = seq.tempo ?? target;
+      seq.tempo = Math.abs(target - from) < 0.002 ? target : from + (target - from) * TEMPO_GLIDE;
+      const tempo = seq.tempo;
       this.scheduleStep(track, seq.step, seq.next, tempo);
       seq.next += stepDuration(track, seq.step, tempo);
       seq.step += 1;
@@ -1669,6 +1761,8 @@ export class SoundEngine {
       else this.leadNote(note, at, vel);
     }
     if (track.kick.includes(beat)) this.kick(at, kit.kick);
+    // Versão 1.1: no aperto, o bumbo marca os quatro tempos (onde a faixa não marca)
+    else if (this.rushing() && beat % 4 === 0) this.kick(at, kit.kick);
     if (track.snare?.includes(beat)) this.snare(at, kit.snare);
     if (track.rim.includes(beat)) this.rim(at);
     const bell = track.bells?.[beat];
@@ -1681,7 +1775,8 @@ export class SoundEngine {
       return;
     }
     // camada de tensão: hi-hats em semicolcheias, acento no contratempo e um aberto no fim do compasso
-    if (this.tension) {
+    // (Versão 1.1: também no aperto)
+    if (this.layered()) {
       const open = beat === 14;
       const accent = beat % 4 === 2;
       this.drum({ at, freq: 8200, filter: 'highpass', q: 0.8, peak: open ? 0.16 : accent ? 0.13 : 0.07, dur: open ? 0.12 : 0.028 });
@@ -1695,7 +1790,7 @@ export class SoundEngine {
   hat(mode, beat, at) {
     const on = mode === '8' ? beat % 2 === 0 : mode === 'off' ? beat % 4 === 2 : true;
     if (!on) return;
-    const boost = this.tension ? 1.25 : 1;
+    const boost = this.layered() ? 1.25 : 1;
     if (mode === 'shaker') {
       // ganzá: ruído agudo mais macio, acento no 2º de cada grupo de 4
       this.drum({ at, freq: 6200, filter: 'bandpass', q: 1.4, peak: (beat % 4 === 2 ? 0.1 : 0.05) * boost, dur: 0.03, attack: 0.008, priority: MUSIC.hat });
@@ -3024,3 +3119,17 @@ export class SoundEngine {
 }
 
 export const sound = new SoundEngine();
+
+/**
+ * Versão 1.1: a trilha escuta o canal dos efeitos (juiceBus): a sequência de múltiplos de 5 em
+ * 4x ou mais aperta a trilha; apagou ou a rodada começou/acabou, ela volta. Devolve o desligar.
+ */
+export function bindJuice(engine, bus = juice) {
+  const offs = [
+    bus.on('streak', ({ n } = {}) => engine.setRush('streak', (Number(n) || 0) >= RUSH_STREAK)),
+    bus.on('round', () => engine.setRush('streak', false)),
+  ];
+  return () => offs.forEach((off) => off());
+}
+
+bindJuice(sound);
