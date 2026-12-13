@@ -36918,3 +36918,48 @@ html:not([data-topview]) .app-shell.is-landscape .player-zone.is-landscape {
   height: calc(2px * (var(--s, 1) + 1));
   box-shadow: 1px 1px 0 rgba(40, 30, 20, 0.35);
 }
+
+/* Versão 1.1 · cadeia: a reação em cadeia dos talismãs (components/useRelicChain.js). O número de
+   cada elo pula em cima do talismã, em pixel, e sobe sumindo; só transform e opacity animam. */
+.nv-mini-relic {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.cadeia-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cadeia-pop {
+  position: absolute;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  line-height: 1;
+  color: #ffd84a;
+  white-space: nowrap;
+  text-shadow:
+    1px 0 0 #3a1e04,
+    -1px 0 0 #3a1e04,
+    0 1px 0 #3a1e04,
+    0 -1px 0 #3a1e04,
+    2px 2px 0 #3a1e04,
+    -1px 2px 0 #3a1e04,
+    0 3px 0 #1c0e02;
+  will-change: transform, opacity;
+}
+.cadeia-pop[data-tone='enemy'] {
+  color: #ff8a6a;
+  text-shadow:
+    1px 0 0 #3a0a04,
+    -1px 0 0 #3a0a04,
+    0 1px 0 #3a0a04,
+    0 -1px 0 #3a0a04,
+    2px 2px 0 #3a0a04,
+    -1px 2px 0 #3a0a04,
+    0 3px 0 #1c0402;
+}
+.cadeia-pop[data-tone='info'] {
+  color: #9fe6ff;
+}

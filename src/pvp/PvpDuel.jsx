@@ -14,6 +14,7 @@ import { coinRain, goldPop } from '../components/juice.js';
 import { FLIGHT_PLAYER, FLIGHT_RIVAL, flyTile, landTime } from '../components/tileFlight.js';
 import { centerOf, useFloats } from '../components/useFloats.js';
 import { useLongPress } from '../components/useLongPress.js';
+import { useRelicChain } from '../components/useRelicChain.js';
 import { useStableHandler, useStableValue } from '../components/useStable.js';
 import { getEnhancement } from '../data/enhancedTiles.js';
 import { getRelic } from '../data/relics.js';
@@ -38,6 +39,8 @@ import HurtBlink from '../components/HurtBlink.jsx';
 
 const PLAYER_FLIGHT_MS = landTime(FLIGHT_PLAYER);
 const RIVAL_FLIGHT_MS = landTime(FLIGHT_RIVAL);
+/** Versão 1.1 · cadeia: o voo da pedra de cada lado (a cadeia dos talismãs espera ela pousar). */
+const flightOf = (by) => (by === 'player' ? PLAYER_FLIGHT_MS : RIVAL_FLIGHT_MS);
 const SPOTLIGHT_MS = 800;
 const LANDED_MS = 280;
 const SLAM_SHAKE_MS = 150;
@@ -90,6 +93,8 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
   const pendingPlay = useRef(null);
   // eventos já tratados (a mesa que já estava aberta ao montar não toca tudo de novo)
   const processed = useRef({ duel: duel.id, seq: Math.max(0, ...view.events.map((e) => e.seq)) });
+  // Versão 1.1 · cadeia: 2+ talismãs na mesma jogada disparam um de cada vez
+  const relicChain = useRelicChain(view.events, { flightMs: flightOf, resetKey: duel.id });
 
   // versão 2.13: a sala que quem abriu a mesa escolheu (o cenário, a luz, o feltro e a trilha)
   const sala = useMemo(() => mapTable(map, PVP_FELT), [map]);
@@ -176,7 +181,8 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
         stagePlay(ev);
         offset = ev.by === 'player' ? PLAYER_FLIGHT_MS : RIVAL_FLIGHT_MS;
       }
-      fxTimers.current.push(...runEventFx(ev, shellRef.current, offset));
+      const link = relicChain.current.get(ev.seq);
+      fxTimers.current.push(...runEventFx(link ? { ...ev, chained: true } : ev, shellRef.current, offset));
       const tileId = lastTileId;
       if (ev.type === 'bonus5') {
         const info = bonusFloat(ev);
@@ -195,7 +201,7 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
         pushFloat(() => {
           const from = procOrigin(ev, tileId, tableRef.current);
           return from && { from, text: ev.text, tone: ev.tone };
-        }, offset + 90);
+        }, offset + 90 + (link?.delay ?? 0));
       }
       if (ev.type === 'callout') {
         pushFloat(() => {
@@ -204,7 +210,7 @@ export default function PvpDuel({ duel, map = null, opp, relicSlots, link, ping,
         }, offset + 60);
       }
     }
-  }, [view.events, view.lastPlay, duel.id, pushFloat, stagePlay]);
+  }, [view.events, view.lastPlay, duel.id, pushFloat, stagePlay, relicChain]);
 
   // mesa nova (rodada da mesa final): os balões da anterior saem
   const roundKey = `${duel.id}:${view.round}`;

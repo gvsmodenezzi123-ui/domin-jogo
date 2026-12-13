@@ -38,6 +38,7 @@ import { loadSavedTable } from './pvp/controller.js';
 import { applyReducedMotion, applyVisual, prefersReducedMotion } from './components/motion.js';
 import { centerOf, useFloats } from './components/useFloats.js';
 import { coinRain, goldPop, hitstop, lateralShake, sparkBurst } from './components/juice.js';
+import { useRelicChain } from './components/useRelicChain.js';
 import { useLongPress } from './components/useLongPress.js';
 import { useStableHandler, useStableValue } from './components/useStable.js';
 import { useTripleTap } from './components/useTripleTap.js';
@@ -207,6 +208,8 @@ function saveDevFlag() {
 const PLAYER_FLIGHT_MS = landTime(FLIGHT_PLAYER);
 /** Da jogada do rival até a pedra dele bater na ponta (vira, desliza e cai), em ms. */
 const AI_FLIGHT_MS = landTime(FLIGHT_RIVAL);
+/** Versão 1.1 · cadeia: o voo da pedra de cada lado (a cadeia dos talismãs espera ela pousar). */
+const flightOf = (by) => (by === 'player' ? PLAYER_FLIGHT_MS : AI_FLIGHT_MS);
 /** Destaque da jogada do rival depois que a pedra pousa (anel amarelo + [a|b]). */
 // versão 4.1: a pedra do rival fica menos tempo em destaque (o ritmo da vez dele)
 const AI_SPOTLIGHT_MS = 550;
@@ -378,7 +381,8 @@ function runEventFx(ev, shell, table, offset = 0) {
       at(() => sound.playChime('info'));
       break;
     case 'proc':
-      at(() => sound.playChime(ev.tone));
+      // Versão 1.1 · cadeia: o elo da cadeia de talismãs tem o som dele (useRelicChain)
+      if (!ev.chained) at(() => sound.playChime(ev.tone));
       break;
     case 'callout':
       at(() => {
@@ -616,6 +620,8 @@ export default function App() {
   const tableRef = useRef(null);
   const rivalHandRef = useRef(null);
   const processedSeq = useRef(0);
+  // Versão 1.1 · cadeia: 2+ talismãs na mesma jogada disparam um de cada vez
+  const relicChain = useRelicChain(state.events, { enabled: state.phase !== 'title', flightMs: flightOf });
   const animTimers = useRef([]);
   const cancelFlight = useRef(null);
   // de onde a sua pedra sai (medido antes de jogar: depois do PLAY ela já saiu da mão)
@@ -885,7 +891,8 @@ export default function App() {
           offset = ev.by === 'player' ? PLAYER_FLIGHT_MS : AI_FLIGHT_MS;
         }
       }
-      runEventFx(ev, shellRef.current, tableRef.current, offset);
+      const link = relicChain.current.get(ev.seq);
+      runEventFx(link ? { ...ev, chained: true } : ev, shellRef.current, tableRef.current, offset);
       const tileId = lastTileId;
       if (ev.type === 'bonus5') {
         const info = bonusFloat(ev);
@@ -909,7 +916,7 @@ export default function App() {
         pushFloat(() => {
           const from = procOrigin(ev, tileId, tableRef.current);
           return from && { from, text: ev.text, tone: ev.tone };
-        }, offset + FX_DELAY.proc);
+        }, offset + FX_DELAY.proc + (link?.delay ?? 0));
       }
       // "Nas duas pontas!": balão rápido no alto do feltro, logo que a pedra bate
       if (ev.type === 'callout') {
@@ -938,7 +945,7 @@ export default function App() {
     // Patch 0.9.2: os números desta tentativa (lousa do fim)
     trackRunStatsEvents(fresh, latestState.current);
     trackAchievements(fresh, latestState.current);
-  }, [state.events, state.lastPlay, state.phase, pushFloat, stagePlay]);
+  }, [state.events, state.lastPlay, state.phase, pushFloat, stagePlay, relicChain]);
 
   // Save: no mapa, na loja e no beco (ao vencer o nó e depois do Seu Tião, volta no mapa);
   // some quando a run acaba.
