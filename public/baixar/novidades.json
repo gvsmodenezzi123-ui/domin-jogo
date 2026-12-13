@@ -1,5 +1,20 @@
 [
   {
+    "versao": "1.1.0",
+    "titulo": "Fogo na mesa",
+    "data": "2026-12-13",
+    "itens": [
+      "Sequência de múltiplos de 5: acima do dorme, um contador que pega fogo em pixel art e escala de 1x a 7x (laranja, azul e dourado), com efeitos na tela a cada degrau.",
+      "Prévia da jogada: ao escolher a pedra, a ponta que fecha múltiplo de 5 brilha dourada com o +5, +10.",
+      "Talismãs em cadeia: quando vários disparam juntos, cada um pula e soma na sua vez, com o som subindo.",
+      "Batidas mais pesadas: a mesa congela por um instante no impacto da bucha e da cruzada, e o placar gira até o número novo.",
+      "NO TALO!: comprou do dorme e a pedra encaixou na hora? Ela brilha e o jogo comemora.",
+      "O rival sente a pressão: treme e sua quando você manda bem ou faz ele cavar no dorme.",
+      "Velocidade da partida 1x, 1.5x e 2x, na mesa e nas configurações.",
+      "Trilha mais tensa nos momentos decisivos e mais pesada contra os chefes, sem estourar o som nos combos."
+    ]
+  },
+  {
     "versao": "1.0.0",
     "titulo": "O lançamento",
     "data": "2026-12-12",

@@ -172,6 +172,21 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 1.1.0: fogo na mesa (pacote de gameplay)
+
+- Base comum: a velocidade da partida (`src/engine/gameSpeed.js`, `buxaria:speed`, só local) e o
+  canal de eventos dos efeitos (`src/engine/juiceBus.js`), emitido pelo detector de jogadas
+  (`juiceDetector.js` + `useJuiceEvents.js`). Nada disso mexe em regra, semente, save ou rede.
+- Sequência de múltiplos de 5 (`fiveStreak.js`, `FiveStreakHud`, `PixelFireCanvas`) acima do dorme,
+  de 1x a 7x+, com fogo em pixel art e os efeitos de tela de cada degrau.
+- Prévia da soma das pontas na vaga (`playPreview.js`), conferida contra o motor (solo e duelo).
+- Cadeia de talismãs (`relicChain.js`), escalonada pela velocidade da partida.
+- Hitstop, odômetro do placar e NO TALO! (`hitstop.js`, `Odometer`, `noTalo.js`); o alto impacto
+  começa na soma 10, porque a mesa tem 2 pontas.
+- Tilt do rival (`tiltWatch.js`, `RivalTilt`), velocidade 1x/1.5x/2x na mesa e nas configurações,
+  limitador com teto no som, trilha tensa (+10%) e peso de chefe.
+- Painel DEV: LABORATÓRIO 1.1 para testar tudo isso offline sem depender da sorte.
+
 ### 1.0.0: o lançamento
 
 - A contagem de versões recomeça: o jogo passa a ser a versão 1.0 (o `versionCode` do Android
