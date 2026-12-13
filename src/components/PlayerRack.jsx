@@ -877,7 +877,12 @@ const NovoConsoles = memo(function NovoConsoles({
             <div className="nv-fold-in nv-mini-relics">
               {relics.map((id, i) => {
                 const relic = getRelic(id);
-                return relic ? <RelicIcon key={`${relic.id}-${i}`} relic={relic} size={16} /> : null;
+                // Versão 1.1 · cadeia: data-relic-mini é onde a cadeia de talismãs pula na caixa compacta
+                return relic ? (
+                  <span key={`${relic.id}-${i}`} className="nv-mini-relic" data-relic-mini={`player:${relic.id}`}>
+                    <RelicIcon relic={relic} size={16} />
+                  </span>
+                ) : null;
               })}
             </div>
           </div>

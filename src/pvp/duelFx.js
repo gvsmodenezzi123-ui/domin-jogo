@@ -63,7 +63,8 @@ export function runEventFx(ev, shell, offset = 0) {
       at(() => sound.playCoinJingle());
       break;
     case 'proc':
-      at(() => sound.playChime(ev.tone));
+      // Versão 1.1 · cadeia: o elo da cadeia de talismãs tem o som dele (useRelicChain)
+      if (!ev.chained) at(() => sound.playChime(ev.tone));
       break;
     case 'callout':
       at(() => sound.playChime(ev.by === 'player' ? 'player' : 'enemy'));
