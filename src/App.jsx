@@ -81,6 +81,7 @@ import { bonusFloat, buildPlayerHint, deriveHurtKey, deriveTioZeMood, deriveTioZ
 import { foreseenRivalTile } from './engine/foresight.js';
 import { createInitialState, gameReducer } from './engine/gameReducer.js';
 import { relicSlotsFor } from './engine/loadout.js';
+import { previewFives, wetBonusFor } from './engine/playPreview.js';
 import {
   addGoldCaps,
   isBlackTilesUnlocked,
@@ -1054,6 +1055,9 @@ export default function App() {
   const selectedTile =
     isPlayerTurn || pickMode ? (hand.find((t) => t.id === selectedId && playableIds.has(t.id)) ?? null) : null;
   const selectedSides = useStableValue(selectedTile && !pickMode ? getValidSides(selectedTile, state.board, playerRules) : []);
+  // Versão 1.1: o preview tático (a soma das pontas que fecha múltiplo de 5, em cada ponta válida)
+  const wetBonus = wetBonusFor(state);
+  const fivePreview = useMemo(() => previewFives(selectedTile, state.board, selectedSides, playerRules, wetBonus), [selectedTile, state.board, selectedSides, playerRules, wetBonus]);
 
   // a escada de compra do jogador (o Pacto do Coveiro deixa a 3ª compra mais cara)
   const draw = useStableValue(drawAvailabilityFor(state, 'player'));
@@ -1842,6 +1846,7 @@ export default function App() {
         board={state.board}
         roundKey={`${state.run.match}:${state.round}`}
         playableSides={selectedSides}
+        fivePreview={fivePreview}
         onPlaySide={handlePlaySide}
         dimmed={finaleOver && !animBusy && state.phase !== 'roundOver'}
         previewDouble={Boolean(selectedTile && !discardMode && selectedTile.a === selectedTile.b)}

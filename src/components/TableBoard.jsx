@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BASE_UNIT_PX, LAND_MARGIN, MIN_UNIT_PX, TILE_GROW, WORLD_COLS, computeBoardLayout, computeCamera, computeWorldSize } from '../engine/boardLayout.js';
 import { boardTilesInOrder } from '../engine/dominoLogic.js';
+import { NO_PREVIEW } from '../engine/playPreview.js';
 import DominoTile from './DominoTile.jsx';
 import BoardZoom from './BoardZoom.jsx';
 import LampRig from './LampRig.jsx';
@@ -284,6 +285,8 @@ function TableBoard({
   board,
   roundKey,
   playableSides = [],
+  // Versão 1.1: o preview tático: { [ponta]: soma } das pontas em que a pedra selecionada fecha múltiplo de 5
+  fivePreview = NO_PREVIEW,
   onPlaySide,
   dimmed = false,
   previewDouble = false,
@@ -645,6 +648,7 @@ function TableBoard({
 
             {Object.entries(layout.slots).map(([side, slot]) => {
               const active = playableSides.includes(side);
+              const five = active ? fivePreview[side] : undefined;
               const box = tileBox(slot, slot.orientation, unit);
               // badge com tamanho fixo NA TELA (contraescala da câmera): número sempre legível
               // (2.9: na mesa deitada, a plaquinha acompanha o tamanho fixo das pedras)
@@ -657,10 +661,26 @@ function TableBoard({
                       type="button"
                       data-tut-side={side}
                       onClick={() => onPlaySide?.(side)}
-                      aria-label={`Jogar na ponta ${SIDE_LABEL[side]}`}
-                      className="slot-ghost absolute z-20"
+                      aria-label={`Jogar na ponta ${SIDE_LABEL[side]}${five ? `: fecha ${five}` : ''}`}
+                      className={`slot-ghost absolute z-20 ${five ? 'slot-five' : ''}`}
                       style={{ ...box, '--hit': `${44 / camera.scale}px` }}
                     />
+                  )}
+                  {/* Versão 1.1: a soma que a jogada fecha (+5, +10...), em tamanho fixo na tela (contraescala):
+                      pendurada em cima da plaquinha da ponta (sem plaquinha, a 1ª pedra: no meio da vaga) */}
+                  {five != null && (
+                    <span
+                      aria-hidden="true"
+                      className={`five-chip pointer-events-none absolute z-30 ${slot.badge ? 'is-tag' : ''}`}
+                      style={{
+                        left: slot.badge ? slot.badge.x * B : box.left + box.width / 2,
+                        top: slot.badge ? slot.badge.y * B - badgeSize * 0.62 : box.top + box.height / 2,
+                        fontSize: Math.max(8, Math.round(badgeScreen * 0.5)) / camera.scale,
+                        '--px': `${1 / camera.scale}px`,
+                      }}
+                    >
+                      +{five}
+                    </span>
                   )}
                   {!active && side === 'root' && <div className="slot-empty pointer-events-none absolute" style={box} />}
                   {slot.badge && (
