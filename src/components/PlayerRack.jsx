@@ -13,6 +13,7 @@ import { BoneyardPile, EndsSum } from './BoneyardPile.jsx';
 import { CabKey, CabSlot, Cabinet } from './LandCabinets.jsx';
 import { CAB_W, cabBox, leftCabinet, rightCabinet } from './landCabinets.js';
 import { useNovo } from './useVisual.js';
+import FiveStreakHud from './FiveStreakHud.jsx';
 
 /** Altura da área do leque (px). */
 const FAN_HEIGHT = 162;
@@ -717,6 +718,8 @@ const LandConsoles = memo(function LandConsoles({
         )}
       </Cabinet>
       <Cabinet plan={right} side="right" seed={9} scale={scale}>
+        {/* Versão 1.1: a sequência de múltiplos de 5, em cima da lousa do dorme */}
+        {R.slate && <FiveStreakHud className="is-cab" style={{ left: R.slate.x, width: R.slate.w }} />}
         {(canUndo || canCanivete || canGrampo) && !discardMode && (
           <div className="tac-abilities cab-abilities">
             {canUndo && (
@@ -900,6 +903,8 @@ const NovoConsoles = memo(function NovoConsoles({
       </div>
       <div className="nv-box nv-box-r" style={{ transform: tf }}>
         <BrassCorners />
+        {/* Versão 1.1: a sequência de múltiplos de 5, em cima do dorme */}
+        {boneyardCount !== null && <FiveStreakHud />}
         {(canUndo || canCanivete || canGrampo) && !discardMode && (
           <div className="tac-abilities cab-abilities">
             {canUndo && (
