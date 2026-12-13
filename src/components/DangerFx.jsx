@@ -17,8 +17,14 @@ export default function DangerFx({ danger, myHearts, active = true }) {
   useEffect(() => {
     sound.setHeartbeat(level);
   }, [level]);
-  // saiu da mesa: o coração para
-  useEffect(() => () => sound.setHeartbeat(0), []);
+  // Versão 1.1: a última pedra do rival ou o seu último coração apertam a trilha (sound.setRush)
+  const rush = level > 0 && (danger?.reason === 'last' || myHearts <= 1);
+  useEffect(() => sound.setRush('danger', rush), [rush]);
+  // saiu da mesa: o coração para (e a trilha solta)
+  useEffect(() => () => {
+    sound.setHeartbeat(0);
+    sound.setRush('danger', false);
+  }, []);
 
   // o aviso entra só quando o perigo SOBE para 2 ou 3 (guardado do render anterior)
   const [seen, setSeen] = useState({ level: 0, key: 0, banner: null });
