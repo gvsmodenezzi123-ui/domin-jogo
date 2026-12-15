@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.0.1",
+    "data": "2026-12-15",
+    "itens": [
+      "Otimização."
+    ]
+  },
+  {
     "versao": "1.1.0",
     "titulo": "Fogo na mesa",
     "data": "2026-12-13",

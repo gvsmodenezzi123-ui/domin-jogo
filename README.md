@@ -172,6 +172,22 @@ baixada: cada peça é pintada por código num buffer de pixels (`paintKit` de
 (`PixelCanvas.jsx`, que guarda cada pintura por chave). Na mesa, 1 pixel vale 1,5 px de CSS, mais
 denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudaram.
 
+### 1.0.1: otimização
+
+- Gráficos leves (`components/motion.js`, `liteGraphics`): a opção GRÁFICOS (AUTOMÁTICO, LEVES,
+  COMPLETOS) nas configurações; no automático, o Android entra no leve. Sem o blur e as mesclas
+  da sala, sem a camada WebGL dos efeitos, salas em menos pixels (`roomScale`) e no máximo três
+  ajudantes desenhando os personagens (dois para os de fundo).
+- Personagens que aparecem: o pré-carregamento do provador tem vez (`preloadTurn`) e, ao sair
+  dele, o que sobrou não entra mais na fila na frente do seu personagem e dos da mesa.
+- A mesa só bagunça na batida de carretão/cruzada que fecha a rodada: a pancada guarda as
+  pedras da mesa daquela rodada e sai quando a mesa muda.
+- As sombras das pedras saem junto com elas na varrida para o dorme (`tableSweep.js`).
+- Pedra da Aurora (ÚNICA): o prêmio do desafio de lançamento, para o primeiro a zerar a campanha.
+  Noite funda, contorno de ouro, a aurora dançando e a primeira luz cruzando (`art/tileFx.js`,
+  `boreal` e o halo `aurora`). Sai só por código de resgate (no jogo fica só o hash) e tem botão
+  no painel DEV para conferir.
+
 ### 1.1.0: fogo na mesa (pacote de gameplay)
 
 - Base comum: a velocidade da partida (`src/engine/gameSpeed.js`, `buxaria:speed`, só local) e o
@@ -189,10 +205,6 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 - Otimização: o FxLayer só mede a sala quando ela muda de tamanho (ResizeObserver), o hitstop
   só pausa as pedras e os efeitos do pouso e encurta com a velocidade da partida, a vinheta da
   sequência é uma camada só (sem mix-blend-mode no RGB) e o tilt mede a testa uma vez por rival.
-- Pedra da Aurora (ÚNICA): o prêmio do desafio de lançamento, para o primeiro a zerar a campanha.
-  Noite funda, contorno de ouro, a aurora dançando e a primeira luz cruzando (`art/tileFx.js`,
-  `boreal` e o halo `aurora`). Sai só por código de resgate (no jogo fica só o hash) e tem botão
-  no painel DEV para conferir.
 
 ### 1.0.0: o lançamento
 
