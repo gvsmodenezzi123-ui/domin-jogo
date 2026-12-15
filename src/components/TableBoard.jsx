@@ -398,7 +398,11 @@ function TableBoard({
   const feltRef = useRef(null);
   useEffect(() => startTileLighting(feltRef.current), []);
   // versão 4.1: a pancada da batida de bucha/carretão (o id da pedra, quando ela toca o feltro)
+  // versão 1.1.1: a pancada guarda as pedras que estavam na mesa nela: a bagunça vale só enquanto a
+  // mesa ainda é a daquela rodada (antes, o id ficava guardado e, na rodada seguinte, a mesma pedra
+  // jogada no meio da rodada, como o carretão de 4, bagunçava a mesa de novo)
   const [slamHit, setSlamHit] = useState(null);
+  const tilesNowRef = useRef([]);
   const slamId = finaleSlam ? finaleId : null;
   useEffect(() => {
     if (slamId == null) return undefined;
@@ -416,8 +420,9 @@ function TableBoard({
         }),
       );
       const ms = freezeTable(takeFinaleHitstop());
-      if (ms > 0) hold = setTimeout(() => setSlamHit(slamId), ms);
-      else setSlamHit(slamId);
+      const hit = () => setSlamHit({ id: slamId, ids: new Set(tilesNowRef.current.map((x) => x.id)) });
+      if (ms > 0) hold = setTimeout(hit, ms);
+      else hit();
     }, scaleMs(SLAM_FALL_MS));
     return () => {
       clearTimeout(t);
@@ -505,12 +510,23 @@ function TableBoard({
     riseVars = { '--rise-persp': `${LAND.persp}px`, '--rise-tilt': `${LAND.tilt}deg`, '--rise-dx': `${Math.round(dx)}px`, '--rise-dy': `${Math.round(dy)}px`, '--rise-k': k.toFixed(3) };
   }
   // versão 4.1: depois da pancada, as outras pedras ficam tortas no pano (até a mesa limpar)
+  tilesNowRef.current = layout.tiles;
+  const slamLive = useMemo(() => {
+    if (!slamHit) return false;
+    const now = new Set(layout.tiles.map((t) => t.id));
+    for (const id of slamHit.ids) if (!now.has(id)) return false;
+    return now.has(slamHit.id);
+  }, [slamHit, layout.tiles]);
+  // a mesa mudou de rodada: a pancada sai de vez
+  useEffect(() => {
+    if (slamHit && !slamLive) setSlamHit(null);
+  }, [slamHit, slamLive]);
   const scatter = useMemo(
-    () => (slamHit != null && layout.tiles.some((t) => t.id === slamHit) ? scatterOf(layout.tiles, slamHit, camera.scale || 1, (t) => tileBox(t, t.orientation, unit)) : null),
-    [slamHit, layout.tiles, camera.scale, unit],
+    () => (slamLive ? scatterOf(layout.tiles, slamHit.id, camera.scale || 1, (t) => tileBox(t, t.orientation, unit)) : null),
+    [slamLive, slamHit, layout.tiles, camera.scale, unit],
   );
-  const slamming = slamId != null && slamHit !== slamId;
-  const shaking = slamId != null && slamHit === slamId;
+  const slamming = slamId != null && slamHit?.id !== slamId;
+  const shaking = slamId != null && slamHit?.id === slamId;
   const setSection = (el) => {
     setFelt(el);
     sectionRef.current = el;
@@ -611,6 +627,7 @@ function TableBoard({
               return (
                 <span
                   key={`s-${tile.id}`}
+                  data-shadow-of={tile.id}
                   aria-hidden="true"
                   className={`board-tile-shadow pointer-events-none absolute ${tile.isDouble ? 'is-double' : ''} ${scatter ? 'is-scattered' : ''}`}
                   style={flying ? { ...box, visibility: 'hidden' } : { ...box, ...scatter?.get(tile.id) }}

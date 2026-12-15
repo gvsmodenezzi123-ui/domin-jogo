@@ -101,6 +101,10 @@ function PrivacyPolicy({ onBack }) {
  * (apaga a run salva e o Livro de Boteco; pede confirmação). Patch 0.9.7: no pé, a Política
  * de Privacidade (abre no lugar das opções, com VOLTAR).
  */
+/** Versão 1.1.1: os gráficos: automático (leves só no Android), leves ou completos. */
+const GRAPHICS_LABEL = { auto: 'AUTOMÁTICO', leve: 'LEVES', completo: 'COMPLETOS' };
+const nextGraphics = (g) => (g === 'leve' ? 'completo' : g === 'completo' ? 'auto' : 'leve');
+
 export default function OptionsPanel({ settings, onChange, onResetProgress, onTutorial }) {
   const [confirming, setConfirming] = useState(false);
   const [done, setDone] = useState(false);
@@ -131,6 +135,10 @@ export default function OptionsPanel({ settings, onChange, onResetProgress, onTu
         onClick={() => set({ reducedMotion: !settings.reducedMotion })}
       >
         ANIMAÇÕES: {settings.reducedMotion ? 'REDUZIDAS' : 'COMPLETAS'}
+      </button>
+      {/* versão 1.1.1: os gráficos (automático: leves no Android) */}
+      <button type="button" className="btn-pixel w-full" data-tone={settings.graphics === 'completo' ? 'brass' : undefined} onClick={() => set({ graphics: nextGraphics(settings.graphics) })}>
+        GRÁFICOS: {GRAPHICS_LABEL[settings.graphics] ?? GRAPHICS_LABEL.auto}
       </button>
       {/* versão 1.1: a velocidade da partida (a mesma do botão da mesa; guardada no aparelho) */}
       <button type="button" className="btn-pixel w-full" data-tone={speed > 1 ? 'brass' : undefined} onClick={cycleSpeed}>
@@ -270,6 +278,7 @@ export function SettingsNovo({ settings, onChange, onResetProgress, onTutorial, 
               <NovoSwitch label="VIBRAÇÃO" text={settings.haptics ? 'LIGADA' : 'DESLIGADA'} on={settings.haptics} onClick={() => set({ haptics: !settings.haptics })} />
               <NovoSwitch label="ANIMAÇÕES" text={settings.reducedMotion ? 'REDUZIDAS' : 'COMPLETAS'} on={!settings.reducedMotion} onClick={() => set({ reducedMotion: !settings.reducedMotion })} />
               <NovoSwitch label="VELOCIDADE" text={speedLabel(speed)} on={speed > 1} onClick={cycleSpeed} />
+              <NovoSwitch label="GRÁFICOS" text={GRAPHICS_LABEL[settings.graphics] ?? GRAPHICS_LABEL.auto} on={settings.graphics !== 'leve'} onClick={() => set({ graphics: nextGraphics(settings.graphics) })} />
               <NovoSwitch label="VISUAL" text={settings.visual === 'classico' ? 'CLÁSSICO' : 'NOVO'} on={settings.visual !== 'classico'} onClick={() => set({ visual: settings.visual === 'classico' ? 'novo' : 'classico' })} />
             </div>
           </div>

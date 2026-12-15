@@ -7,6 +7,27 @@ export function prefersReducedMotion() {
   return typeof document !== 'undefined' && document.documentElement.classList.contains('reduce-motion');
 }
 
+/** Versão 1.1.1: o aparelho é Android (o site no Chrome dele ou o APK, que roda no WebView)? */
+export function isAndroid() {
+  return typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || '');
+}
+
+/**
+ * Versão 1.1.1: os gráficos leves valem agora? (a classe `gfx-lite` no <html>: o CSS tira as camadas
+ * de mistura e de desfoque em tela cheia, a luz do shader e as partículas; os canvas da sala saem
+ * menores; os personagens desenham com menos ajudantes ao mesmo tempo)
+ */
+export function liteGraphics() {
+  return typeof document !== 'undefined' && document.documentElement.classList.contains('gfx-lite');
+}
+
+/** Liga/desliga os gráficos leves (`auto`: só no Android). */
+export function applyGraphics(mode = 'auto') {
+  if (typeof document === 'undefined') return;
+  const lite = mode === 'leve' || (mode !== 'completo' && isAndroid());
+  document.documentElement.classList.toggle('gfx-lite', lite);
+}
+
 /** Liga/desliga as animações reduzidas na página inteira. */
 export function applyReducedMotion(on) {
   if (typeof document === 'undefined') return;

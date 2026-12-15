@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createFx, MAX_BURSTS } from './fx/fxShader.js';
+import { liteGraphics } from './motion.js';
 import { roomFx } from './art/landRooms.js';
 import { hasRoomHD } from './art/roomHD.js';
 import { prefersReducedMotion } from './motion.js';
@@ -37,6 +38,8 @@ function heartLightsOff(lights, n) {
 export default function FxLayer({ scene, candles = false, rootRef }) {
   const ref = useRef(null);
   useEffect(() => {
+    // versão 1.1.1: gráficos leves (Android): sem a luz do shader (o canvas fica escondido no CSS)
+    if (liteGraphics()) return undefined;
     const canvas = ref.current;
     const root = rootRef?.current;
     if (!canvas || !root) return undefined;

@@ -6,7 +6,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import WideRoom from './components/WideRoom.jsx';
-import { applyReducedMotion, applyVisual } from './components/motion.js';
+import { applyReducedMotion, applyVisual, applyGraphics } from './components/motion.js';
 import { loadSettings } from './engine/progress.js';
 import { installChunkRecovery, installTouchGuards, installViewportFit, registerServiceWorker } from './pwa.js';
 import CrashBoundary from './components/CrashScreen.jsx';
@@ -74,6 +74,8 @@ try {
 }
 // as animações reduzidas valem desde o 1º quadro (a abertura lê isso ao montar, antes dos efeitos do App)
 applyReducedMotion(loadSettings().reducedMotion);
+// versão 1.1.1: os gráficos leves (no Android, sozinhos) já valem antes da primeira tela
+applyGraphics(loadSettings().graphics);
 applyVisual(loadSettings().visual);
 // versão 2.50: o salão em volume da tela inicial já vem chegando enquanto a abertura passa
 if (loadSettings().visual !== 'classico') {

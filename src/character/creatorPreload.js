@@ -6,7 +6,7 @@
  */
 import { OPT, applyPatch } from './charModel.js';
 import { CATS, CROP, CROP_VIEW, PER_PAGE } from './creatorParts.js';
-import { preloadMirror, preloadThumbs } from './useCreatorRender.js';
+import { preloadMirror, preloadThumbs, preloadTurn } from './useCreatorRender.js';
 
 /** As amostras de todas as partes para o personagem `st` (como o provador pede): [primeiras, resto]. */
 export function creatorItems(st) {
@@ -38,9 +38,12 @@ export function preloadCreator(st) {
   const tick = () => {
     done += 1;
   };
+  const turn = preloadTurn();
   // (prioridade de frente, acima dos quadros de fundo: o provador abre já com elas)
-  const ready = Promise.all([preloadMirror(st, 9).finally(tick), preloadThumbs(first, 7.5, tick)]);
-  // as páginas seguintes de cada parte vêm logo atrás (o provador já pode abrir)
-  ready.then(() => preloadThumbs(rest, 5));
+  const ready = Promise.all([preloadMirror(st, 9).finally(tick), preloadThumbs(first, 7.5, tick, turn)]);
+  // as páginas seguintes de cada parte vêm logo atrás (o provador já pode abrir); versão 1.1.1:
+  // só se o provador ainda está nesse personagem (antes, ao sair do provador, a desistência soltava
+  // o `ready` e as centenas de amostras entravam na fila depois dela, na frente do seu personagem)
+  ready.then(() => preloadThumbs(rest, 5, undefined, turn));
   return { progress: () => Math.min(1, done / total), ready };
 }

@@ -37902,3 +37902,36 @@ html[data-topview='up'] .speed-key {
     opacity: 1;
   }
 }
+
+/* ---------- versão 1.1.1: gráficos leves (OPÇÕES → GRÁFICOS; automático no Android) ----------
+   O WebView do Android refaz, em tela cheia e a cada quadro, cada camada com mix-blend-mode e
+   cada filtro de desfoque que tem algo mexendo por baixo; no iPhone isso sai quase de graça. No
+   modo leve elas saem (ou viram mistura normal), junto com a luz do shader e as partículas. */
+html.gfx-lite .wide-room {
+  filter: none;
+}
+html.gfx-lite .wide-room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 5, 3, 0.5);
+}
+html.gfx-lite .global-atmosphere-overlay {
+  mix-blend-mode: normal;
+  opacity: 0.45;
+}
+html.gfx-lite .room-luz.is-ouro {
+  mix-blend-mode: normal;
+}
+html.gfx-lite .room-sway.is-glow,
+html.gfx-lite .fx-layer,
+html.gfx-lite .atmo-grain,
+html.gfx-lite .atmo-motes,
+html.gfx-lite .amb-spark {
+  display: none;
+}
+html.gfx-lite .lamp-flicker-sprite,
+html.gfx-lite .lamp-sprite {
+  filter: none;
+  animation-name: lampSpriteDim;
+}

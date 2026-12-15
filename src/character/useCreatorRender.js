@@ -72,6 +72,18 @@ const quiet = (err) => {
   if (!isCancel(err)) console.warn('provador', err);
 };
 
+/** Versão 1.1.1: o personagem das amostras de antemão (null: nenhuma na fila). */
+let preloaded = null;
+/** Versão 1.1.1: a vez do pré-carregamento (sobe a cada desistência: o que era da vez antiga não entra). */
+let preloadGen = 0;
+export const preloadTurn = () => preloadGen;
+/** Versão 1.1.1: tira da fila o que o pré-carregamento do provador ainda não desenhou. */
+export function dropPreload() {
+  preloaded = null;
+  preloadGen += 1;
+  cancel('pre-provador');
+}
+
 /**
  * O espelho: devolve { code, front, frontSS, upper, legs, sideSS, stale, faceFor } para o estado
  * `st`, a vista e o humor. `faceFor(humor)` é o busto com a cara do momento, pronto para pintar;
@@ -84,11 +96,18 @@ export function useMirror(st, view, mood) {
   // enquanto o provador está aberto, os quadros de fundo (os personagens da mesa) esperam
   useEffect(() => {
     pauseBackground(true);
-    return () => pauseBackground(false);
+    return () => {
+      // versão 1.1.1: saiu do provador: as amostras de antemão que sobraram saem da fila (antes
+      // continuavam na frente e o seu personagem, e os da mesa, esperavam minutos para aparecer)
+      dropPreload();
+      pauseBackground(false);
+    };
   }, []);
 
   // o busto: rápido, depois fino (só a cor mudou: já o fino, repintado na hora)
   useEffect(() => {
+    // versão 1.1.1: mudou o personagem: as amostras de antemão (do sorteado) não servem mais
+    if (preloaded && preloaded !== code) dropPreload();
     const owner = `espelho:${code}`;
     const spec = specOf(st);
     let alive = true;
@@ -201,7 +220,9 @@ export function useMirror(st, view, mood) {
  * Versão 4.1: desenha de antemão as amostras `items` (o pré-carregamento do provador na primeira
  * vez): cada uma vai para a mesma memória das amostras, e `onEach` conta as que ficaram prontas.
  */
-export function preloadThumbs(items, prio = 3, onEach = () => {}) {
+export function preloadThumbs(items, prio = 3, onEach = () => {}, turn = preloadGen) {
+  // (o provador já fechou, ou o personagem mudou: essas amostras não servem mais)
+  if (turn !== preloadGen) return Promise.resolve([]);
   return Promise.all(
     items.map((it, i) => {
       const k = thumbKey(it);
@@ -223,9 +244,11 @@ export function preloadThumbs(items, prio = 3, onEach = () => {}) {
 /** Versão 4.1: o busto do espelho desenhado de antemão (o provador abre já com ele, fino). */
 export function preloadMirror(st, prio = 7) {
   const spec = specOf(st);
+  preloaded = lookKeyOf(spec);
   const q = { spec, view: 'front', region: REG_FRONT };
+  const turn = preloadGen;
   return renderView({ ...q, ss: 1 }, { split: true, prio, owner: 'pre-provador' })
-    .then(() => renderView({ ...q, ss: 2 }, { split: true, prio: prio - 1, owner: 'pre-provador' }))
+    .then(() => (turn === preloadGen ? renderView({ ...q, ss: 2 }, { split: true, prio: prio - 1, owner: 'pre-provador' }) : null))
     .catch(quiet);
 }
 

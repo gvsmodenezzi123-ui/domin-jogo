@@ -84,7 +84,14 @@ export function discover(collection, seen) {
 // ---------------------------------------------------------------------------
 
 /** Volumes padrão do motor de som (engine/audioSynth.js). */
-export const DEFAULT_SETTINGS = Object.freeze({ sfx: 0.7, music: 0.4, haptics: true, reducedMotion: false, visual: 'novo', onlineTiles: 'bone' });
+export const DEFAULT_SETTINGS = Object.freeze({ sfx: 0.7, music: 0.4, haptics: true, reducedMotion: false, visual: 'novo', onlineTiles: 'bone', graphics: 'auto' });
+
+/**
+ * Versão 1.1.1: os gráficos (OPÇÕES → GRÁFICOS). `auto`: leves no Android (o WebView dele refaz em
+ * tela cheia, a cada quadro, as camadas de mistura e de desfoque que o iPhone segura sem esforço) e
+ * completos no resto; `leve` e `completo` forçam um dos dois.
+ */
+export const GRAPHICS = Object.freeze(['auto', 'leve', 'completo']);
 
 /** Versão 2.23: as pedras do modo online (só enfeite, cada um vê as suas): marfim, pretas ou pratas. */
 export const ONLINE_TILES = Object.freeze(['bone', 'onyx', 'silver']);
@@ -104,6 +111,7 @@ export function loadSettings() {
     reducedMotion: typeof data?.reducedMotion === 'boolean' ? data.reducedMotion : DEFAULT_SETTINGS.reducedMotion,
     visual: VISUALS.includes(data?.visual) ? data.visual : DEFAULT_SETTINGS.visual,
     onlineTiles: ONLINE_TILES.includes(data?.onlineTiles) ? data.onlineTiles : DEFAULT_SETTINGS.onlineTiles,
+    graphics: GRAPHICS.includes(data?.graphics) ? data.graphics : DEFAULT_SETTINGS.graphics,
   };
 }
 

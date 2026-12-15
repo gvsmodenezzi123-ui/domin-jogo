@@ -105,6 +105,7 @@ export function sweepToDorme({ onTick = null, onShuffle = null, scale = SAME } =
   const reduced = prefersReducedMotion();
   if (!els.length || reduced) {
     els.forEach(hide);
+    document.querySelectorAll('.board-tile-shadow').forEach(hide);
     return new Promise((resolve) => {
       const run = { root: null, timers: [], resolve };
       run.timers.push(setTimeout(() => finish(run), reduced ? 250 : 0));
@@ -117,6 +118,7 @@ export function sweepToDorme({ onTick = null, onShuffle = null, scale = SAME } =
   const flyMs = scale(FLY_MS);
   const shuffleMs = scale(SHUFFLE_MS);
   let last = 0;
+  const timers = [];
   els.forEach((el, i) => {
     const g = ghostOf(el);
     hide(el);
@@ -126,6 +128,10 @@ export function sweepToDorme({ onTick = null, onShuffle = null, scale = SAME } =
     const dy = pile.y - g.cy;
     const spin = (i % 2 ? 1 : -1) * (120 + ((i * 47) % 120));
     const delay = Math.round(i * stagger);
+    // versão 1.1.1: a sombra da pedra no pano sai junto com ela (antes ficava na mesa até a rodada nova)
+    const id = el.getAttribute('data-tile-id');
+    const shadow = id ? document.querySelector(`.board-tile-shadow[data-shadow-of="${typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : id}"]`) : null;
+    if (shadow) timers.push(setTimeout(() => hide(shadow), delay));
     last = Math.max(last, delay + flyMs);
     const anim = g.box.animate(
       [
@@ -141,7 +147,7 @@ export function sweepToDorme({ onTick = null, onShuffle = null, scale = SAME } =
     };
   });
   return new Promise((resolve) => {
-    const run = { root, timers: [], resolve };
+    const run = { root, timers, resolve };
     current = run;
     run.timers.push(
       setTimeout(() => {

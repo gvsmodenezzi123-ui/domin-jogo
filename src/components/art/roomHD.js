@@ -118,6 +118,8 @@ export function roomCrop(bw, bh) {
 export function roomScale(boxH, k = 1) {
   const dpr = typeof window !== 'undefined' && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
   const dev = (Math.max(1, boxH) * dpr) / HD_H;
-  const n = Math.min(4, Math.max(1, Math.round(dev / k))) * k;
+  // versão 1.1.1: gráficos leves: no máximo 2× (a sala de 3× numa tela densa de Android passava de 3 megapixels)
+  const lite = typeof document !== 'undefined' && document.documentElement.classList.contains('gfx-lite');
+  const n = Math.min(lite ? Math.max(1, Math.floor(2 / k)) : 4, Math.max(1, Math.round(dev / k))) * k;
   return { n, exact: Math.abs(dev - n) < 0.02 };
 }

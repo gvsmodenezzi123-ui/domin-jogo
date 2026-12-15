@@ -11,6 +11,7 @@ import { castFront, castSeated, hasCastData, putCastData, registerCastSpec } fro
 import { PORTRAIT_EMBER, PORTRAITS } from '../components/art/portraitSpecs.js';
 import { charKeyOf, decodeChar, shapeKeyOf, specOf } from './charModel.js';
 import { loadCharFrames, saveCharFrames } from './charCache.js';
+import { liteGraphics } from '../components/motion.js';
 
 import { CHAR_ENGINE, FACE_F, FACE_S, FH, FW, GESTURE_BASE, GESTURE_N, GEST_S, SH, SW } from './charConst.js';
 
@@ -21,9 +22,19 @@ const dims = (view) => (view === 'front' ? [FW, FH] : [SW, SH]);
 
 // ------------------------------------------------------------------ os ajudantes e a fila
 const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
-const SLOTS = Math.max(1, Math.min(4, cores - 1));
+let SLOTS = Math.max(1, Math.min(4, cores - 1));
 /** Os pedidos de fundo (prioridade abaixo de 4) nunca ocupam todos os ajudantes. */
-const BG_MAX = Math.max(1, SLOTS - 1);
+let BG_MAX = Math.max(1, SLOTS - 1);
+/**
+ * Versão 1.1.1: gráficos leves (Android): três ajudantes no máximo (dois para os quadros de fundo).
+ * Com quatro desenhando raios ao mesmo tempo, o Android ficava sem processador para a tela (a mesa
+ * engasgava enquanto os personagens chegavam).
+ */
+function sizePool() {
+  if (!liteGraphics()) return;
+  SLOTS = Math.max(1, Math.min(3, cores - 1));
+  BG_MAX = Math.max(1, SLOTS - 1);
+}
 let bgPaused = false;
 /**
  * Com o criador aberto, os quadros de fundo esperam (o espelho e as amostras vão antes): os que já
@@ -81,6 +92,7 @@ function spawn() {
 }
 function startWorkers() {
   if (workers || mainThread) return;
+  sizePool();
   workers = [];
   try {
     for (let i = 0; i < SLOTS; i += 1) workers.push(spawn());
