@@ -188,7 +188,7 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
   `boreal` e o halo `aurora`). Sai só por código de resgate (no jogo fica só o hash) e tem botão
   no painel DEV para conferir.
 
-### 1.1.0: fogo na mesa (pacote de gameplay)
+### Fogo na mesa (pacote de gameplay, sem mudar a versão: segue 1.0.0)
 
 - Base comum: a velocidade da partida (`src/engine/gameSpeed.js`, `buxaria:speed`, só local) e o
   canal de eventos dos efeitos (`src/engine/juiceBus.js`), emitido pelo detector de jogadas
