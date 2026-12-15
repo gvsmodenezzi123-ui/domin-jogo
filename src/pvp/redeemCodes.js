@@ -6,6 +6,7 @@
  *    molduras e, desde a 4.1, as roupas).
  *  - DELGADO: 5000 moedas na conta.
  *  - (versão 4.1) o da rainha: a Pedra da Rainha, já equipada.
+ *  - (versão 1.2) o do desafio de lançamento: a Pedra da Aurora (do primeiro a zerar a campanha), já equipada.
  */
 import { CHALLENGE_FRAME_IDS, CHALLENGE_SKIN_IDS, MAX_LEVEL, SHOP_ITEMS } from '../engine/playerProgression.js';
 import { fnv1a } from '../components/devCode.js';
@@ -28,6 +29,11 @@ const CODES = {
     id: 'rainha',
     message: 'A Pedra da Rainha é sua. Já está nas suas mãos.',
     apply: (p) => ({ specialSkins: [...new Set([...(p.specialSkins ?? []), 'rainha'])], equippedTileSkin: 'rainha' }),
+  },
+  '16215e6f': {
+    id: 'aurora',
+    message: 'A Pedra da Aurora é sua. Só existe uma, e já está nas suas mãos.',
+    apply: (p) => ({ specialSkins: [...new Set([...(p.specialSkins ?? []), 'aurora'])], equippedTileSkin: 'aurora' }),
   },
 };
 

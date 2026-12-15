@@ -189,6 +189,10 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 - Otimização: o FxLayer só mede a sala quando ela muda de tamanho (ResizeObserver), o hitstop
   só pausa as pedras e os efeitos do pouso e encurta com a velocidade da partida, a vinheta da
   sequência é uma camada só (sem mix-blend-mode no RGB) e o tilt mede a testa uma vez por rival.
+- Pedra da Aurora (ÚNICA): o prêmio do desafio de lançamento, para o primeiro a zerar a campanha.
+  Noite funda, contorno de ouro, a aurora dançando e a primeira luz cruzando (`art/tileFx.js`,
+  `boreal` e o halo `aurora`). Sai só por código de resgate (no jogo fica só o hash) e tem botão
+  no painel DEV para conferir.
 
 ### 1.0.0: o lançamento
 

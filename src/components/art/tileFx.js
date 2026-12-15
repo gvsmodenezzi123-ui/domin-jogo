@@ -34,6 +34,9 @@ export const TILE_FX = Object.freeze({
   // versão 4.1: a Pedra da Rainha (exclusiva, por código de resgate): laca rosa com veios de ouro,
   // as pétalas caindo e a coroa de ouro em volta
   rainha: { layer: 'realeza', halo: 'rainha', live: true, liveMs: 48 * 60 },
+  // versão 1.2: a Pedra da Aurora (exclusiva: a do primeiro a zerar a campanha). A noite funda,
+  // as cortinas da aurora dançando, as estrelas e a primeira luz do dia passando em ouro
+  aurora: { layer: 'boreal', halo: 'aurora', live: true, liveMs: 48 * 60 },
 });
 
 /** Versão 4.1: as pedras lendárias (os ids das skins). */
@@ -43,7 +46,7 @@ export const LEGEND_SKIN_IDS = Object.freeze(['fenix', 'galaxia', 'raio', 'carna
 const PLAIN_GLINT = [255, 255, 255];
 
 /** ms por quadro de cada efeito. */
-const FRAME_MS = { glint: 45, holo: 150, wisp: 140, beat: 120, breath: 140, slow: 170, ember: 110, wave: 130, nega: 60, revela: 60, prisma: 60, chama: 60, cosmos: 60, tempestade: 60, folia: 60, vortice: 60, realeza: 60 };
+const FRAME_MS = { glint: 45, holo: 150, wisp: 140, beat: 120, breath: 140, slow: 170, ember: 110, wave: 130, nega: 60, revela: 60, prisma: 60, chama: 60, cosmos: 60, tempestade: 60, folia: 60, vortice: 60, realeza: 60, boreal: 60 };
 
 /** Versão 4.1: as duas camadas e o halo da do criador andam juntos (a mesma volta). */
 const NEGA_PERIOD = 48;
@@ -484,6 +487,79 @@ const LEGEND_LAYERS = {
       if (st >= 0 && st < 6) sparkle(data, W, shape, x0, Math.round(w * 0.72), Math.round(h * 0.2), [1, 2, 3, 3, 2, 1][st], [255, 240, 190]);
     };
   },
+  // a Aurora: duas cortinas de luz (verde, ciano, violeta) ondulando, os raios finos tremendo
+  // nelas, as estrelas por trás e, uma vez por volta, a primeira luz do dia cruzando em ouro
+  boreal: (shape, w, h, horizontal) => {
+    const n = NEGA_PERIOD;
+    const top = shape.faceTop;
+    const H = shape.faceBot - top + 1;
+    // em pé: uma cortina e um horizonte em cada metade; deitada: uma só, comprida
+    const halves = horizontal ? [[top, shape.faceBot]] : [[top, top + Math.floor(H / 2) - 2], [top + Math.ceil(H / 2) + 1, shape.faceBot]];
+    const curtains = halves.map(([y0, y1], i) => ({ edge: y0 + (y1 - y0) * 0.86, amp: Math.max(1, (y1 - y0) * 0.05), len: (y1 - y0) * 0.66, ph: i * 2.1 }));
+    const stars = [];
+    for (let i = 0; i < Math.max(8, Math.round((w * h) / 26)); i += 1) {
+      const x = Math.floor(hash3(i, w, 41) * w);
+      const y = Math.floor(hash3(i, h, 42) * h);
+      if (shape.onFace(x, y)) stars.push({ x, y, ph: hash3(i, 43) * TAU, big: hash3(i, 44) > 0.8 });
+    }
+    const lit = new Uint8Array(w * h);
+    return (data, W, f, x0) => {
+      const a = (f / n) * TAU;
+      lit.fill(0);
+      // o horizonte de cada metade: a luz quente do dia nascendo, bem rente ao pé
+      for (const [, y1] of halves)
+        for (let d = 0; d < 6; d += 1)
+          for (let x = 0; x < w; x += 1) if (shape.onFace(x, y1 - d)) plot(data, W, x0 + x, y1 - d, [255, 170, 90], 0.2 * (1 - d / 6) * (0.8 + 0.2 * Math.sin(a)));
+      for (const c of curtains) {
+        for (let x = 0; x < w; x += 1) {
+          const edge = c.edge + c.amp * Math.sin(x * 0.3 + a + c.ph) + c.amp * 0.7 * Math.sin(x * 0.13 - a * 2 + c.ph * 1.7);
+          // os raios: as listras finas em pé, tremendo
+          const ray = 0.5 + 0.5 * Math.sin(x * 1.9 + a * 2 + Math.sin(x * 0.5 - a) * 2);
+          const len = c.len * (0.45 + 0.55 * ray);
+          for (let k = -2; k < len; k += 1) {
+            const y = Math.round(edge - k);
+            if (!shape.onFace(x, y)) continue;
+            const t = Math.max(0, k) / len;
+            let rgb;
+            let al;
+            if (k < 0) [rgb, al] = [[90, 255, 160], k === -1 ? 0.22 : 0.1];
+            else if (k < 1) [rgb, al] = [[215, 255, 232], 0.72];
+            else if (k < 2) [rgb, al] = [[120, 255, 175], 0.55];
+            else {
+              if (t > 0.7 && (x + y + f) % 2) continue;
+              rgb = t < 0.38 ? [80, 255, 150] : t < 0.68 ? [70, 215, 255] : [205, 125, 255];
+              al = (0.3 * (1 - t) + 0.07) * (ray > 0.45 ? 1 : 0.35);
+            }
+            plot(data, W, x0 + x, y, rgb, al);
+            lit[y * w + x] = 1;
+          }
+        }
+      }
+      // as estrelas piscando no céu (onde a cortina não cobre)
+      for (const s0 of stars) {
+        if (lit[s0.y * w + s0.x]) continue;
+        const b = 0.5 + 0.5 * Math.sin(a * 3 + s0.ph);
+        if (b < 0.25) continue;
+        plot(data, W, x0 + s0.x, s0.y, [240, 250, 255], 0.35 + 0.65 * b);
+        if (s0.big && b > 0.88) sparkle(data, W, shape, x0, s0.x, s0.y, 2, [205, 240, 255]);
+      }
+      // a primeira luz: a faixa de ouro cruzando em diagonal e a estrela de ouro no fim
+      const k = f - 24;
+      if (k >= 0 && k < 14) {
+        const span = w + h * 0.5 + 8;
+        const p = (k / 13) * span - 4;
+        for (let y = 0; y < h; y += 1)
+          for (let x = 0; x < w; x += 1) {
+            if (!shape.onFace(x, y)) continue;
+            const d = x + (h - y) * 0.5 - p;
+            if (d >= 0 && d < 1.5) plot(data, W, x0 + x, y, [255, 218, 120], 0.7);
+            else if (d >= -2 && d < 3) plot(data, W, x0 + x, y, [255, 170, 60], 0.28);
+          }
+      }
+      const st = f - 38;
+      if (st >= 0 && st < 7) sparkle(data, W, shape, x0, Math.round(w * (horizontal ? 0.86 : 0.74)), Math.round(top + H * 0.1), [1, 2, 3, 3, 3, 2, 1][st], [255, 232, 150]);
+    };
+  },
   // o Abismo: as ondas verdes saindo do meio, a névoa de veneno e o olho que acende
   vortice: (shape, w, h) => {
     const n = NEGA_PERIOD;
@@ -561,6 +637,24 @@ const LEGEND_HALOS = {
     if (r > 1 && hash3(x, y, Math.floor(f / 4)) > 0.95) return [[255, 236, 160], 0.95];
     const c = r === 1 ? [255, 214, 120] : r === 2 ? [255, 150, 180] : [230, 80, 140];
     return [c, [0.9, 0.55, 0.22][r - 1] * breath];
+  },
+  // a aurora: as cores da cortina girando em volta e tremendo em raios, as duas luzes de ouro
+  // correndo em sentidos contrários e as estrelinhas no anel de fora
+  aurora: (r, turn, f, x, y) => {
+    const ph = f / NEGA_PERIOD;
+    for (const head of [ph % 1, (1 - ph + 0.5) % 1]) {
+      const d = Math.min(Math.abs(turn - head), 1 - Math.abs(turn - head));
+      if (d < 0.022 && r <= 2) return [[255, 236, 160], 1];
+      if (d < 0.07 && r === 1) return [[255, 200, 110], 0.85 - d * 6];
+    }
+    if (r > 1 && hash3(x, y, Math.floor(f / 3)) > 0.94) return [[235, 250, 255], 0.95];
+    const t = (turn + ph) % 1;
+    const C = [[80, 255, 150], [70, 215, 255], [150, 120, 255], [255, 120, 220], [80, 255, 150]];
+    const at = t * (C.length - 1);
+    const i = Math.floor(at);
+    const c = C[i].map((v, k) => Math.round(v + (C[i + 1][k] - v) * (at - i)));
+    const shimmer = 0.6 + 0.4 * Math.sin(turn * TAU * 11 - ph * TAU * 3);
+    return [c, [1, 0.62, 0.28][r - 1] * shimmer];
   },
   // o abismo: o verde de veneno respirando em ondas que vão de dentro para fora
   abismo: (r, turn, f, x, y, hw, hh) => {

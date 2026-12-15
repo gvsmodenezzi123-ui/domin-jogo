@@ -71,6 +71,14 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
         ? { specialSkins: (account.specialSkins ?? []).filter((t) => t !== CREATOR_SKIN_IDS[0]), equippedTileSkin: account.equippedTileSkin === CREATOR_SKIN_IDS[0] ? null : account.equippedTileSkin }
         : { specialSkins: [...new Set([...(account.specialSkins ?? []), CREATOR_SKIN_IDS[0]])], equippedTileSkin: CREATOR_SKIN_IDS[0] },
     );
+  // versão 1.2: a Pedra da Aurora (a exclusiva do desafio), para conferir no aparelho
+  const auroraOwned = (account.specialSkins ?? []).includes('aurora');
+  const toggleAurora = () =>
+    updateOnlineProfile(
+      auroraOwned
+        ? { specialSkins: (account.specialSkins ?? []).filter((t) => t !== 'aurora'), equippedTileSkin: account.equippedTileSkin === 'aurora' ? null : account.equippedTileSkin }
+        : { specialSkins: [...new Set([...(account.specialSkins ?? []), 'aurora'])], equippedTileSkin: 'aurora' },
+    );
   // versão 4.1: as lendárias e as roupas da loja (para conferir sem abrir baú)
   const LEGEND_ALL = [...LEGEND_SKIN_IDS.map((t) => `pedra:${t}`), ...LEGEND_FRAME_IDS.map((l) => `moldura:${l}`), ...WEARABLE_IDS];
   const legendOwned = LEGEND_ALL.every((id) => account.ownedItems.includes(id));
@@ -340,6 +348,13 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
             <div className="dev-stepper">
               <button type="button" className="btn-pixel btn-mini" aria-pressed={creatorSkinOwned} onClick={toggleCreatorSkin}>
                 {creatorSkinOwned ? 'TIRAR DA CONTA' : 'DAR E EQUIPAR'}
+              </button>
+            </div>
+            {/* versão 1.2: a Pedra da Aurora (a do desafio) */}
+            <span className="dev-label mt-2 block">PEDRA DA AURORA</span>
+            <div className="dev-stepper">
+              <button type="button" className="btn-pixel btn-mini" aria-pressed={auroraOwned} onClick={toggleAurora}>
+                {auroraOwned ? 'TIRAR DA CONTA' : 'DAR E EQUIPAR'}
               </button>
             </div>
             <span className="dev-label mt-2 block">LENDÁRIAS E ROUPAS DA LOJA</span>

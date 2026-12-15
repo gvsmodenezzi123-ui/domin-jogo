@@ -88,6 +88,8 @@ export const PX_MATERIALS = Object.freeze({
   abismo: { line: '#000000', face: ['#16302a', '#0e221e', '#0a1a17', '#061210', '#030a09'], hi: '#2a5048', lo: '#000302', side: ['#0a1c18', '#000302'], pip: '#7aff9a', pipLip: '#1ac860', divider: '#2aff7a', rivet: ['#2aff7a', '#d8ffe0', '#0a6a2a'] },
   // versão 4.1: a Rainha: laca rosa escura (do rosa-chá ao bordô), pintas de ouro e o pino de ouro
   rainha: { line: '#2a0414', face: ['#ffa6c6', '#f27aa6', '#dc5a8c', '#b83a72', '#8a2456'], hi: '#ffd8e6', lo: '#4a0a2a', side: ['#9a2a5e', '#3a0620'], pip: '#ffe28a', pipLip: '#a8700a', divider: '#ffd06a', rivet: ['#ffd06a', '#fffbe0', '#a8700a'] },
+  // versão 1.2: a Aurora (a exclusiva do desafio): a noite funda de azul-petróleo, pintas de ouro claro
+  aurora: { line: '#8a5e14', face: ['#1d4874', '#153a62', '#0f2c50', '#0a2040', '#06152e'], hi: '#3e78b0', lo: '#030a1a', side: ['#0e2a4c', '#030916'], pip: '#fff6d2', pipLip: '#ffb43a', divider: '#ffd25a', rivet: ['#ffd25a', '#fffbe6', '#a8700a'] },
   rio: { line: '#06302a', face: ['#7ad8c8', '#5ac0b0', '#40a898', '#30907e', '#227868'], hi: '#b8f4ea', lo: '#0e4a40', side: ['#2a8070', '#0a3a32'], pip: '#f4fffa', pipLip: '#a8e8dc', divider: '#e8fff8' },
   marmore: { line: '#2a2c30', face: ['#ffffff', '#f2f2f0', '#e2e4e6', '#d4d6da', '#c4c6cc'], hi: '#ffffff', lo: '#8a8e96', side: ['#b8bcc2', '#5a5e66'], pip: '#3a3e48', pipLip: '#9aa0aa', divider: '#7a7e88' },
   terracota: { line: '#2a0e04', face: ['#f0a070', '#d8784a', '#c8663a', '#b0542e', '#924222'], hi: '#ffc8a0', lo: '#5a2008', side: ['#a04a24', '#40160a'], pip: '#fbecd2', pipLip: '#c89a70', divider: '#5a2008' },
