@@ -420,7 +420,7 @@ function TableBoard({
         }),
       );
       const ms = freezeTable(takeFinaleHitstop());
-      const hit = () => setSlamHit({ id: slamId, ids: new Set(tilesNowRef.current.map((x) => x.id)) });
+      const hit = () => setSlamHit({ id: slamId, ids: new Set([...tilesNowRef.current.map((x) => x.id), slamId]) });
       if (ms > 0) hold = setTimeout(hit, ms);
       else hit();
     }, scaleMs(SLAM_FALL_MS));
@@ -510,23 +510,18 @@ function TableBoard({
     riseVars = { '--rise-persp': `${LAND.persp}px`, '--rise-tilt': `${LAND.tilt}deg`, '--rise-dx': `${Math.round(dx)}px`, '--rise-dy': `${Math.round(dy)}px`, '--rise-k': k.toFixed(3) };
   }
   // versão 4.1: depois da pancada, as outras pedras ficam tortas no pano (até a mesa limpar)
-  tilesNowRef.current = layout.tiles;
-  const slamLive = useMemo(() => {
-    if (!slamHit) return false;
-    const now = new Set(layout.tiles.map((t) => t.id));
-    for (const id of slamHit.ids) if (!now.has(id)) return false;
-    return now.has(slamHit.id);
-  }, [slamHit, layout.tiles]);
-  // a mesa mudou de rodada: a pancada sai de vez
   useEffect(() => {
-    if (slamHit && !slamLive) setSlamHit(null);
-  }, [slamHit, slamLive]);
+    tilesNowRef.current = layout.tiles;
+  }, [layout.tiles]);
+  // (a pancada vale só com a mesa exatamente como estava nela: a rodada seguinte não a acorda)
+  const slamLive = useMemo(() => Boolean(slamHit) && slamHit.ids.size === layout.tiles.length && layout.tiles.every((t) => slamHit.ids.has(t.id)), [slamHit, layout.tiles]);
   const scatter = useMemo(
     () => (slamLive ? scatterOf(layout.tiles, slamHit.id, camera.scale || 1, (t) => tileBox(t, t.orientation, unit)) : null),
     [slamLive, slamHit, layout.tiles, camera.scale, unit],
   );
-  const slamming = slamId != null && slamHit?.id !== slamId;
-  const shaking = slamId != null && slamHit?.id === slamId;
+  const landed = slamId != null && slamLive && slamHit.id === slamId;
+  const slamming = slamId != null && !landed;
+  const shaking = landed;
   const setSection = (el) => {
     setFelt(el);
     sectionRef.current = el;
