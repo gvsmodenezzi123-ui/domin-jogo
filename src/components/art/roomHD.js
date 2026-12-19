@@ -20,6 +20,8 @@ const LOADERS = {
   landsinuca: () => import('./rooms/landsinuca.js'),
   landbicho: () => import('./rooms/landbicho.js'),
   landnoite: () => import('./rooms/landnoite.js'),
+  // versão 1.0.2: a sala do Dono quebrada (a forma verdadeira dele)
+  landinferno: () => import('./rooms/landinferno.js'),
   landcalcada: () => import('./rooms/landcalcada.js'),
   landpraia: () => import('./rooms/landpraia.js'),
   landpraca: () => import('./rooms/landpraca.js'),

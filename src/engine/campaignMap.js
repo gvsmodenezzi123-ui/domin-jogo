@@ -340,6 +340,9 @@ export function generateCampaign(seed = 0, version = 1) {
 /** A versão da teia de uma run (saves e runs de antes do 0.9.4: 1). */
 export const mapVersionOf = (state) => knownMapVersion(state?.run?.map);
 
+/** Versão 1.0.2, modo infinito: os corações a mais de um rival na volta `loop` (+1 por volta; chefes +2). */
+export const loopHeartBonus = (loop, rival) => ((loop ?? 0) > 0 ? loop * (rival.boss ? 2 : 1) : 0);
+
 export const campaignOf = (state) => generateCampaign(state.seed ?? 0, mapVersionOf(state));
 
 export const nodeOf = (state, id) => (id ? (campaignOf(state).byId.get(id) ?? null) : null);

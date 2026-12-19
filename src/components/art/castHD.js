@@ -35,6 +35,8 @@ const LOADERS = {
   alemao: () => import('./cast/alemao.js'),
   comendador: () => import('./cast/comendador.js'),
   donoDaNoite: () => import('./cast/donoDaNoite.js'),
+  // versão 1.0.2: a forma verdadeira do Dono
+  donoDemonio: () => import('./cast/donoDemonio.js'),
   voJuca: () => import('./cast/voJuca.js'),
   juvenal: () => import('./cast/juvenal.js'),
   zeca: () => import('./cast/zeca.js'),
@@ -72,6 +74,7 @@ const MOTION = {
   alemao: () => import('./cast/alemao.g.js'),
   comendador: () => import('./cast/comendador.g.js'),
   donoDaNoite: () => import('./cast/donoDaNoite.g.js'),
+  donoDemonio: () => import('./cast/donoDemonio.g.js'),
   voJuca: () => import('./cast/voJuca.g.js'),
   juvenal: () => import('./cast/juvenal.g.js'),
   zeca: () => import('./cast/zeca.g.js'),

@@ -60,7 +60,7 @@ export function paramsOf(key, spec) {
     spec,
   };
   if (P.hat) P.hatBase = HAT_BASE[P.hat.type] ?? 99;
-  if (P.hat && (P.hat.type === 'goggles' || P.hat.type === 'headband' || P.hat.type === 'crown')) P.hatBase = 0;
+  if (P.hat && (P.hat.type === 'goggles' || P.hat.type === 'headband' || P.hat.type === 'crown' || P.hat.type === 'horns')) P.hatBase = 0;
   if (P.stache === true) P.stache = 'big';
   if (P.outfit.type === 'shirt' && P.outfit.buttons) P.outfit.closed = true;
   // o cigarro: de frente no canto esquerdo da boca, de perfil para a frente

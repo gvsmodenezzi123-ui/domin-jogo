@@ -9,7 +9,7 @@ import RunSummaryBoard from './RunSummaryBoard.jsx';
  * TENTAR NOVAMENTE.
  * Patch 0.9.3: sem scroll, em páginas (como o GameOverModal).
  */
-export default function VictoryModal({ state, rival, portrait, kicker, title, howItEnded, challengeLine, prizeShown, onRetry, onMenu }) {
+export default function VictoryModal({ state, rival, portrait, kicker, title, howItEnded, challengeLine, prizeShown, onRetry, onMenu, onEndless = null }) {
   return (
     <>
       <PagedBlocks className="min-h-0 flex-1" gap={12} squeeze={0.86} theme="chalk" label="Páginas do fim da run">
@@ -31,7 +31,7 @@ export default function VictoryModal({ state, rival, portrait, kicker, title, ho
         <RunSummaryBoard state={state} won rivalName={rival.name} />
         <RunEndBoard runCaps={state.stats.caps ?? 0} />
       </PagedBlocks>
-      <RunEndActions onRetry={onRetry} onMenu={onMenu} />
+      <RunEndActions onRetry={onRetry} onMenu={onMenu} onEndless={onEndless} />
     </>
   );
 }

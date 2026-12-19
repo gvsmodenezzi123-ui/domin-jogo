@@ -22640,6 +22640,10 @@
 .tl-key.rel-retry .tl-key-label {
   font-size: 12px;
 }
+/* versão 1.0.2: o botão do modo infinito, na vitória */
+.tl-key.rel-endless .tl-key-label {
+  font-size: 12px;
+}
 
 .tl-key.rel-menu .tl-key-label {
   font-size: 13px;
@@ -36502,6 +36506,13 @@ html[data-mesa='plastico'] .player-zone.is-landscape .player-hint {
   --env-fog: rgba(14, 6, 26, 0.4);
   --env-mote: rgba(255, 190, 240, 0.7);
 }
+/* versão 1.0.2: a forma verdadeira do Dono (a sala quebrada, o inferno) */
+[data-env='landinferno'] {
+  --env-light-color: rgba(255, 110, 40, 0.24);
+  --env-tint: rgba(220, 60, 10, 0.08);
+  --env-fog: rgba(40, 6, 2, 0.42);
+  --env-mote: rgba(255, 170, 60, 0.85);
+}
 /* o arraial é aberto e de noite: quem ilumina é a fogueira (à esquerda), não uma lâmpada */
 [data-env='landarraial'] {
   --env-light-color: rgba(255, 150, 60, 0.34);
@@ -37934,4 +37945,66 @@ html.gfx-lite .lamp-flicker-sprite,
 html.gfx-lite .lamp-sprite {
   filter: none;
   animation-name: lampSpriteDim;
+}
+
+/* ============================================================================================
+ * Versão 1.0.2: a forma verdadeira do Dono da Noite (DemonShift.jsx): a sala racha, estoura e
+ * cai em cacos; o inferno aparece por trás.
+ * ========================================================================================== */
+.demon-shift {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  pointer-events: auto;
+}
+.demon-shift-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.demon-shift-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 35%, #fff4d0 0%, #ff7a2a 45%, #7a0a04 100%);
+  opacity: 0;
+}
+.demon-shift-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  text-align: center;
+  pointer-events: none;
+}
+.demon-shift-kicker {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #ffcf8a;
+  text-shadow: 0 2px 0 #000;
+}
+.demon-shift-name {
+  font-size: 22px;
+  color: #ff4a12;
+  text-shadow:
+    0 0 12px rgba(255, 90, 20, 0.8),
+    0 3px 0 #2a0402,
+    0 -1px 0 #ffd28a;
+}
+/* o demônio chegando na cadeira: um clarão de brasa nele, que apaga */
+html.demon-arrive .seat-bust {
+  animation: demon-arrive 1.4s ease-out both;
+}
+@keyframes demon-arrive {
+  from {
+    filter: brightness(3.2) sepia(1) saturate(4) hue-rotate(-25deg);
+  }
+  to {
+    filter: none;
+  }
 }

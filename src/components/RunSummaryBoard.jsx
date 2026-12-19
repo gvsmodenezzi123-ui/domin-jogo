@@ -66,7 +66,7 @@ export default function RunSummaryBoard({ state, won, rivalName, titleId = 'slat
         </ul>
 
         <p className="slate-sheet">
-          {state.stats.matchesWon} {state.stats.matchesWon === 1 ? 'mesa vencida' : 'mesas vencidas'} · Região {region}/{REGIONS.length} · {modeOf(state.mode).name} ·{' '}
+          {state.stats.matchesWon} {state.stats.matchesWon === 1 ? 'mesa vencida' : 'mesas vencidas'} · {(state.run?.loop ?? 0) > 0 ? `Infinito: volta ${state.run.loop + 1} · ` : ''}Região {region}/{REGIONS.length} · {modeOf(state.mode).name} ·{' '}
           {maletaOf(state.maleta).short}
         </p>
 

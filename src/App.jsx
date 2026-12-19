@@ -50,7 +50,7 @@ import OnlineSkin from './pvp/OnlineSkin.jsx';
 import { claimReward, getOnlineProfile, useOnlineProfile } from './pvp/onlineProfile.js';
 import { QUICK_UNLOCK_LEVEL, campaignReward } from './engine/playerProgression.js';
 import { RewardToast } from './components/GlobalProfileHud.jsx';
-import { BOSS_INTRO_IDS, REGIONS, bossMusicOf } from './data/campaign.js';
+import { BOSS_INTRO_IDS, DEMON_TRACK, REGIONS, bossMusicOf } from './data/campaign.js';
 import { getEnhancement } from './data/enhancedTiles.js';
 import { getRelic } from './data/relics.js';
 import { SECRET_BOSS, TUTOR, getRival, rivalFor, rivalOf } from './data/rivals.js';
@@ -93,6 +93,7 @@ import {
   loadEquippedFrame,
   loadUpgrades,
   resetMeta,
+  saveEndlessBest,
   saveBlackTilesUnlocked,
   saveSilverTilesUnlocked,
   subscribeMeta,
@@ -145,6 +146,8 @@ const SecretBoss = lazyIdle(() => import('./components/SecretBoss.jsx'));
 const CharacterIntro = lazyIdle(() => import('./character/CharacterIntro.jsx'));
 // versão 4.0: a cena da vitória sobre o Dono da Noite (as almas o levam de volta)
 const DonoOutro = lazyIdle(() => import('./components/DonoOutro.jsx'));
+// versão 1.0.2: a forma verdadeira do Dono (Peças Pretas e Inferno)
+const DemonShift = lazyIdle(() => import('./components/DemonShift.jsx'));
 const PvpApp = lazyIdle(() => import('./pvp/PvpApp.jsx'));
 // versão 3.0: a partida rápida e a conta na tela inicial (o perfil, a loja e a escolha da rápida)
 const QuickMatch = lazyIdle(() => import('./table/QuickMatch.jsx'));
@@ -646,7 +649,13 @@ export default function App() {
   // o rival no modo da run (as Peças Pretas mudam corações, baralho e talismãs dele)
   // versão 2.30: quem joga de dia (data/scenes.js) troca a sala, a mesa e a luz
   const scene = sceneOfRival(state.rivalId);
-  const rival = scene ? { ...rivalOf(state), room: scene.room, table: scene.table, light: scene.light } : rivalOf(state);
+  // versão 1.0.2: o Dono da Noite na forma verdadeira (depois da cena da sala quebrando): o demônio
+  // na cadeira, o inferno no fundo e a trilha dele
+  const [demonSwap, setDemonSwap] = useState(null);
+  const demonKey = state.rivalId === SECRET_BOSS && state.matchFx?.demon ? `${state.seed ?? 0}:${state.run.match}` : null;
+  const demonOn = demonKey !== null && demonSwap === demonKey;
+  const baseRival = scene ? { ...rivalOf(state), room: scene.room, table: scene.table, light: scene.light } : rivalOf(state);
+  const rival = demonOn ? { ...baseRival, art: 'donoDemonio', room: 'landinferno' } : baseRival;
   // versão 2.47: a sala em volume da mesa do rival da vez já vai chegando (desde o mapa)
   const rivalRoom = rival.room ?? LAND_ROOMS[REGIONS[rival.region - 1]?.atmosphere ?? 'boteco'] ?? 'landroom';
   useEffect(() => preloadRoomHD(rivalRoom), [rivalRoom]);
@@ -718,7 +727,7 @@ export default function App() {
   useEffect(() => applyVisual(settings.visual), [settings.visual]);
 
   // Trilha: Boteco (jazz), Clube da Sinuca (funk) e Submundo/chefes (tensão). Só depois do 1º toque.
-  const musicTrack = musicFor(state);
+  const musicTrack = demonOn ? DEMON_TRACK : musicFor(state);
   // Patch 1.1: durante a abertura o som é dela (a trilha do menu entra na batida do logo)
   const openingSound = opening.on && state.phase === 'title';
   // na mesa online quem escolhe a trilha é ela (PvpApp); ao sair, a do menu volta
@@ -754,6 +763,18 @@ export default function App() {
   const bossIntroKey =
     (state.phase === 'playing' || state.phase === 'roundOver') && BOSS_INTRO_IDS.includes(state.rivalId) ? `${state.seed ?? 0}:${state.run.match}` : null;
   const showBossIntro = bossIntroKey !== null && introDone !== bossIntroKey;
+  // versão 1.0.2: a cena da forma verdadeira, na volta para a mesa depois da rodada que o deixou na metade
+  const [demonDone, setDemonDone] = useState(null);
+  const showDemonShift = demonKey !== null && demonDone !== demonKey && state.phase === 'playing';
+  const swapDemon = useCallback(() => {
+    setDemonSwap(demonKey);
+    document.documentElement.classList.add('demon-arrive');
+    setTimeout(() => document.documentElement.classList.remove('demon-arrive'), 1500);
+  }, [demonKey]);
+  const finishDemonShift = useCallback(() => {
+    setDemonSwap(demonKey);
+    setDemonDone(demonKey);
+  }, [demonKey]);
   const finishBossIntro = useCallback(() => setIntroDone(bossIntroKey), [bossIntroKey]);
 
   // versão 2.6: a pedra que acabou de entrar e ainda vai voar já conta como "no ar" desde o
@@ -795,11 +816,11 @@ export default function App() {
   // No treino (Patch 0.9.5), o Vô Juca só joga no passo dele e depois de terminar a fala.
   const tutorialHold = Boolean(state.tutorial) && (tutorialExpect?.type !== 'rival' || coachReady !== tutorialIndex);
   useEffect(() => {
-    if (menuOpen || devOpen || animBusy || showBossIntro || tutorialHold || state.phase !== 'playing' || state.turn !== 'tioZe' || state.pending) return undefined;
+    if (menuOpen || devOpen || animBusy || showBossIntro || showDemonShift || tutorialHold || state.phase !== 'playing' || state.turn !== 'tioZe' || state.pending) return undefined;
     // versão 4.1: comprando em sequência (nada encaixa), ele não "pensa" de novo a cada pedra
     const reflex = rivalOf(state).reflexMs;
     return scheduleTioZeTurn(dispatch, state.drawsThisTurn > 0 ? Math.min(reflex ?? 380, 380) : reflex);
-  }, [state, menuOpen, devOpen, animBusy, showBossIntro, tutorialHold]);
+  }, [state, menuOpen, devOpen, animBusy, showBossIntro, showDemonShift, tutorialHold]);
 
   // Turno sem saída (3 compras sem encaixe): o banner fica na mesa e o passe vai sozinho para o rival.
   const forcedPassArmed = state.phase === 'playing' && state.pending?.type === 'forcedPass';
@@ -1350,6 +1371,21 @@ export default function App() {
       cancelSweep();
     };
   }, [sweepKey, autoDeal]);
+
+  // versão 1.0.2: zerou e escolheu seguir no modo infinito (a mesma run, a próxima volta)
+  const startEndless = useCallback(() => {
+    cutTo(() => {
+      setSelectedId(null);
+      clearFloats();
+      dispatch({ type: 'START_ENDLESS' });
+    });
+  }, [clearFloats, cutTo]);
+  // o recorde do infinito: a volta e a região mais longe que você chegou
+  const endlessLoop = state.run?.loop ?? 0;
+  const endlessRegion = endlessLoop > 0 && state.phase !== 'title' ? regionIdOf(state) : 0;
+  useEffect(() => {
+    if (endlessLoop > 0 && endlessRegion > 0) saveEndlessBest(endlessLoop, endlessRegion);
+  }, [endlessLoop, endlessRegion]);
 
   // venceu a mesa: volta para o mapa da teia (no botão ou sozinho depois de uns segundos)
   const continueToMap = useCallback(() => {
@@ -2021,6 +2057,7 @@ export default function App() {
           autoContinue={!menuOpen && !devOpen}
           onRestart={restartRun}
           onMenu={backToMenu}
+          onEndless={state.phase === 'runWon' && !state.tutorial && (state.run?.loop ?? 0) === 0 ? startEndless : null}
         />
       )}
 
@@ -2036,6 +2073,7 @@ export default function App() {
         />
       )}
 
+      {showDemonShift && <DemonShift key={demonKey} onSwap={swapDemon} onDone={finishDemonShift} />}
       {showBossIntro && <BossIntro key={bossIntroKey} rival={rival} onDone={finishBossIntro} ball={state.fx.raffle?.number ?? null} />}
 
       {state.phase === 'secretReveal' && finaleOver && !celebrate && (

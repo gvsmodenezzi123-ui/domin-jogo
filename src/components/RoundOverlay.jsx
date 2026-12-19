@@ -1,3 +1,4 @@
+import { loadEndlessBest } from '../engine/meta.js';
 import { useEffect, useRef, useState } from 'react';
 import { coinBurst } from './juice.js';
 import { prefersReducedMotion } from './motion.js';
@@ -167,7 +168,15 @@ function KnockedOut({ rival, size = 88 }) {
  * Patch 0.9.3: nada rola. O fim da run vira páginas (GameOverModal/VictoryModal); a rodada e
  * a mesa vencida se apertam em tela baixa (`.round-card`, index.css) para caber inteiras.
  */
-export default function RoundOverlay({ state, rival, onNext, onContinue, autoContinue = true, onRestart, onMenu }) {
+/** Versão 1.0.2: no modo infinito, a volta e o recorde no alto do fim da run. */
+function endlessKicker(state) {
+  const loop = state.run?.loop ?? 0;
+  if (!loop) return '';
+  const best = loadEndlessBest();
+  return ` · INFINITO: VOLTA ${loop + 1}${best.loop ? ` · RECORDE: VOLTA ${best.loop + 1}, REGIÃO ${best.region}` : ''}`;
+}
+
+export default function RoundOverlay({ state, rival, onNext, onContinue, autoContinue = true, onRestart, onMenu, onEndless = null }) {
   const { roundResult: result, phase, hands, hearts, coins } = state;
   const matchWon = phase === 'matchWon';
   const runWon = phase === 'runWon';
@@ -194,7 +203,7 @@ export default function RoundOverlay({ state, rival, onNext, onContinue, autoCon
         state={state}
         rival={rival}
         won={false}
-        kicker={`FIM DA RUN${state.challenge ? ` · DESAFIO ${challengeOf(state.challenge)?.name.toUpperCase()}` : ''}`}
+        kicker={`FIM DA RUN${endlessKicker(state)}${state.challenge ? ` · DESAFIO ${challengeOf(state.challenge)?.name.toUpperCase()}` : ''}`}
         howItEnded={`${KIND_TITLE[result.kind]} ${subtitle}`}
         onRetry={onRestart}
         onMenu={onMenu}
@@ -214,6 +223,7 @@ export default function RoundOverlay({ state, rival, onNext, onContinue, autoCon
         prizeShown={prizeShown}
         onRetry={onRestart}
         onMenu={onMenu}
+        onEndless={onEndless}
       />
     );
   }
@@ -237,7 +247,7 @@ export default function RoundOverlay({ state, rival, onNext, onContinue, autoCon
           <GameOverModal
             state={state}
             rival={rival}
-            kicker={`FIM DA RUN${state.challenge ? ` · DESAFIO ${challengeOf(state.challenge)?.name.toUpperCase()}` : ''}`}
+            kicker={`FIM DA RUN${endlessKicker(state)}${state.challenge ? ` · DESAFIO ${challengeOf(state.challenge)?.name.toUpperCase()}` : ''}`}
             howItEnded={`${KIND_TITLE[result.kind]} ${subtitle}`}
             onRetry={onRestart}
             onMenu={onMenu}
@@ -256,6 +266,7 @@ export default function RoundOverlay({ state, rival, onNext, onContinue, autoCon
             prizeShown={prizeShown}
             onRetry={onRestart}
             onMenu={onMenu}
+            onEndless={onEndless}
           />
         )}
 

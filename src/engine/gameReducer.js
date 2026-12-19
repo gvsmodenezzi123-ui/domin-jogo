@@ -30,7 +30,7 @@ import { FIRST_RIVAL, RIVALS, SECRET_BOSS, TUTOR_ID, getRival, rivalFor, rivalOf
 import { modeOf, playerMaxHearts } from '../data/difficulty.js';
 import { normalizeSeed, seedNumberOf } from './seedEngine.js';
 import { buildMarket, marketBuyBlock } from './blackMarket.js';
-import { MAP_VERSION, availableNodes, campaignOf, coinReward, currentNode, knownMapVersion, mixSeed, regionIdOf } from './campaignMap.js';
+import { MAP_VERSION, availableNodes, campaignOf, coinReward, currentNode, knownMapVersion, loopHeartBonus, mixSeed, regionIdOf } from './campaignMap.js';
 import { resolveEncounter, encounterOptionBlock } from './encounters.js';
 import { RADIO_FIVE_BONUS, WET_BONUS_POINTS, tableModIs, tableModifierOf } from '../data/tableModifiers.js';
 import { encounterOf } from '../data/encounters.js';
@@ -140,6 +140,7 @@ export function createMatchFx() {
     bicarbUsed: bySeat(false, false), // Bicarbonato de Sódio (1x por partida)
     cucoUsed: bySeat(false, false), // Ampulheta Rachada (1x por partida)
     stolen: bySeat(null, null), // talismã desligado pelo Valtinho Renegado na partida
+    demon: false, // versão 1.0.2: o Dono da Noite na forma verdadeira (Peças Pretas e Inferno)
     // versão 2.6: o que entrou no seu bolso nesta partida, por origem (o placar da mesa vencida)
     earned: {},
   };
@@ -187,7 +188,10 @@ export function createInitialState() {
     //   Patch 0.9.4: map: versão da teia (2 = com eventos e regras de mesa); scars: corações
     //   máximos perdidos na run (o Bêbado do Fundo do Bar)
     //   versão 1.4: freeRerolls: reembaralhares grátis guardados (Pé de Coelho Sarnento)
-    run: { node: null, cleared: [], path: [], match: 0, history: [], fiadoUsed: false, secret: false, scars: 0, freeRerolls: 0 },
+    //   versão 1.0.2 (modo infinito): loop: a volta (0 = a campanha; 1+ = depois de zerar, regiões
+    //   sem fim); baseSeed: a semente da 1ª volta (cada volta sorteia a teia por ela); loopDone: o
+    //   chefe final da volta caiu (o CONTINUAR abre a próxima)
+    run: { node: null, cleared: [], path: [], match: 0, history: [], fiadoUsed: false, secret: false, scars: 0, freeRerolls: 0, loop: 0, baseSeed: null, loopDone: false },
     matchFx: createMatchFx(), // efeitos que valem a partida inteira
     shop: null,
     market: null, // Mercado Negro do Corvo da Madrugada
@@ -313,7 +317,9 @@ function startMatch(state, rivalId, deck, { advance = true } = {}) {
   // Tudo ou Nada: todo mundo senta com 1 coração
   const allIn = challengeIs(state, 'tudoOuNada');
   // versão 4.0: Lua Cheia (+1 coração em todo rival) e Madrugada Sem Fim (os comuns com +1)
-  const extra = (challengeIs(state, 'luaCheia') ? 1 : 0) + (challengeIs(state, 'madrugada') && !rival.boss ? 1 : 0);
+  // versão 1.0.2, modo infinito: cada volta põe +1 coração nos comuns e +2 nos chefes
+  const loop = state.run.loop ?? 0;
+  const extra = (challengeIs(state, 'luaCheia') ? 1 : 0) + (challengeIs(state, 'madrugada') && !rival.boss ? 1 : 0) + loopHeartBonus(loop, rival);
   const rivalHearts = allIn ? 1 : rival.hearts + extra;
   let next = {
     ...state,
@@ -392,7 +398,11 @@ function endMatch(state, winner) {
     const finalBoss = !secretWon && (node ? node.boss && node.region === campaignOf(state).regions.length : FINAL_BOSSES.includes(rival.id));
     // Patch 0.8.0: com 3+ Necróticos na hotbar, o final convencional não vem: O Dono da Noite aparece
     const secret = finalBoss && necroticCount(state) >= SECRET_NECROTICS;
-    const runWon = secretWon || (finalBoss && !secret);
+    // versão 1.0.2: no modo infinito o chefe final (ou o Dono) fecha a volta, e a próxima começa
+    const endless = (state.run.loop ?? 0) > 0;
+    const closed = secretWon || (finalBoss && !secret);
+    const runWon = closed && !endless;
+    const loopDone = closed && endless;
     // Maleta Seca: o prêmio vem em dobro
     // versão 4.0, Leilão do Bicho (desafio): o chefe paga o triplo
     const prize = (MATCH_PRIZE + rival.prizeBonus) * maletaOf(state.maleta).prizeMultiplier * (boss && challengeIs(state, 'leilao') ? 3 : 1);
@@ -413,7 +423,7 @@ function endMatch(state, winner) {
       nextStarter: null,
       pending: null,
       hearts: { ...state.hearts, player: healed },
-      run: { ...state.run, cleared, secret: state.run.secret || secret },
+      run: { ...state.run, cleared, secret: state.run.secret || secret, loopDone: Boolean(loopDone) },
       stats: { ...state.stats, matchesWon: state.stats.matchesWon + 1, caps: (state.stats.caps ?? 0) + caps },
     };
     next = gainCoins(next, 'player', prize, 'prize');
@@ -429,6 +439,8 @@ function endMatch(state, winner) {
       secret,
       secretWon,
       boss,
+      loopDone,
+      loop: state.run.loop ?? 0,
       region: node?.region ?? rival.region,
       mode: state.mode,
     });
@@ -505,7 +517,22 @@ function finishRound(state, incoming) {
   // (a rodada já acabou: a compra forçada do rival fica para o começo da próxima)
   if (hearts[loser] === 0) next = cheatDeath({ ...next, phase: 'roundOver' }, loser);
   if (next.hearts[loser] === 0) return rewindRound(next, loser) ?? endMatch(next, result.winner);
-  return { ...next, phase: 'roundOver', nextStarter: result.winner };
+  return awakenDono({ ...next, phase: 'roundOver', nextStarter: result.winner });
+}
+
+/** Os modos em que o Dono da Noite tem a segunda forma (versão 1.0.2). */
+export const DEMON_MODES = Object.freeze(['hard', 'inferno']);
+
+/**
+ * Versão 1.0.2: nas Peças Pretas e no Modo Inferno, quando o Dono da Noite fica com metade dos
+ * corações (ou menos), ele mostra a forma verdadeira (`matchFx.demon`): a sala quebra, o inferno
+ * aparece por trás e a trilha muda (o App cuida da cena). As regras da Noite Eterna continuam.
+ */
+function awakenDono(state) {
+  if (state.rivalId !== SECRET_BOSS || state.pvp || state.matchFx.demon || !DEMON_MODES.includes(state.mode)) return state;
+  if (state.hearts.tioZe <= 0 || state.hearts.tioZe > state.maxHearts.tioZe / 2) return state;
+  const next = emit({ ...state, matchFx: { ...state.matchFx, demon: true } }, { type: 'donoAwaken' });
+  return proc(next, { source: 'rival', id: SECRET_BOSS, text: 'A FORMA VERDADEIRA DO DONO', tone: 'enemy', owner: 'tioZe' });
 }
 
 /**
@@ -1436,7 +1463,36 @@ function leaveShop(state) {
 /** Depois de vencer o nó: o mapa abre os próximos caminhos (a loja agora é um caminho, não uma parada fixa). */
 function continueToMap(state) {
   if (state.phase !== 'matchWon') return state;
+  if (state.run.loopDone) return startLoop(state);
   return backToMap(state);
+}
+
+/**
+ * Versão 1.0.2, modo infinito: a próxima volta. A teia é sorteada de novo (a semente da volta sai
+ * da semente da run), o mapa recomeça na Região 1 e você leva tudo: corações, moedas, talismãs e o
+ * baralho. Os rivais sentam mais fortes a cada volta (startMatch).
+ */
+function startLoop(state) {
+  const loop = (state.run.loop ?? 0) + 1;
+  const baseSeed = state.run.baseSeed ?? state.seed ?? 0;
+  const next = {
+    ...state,
+    phase: 'map',
+    seed: mixSeed(baseSeed, `volta-${loop}`) >>> 0,
+    pending: null,
+    roundResult: null,
+    duelWinner: null,
+    nextStarter: null,
+    tableMod: null,
+    run: { ...state.run, loop, baseSeed, loopDone: false, node: null, cleared: [], path: [], secret: false },
+  };
+  return emit(next, { type: 'loopStart', loop });
+}
+
+/** Na tela da vitória: seguir no modo infinito (a campanha foi zerada). */
+function startEndless(state) {
+  if (state.phase !== 'runWon' || state.pvp || state.tutorial || (state.run.loop ?? 0) > 0) return state;
+  return startLoop(state);
 }
 
 /**
@@ -1660,6 +1716,9 @@ function loadRun(state, action) {
       map: knownMapVersion(save.map),
       scars: Number.isInteger(save.scars) && save.scars > 0 ? save.scars : 0,
       freeRerolls: Number.isInteger(save.freeRerolls) && save.freeRerolls > 0 ? Math.min(MAX_FREE_REROLLS, save.freeRerolls) : 0,
+      loop: Number.isInteger(save.loop) && save.loop > 0 ? save.loop : 0,
+      baseSeed: Number.isInteger(save.baseSeed) ? save.baseSeed : null,
+      loopDone: false,
     },
     maleta: MALETAS[save.maleta] ? save.maleta : DEFAULT_MALETA,
     challenge: CHALLENGES[save.challenge] ? save.challenge : null,
@@ -1969,6 +2028,18 @@ function devAction(state, action) {
       const next = { ...state, phase: 'secretReveal', pending: null, roundResult: null, run: { ...state.run, secret: true } };
       return emit(next, { type: 'dev', op });
     }
+    case 'donoDemon': {
+      // versão 1.0.2: o Dono da Noite cai para a metade dos corações e mostra a forma verdadeira
+      if (state.rivalId !== SECRET_BOSS || state.matchFx.demon) return state;
+      const half = Math.max(1, Math.floor(state.maxHearts.tioZe / 2));
+      const next = { ...state, hearts: { ...state.hearts, tioZe: Math.min(state.hearts.tioZe, half) }, matchFx: { ...state.matchFx, demon: true } };
+      return emit(emit(next, { type: 'dev', op }), { type: 'donoAwaken' });
+    }
+    case 'endlessLoop': {
+      // versão 1.0.2: pula direto para a próxima volta do modo infinito
+      if (state.pvp || state.tutorial) return state;
+      return emit(startLoop(state), { type: 'dev', op });
+    }
     default:
       return state;
   }
@@ -2042,6 +2113,8 @@ export function gameReducer(state, action) {
       return startSecret(state, action);
     case 'OPEN_MAP':
       return continueToMap(state);
+    case 'START_ENDLESS':
+      return startEndless(state);
     case 'SHOP_BUY_RELIC':
       return buyRelic(state, action);
     case 'SHOP_BUY_TILE':

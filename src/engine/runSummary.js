@@ -24,7 +24,7 @@ export function runSummaryText({ state, stats, won, rivalName, version = '' }) {
     `BUXARIA${version ? ` · Versão ${version}` : ''}`,
     outcomeTitleOf(won, rivalName),
     `Semente: ${seedLabelOf(state) ?? '—'} · ${modeOf(state.mode).name} · ${maletaOf(state.maleta).name}`,
-    `Mesas vencidas: ${state.stats?.matchesWon ?? 0} · Região ${region}/${REGIONS.length}`,
+    `Mesas vencidas: ${state.stats?.matchesWon ?? 0} · ${(state.run?.loop ?? 0) > 0 ? `Infinito: volta ${state.run.loop + 1} · ` : ''}Região ${region}/${REGIONS.length}`,
     `Buchas jogadas: ${stats.doublePlays}`,
     `Múltiplos de 5 fechados: ${stats.mugginsHit} (+$${stats.mugginsGoldEarned})`,
     `Trancas: ${stats.trancaWins} ${stats.trancaWins === 1 ? 'vitória' : 'vitórias'} | ${stats.trancaLosses} ${stats.trancaLosses === 1 ? 'derrota' : 'derrotas'}`,

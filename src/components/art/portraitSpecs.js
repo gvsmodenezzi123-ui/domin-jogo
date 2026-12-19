@@ -567,6 +567,26 @@ export const PORTRAITS = {
     outfit: { type: 'coat', color: '#0e0a0a', accent: '#1e1414', shirt: '#2a0a0a' },
     front: nightEyes,
   },
+  // versão 1.0.2: a forma verdadeira do Dono (Peças Pretas e Modo Inferno, da metade dos corações em
+  // diante): a pele em brasa, os chifres e o casaco forrado de fogo
+  donoDemonio: {
+    redEyes: true,
+    rim: '#ff7a1a',
+    seed: 19,
+    bg: ['#5a0c04', '#0a0202'],
+    bgPattern: 'curtain',
+    glow: '#ff4a12',
+    skin: '#7a1a10',
+    jaw: 'long',
+    browShape: 'angry',
+    hair: { style: 'bald', color: '#1a0606' },
+    hat: { type: 'horns', color: '#2a1410', band: '#e0cc9e' },
+    facial: { beard: 'goatee', mustache: 'thin', color: '#0a0404' },
+    iris: '#2a0a0a',
+    lip: '#2a0606',
+    outfit: { type: 'coat', color: '#140606', accent: '#7a1a08', shirt: '#b02a08' },
+    front: nightEyes,
+  },
   voJuca: {
     nose: 'big', browShape: 'sad',
     seed: 20,
@@ -731,6 +751,7 @@ export const PORTRAIT_EMBER = {
  */
 export const PORTRAIT_GLOW = Object.freeze({
   donoDaNoite: Object.freeze({ color: '#ff2a1a', grid: 64, eyes: Object.freeze([Object.freeze({ x: 25.5, y: 33.5 }), Object.freeze({ x: 38.5, y: 33.5 })]) }),
+  donoDemonio: Object.freeze({ color: '#ff6a12', grid: 64, eyes: Object.freeze([Object.freeze({ x: 25.5, y: 33.5 }), Object.freeze({ x: 38.5, y: 33.5 })]) }),
 });
 
 /** A mão do Seu Tião (a esquerda dele) segurando a moeda de ouro reluzente. */

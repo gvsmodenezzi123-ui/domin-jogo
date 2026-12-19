@@ -74,6 +74,9 @@ export const BOSS_TRACKS = Object.freeze({
   valtinhoRenegado: 'bossValtinho',
 });
 
+/** Versão 1.0.2: a faixa da forma verdadeira do Dono da Noite (Peças Pretas e Inferno). */
+export const DEMON_TRACK = 'bossInferno';
+
 /** A faixa da mesa do chefe `id`. */
 export const bossMusicOf = (id) => BOSS_TRACKS[id] ?? BOSS_MUSIC;
 

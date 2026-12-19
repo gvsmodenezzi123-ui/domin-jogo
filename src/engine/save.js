@@ -52,6 +52,9 @@ export function snapshotRun(state, resume, savedAt = 0) {
     map: knownMapVersion(state.run.map),
     scars: state.run.scars ?? 0,
     freeRerolls: state.run.freeRerolls ?? 0,
+    // versão 1.0.2: o modo infinito (a volta e a semente da 1ª volta)
+    loop: state.run.loop ?? 0,
+    baseSeed: state.run.baseSeed ?? null,
     node: state.run.node,
     cleared: [...state.run.cleared],
     path: [...state.run.path],
@@ -129,6 +132,8 @@ export function isValidSave(save) {
   if (save.map != null && !MAP_VERSIONS.includes(save.map)) return false;
   if (save.scars != null && (!isInt(save.scars) || save.scars < 0 || save.scars > 5)) return false;
   if (save.freeRerolls != null && (!isInt(save.freeRerolls) || save.freeRerolls < 0 || save.freeRerolls > MAX_FREE_REROLLS)) return false;
+  if (save.loop != null && (!isInt(save.loop) || save.loop < 0 || save.loop > 9999)) return false;
+  if (save.baseSeed != null && !isInt(save.baseSeed)) return false;
   const campaign = generateCampaign(save.seed ?? 0, knownMapVersion(save.map));
   const known = (id) => typeof id === 'string' && campaign.byId.has(id);
   if (save.node !== null && !known(save.node)) return false;

@@ -19,7 +19,7 @@ const FRONT_TOP = 246;
  * TENTAR NOVAMENTE e MENU; no meio, a lousa da tentativa (RunSummaryBoard); à direita, a Conta
  * do Boteco no quadro de letras (RunEndBoard), com as melhorias para comprar ali mesmo.
  */
-export default function RunEndLand({ state, rival, won, kicker, title, howItEnded, challengeLine, prizeShown, onRetry, onMenu }) {
+export default function RunEndLand({ state, rival, won, kicker, title, howItEnded, challengeLine, prizeShown, onRetry, onMenu, onEndless = null }) {
   // versão 2.50: no visual novo, a sala em volume (a de quem ganhou esquenta por cima, no CSS)
   const novo = useNovo();
   const back = useNovoBack(novo ? 'end' : null);
@@ -74,7 +74,9 @@ export default function RunEndLand({ state, rival, won, kicker, title, howItEnde
             <CoinCount value={`${prizeShown}`} className="chalk-coins" size={18} />
           </p>
         )}
-        <DominoKey label="TENTAR NOVAMENTE" pips={6} tone="ivory" w={272} h={52} className="rel-retry" onClick={onRetry} />
+        {/* versão 1.0.2: zerou: dá para seguir no modo infinito com a mesma run */}
+        {onEndless && <DominoKey label="MODO INFINITO" pips={6} tone="ivory" w={272} h={48} className="rel-endless" onClick={onEndless} />}
+        <DominoKey label="TENTAR NOVAMENTE" pips={onEndless ? 3 : 6} tone={onEndless ? undefined : 'ivory'} w={272} h={onEndless ? 40 : 52} className="rel-retry" onClick={onRetry} />
         <DominoKey label="MENU" pips={0} w={272} h={40} className="rel-menu" onClick={onMenu} />
       </div>
 

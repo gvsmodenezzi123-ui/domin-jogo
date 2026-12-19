@@ -37,7 +37,8 @@ const AFTER_STOP = { shop: 'saiu da loja', black: 'saiu do beco', coins: 'passou
 /** "Região 2 · andar 3 · Loja do Valtinho · 4♥ · $17" a partir do save (a teia sai da semente). */
 function saveSummary(save) {
   const node = save.node ? generateCampaign(save.seed ?? 0, save.map ?? 1).byId.get(save.node) : null;
-  const where = node ? `Região ${node.region}/${REGIONS.length} · andar ${node.floor}` : 'Entrada do boteco';
+  const loop = save.loop > 0 ? `Volta ${save.loop + 1} · ` : '';
+  const where = node ? `${loop}Região ${node.region}/${REGIONS.length} · andar ${node.floor}` : save.loop > 0 ? `Volta ${save.loop + 1} · entrada` : 'Entrada do boteco';
   let what = '';
   if (save.resume === 'shop') what = 'na loja';
   else if (save.resume === 'blackMarket') what = 'no Mercado Negro';

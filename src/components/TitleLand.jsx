@@ -182,9 +182,10 @@ function useTableSeat(rival) {
  * dentro e as de fora). Cada vez que o jogo abre, um sorteado (nunca o mesmo da última vez); ele
  * fica parado até fechar o jogo (voltar de uma partida para o menu não troca).
  */
-const MENU_SCENES = Object.freeze(['title', ...HD_ROOM_IDS]);
+// (versão 1.0.2: a sala quebrada do Dono não aparece no menu: é segredo da forma verdadeira)
+const MENU_SCENES = Object.freeze(['title', ...HD_ROOM_IDS.filter((id) => id !== 'landinferno')]);
 /** As salas de dentro: só nelas a lâmpada da mesa fica pendurada. */
-const LAMP_SCENES = new Set(['title', 'landroom', 'landsinuca', 'landbicho', 'landnoite', 'landrodoviaria']);
+const LAMP_SCENES = new Set(['title', 'landroom', 'landsinuca', 'landbicho', 'landnoite', 'landinferno', 'landrodoviaria']);
 const LAST_KEY = 'buxaria:menuCenario';
 
 let sessionScene = null;
@@ -221,7 +222,7 @@ const FELT_OF = {
   landbicho: { light: '#5a2230', mid: '#431823', dark: '#2c0f17' },
 };
 function tableOfScene(scene) {
-  if (scene === 'landnoite') return { felt: RIVALS[SECRET_BOSS].felt, candles: true, material: null };
+  if (scene === 'landnoite' || scene === 'landinferno') return { felt: RIVALS[SECRET_BOSS].felt, candles: true, material: null };
   const map = TABLE_MAPS.find((m) => m.room === scene);
   if (map?.table) return { felt: null, candles: false, material: map.table };
   return { felt: FELT_OF[scene] ?? FELT_OF.landroom, candles: false, material: null };

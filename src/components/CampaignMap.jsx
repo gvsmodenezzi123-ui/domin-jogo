@@ -9,6 +9,7 @@ import {
   NODE_LABEL,
   availableNodes,
   campaignOf,
+  loopHeartBonus,
   mapRegionId,
   mixSeed,
 } from '../engine/campaignMap.js';
@@ -105,6 +106,9 @@ const PER_REGION = HEAD + STEP * FLOORS;
 const LANE_X = [19, 50, 81];
 
 /** Posição de cada nó (o andar 1 da região 1 embaixo, o Comendador no topo) e as ligações. */
+/** Versão 1.0.2: no modo infinito, a volta antes da região ("VOLTA 2 · "). */
+const loopTag = (state) => ((state.run?.loop ?? 0) > 0 ? `VOLTA ${state.run.loop + 1} · ` : '');
+
 function layoutOf(campaign) {
   const height = BOTTOM + PER_REGION * campaign.regions.length;
   const points = new Map();
@@ -313,7 +317,7 @@ const WebNode = memo(function WebNode({ point, status, known, selected, tilt, on
  * O que tem no nó escolhido: a arte, o tipo, o nome, a linha de baixo, as notas e o texto do
  * botão (o comprido do rodapé em pé e o curto da comanda deitada).
  */
-function nodeInfo({ node, status, known, farRegion, mode, closed = false, artSize = 46 }) {
+function nodeInfo({ node, status, known, farRegion, mode, loop = 0, closed = false, artSize = 46 }) {
   const unknownLine = farRegion ? 'Ainda não chegou nessa região.' : 'Só aparece quando o caminho até aqui abrir.';
   const fight = node.type === 'combat' || node.type === 'boss';
   // nas Peças Pretas o rodapé mostra o baralho, os talismãs e os corações do modo difícil
@@ -334,7 +338,7 @@ function nodeInfo({ node, status, known, farRegion, mode, closed = false, artSiz
       </div>
     );
     title = known ? rival.name.toUpperCase() : '???';
-    line = known ? `${rival.title} · ${rival.hearts}♥` : unknownLine;
+    line = known ? `${rival.title} · ${rival.hearts + loopHeartBonus(loop, rival)}♥` : unknownLine;
     // só o jeito de jogar dele (sem nível de IA nem pedras de grife)
     notes = known ? [rivalBlurb(rival.id)] : [];
     action = `SENTAR À MESA · ${rival.name.toUpperCase()}`;
@@ -383,8 +387,8 @@ const ModBanner = ({ mod }) => (
 );
 
 /** Texto e botão do rodapé para o nó escolhido. */
-function NodeDetail({ node, status, known, farRegion, mode, closed = false, onEnter }) {
-  const { fight, art, kind, title, line, notes, action, mod } = nodeInfo({ node, status, known, farRegion, mode, closed });
+function NodeDetail({ node, status, known, farRegion, mode, loop = 0, closed = false, onEnter }) {
+  const { fight, art, kind, title, line, notes, action, mod } = nodeInfo({ node, status, known, farRegion, mode, loop, closed });
   const open = status === 'open';
   return (
     <>
@@ -420,8 +424,8 @@ function NodeDetail({ node, status, known, farRegion, mode, closed = false, onEn
 }
 
 /** Versão 2.11: a comanda presa na prancheta (o mapa deitado), com o que tem no nó escolhido. */
-function NodeCard({ node, status, known, farRegion, mode, closed = false, heal, onEnter }) {
-  const { fight, art, kind, title, line, notes, short, mod } = nodeInfo({ node, status, known, farRegion, mode, closed, artSize: 56 });
+function NodeCard({ node, status, known, farRegion, mode, loop = 0, closed = false, heal, onEnter }) {
+  const { fight, art, kind, title, line, notes, short, mod } = nodeInfo({ node, status, known, farRegion, mode, loop, closed, artSize: 56 });
   const open = status === 'open';
   return (
     <section key={node.id} className="ml-card" aria-live="polite" aria-label={title}>
@@ -498,7 +502,7 @@ function MapLand({ state, campaign, status, open, onEnter, onMenu, press }) {
               {state.maleta && state.maleta !== 'classica' && <span className="map-maleta-badge">{maletaOf(state.maleta).short} · </span>}
               {modeBadge(state.mode) && <span className={state.mode === 'inferno' ? 'map-inferno-badge' : 'map-hard-badge'}>{modeBadge(state.mode)}</span>}
               {state.challenge && <span className="map-challenge-badge">{challengeOf(state.challenge).name.toUpperCase()} · </span>}
-              REGIÃO {regionId}/{REGIONS.length} · ANDAR {floorNow}/{FLOORS}
+              {loopTag(state)}REGIÃO {regionId}/{REGIONS.length} · ANDAR {floorNow}/{FLOORS}
               {open.length > 1 ? ` · ${open.length} CAMINHOS` : ''}
             </p>
             <h1 className="ml-region">{region.name}</h1>
@@ -558,6 +562,7 @@ function MapLand({ state, campaign, status, open, onEnter, onMenu, press }) {
           known={revealed(status.get(selected.id))}
           farRegion={selected.region > regionId}
           mode={state.mode}
+          loop={state.run?.loop ?? 0}
           closed={state.challenge === 'soNoOsso' && (selected.type === 'shop' || selected.type === 'black')}
           heal={heal}
           onEnter={onEnter}
@@ -668,7 +673,7 @@ function MapNovo({ state, campaign, status, open, onEnter, onMenu, press }) {
   const selStatus = status.get(selected.id);
   const known = revealed(selStatus);
   const closed = state.challenge === 'soNoOsso' && (selected.type === 'shop' || selected.type === 'black');
-  const info = nodeInfo({ node: selected, status: selStatus, known, farRegion: selected.region > regionId, mode: state.mode, closed, artSize: 56 });
+  const info = nodeInfo({ node: selected, status: selStatus, known, farRegion: selected.region > regionId, mode: state.mode, loop: state.run?.loop ?? 0, closed, artSize: 56 });
   const perTable = modeOf(state.mode).healPerTable;
   const slots = relicSlotsFor(state);
   const badge = modeBadge(state.mode);
@@ -699,7 +704,7 @@ function MapNovo({ state, campaign, status, open, onEnter, onMenu, press }) {
             {badge}
             {state.challenge ? `${challengeOf(state.challenge).name.toUpperCase()} · ` : ''}
             {(badge || state.challenge || (state.maleta && state.maleta !== 'classica')) && <br />}
-            REGIÃO {regionId}/{REGIONS.length} · ANDAR {floorNow}/{FLOORS}
+            {loopTag(state)}REGIÃO {regionId}/{REGIONS.length} · ANDAR {floorNow}/{FLOORS}
           </div>
           <NovoHearts current={state.hearts.player} max={state.maxHearts.player} />
           <div className="q-money">
@@ -880,7 +885,7 @@ function MapStand({ state, campaign, status, open, onEnter, onMenu, press }) {
               {state.maleta && state.maleta !== 'classica' && <span className="map-maleta-badge">{maletaOf(state.maleta).short} · </span>}
               {modeBadge(state.mode) && <span className={state.mode === 'inferno' ? 'map-inferno-badge' : 'map-hard-badge'}>{modeBadge(state.mode)}</span>}
               {state.challenge && <span className="map-challenge-badge">{challengeOf(state.challenge).name.toUpperCase()} · </span>}
-              REGIÃO {regionId}/{REGIONS.length} · ANDAR {floorNow}/{FLOORS}
+              {loopTag(state)}REGIÃO {regionId}/{REGIONS.length} · ANDAR {floorNow}/{FLOORS}
               {open.length > 1 ? ` · ${open.length} CAMINHOS` : ''}
             </p>
             <h1 className="mt-1 truncate font-pixel text-[11px] leading-snug text-bone-50 text-shadow-pixel">{region.name}</h1>
@@ -952,6 +957,7 @@ function MapStand({ state, campaign, status, open, onEnter, onMenu, press }) {
           known={revealed(status.get(selected.id))}
           farRegion={selected.region > regionId}
           mode={state.mode}
+          loop={state.run?.loop ?? 0}
           closed={state.challenge === 'soNoOsso' && (selected.type === 'shop' || selected.type === 'black')}
           onEnter={onEnter}
         />

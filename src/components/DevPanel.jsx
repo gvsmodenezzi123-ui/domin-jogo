@@ -286,6 +286,13 @@ export default function DevPanel({ state, onAction, onClose, blackUnlocked = fal
           <button type="button" data-tone="blood" className="btn-pixel btn-mini mt-2 w-full" onClick={() => dev('secretReveal')}>
             REVELAR O DONO DA NOITE (NÓ 19)
           </button>
+          {/* versão 1.0.2 */}
+          <button type="button" data-tone="blood" className="btn-pixel btn-mini mt-2 w-full" onClick={() => dev('donoDemon')}>
+            DONO: FORMA VERDADEIRA (NA MESA DELE)
+          </button>
+          <button type="button" data-tone="brass" className="btn-pixel btn-mini mt-2 w-full" onClick={() => dev('endlessLoop')}>
+            MODO INFINITO: PRÓXIMA VOLTA
+          </button>
           {/* Patch 0.9.5: o próximo NOVO JOGO senta com o Vô Juca de novo */}
           <button type="button" data-tone="brass" className="btn-pixel btn-mini mt-2 w-full" onClick={() => onAction({ op: 'tutorialAgain' })}>
             TREINO DO VÔ JUCA NO PRÓXIMO NOVO JOGO

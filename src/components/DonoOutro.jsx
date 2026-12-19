@@ -79,14 +79,15 @@ export default function DonoOutro({ onDone }) {
       finish();
       return undefined;
     }
-    const backdrop = document.querySelector('.boteco-backdrop[data-scene="landnoite"]');
+    // (versão 1.0.2: na forma verdadeira, a sala é a quebrada, o inferno: o mesmo desenho por baixo)
+    const backdrop = document.querySelector('.boteco-backdrop[data-scene="landnoite"], .boteco-backdrop[data-scene="landinferno"]');
     bustEl = document.querySelector('.seat-bust');
     const clip = document.querySelector('.seat-bust-clip');
     if (!backdrop || !bustEl) {
       finish();
       return undefined;
     }
-    loadRoomHD('landnoite').then((img) => {
+    loadRoomHD(backdrop?.dataset.scene === 'landinferno' ? 'landinferno' : 'landnoite').then((img) => {
       if (!alive) return;
       if (!img) {
         finish();

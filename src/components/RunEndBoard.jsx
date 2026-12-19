@@ -87,9 +87,14 @@ export default function RunEndBoard({ runCaps = 0 }) {
  * Os botões do fim da run (Patch 0.9.3): TENTAR NOVAMENTE leva direto ao Balcão de Maletas,
  * já com os bônus da conta valendo; MENU volta para a tela inicial.
  */
-export function RunEndActions({ onRetry, onMenu }) {
+export function RunEndActions({ onRetry, onMenu, onEndless = null }) {
   return (
     <div className="run-end-actions shrink-0">
+      {onEndless && (
+        <button type="button" data-tone="play" className="btn-pixel run-end-endless" onClick={onEndless}>
+          MODO INFINITO
+        </button>
+      )}
       <button type="button" data-tone="play" className="btn-pixel run-end-retry" onClick={onRetry}>
         TENTAR NOVAMENTE
       </button>

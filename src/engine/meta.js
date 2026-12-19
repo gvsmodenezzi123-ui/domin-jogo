@@ -234,3 +234,27 @@ export function unlockAllMeta() {
   writeJson(KEYS.challenges, { unlocked: [...CHALLENGE_IDS], done: loadChallenges().done });
   changed();
 }
+
+// ---------------------------------------------------------------------------
+// Versão 1.0.2: o recorde do modo infinito (a volta e a região mais longe)
+// ---------------------------------------------------------------------------
+
+export const ENDLESS_BEST_KEY = 'buxaria_endless_best';
+const NO_BEST = Object.freeze({ loop: 0, region: 0 });
+const depthOf = (b) => b.loop * 3 + b.region;
+
+/** O recorde ({ loop, region }; loop 0: ainda nenhum). */
+export function loadEndlessBest() {
+  const b = readJson(ENDLESS_BEST_KEY, NO_BEST);
+  return Number.isInteger(b.loop) && Number.isInteger(b.region) && b.loop > 0 && b.region >= 1 && b.region <= 3 ? b : NO_BEST;
+}
+
+/** Guarda se for mais longe que o recorde. Devolve { best, record } (record: bateu agora). */
+export function saveEndlessBest(loop, region) {
+  const best = loadEndlessBest();
+  if (!(loop > 0) || !(region >= 1) || depthOf({ loop, region }) <= depthOf(best)) return { best, record: false };
+  const next = { loop, region };
+  writeJson(ENDLESS_BEST_KEY, next);
+  changed();
+  return { best: next, record: true };
+}

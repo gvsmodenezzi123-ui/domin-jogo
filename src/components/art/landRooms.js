@@ -1771,6 +1771,12 @@ function lightsNoite(g) {
   };
 }
 
+/** Versão 1.0.2: a mesma luz da sala do Dono, virada em fogo (a lua vira o sol negro). */
+function lightsInferno(g) {
+  const base = lightsNoite(g);
+  return { ambient: [0.14, 0.04, 0.03], lights: base.lights.map((l, i) => (i === 0 ? { ...l, c: [1, 0.32, 0.08], k: 1.4 } : l)) };
+}
+
 function finishNoite(raw, g) {
   const { L, Y, u } = g;
   halo(raw, g.cx, Y(30), 64 * u, hex('#b8c4ff'), 0.42, 1);
@@ -2561,6 +2567,8 @@ const ROOMS = {
   landsinuca: { paint: sceneSinuca, lights: lightsSinuca, finish: finishSinuca, bands: 8, haze: ['#9a7ab8', 0.22] },
   landbicho: { paint: sceneBicho, lights: lightsBicho, finish: finishBicho, bands: 8, haze: ['#a88878', 0.12] },
   landnoite: { paint: sceneNoite, lights: lightsNoite, finish: finishNoite, bands: 9, haze: null },
+  // versão 1.0.2: a sala do Dono quebrada (enquanto a de volume não chega: a mesma sala, em brasa)
+  landinferno: { paint: sceneNoite, lights: lightsInferno, finish: finishNoite, bands: 9, haze: ['#ff5a1a', 0.18] },
 };
 
 export const LAND_ROOM_IDS = Object.freeze(Object.keys(ROOMS));
@@ -2819,11 +2827,11 @@ export function roomFx(name, w, h, { candles = false, hd = false } = {}) {
     );
     fx.haze = { c: [0.75, 0.6, 0.55], a: 0.5 };
     fx.stripe = { x0: L(10), y0: Y(10), x1: M(180), a: 0.32 };
-  } else if (name === 'landnoite') {
+  } else if (name === 'landnoite' || name === 'landinferno') {
     // (versão 4.1: na sala em volume, a luz no meio de cada coração dentro da redoma)
     for (let k = 0; k < 4; k += 1) lights.push({ x: L(34) + (k + 0.5) * S(16) - S(3) + (hd ? 0 : S(4.5)), y: Y(68) - S(hd ? 4 : 8), r: 14 * u, c: [1, 0.12, 0.2], k: 0.7, kind: 5 });
     fx.moon = { x: cx, y: Y(30), r: S(17), a: 0.32 };
-    fx.haze = { c: [0.45, 0.38, 0.75], a: 0.9 };
+    fx.haze = name === 'landinferno' ? { c: [0.95, 0.32, 0.1], a: 0.9 } : { c: [0.45, 0.38, 0.75], a: 0.9 };
     fx.hazeBand = [g.floor - 14 * u, h];
   } else if (!day) {
     lights.push({ x: M(336), y: Y(22), r: 60 * u, c: [1, 0.82, 0.5], k: 0.7, kind: 3 }, { x: M(283), y: Y(12), r: 46 * u, c: [1, 0.86, 0.45], k: 0.45, kind: 0 });

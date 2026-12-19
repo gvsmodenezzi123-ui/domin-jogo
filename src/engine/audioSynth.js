@@ -547,6 +547,31 @@ export const TRACKS = {
     hats: 'off',
     rim: [],
   },
+  // Versão 1.0.2: "Inferno", a forma verdadeira do Dono da Noite (Peças Pretas e Modo Inferno, da
+  // metade dos corações em diante). A elétrica do Comendador empurrada ao limite: 176 BPM em Dó
+  // menor harmônico, baixo de serra galopando sem parar, bumbo duplo quase contínuo, caixa no 2 e no
+  // 4, arpejo agudo correndo e o sino do ritual da Noite batendo no começo de cada compasso.
+  bossInferno: {
+    bpm: 176,
+    swing: 0,
+    level: 0.31,
+    style: 'electric',
+    cutoff: 6400,
+    chords: [
+      { root: 36, ep: [48, 55] }, // C5
+      { root: 32, ep: [44, 51] }, // Ab5
+      { root: 35, ep: [47, 53] }, // B° (a sensível do harmônico)
+      { root: 31, ep: [43, 50] }, // G5
+    ],
+    bass: { 0: 0, 1: 0, 2: 12, 3: 0, 4: 0, 5: 12, 6: 0, 7: 0, 8: 0, 9: 0, 10: 12, 11: 0, 12: 0, 13: 1, 14: 3, 15: 7 },
+    comp: { 0: 0.24, 3: 0.12, 4: 0.12, 6: 0.18, 8: 0.24, 11: 0.12, 12: 0.12, 14: 0.18 },
+    lead: { 0: 24, 1: 31, 2: 27, 3: 31, 4: 36, 5: 31, 6: 27, 7: 31, 8: 24, 9: 31, 10: 27, 11: 35, 12: 36, 13: 35, 14: 31, 15: 27 },
+    kick: [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 14, 15],
+    snare: [4, 12],
+    toll: 1,
+    hats: true,
+    rim: [],
+  },
   // Comendador Moreira, o Dono do Boteco (chefe final; Patch 0.8.2, a faixa de todos os chefes
   // até o 0.9.0): elétrica e agressiva, 152 BPM em Mi frígio. Baixo de serra saturado em galope,
   // power chords distorcidos em contratempo, arpejo de onda quadrada por cima, bumbo duplo,

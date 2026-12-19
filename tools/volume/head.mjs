@@ -224,6 +224,12 @@ export function makeHead(P) {
   }
   function beardD(x, y, z, hd, side) {
     if (!P.beard) return 1e9;
+    if (P.beard === 'goatee') {
+      // versão 1.0.2: o cavanhaque pontudo (o do Dono na forma verdadeira): só no queixo, descendo em ponta
+      let g = sdRoundCone(x, y, z, 88, P.chinY - 3, 16, 88, P.chinY + 10, 13, 6.4, 0.9);
+      g = smin(g, sdEllipsoid(x, y, z, 88, P.chinY - 0.5, 14, 7.5, 4, 5), 2);
+      return smax(g, -sdEllipsoid(x, y, z, 88, mouthY + 0.8, 26, 6.5, 2.4, 6), 1);
+    }
     // uma casca em cima do queixo e das bochechas de baixo, com o vão da boca
     const ax = Math.abs(x - 88);
     const top = 82 + Math.max(0, 14 - ax) * 0.45 - (ax > 22 ? (ax - 22) * 0.9 : 0);
@@ -328,6 +334,22 @@ export function makeHead(P) {
   function hatD(x, y, z) {
     if (!H) return null;
     const t = H.type;
+    if (t === 'horns') {
+      // versão 1.0.2: os chifres do Dono da Noite na forma verdadeira: grossos na têmpora, curvando
+      // para fora e para cima, com a ponta clara (a faixa)
+      let main = 1e9;
+      let tip = 1e9;
+      for (const sx of [-1, 1]) {
+        const X = (dx) => 88 + sx * dx;
+        main = Math.min(
+          main,
+          sdRoundCone(x, y, z, X(17), 46, 8, X(27), 34, 6, 6.4, 4.6),
+          sdRoundCone(x, y, z, X(27), 34, 6, X(33), 23, 3, 4.6, 2.9),
+        );
+        tip = Math.min(tip, sdRoundCone(x, y, z, X(33), 23, 3, X(31), 12, 1, 2.9, 0.5));
+      }
+      return { main: smin(main, tip, 0.8), band: tip - 0.05 };
+    }
     if (t === 'cowboy') {
       // versão 4.1: o chapéu de vaqueiro: a copa alta com o vinco e as abas largas viradas para cima
       const BASE = 41;

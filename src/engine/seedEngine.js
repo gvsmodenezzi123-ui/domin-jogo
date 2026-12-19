@@ -83,7 +83,11 @@ export function seedNumberOf(seed) {
 }
 
 /** Como mostrar a semente de uma run (o texto dela; das antigas, o "#número"). */
-export const seedLabelOf = (state) => state?.seedCode ?? (state?.seed != null ? `#${state.seed >>> 0}` : null);
+// (versão 1.0.2: no modo infinito a semente da run é a da 1ª volta; as voltas saem dela)
+export const seedLabelOf = (state) => {
+  const seed = state?.run?.baseSeed ?? state?.seed;
+  return state?.seedCode ?? (seed != null ? `#${seed >>> 0}` : null);
+};
 
 /**
  * Semente nova ao acaso: 6 caracteres maiúsculos em dois grupos ("BUX-9K2"). Usa o
