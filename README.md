@@ -174,6 +174,11 @@ denso que o cenário (2 px). As regras, a teia, as sementes e o save não mudara
 
 ### 1.0.1: otimização
 
+- Modo infinito (`gameReducer.js`, `startLoop`): zerou, a vitória oferece MODO INFINITO; a mesma
+  run segue em voltas (teia nova pela semente da run), rivais +1 coração por volta (chefes +2);
+  morreu, acaba e guarda o recorde (`meta.js`, `buxaria_endless_best`).
+- O Dono da Noite nas Peças Pretas e no Inferno: na metade dos corações, a forma verdadeira
+  (`DemonShift.jsx`: a sala racha e cai em cacos; `landinferno`, `donoDemonio`, trilha `bossInferno`).
 - Gráficos leves (`components/motion.js`, `liteGraphics`): a opção GRÁFICOS (AUTOMÁTICO, LEVES,
   COMPLETOS) nas configurações; no automático, o Android entra no leve. Sem o blur e as mesclas
   da sala, sem a camada WebGL dos efeitos, salas em menos pixels (`roomScale`) e no máximo três
