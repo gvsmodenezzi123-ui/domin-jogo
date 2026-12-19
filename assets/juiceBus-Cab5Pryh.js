@@ -1,0 +1,1 @@
+var e=new Map,t={on(t,n){return e.has(t)||e.set(t,new Set),e.get(t).add(n),()=>e.get(t)?.delete(n)},emit(t,n={}){let r=e.get(t);if(r)for(let e of[...r])try{e(n)}catch(e){console.error(`[juice]`,t,e)}},reset(){e.clear()}};export{t};

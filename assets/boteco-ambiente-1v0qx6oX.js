@@ -1,0 +1,1 @@
+var e=new URL(`boteco-ambiente-Np0fibpi.mp3`,import.meta.url).href;export{e as default};
