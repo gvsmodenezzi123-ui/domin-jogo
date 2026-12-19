@@ -75,7 +75,9 @@ describe('versão 1.0.2: modo infinito', () => {
     const loaded = act(createInitialState(), 'LOAD_RUN', { save });
     expect(loaded.run).toMatchObject({ loop: 1, baseSeed: s.run.baseSeed });
     expect(loaded.seed).toBe(s.seed);
-    const { loop: _l, baseSeed: _b, ...old } = save;
+    const old = { ...save };
+    delete old.loop;
+    delete old.baseSeed;
     expect(isValidSave(old)).toBe(true);
     expect(act(createInitialState(), 'LOAD_RUN', { save: old }).run.loop).toBe(0);
     expect(isValidSave({ ...save, loop: -1 })).toBe(false);

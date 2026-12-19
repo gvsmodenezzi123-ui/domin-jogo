@@ -5,7 +5,7 @@ import { HD_H, loadRoomHD, roomCrop } from './art/roomHD.js';
 import { prefersReducedMotion } from './motion.js';
 
 /** Os tempos da cena (ms): a sala racha, estoura no `swap` e os cacos caem até o `end`. */
-export const SHIFT = Object.freeze({ swap: 1500, title: [1900, 3600], end: 3900 });
+const SHIFT = Object.freeze({ swap: 1500, title: [1900, 3600], end: 3900 });
 
 /** Sorteio fixo (a mesma rachadura toda vez). */
 function rng(seed) {
